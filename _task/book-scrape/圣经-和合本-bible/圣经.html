@@ -460,15 +460,24 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   box-shadow:0 0 0 .3em var(--accent-wash);border-radius:3px}
 .verse-jump{display:flex;flex-wrap:wrap;align-items:center;gap:.55em;margin:.9em 0 0;
   font-family:var(--sans);font-size:12.5px;color:var(--muted)}
-.verse-jump input{width:4.4em;padding:.3em .45em;border:1px solid var(--rule);border-radius:var(--r1);
-  background:var(--card);color:var(--ink);font:inherit;text-align:center}
-.verse-jump button{padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);
+.vjump-toggle{display:inline-flex;align-items:center;gap:.35em;min-height:34px;
+  padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);
   background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.verse-jump button:hover{border-color:var(--accent-2);color:var(--accent)}
-.verse-jump input.miss{border-color:var(--accent);background:var(--accent-wash)}
-/* 越界/不存在的说明文字：占整行，出现时才占位，平时不留空白 */
-.vjump-tip{display:none;flex:1 1 100%;margin-top:.2em;color:var(--accent);font-size:12px}
-.vjump-tip.on{display:block}
+.vjump-toggle:hover{border-color:var(--accent-2);color:var(--accent)}
+.vjump-toggle[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-wash);color:var(--accent)}
+.vjump-caret{font-size:10px;line-height:1;transition:transform .15s}
+.verse-jump.open .vjump-caret{transform:rotate(180deg)}
+/* 章号网格：默认收起，点「选节」展开；176 节的诗篇也不占满屏 */
+.vjump-grid{position:relative;flex:1 1 100%;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;
+  max-height:min(42vh,320px);overflow:auto;overscroll-behavior:contain;
+  margin:.35em 0 0;padding:.55em;border:1px solid var(--rule);
+  border-radius:var(--r2);background:var(--surface)}
+.vjump-grid[hidden]{display:none}
+.vjump-num{height:34px;border:1px solid var(--rule);border-radius:6px;background:var(--card);
+  color:var(--ink);font-family:var(--sans);font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+.vjump-num:hover{border-color:var(--accent-2);color:var(--accent)}
+.vjump-num.current{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:700}
 .nojs .verse-jump{display:none}
 .chapter-count{margin:.5em 0 0;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 /* 经文目录：卷折叠 + 章号网格，66 卷 1189 章压成一屏可扫的列表 */
@@ -49681,9 +49690,6 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 
     /* 节定位直接复用 jumpTo：落点统一为「顶栏下方」，不垂直居中
        （居中会落在半屏偏下，读的时候还得再往上找）。 */
-    function scrollToVerse(target) {
-      jumpTo('#' + target.id);
-    }
     // 高亮命中那一节；4 秒足够看清，太短会像闪一下就没
     function markHit(block) {
       if (!block) return;
@@ -49691,50 +49697,88 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       clearTimeout(hitClear);
       hitClear = setTimeout(function () { block.classList.remove('hit'); }, 4000);
     }
-    // 跳转框下方那行小字：越界与不存在都给出具体原因，而不是让输入框闪一下就没了
-    function verseHint(box, text) {
-      var tip = box.querySelector('.vjump-tip');
-      if (!tip) return;
-      tip.textContent = text || '';
-      tip.classList[text ? 'add' : 'remove']('on');
-    }
-    // 经文跳转：每章一个「第 N 节」输入框；节号本身也是锚点，可直接分享 #v-… 链接
-    function verseJump(box) {
-      var input = box.querySelector('.vjump-input');
+    /* 章首「选节」：展开本章节号网格，点号直接落到该节。
+       号码按需生成（每章最多 176 个），不在 31,000 节的正文里再多存一份；
+       只列真实存在的节，源站缺节时不会出现点了没反应的号码。 */
+    function buildVerseGrid(box) {
+      var grid = box.querySelector('.vjump-grid');
+      if (!grid || grid.childElementCount) return;
       var max = parseInt(box.getAttribute('data-max'), 10) || 0;
-      var n = parseInt(input.value, 10);
-      if (!n || n < 1 || n > max) {
-        input.value = '';
-        input.focus();
-        verseHint(box, max ? '本章共 ' + max + ' 节，请输入 1–' + max + ' 之间的数字' : '请输入节号');
-        return;
+      var prefix = box.getAttribute('data-prefix') || '';
+      var frag = document.createDocumentFragment();
+      for (var n = 1; n <= max; n += 1) {
+        if (!document.getElementById(prefix + n)) continue;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vjump-num';
+        b.setAttribute('data-v', String(n));
+        b.textContent = n;
+        frag.appendChild(b);
       }
-      var id = box.getAttribute('data-prefix') + n;
-      var target = document.getElementById(id);
-      if (!target) {
-        input.classList.add('miss');
-        setTimeout(function () { input.classList.remove('miss'); }, 1200);
-        verseHint(box, '本章没有第 ' + n + ' 节');
-        return;
+      grid.appendChild(frag);
+    }
+    function markVerseNum(box, n) {
+      Array.prototype.forEach.call(box.querySelectorAll('.vjump-num.current'), function (b) {
+        b.classList.remove('current');
+      });
+      var cur = n ? box.querySelector('.vjump-num[data-v="' + n + '"]') : null;
+      if (cur) cur.classList.add('current');
+    }
+    function toggleVerseGrid(box, open) {
+      var grid = box.querySelector('.vjump-grid'), btn = box.querySelector('.vjump-toggle');
+      if (!grid || !btn) return;
+      if (open) {
+        buildVerseGrid(box);
+        // 打开时标出地址栏里的那一节，长章一开就知道读到哪
+        var prefix = box.getAttribute('data-prefix') || '';
+        var hash = location.hash.replace(/^#/, '');
+        markVerseNum(box, hash.indexOf(prefix) === 0
+          ? (parseInt(hash.slice(prefix.length), 10) || 0) : 0);
       }
-      verseHint(box, '');
-      if (history.replaceState) { history.replaceState(null, '', '#' + id); }
-      scrollToVerse(target);
-      markHit((target.closest && target.closest('.verse')) || target.parentNode || target);
-      input.blur();
+      grid.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      box.classList[open ? 'add' : 'remove']('open');
+    }
+    function pickVerse(box, n) {
+      var target = document.getElementById((box.getAttribute('data-prefix') || '') + n);
+      if (!target) return;
+      var p = (target.closest && target.closest('p.verse')) || target;
+      if (history.replaceState) { history.replaceState(null, '', '#' + p.id); }
+      markHit(p);
+      markVerseNum(box, n);
+      toggleVerseGrid(box, false);
+      // 收起后按钮还在 DOM 里，焦点不能留在已隐藏的章号上
+      var btn = box.querySelector('.vjump-toggle');
+      if (btn) {
+        try { btn.focus({ preventScroll: true }); } catch (err) { btn.focus(); }
+      }
+      jumpTo('#' + p.id);
     }
     document.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.vjump-go') : null;
-      if (!btn) return;
-      var box = btn.closest('.verse-jump');
-      if (box) { e.preventDefault(); verseJump(box); }
+      var node = e.target;
+      while (node && node.nodeType !== 1) node = node.parentNode;
+      if (!node || !node.closest) return;
+      var toggle = node.closest('.vjump-toggle');
+      if (toggle) {
+        var box = toggle.closest('.verse-jump');
+        if (box) { e.preventDefault(); toggleVerseGrid(box, !box.classList.contains('open')); }
+        return;
+      }
+      var num = node.closest('.vjump-num');
+      if (num) {
+        var b = num.closest('.verse-jump');
+        if (b) { e.preventDefault(); pickVerse(b, parseInt(num.getAttribute('data-v'), 10)); }
+        return;
+      }
+      // 点面板外面收起，别让它一直占着正文
+      Array.prototype.forEach.call(document.querySelectorAll('.verse-jump.open'), function (b) {
+        if (!b.contains(node)) toggleVerseGrid(b, false);
+      });
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' || !e.target.classList
-          || !e.target.classList.contains('vjump-input')) return;
-      e.preventDefault();
-      var box = e.target.closest('.verse-jump');
-      if (box) verseJump(box);
+      if (e.key !== 'Escape') return;
+      var open = document.querySelector('.verse-jump.open');
+      if (open) toggleVerseGrid(open, false);
     });
 
     // 静态 HTML 已按节输出 p.verse、节号与 #v<章>_<节> 锚点；脚本只补章首
@@ -49749,13 +49793,12 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         box.className = 'verse-jump';
         box.setAttribute('data-prefix', (sec.getAttribute('data-vid') || '') + '_');
         box.setAttribute('data-max', String(max));
-        box.innerHTML = '<label>第 <input class="vjump-input" type="number" min="1" max="'
-          + max + '" inputmode="numeric" placeholder="节号" aria-label="跳至本章第几节"> 节</label>'
-          + '<button type="button" class="vjump-go">跳转</button>'
+        box.innerHTML = '<button type="button" class="vjump-toggle" aria-expanded="false">'
+          + '<span class="vjump-caret" aria-hidden="true">▾</span>选节</button>'
           + '<span class="verse-count">共 ' + count + ' 节</span>'
-          + '<span class="vjump-tip" role="status" aria-live="polite"></span>';
+          + '<div class="vjump-grid" hidden></div>';
         head.appendChild(box);
-        // 脚本接管后隐去静态节数，避免与跳转框里的「共 N 节」重复
+        // 脚本接管后隐去静态节数，避免与选节入口旁的「共 N 节」重复
         var staticCount = head.querySelector('.chapter-count');
         if (staticCount) staticCount.style.display = 'none';
       });
