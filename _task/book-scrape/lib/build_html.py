@@ -703,7 +703,7 @@ VERSE_CSS = r"""
   box-shadow:0 0 0 .3em var(--accent-wash);border-radius:3px}
 .verse-jump{display:flex;flex-wrap:wrap;align-items:center;gap:.55em;margin:.9em 0 0;
   font-family:var(--sans);font-size:12.5px;color:var(--muted)}
-.vjump-toggle{display:inline-flex;align-items:center;gap:.35em;min-height:34px;
+.vjump-toggle{display:inline-flex;align-items:center;gap:.35em;min-height:44px;touch-action:manipulation;
   padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);
   background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .vjump-toggle:hover{border-color:var(--accent-2);color:var(--accent)}
@@ -712,38 +712,39 @@ VERSE_CSS = r"""
 .verse-jump.open .vjump-caret{transform:rotate(180deg)}
 /* 章号网格：默认收起，点「选节」展开；176 节的诗篇也不占满屏 */
 .vjump-grid{position:relative;flex:1 1 100%;display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;
+  grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;
   max-height:320px;max-height:min(42vh,320px);overflow:auto;overscroll-behavior:contain;
   margin:.35em 0 0;padding:.55em;border:1px solid var(--rule);
   border-radius:var(--r2);background:var(--surface)}
 .vjump-grid[hidden]{display:none}
-.vjump-num{height:34px;border:1px solid var(--rule);border-radius:6px;background:var(--card);
+.vjump-num{height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--card);touch-action:manipulation;
   color:var(--ink);font-family:var(--sans);font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
 .vjump-num:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-num.current{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:700}
 /* ---------- 复制经文：单节 / 多选 ---------- */
-.vjump-copy{min-height:34px;padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);
+.vjump-copy{min-height:44px;padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);touch-action:manipulation;
   background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .vjump-copy:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-copy.on{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:600}
 .copying .vjump-toggle,.copying .vjump-grid{display:none!important}
 .copying .to-toc,.copying .to-next,.copying .to-top{display:none!important}
 .copying main{padding-bottom:calc(var(--s7) + 76px + env(safe-area-inset-bottom))}
-.copying .chapter-body p.verse{cursor:pointer;-webkit-user-select:none;user-select:none}
+.copying .chapter-body p.verse{cursor:pointer;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation}
 .copying .chapter-body p.verse:hover{background:var(--accent-wash)}
 .copying .chapter-body p.verse.selected{background:var(--accent-wash);
   box-shadow:inset 2px 0 0 var(--accent);border-radius:3px}
 .copying .chapter-body p.verse.selected::after{content:"✓";margin-left:.35em;
   color:var(--accent);font-family:var(--sans);font-size:.78em;font-weight:700}
-.copybar{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));
-  transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:var(--s2);
+.copybar{position:fixed;left:50%;bottom:var(--s4);bottom:calc(var(--s4) + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:40;display:flex;align-items:center;
   width:calc(100% - 24px);max-width:520px;padding:7px 8px 7px 14px;
   border:1px solid var(--rule-2);border-radius:var(--r3);background:var(--card);
   box-shadow:0 10px 34px var(--shadow);font-family:var(--sans);font-size:13px;color:var(--ink)}
 .copybar[hidden]{display:none!important}
 .copy-count{flex:1;min-width:0;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.copybar button{min-height:36px;padding:.35em .95em;border:1px solid var(--rule);
-  border-radius:var(--r1);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.copybar button{min-height:44px;min-width:44px;margin-left:var(--s2);padding:.35em .95em;border:1px solid var(--rule);
+  border-radius:var(--r1);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation}
 .copybar .copy-run{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .copybar .copy-run:disabled{opacity:.4;cursor:default}
 .copybar .copy-quit{color:var(--muted)}
@@ -753,17 +754,17 @@ VERSE_CSS = r"""
 .toc-book{margin:0}
 .toc-book>details{border-bottom:1px solid var(--rule)}
 .toc-book>details>summary{display:flex;align-items:center;justify-content:space-between;gap:.6em;
-  min-height:40px;padding:.45em 2px;font-family:var(--sans);font-size:14px;color:var(--ink);
+  min-height:44px;padding:.45em 2px;font-family:var(--sans);font-size:14px;color:var(--ink);
   cursor:pointer;list-style:none}
 .toc-book>details>summary::-webkit-details-marker{display:none}
 .toc-book>details>summary::after{content:"＋";flex:none;color:var(--muted);font-size:12px}
 .toc-book>details[open]>summary::after{content:"－"}
 .toc-book>details>summary>span{flex:none;margin-left:auto;color:var(--muted);font-size:11.5px}
 .toc-book>details>summary:hover{color:var(--accent)}
-.toc-chapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;
+.toc-chapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;
   padding:.2em 0 .7em}
 .toc-book[hidden],.toc-ch[hidden],.toc-part[hidden],.toc-empty[hidden]{display:none!important}
-.toc-ch{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid var(--rule);
+.toc-ch{display:flex;align-items:center;justify-content:center;height:44px;border:1px solid var(--rule);
   border-radius:var(--r1);background:var(--card);color:var(--ink);font-family:var(--sans);
   font-size:13px;text-decoration:none}
 .toc-ch:hover{border-color:var(--accent-2);color:var(--accent)}
@@ -952,7 +953,13 @@ VERSE_JS_END = r"""
         if (node.closest('#copyRun')) { e.preventDefault(); copySelected(); return; }
         if (node.closest('#copyQuit')) { e.preventDefault(); setCopyMode(false); return; }
         var p = node.closest('p.verse');
-        if (p) { e.preventDefault(); p.classList.toggle('selected'); updateCopyBar(); return; }
+        if (p) {
+          e.preventDefault();
+          p.classList.toggle('selected');
+          updateCopyBar();
+          if (p.classList.contains('selected')) revealCopyVerse(p);
+          return;
+        }
       }
       var toggle = node.closest('.vjump-toggle');
       if (toggle) {
@@ -1018,7 +1025,7 @@ VERSE_JS_END = r"""
       var ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;font-size:16px';
       document.body.appendChild(ta);
       ta.select();
       try { ta.setSelectionRange(0, text.length); } catch (e) {}
@@ -1027,10 +1034,19 @@ VERSE_JS_END = r"""
       document.body.removeChild(ta);
       if (ok) { done(true); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        try {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } catch (e) { done(false); }
       } else {
         done(false);
       }
+    }
+    function revealCopyVerse(p) {
+      var bar = $('copyBar');
+      if (!bar || bar.hidden) return;
+      var r = p.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      // 选到屏幕底部时，固定复制条会盖住这一节；把它顶到条上方
+      if (r.bottom > b.top - 10) window.scrollBy(0, r.bottom - b.top + 14);
     }
     function updateCopyBar() {
       var n = document.querySelectorAll('p.verse.selected').length;
@@ -1604,7 +1620,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 }
 @media print{
   .sidebar,.bar,.progress,.scrim,.to-top,.pager,.cover-actions,.side-foot,
-  .inline-toc,.verse-jump{display:none!important}
+  .inline-toc,.verse-jump,.copybar{display:none!important}
   .to-toc{display:none!important}
   .to-next{display:none!important}
   body{background:#fff;color:#000;font-size:11pt}
