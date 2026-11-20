@@ -1046,10 +1046,10 @@
       "implementationStatus": "documentation-written-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
-        "新增 `_task/system-design/spec/职责结构.md`（107 行）：三方结构图、三方定位、7 个代码子仓库一句话定位、产品原型与设计系统定位、11 个 reference 目录一句话定位、事实归属简表、四条边界规则、变更流向与检查点。",
+        "新增 `_task/system-design/spec/职责结构.md`（108 行）：三方结构图、三方定位、7 个代码子仓库一句话定位、产品原型与设计系统定位、12 个 reference 目录一句话定位、事实归属简表、四条边界规则、变更流向与检查点。",
         "`backend/metanet4j-component` 使用用户确认的定位：围绕链上交易数据、关系与上链动作；不保存内容草稿等非上链业务数据，当前仍含通用基础设施及历史交易构造/广播路径。",
         "`designs/ownword-design-prototype` 定位为产品高保真交互原型；`designs/react-spectrum-s2` 定位为 Spectrum S2 设计系统资源副本；两者归设计方，不归代码模块。",
-        "`reference/` 下 11 个目录逐项给出定位，版本、commit、tree、许可证与核对范围只引用 reference README 和 sources.lock.json，不在职责结构重复。",
+        "`reference/` 下 12 个目录逐项给出定位；`xLog-dev` 只在用户明确要求时参考架构、组件和实现，其中编辑器作为参考；版本、commit、tree、许可证与核对范围只引用 reference README 和 sources.lock.json。",
         "`spec/README.md` 增加“职责结构”稳定入口；未修改 frontend、backend、designs、reference 或任何代码。",
         "验证：feature_list.json 可解析且 27 个事项 id 唯一；职责结构的相对链接可解析；只新增/修改文档与任务文件。",
         "未执行：产品代码、原型、真实钱包、Java/TS 运行时或主网验证；本次仅文档。"
