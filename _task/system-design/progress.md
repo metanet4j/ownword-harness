@@ -8,6 +8,7 @@
 - [spec 入口](spec/README.md)：增加“职责结构”稳定入口。
 - `backend/metanet4j-component` 采用已确认定位：围绕链上交易数据、关系与上链动作的后端组件总成；不保存内容草稿等非上链业务数据，当前仍包含通用文件、消息、缓存等基础设施及历史交易构造/广播路径。
 - `designs/ownword-design-prototype` 定位为产品高保真交互原型，`designs/react-spectrum-s2` 定位为 Spectrum S2 设计系统资源副本；两者归设计方，不归代码模块。
+- `reference/` 下 11 个外部资料目录逐项给出定位；版本、commit、tree、许可证与核对范围只引用 `reference/README.md` 和 `sources.lock.json`。
 
 ## 解决的问题
 
