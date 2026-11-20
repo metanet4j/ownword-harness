@@ -470,7 +470,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 /* 章号网格：默认收起，点「选节」展开；176 节的诗篇也不占满屏 */
 .vjump-grid{position:relative;flex:1 1 100%;display:grid;
   grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;
-  max-height:min(42vh,320px);overflow:auto;overscroll-behavior:contain;
+  max-height:320px;max-height:min(42vh,320px);overflow:auto;overscroll-behavior:contain;
   margin:.35em 0 0;padding:.55em;border:1px solid var(--rule);
   border-radius:var(--r2);background:var(--surface)}
 .vjump-grid[hidden]{display:none}
@@ -478,6 +478,32 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   color:var(--ink);font-family:var(--sans);font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
 .vjump-num:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-num.current{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:700}
+/* ---------- 复制经文：单节 / 多选 ---------- */
+.vjump-copy{min-height:34px;padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);
+  background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.vjump-copy:hover{border-color:var(--accent-2);color:var(--accent)}
+.vjump-copy.on{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:600}
+.copying .vjump-toggle,.copying .vjump-grid{display:none!important}
+.copying .to-toc,.copying .to-next,.copying .to-top{display:none!important}
+.copying main{padding-bottom:calc(var(--s7) + 76px + env(safe-area-inset-bottom))}
+.copying .chapter-body p.verse{cursor:pointer;-webkit-user-select:none;user-select:none}
+.copying .chapter-body p.verse:hover{background:var(--accent-wash)}
+.copying .chapter-body p.verse.selected{background:var(--accent-wash);
+  box-shadow:inset 2px 0 0 var(--accent);border-radius:3px}
+.copying .chapter-body p.verse.selected::after{content:"✓";margin-left:.35em;
+  color:var(--accent);font-family:var(--sans);font-size:.78em;font-weight:700}
+.copybar{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:var(--s2);
+  width:calc(100% - 24px);max-width:520px;padding:7px 8px 7px 14px;
+  border:1px solid var(--rule-2);border-radius:var(--r3);background:var(--card);
+  box-shadow:0 10px 34px var(--shadow);font-family:var(--sans);font-size:13px;color:var(--ink)}
+.copybar[hidden]{display:none!important}
+.copy-count{flex:1;min-width:0;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.copybar button{min-height:36px;padding:.35em .95em;border:1px solid var(--rule);
+  border-radius:var(--r1);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.copybar .copy-run{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.copybar .copy-run:disabled{opacity:.4;cursor:default}
+.copybar .copy-quit{color:var(--muted)}
 .nojs .verse-jump{display:none}
 .chapter-count{margin:.5em 0 0;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 /* 经文目录：卷折叠 + 章号网格，66 卷 1189 章压成一屏可扫的列表 */
@@ -49767,6 +49793,14 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       var node = e.target;
       while (node && node.nodeType !== 1) node = node.parentNode;
       if (!node || !node.closest) return;
+      var copyBtn = node.closest('.vjump-copy');
+      if (copyBtn) { e.preventDefault(); setCopyMode(!COPY_MODE); return; }
+      if (COPY_MODE) {
+        if (node.closest('#copyRun')) { e.preventDefault(); copySelected(); return; }
+        if (node.closest('#copyQuit')) { e.preventDefault(); setCopyMode(false); return; }
+        var p = node.closest('p.verse');
+        if (p) { e.preventDefault(); p.classList.toggle('selected'); updateCopyBar(); return; }
+      }
       var toggle = node.closest('.vjump-toggle');
       if (toggle) {
         var box = toggle.closest('.verse-jump');
@@ -49786,13 +49820,124 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (COPY_MODE) { setCopyMode(false); return; }
       var open = document.querySelector('.verse-jump.open');
       if (open) toggleVerseGrid(open, false);
     });
 
+    /* ---------- 复制经文：单节 / 多选 ----------
+       进入复制模式后点任意一节切换选中，底部条汇总后一次复制。
+       不走原生划词：跨节、跨章选择会把节号和排版一起带走，粘出来是乱的。 */
+    var COPY_MODE = false;
+    var copyToastTimer = 0;
+    function selectedVerses() {
+      return Array.prototype.slice.call(document.querySelectorAll('p.verse.selected'));
+    }
+    function verseText(p) {
+      var text = '';
+      Array.prototype.forEach.call(p.childNodes, function (n) {
+        // 节号是独立 span，复制时不要带上「1」「12」这类数字
+        if (n.nodeType === 1 && n.classList && n.classList.contains('vnum')) return;
+        text += n.textContent || '';
+      });
+      return text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    }
+    function verseRef(sec, p) {
+      var title = sec ? (sec.getAttribute('data-title') || '') : '';
+      var m = /^(.+?)\s*第(\d+)章/.exec(title);
+      var num = p.querySelector('.vnum');
+      num = num ? num.textContent : '';
+      if (m) return m[1] + ' ' + m[2] + ':' + num;
+      return (title ? title + ' ' : '') + num;
+    }
+    function copyToast(text) {
+      var t = $('toast');
+      if (!t) return;
+      t.textContent = text;
+      t.classList.add('on');
+      clearTimeout(copyToastTimer);
+      copyToastTimer = setTimeout(function () { t.classList.remove('on'); }, 1600);
+    }
+    function copyText(text, done) {
+      /* 先走同步的 execCommand：file://、QQ 浏览器这类环境里，异步的
+         Clipboard API 可能被拒，拒绝后再调 execCommand 已经丢了用户手势。
+         execCommand 失败才退回 Clipboard API。 */
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) { done(true); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        done(false);
+      }
+    }
+    function updateCopyBar() {
+      var n = document.querySelectorAll('p.verse.selected').length;
+      var count = $('copyCount'), run = $('copyRun');
+      if (count) count.textContent = n ? '已选 ' + n + ' 节' : '点经文选择';
+      if (run) run.disabled = !n;
+    }
+    function setCopyMode(on) {
+      COPY_MODE = on;
+      doc.classList[on ? 'add' : 'remove']('copying');
+      var bar = $('copyBar');
+      if (bar) bar.hidden = !on;
+      if (!on) {
+        Array.prototype.forEach.call(document.querySelectorAll('p.verse.selected'), function (p) {
+          p.classList.remove('selected');
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('.vjump-copy'), function (b) {
+        b.textContent = on ? '退出复制' : '复制';
+        b.className = on ? 'vjump-copy on' : 'vjump-copy';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      updateCopyBar();
+      if (on) {
+        // 复制时把还开着的选节面板收起，避免两套点选叠在一起
+        Array.prototype.forEach.call(document.querySelectorAll('.verse-jump.open'), function (b) {
+          toggleVerseGrid(b, false);
+        });
+        copyToast('点经文选择，可多选');
+      }
+    }
+    function copySelected() {
+      var list = selectedVerses();
+      if (!list.length) return;
+      var lines = list.map(function (p) {
+        var sec = p.closest ? p.closest('.chapter') : null;
+        return verseRef(sec, p) + ' ' + verseText(p);
+      });
+      copyText(lines.join('\n'), function (ok) {
+        if (!ok) { copyToast('复制失败，请长按经文手动选择'); return; }
+        copyToast('已复制 ' + list.length + ' 节经文');
+        setCopyMode(false);
+      });
+    }
+
     // 静态 HTML 已按节输出 p.verse、节号与 #v<章>_<节> 锚点；脚本只补章首
-    // 「第 N 节」跳转框，并在首屏 hash、浏览器前进后退时校正落点。
+    // 「选节」面板，并在首屏 hash、浏览器前进后退时校正落点。
     (function initVerses() {
+      // 复制条只在经文类书出现：无脚本时脚本不执行，自然不会有
+      var bar = document.createElement('div');
+      bar.id = 'copyBar';
+      bar.className = 'copybar';
+      bar.hidden = true;
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', '复制经文');
+      bar.innerHTML = '<span class="copy-count" id="copyCount" aria-live="polite">点经文选择</span>'
+        + '<button type="button" class="copy-run" id="copyRun" disabled>复制</button>'
+        + '<button type="button" class="copy-quit" id="copyQuit">取消</button>';
+      document.body.appendChild(bar);
+
       Array.prototype.forEach.call(document.querySelectorAll('.chapter[data-vmax]'), function (sec) {
         var head = sec.querySelector('.chapter-head');
         if (!head) return;
@@ -49805,6 +49950,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         box.innerHTML = '<button type="button" class="vjump-toggle" aria-expanded="false">'
           + '<span class="vjump-caret" aria-hidden="true">▾</span>选节</button>'
           + '<span class="verse-count">共 ' + count + ' 节</span>'
+          + '<button type="button" class="vjump-copy" aria-pressed="false">复制</button>'
           + '<div class="vjump-grid" hidden></div>';
         head.appendChild(box);
         // 脚本接管后隐去静态节数，避免与选节入口旁的「共 N 节」重复
@@ -49847,6 +49993,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
           if (!node || !node.closest) return;
           var num = node.closest('.vnum');
           if (num) {
+            if (COPY_MODE) return;   // 复制模式里点节号只做选择
             var verse = num.closest('p.verse');
             if (verse && verse.id) {
               if (e.preventDefault) e.preventDefault();
