@@ -722,11 +722,11 @@ VERSE_CSS = r"""
 .vjump-num:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-num.current{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:700}
 /* ---------- 复制经文：单节 / 多选 ---------- */
-.vjump-copy{min-height:44px;padding:.3em .8em;border:1px solid var(--rule);border-radius:var(--r1);touch-action:manipulation;
+.vjump-copy,.vjump-receive{min-height:44px;min-width:44px;padding:.3em .8em;white-space:nowrap;border:1px solid var(--rule);border-radius:var(--r1);touch-action:manipulation;
   background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.vjump-copy:hover{border-color:var(--accent-2);color:var(--accent)}
+.vjump-copy:hover,.vjump-receive:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-copy.on{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:600}
-.copying .vjump-toggle,.copying .vjump-grid{display:none!important}
+.copying .vjump-toggle,.copying .vjump-grid,.copying .vjump-receive{display:none!important}
 .copying .to-toc,.copying .to-next,.copying .to-top{display:none!important}
 .copying main{padding-bottom:calc(var(--s7) + 76px + env(safe-area-inset-bottom))}
 .copying .chapter-body p.verse{cursor:pointer;-webkit-user-select:none;user-select:none;
@@ -740,14 +740,42 @@ VERSE_CSS = r"""
   transform:translateX(-50%);z-index:40;display:flex;align-items:center;
   width:calc(100% - 24px);max-width:520px;padding:7px 8px 7px 14px;
   border:1px solid var(--rule-2);border-radius:var(--r3);background:var(--card);
-  box-shadow:0 10px 34px var(--shadow);font-family:var(--sans);font-size:13px;color:var(--ink)}
+  box-shadow:0 10px 34px var(--shadow);font-family:var(--sans);font-size:12.5px;color:var(--ink)}
 .copybar[hidden]{display:none!important}
 .copy-count{flex:1;min-width:0;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.copybar button{min-height:44px;min-width:44px;margin-left:var(--s2);padding:.35em .95em;border:1px solid var(--rule);
+.copybar button{min-height:44px;min-width:44px;margin-left:var(--s2);padding:.35em .8em;white-space:nowrap;border:1px solid var(--rule);
   border-radius:var(--r1);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation}
 .copybar .copy-run{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .copybar .copy-run:disabled{opacity:.4;cursor:default}
 .copybar .copy-quit{color:var(--muted)}
+.copybar .copy-receive.has{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* ---------- 写下思考：全屏纸面，键盘弹起时靠 visualViewport 收住 ---------- */
+.receive-panel{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  padding-top:0;padding-top:env(safe-area-inset-top)}
+.receive-panel[hidden]{display:none!important}
+.receive-head{display:flex;align-items:center;gap:var(--s2);flex:none;
+  padding:8px 10px 8px 16px;border-bottom:1px solid var(--rule)}
+.receive-title{display:flex;align-items:baseline;gap:var(--s2);min-width:0}
+.receive-title strong{font-size:15px;letter-spacing:.08em}
+.receive-ref{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--muted);font-size:12px}
+.receive-close{margin-left:auto;flex:none;width:44px;height:44px;border:none;border-radius:50%;
+  background:transparent;color:var(--muted);font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.receive-close:hover{color:var(--accent)}
+.receive-text{flex:1;min-height:0;width:100%;max-width:760px;margin:0 auto;padding:16px;
+  border:none;outline:none;resize:none;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17px;line-height:1.95}
+.receive-text::placeholder{color:var(--muted)}
+.receive-foot{display:flex;align-items:center;gap:var(--s2);flex:none;
+  width:100%;max-width:760px;margin:0 auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--rule);background:var(--surface)}
+.receive-foot button{min-height:44px;border:1px solid var(--rule);border-radius:var(--r1);
+  background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}
+.receive-foot .receive-cancel{padding:0 16px;color:var(--muted)}
+.receive-foot .receive-copy{flex:1;padding:0 14px;background:var(--accent);border-color:var(--accent);
+  color:var(--on-accent);font-weight:600}
+.receive-foot .receive-copy:disabled{opacity:.4}
 .nojs .verse-jump{display:none}
 .chapter-count{margin:.5em 0 0;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 /* 经文目录：卷折叠 + 章号网格，66 卷 1189 章压成一屏可扫的列表 */
@@ -947,11 +975,19 @@ VERSE_JS_END = r"""
       var node = e.target;
       while (node && node.nodeType !== 1) node = node.parentNode;
       if (!node || !node.closest) return;
+      var recvBtn = node.closest('.vjump-receive');
+      if (recvBtn) { e.preventDefault(); openChapterReceive(recvBtn); return; }
       var copyBtn = node.closest('.vjump-copy');
       if (copyBtn) { e.preventDefault(); setCopyMode(!COPY_MODE); return; }
       if (COPY_MODE) {
         if (node.closest('#copyRun')) { e.preventDefault(); copySelected(); return; }
         if (node.closest('#copyQuit')) { e.preventDefault(); setCopyMode(false); return; }
+        if (node.closest('#copyReceive')) {
+          e.preventDefault();
+          var n = document.querySelectorAll('p.verse.selected').length;
+          if (n) openReceive('已选 ' + n + ' 节');
+          return;
+        }
         var p = node.closest('p.verse');
         if (p) {
           e.preventDefault();
@@ -980,16 +1016,21 @@ VERSE_JS_END = r"""
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (RECEIVE_OPEN) { closeReceive(); return; }
       if (COPY_MODE) { setCopyMode(false); return; }
       var open = document.querySelector('.verse-jump.open');
       if (open) toggleVerseGrid(open, false);
     });
 
-    /* ---------- 复制经文：单节 / 多选 ----------
-       进入复制模式后点任意一节切换选中，底部条汇总后一次复制。
-       不走原生划词：跨节、跨章选择会把节号和排版一起带走，粘出来是乱的。 */
+    /* ---------- 复制 / 写下思考 ----------
+       复制模式里点任意一节切换选中，可跨章；底部条汇总后一次复制。
+       「写下思考」在选中的经文后记一段个人思考，复制时一起带上。 */
     var COPY_MODE = false;
+    var RECEIVE_OPEN = false;
+    var receiveNote = '';
     var copyToastTimer = 0;
+    var receiveViewportBound = false;
+
     function selectedVerses() {
       return Array.prototype.slice.call(document.querySelectorAll('p.verse.selected'));
     }
@@ -1002,18 +1043,55 @@ VERSE_JS_END = r"""
       });
       return text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     }
-    function verseRef(sec, p) {
-      var title = sec ? (sec.getAttribute('data-title') || '') : '';
+    function verseParts(p) {
+      var el = p.querySelector('.vnum');
+      var label = el ? el.textContent : '';
+      var parts = label.split(/[–-]/);
+      var start = parseInt(parts[0], 10) || 0;
+      var end = parts.length > 1 ? (parseInt(parts[1], 10) || start) : start;
+      return {label: label, start: start, end: end};
+    }
+    /* 按「同章 + 节号连续」分组，输出时每段只写一次「创世记 1:1–3」，
+       而不是每行都重复卷章。 */
+    function selectedGroups() {
+      var groups = [], cur = null, lastSec = null, lastEnd = 0;
+      selectedVerses().forEach(function (p) {
+        var sec = p.closest ? p.closest('.chapter') : null;
+        var vp = verseParts(p);
+        if (!cur || sec !== lastSec || vp.start !== lastEnd + 1) {
+          cur = {sec: sec, rows: [], start: vp.start, end: vp.end};
+          groups.push(cur);
+        }
+        cur.rows.push({p: p, label: vp.label});
+        cur.end = vp.end;
+        lastSec = sec;
+        lastEnd = vp.end;
+      });
+      return groups;
+    }
+    function groupRef(g) {
+      var title = g.sec ? (g.sec.getAttribute('data-title') || '') : '';
       var m = /^(.+?)\s*第(\d+)章/.exec(title);
-      var num = p.querySelector('.vnum');
-      num = num ? num.textContent : '';
-      if (m) return m[1] + ' ' + m[2] + ':' + num;
-      return (title ? title + ' ' : '') + num;
+      var range = g.start === g.end ? String(g.start) : g.start + '–' + g.end;
+      if (m) return m[1] + ' ' + m[2] + ':' + range;
+      return (title ? title + ' ' : '') + range;
+    }
+    function copyBody() {
+      return selectedGroups().map(function (g) {
+        return groupRef(g) + '\n' + g.rows.map(function (row) {
+          return row.label + ' ' + verseText(row.p);
+        }).join('\n');
+      }).join('\n\n');
+    }
+    function receiveNoteText() {
+      return receiveNote.replace(/^\s+|\s+$/g, '');
     }
     function copyToast(text) {
       var t = $('toast');
       if (!t) return;
       t.textContent = text;
+      // 思考面板盖在 toast 之上，错误提示要临时抬到面板上方
+      t.style.zIndex = RECEIVE_OPEN ? '90' : '';
       t.classList.add('on');
       clearTimeout(copyToastTimer);
       copyToastTimer = setTimeout(function () { t.classList.remove('on'); }, 1600);
@@ -1048,18 +1126,72 @@ VERSE_JS_END = r"""
       // 选到屏幕底部时，固定复制条会盖住这一节；把它顶到条上方
       if (r.bottom > b.top - 10) window.scrollBy(0, r.bottom - b.top + 14);
     }
+    function syncReceiveViewport() {
+      if (!RECEIVE_OPEN) return;
+      var panel = $('receivePanel');
+      if (!panel || !window.visualViewport) return;
+      var vv = window.visualViewport;
+      panel.style.height = vv.height + 'px';
+      panel.style.top = vv.offsetTop + 'px';
+    }
+    function updateReceiveCopyLabel() {
+      var n = document.querySelectorAll('p.verse.selected').length;
+      var btn = $('receiveCopy');
+      if (btn) {
+        btn.textContent = receiveNoteText() ? '复制经文 + 思考' : '复制经文';
+        btn.disabled = !n;
+      }
+    }
     function updateCopyBar() {
       var n = document.querySelectorAll('p.verse.selected').length;
-      var count = $('copyCount'), run = $('copyRun');
+      var count = $('copyCount'), run = $('copyRun'), recv = $('copyReceive');
       if (count) count.textContent = n ? '已选 ' + n + ' 节' : '点经文选择';
       if (run) run.disabled = !n;
+      if (recv) {
+        recv.disabled = !n;
+        recv.textContent = '写下你的思考';
+        recv.className = receiveNoteText() ? 'copy-receive has' : 'copy-receive';
+      }
+      updateReceiveCopyLabel();
     }
-    function setCopyMode(on) {
+    function openReceive(label) {
+      var panel = $('receivePanel'), input = $('receiveInput');
+      if (!panel || !input) return;
+      var ref = $('receiveRef');
+      if (ref) ref.textContent = label || '';
+      input.value = receiveNote;
+      panel.hidden = false;
+      RECEIVE_OPEN = true;
+      lockBody(true);
+      syncReceiveViewport();
+      updateReceiveCopyLabel();
+      if (window.visualViewport && !receiveViewportBound) {
+        receiveViewportBound = true;
+        window.visualViewport.addEventListener('resize', syncReceiveViewport);
+        window.visualViewport.addEventListener('scroll', syncReceiveViewport);
+      }
+      // 在点击事件里同步聚焦，iOS 才会直接弹键盘
+      try { input.focus(); } catch (e) {}
+    }
+    function closeReceive() {
+      if (!RECEIVE_OPEN) return;
+      RECEIVE_OPEN = false;
+      var panel = $('receivePanel');
+      if (panel) {
+        panel.hidden = true;
+        panel.style.height = '';
+        panel.style.top = '';
+      }
+      lockBody(false);
+    }
+    function setCopyMode(on, quiet) {
       COPY_MODE = on;
       doc.classList[on ? 'add' : 'remove']('copying');
       var bar = $('copyBar');
       if (bar) bar.hidden = !on;
       if (!on) {
+        closeReceive();
+        receiveNote = '';
         Array.prototype.forEach.call(document.querySelectorAll('p.verse.selected'), function (p) {
           p.classList.remove('selected');
         });
@@ -1075,21 +1207,39 @@ VERSE_JS_END = r"""
         Array.prototype.forEach.call(document.querySelectorAll('.verse-jump.open'), function (b) {
           toggleVerseGrid(b, false);
         });
-        copyToast('点经文选择，可多选');
+        if (!quiet) copyToast('点经文选择，可多选');
       }
     }
     function copySelected() {
       var list = selectedVerses();
       if (!list.length) return;
-      var lines = list.map(function (p) {
-        var sec = p.closest ? p.closest('.chapter') : null;
-        return verseRef(sec, p) + ' ' + verseText(p);
-      });
-      copyText(lines.join('\n'), function (ok) {
+      if (RECEIVE_OPEN) {
+        var input = $('receiveInput');
+        if (input) receiveNote = input.value;
+      }
+      var body = copyBody();
+      var note = receiveNoteText();
+      if (note) body += '\n\n【思考】\n' + note;
+      copyText(body, function (ok) {
         if (!ok) { copyToast('复制失败，请长按经文手动选择'); return; }
-        copyToast('已复制 ' + list.length + ' 节经文');
+        copyToast(note ? '已复制 ' + list.length + ' 节经文与思考' : '已复制 ' + list.length + ' 节经文');
         setCopyMode(false);
       });
+    }
+    // 章首「写下思考」：一键把整章选上并打开编辑器，适合读完一章记思考
+    function openChapterReceive(btn) {
+      var sec = btn.closest ? btn.closest('.chapter') : null;
+      if (!sec) return;
+      var verses = sec.querySelectorAll('p.verse');
+      if (!verses.length) return;
+      if (!COPY_MODE) setCopyMode(true, true);
+      Array.prototype.forEach.call(document.querySelectorAll('p.verse.selected'), function (p) {
+        p.classList.remove('selected');
+      });
+      Array.prototype.forEach.call(verses, function (p) { p.classList.add('selected'); });
+      updateCopyBar();
+      var total = Number(sec.getAttribute('data-vcount')) || verses.length;
+      openReceive((sec.getAttribute('data-title') || '本章') + ' · 全章 ' + total + ' 节');
     }
 
     // 静态 HTML 已按节输出 p.verse、节号与 #v<章>_<节> 锚点；脚本只补章首
@@ -1103,9 +1253,44 @@ VERSE_JS_END = r"""
       bar.setAttribute('role', 'region');
       bar.setAttribute('aria-label', '复制经文');
       bar.innerHTML = '<span class="copy-count" id="copyCount" aria-live="polite">点经文选择</span>'
+        + '<button type="button" class="copy-receive" id="copyReceive" disabled>写下你的思考</button>'
         + '<button type="button" class="copy-run" id="copyRun" disabled>复制</button>'
         + '<button type="button" class="copy-quit" id="copyQuit">取消</button>';
       document.body.appendChild(bar);
+
+      var panel = document.createElement('div');
+      panel.id = 'receivePanel';
+      panel.className = 'receive-panel';
+      panel.hidden = true;
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+      panel.setAttribute('aria-label', '写下你的思考');
+      panel.innerHTML = '<div class="receive-head">'
+        + '<div class="receive-title"><strong>写下你的思考</strong>'
+        + '<span class="receive-ref" id="receiveRef"></span></div>'
+        + '<button type="button" class="receive-close" id="receiveClose" aria-label="关闭思考">×</button>'
+        + '</div>'
+        + '<textarea class="receive-text" id="receiveInput" placeholder="写下你的思考…" aria-label="写下你的思考"></textarea>'
+        + '<div class="receive-foot">'
+        + '<button type="button" class="receive-cancel" id="receiveCancel">关闭</button>'
+        + '<button type="button" class="receive-copy" id="receiveCopy">复制经文</button>'
+        + '</div>';
+      document.body.appendChild(panel);
+      var receiveInput = $('receiveInput');
+      if (receiveInput) {
+        receiveInput.addEventListener('input', function () {
+          receiveNote = receiveInput.value;
+          updateCopyBar();
+        });
+      }
+      ['receiveClose', 'receiveCancel'].forEach(function (id) {
+        var b = $(id);
+        if (b) b.addEventListener('click', function (e) { e.preventDefault(); closeReceive(); });
+      });
+      var receiveCopy = $('receiveCopy');
+      if (receiveCopy) {
+        receiveCopy.addEventListener('click', function (e) { e.preventDefault(); copySelected(); });
+      }
 
       Array.prototype.forEach.call(document.querySelectorAll('.chapter[data-vmax]'), function (sec) {
         var head = sec.querySelector('.chapter-head');
@@ -1120,6 +1305,7 @@ VERSE_JS_END = r"""
           + '<span class="vjump-caret" aria-hidden="true">▾</span>选节</button>'
           + '<span class="verse-count">共 ' + count + ' 节</span>'
           + '<button type="button" class="vjump-copy" aria-pressed="false">复制</button>'
+          + '<button type="button" class="vjump-receive">写下你的思考</button>'
           + '<div class="vjump-grid" hidden></div>';
         head.appendChild(box);
         // 脚本接管后隐去静态节数，避免与选节入口旁的「共 N 节」重复
