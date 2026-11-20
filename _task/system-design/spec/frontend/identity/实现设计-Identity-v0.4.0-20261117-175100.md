@@ -21,7 +21,7 @@
 
 `WalletIdentityPort` 封装本人 BapId、钱包发布记录、Profile、发布/更新/轮换能力。会话、解锁、站点权限和逐笔授权由钱包管理，OwnWord 保存所需会话引用，不复制钱包权限系统或密钥历史写模型。
 
-身份状态和分流判定统一见[核心认知 §9.2](../../核心认知.md#92-identity)。本 Adapter 将钱包原始返回映射为 Q-ID-02，Application 调用相应用例；已知状态、未知及会话切换的规则不在前端文档重列。
+身份状态引用[核心认知 §9.2](../../核心认知.md#92-identity)；本人操作分流与意图状态见[Frontend Identity 领域设计 §6.3/§7](../../domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)。本 Adapter 将钱包原始返回映射为 Q-ID-02，Application 调用相应用例；已知状态、未知及会话切换的规则不在前端文档重列。
 
 ### 2.1 资料映射
 
@@ -35,16 +35,16 @@ Yours 当前 `saveProfile` 固定 `@type: Person`；此实现限制及 Identity/
 
 ### 2.2 公共查询映射
 
-领域结果与成立条件引用[核心认知 §9.2.2](../../核心认知.md#922-公共身份查询)。以下是现有传输兼容值的 Adapter 映射，状态定义引用核心认知；未有实际 fixture 的分支保持待验证。
+transport→`IdentityResolution` 的判定表以 Contracts 为唯一权威，由 Backend Identity 产出领域结果；前端只做视图映射，不根据 Proof 或覆盖自行判定。以下是现有传输兼容值的 Adapter 映射，未有实际 fixture 的分支保持待验证。
 
-| scope / kind | 公共身份结果 | 资料与使用限制 |
+| scope / kind | 后端返回结果 | 资料与使用限制 |
 | --- | --- | --- |
-| mainnet / published | Proof 和公共证据有效才为 PUBLISHED | 资料按实际字段独立校验 |
-| mainnet / not-published | 历史覆盖充分才为 NOT_PUBLISHED，否则 UNKNOWN | 当前 Java 未核实充分覆盖分支 |
-| mainnet / unknown | UNKNOWN | 不能改写为未发布或单独阻止钱包现有身份动作 |
-| mainnet / incomplete | 只有初始声明已核实才为 PUBLISHED，否则 UNKNOWN | 兼容设计，实际响应 fixture 待验证 |
-| broadcast-mock / stored、incomplete、empty | 隔离模拟结果，不形成主网身份结论 | 不提升为主网 Proof 或授权 |
-| 超时、5xx、坏响应或 scope 不匹配 | UNKNOWN + 错误原因 | 按失败来源决定重试；钱包能力是否可用独立判断 |
+| mainnet / published | PUBLISHED | 资料按实际字段独立校验 |
+| mainnet / not-published | NOT_PUBLISHED（后端已核实覆盖） | 前端不改写为未发布 |
+| mainnet / unknown | UNKNOWN | 不阻止钱包现有身份动作 |
+| mainnet / incomplete | PUBLISHED 或 UNKNOWN（后端判定） | 兼容设计，实际响应 fixture 待验证 |
+| broadcast-mock / stored、incomplete、empty | 隔离模拟结果 | 不形成主网身份结论，不提升为 Proof 或授权 |
+| 超时、5xx、坏响应或 scope 不匹配 | UNKNOWN + 错误原因 | 按失败来源重试；钱包能力独立判断 |
 
 ## 3. 交易执行与恢复
 

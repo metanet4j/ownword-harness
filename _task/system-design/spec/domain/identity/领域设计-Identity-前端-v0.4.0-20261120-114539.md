@@ -8,9 +8,11 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 
 ### 1.1 支撑的产品目标
 
+职责依据：SD-01 核心域（[核心认知 §5.1.1](../../核心认知.md#511-子域类型)），投入方式为深模型，覆盖会话、意图、Review、执行恢复和本地状态；链上验证与公共投影不进入本上下文。
+
 - [F-ID-01~04](../../核心认知.md#61-mvp)：本人身份解析、发布、资料更新与密钥轮换的前端编排。
-- [F-ID-05](../../核心认知.md#61-mvp)：消费后端公共查询结果，形成本人和访客可见的身份视图。
-- 用户能力：连接 Wallet、确认操作、取消、账户切换、结果未知时恢复原操作。
+- [F-ID-05](../../核心认知.md#61-mvp)：消费后端公共查询结果，形成**本人身份视图**；访客公开主页由 Frontend Reading 负责。
+- 用户能力：使用 Wallet 已建立的连接、确认操作、取消、账户切换、结果未知时恢复原操作。
 
 ### 1.2 不追求
 
@@ -23,9 +25,10 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 
 | 问题 | Frontend Identity | Backend Identity |
 | --- | --- | --- |
+| 权威来源 | Wallet + Backend 只读 | Bitcoin + 公共 BAP/Indexer |
 | 用户此刻要做什么 | 意图、Review、确认 | 不处理 |
 | 操作是否可执行 | 会话、权限、账户上下文 | 不处理 |
-| 执行到哪一步 | 钱包回执、日志、恢复 | 接收已签原交易并同步 |
+| 执行到哪一步 | 钱包回执、日志、恢复 | 消费已同步证据，验证归属并投影 |
 | 交易归属是否有效 | 只消费结果 | 验签、BAP 历史归属、覆盖 |
 | 公共身份是否可信 | 只消费查询结果 | 投影、Proof、来源与覆盖 |
 
@@ -54,8 +57,7 @@ Frontend Identity 以**会话**和**操作意图**为聚合边界，不把 Profi
 Frontend Identity
 ├── IdentitySession（聚合根）
 │   ├── sessionEpoch
-│   ├── accountRef / network
-│   └── WalletIdentityState（Q-ID-02 引用）
+│   └── accountRef / network
 ├── IdentityIntent（聚合根）
 │   ├── operationId
 │   ├── intentType：PUBLISH_IDENTITY | UPDATE_PROFILE | ROTATE_KEY
@@ -65,7 +67,7 @@ Frontend Identity
 └── ProfileDraft（编辑态，不进入公开模型）
 ```
 
-`IdentitySession` 保护当前账户、网络和会话代次；账户切换提升 `sessionEpoch`，未提交意图失效。`IdentityIntent` 保护一次用户操作的冻结输入、Review、执行引用和恢复材料；同一 `operationId` 只对应一笔原执行。`ProfileDraft` 只是编辑态，不能直接覆盖公开 Profile。
+`IdentitySession` 保护当前账户、网络和会话代次；账户切换提升 `sessionEpoch`，未提交意图失效。`IdentityIntent` 保护一次用户操作的冻结输入、Review、执行引用和恢复材料；同一 `operationId` 只对应一笔原执行。`WalletIdentityState` 是 Q-ID-02 读取结果，不作为会话成员。`ProfileDraft` 只是编辑态，不能直接覆盖公开 Profile。
 
 ### 3.2 上下文本地对象
 
@@ -91,7 +93,7 @@ Frontend Identity
 | F-ID-02 PublishIdentity | 用户发布 | 生成 IdentityIntent → ReviewSnapshot → Wallet Action → 保存 Journal → 同步/回读 | 执行已知、业务结果可见、Proof 入口可用 | 拒绝、取消、结果未知、回执丢失 |
 | F-ID-03 UpdateBapProfile | 用户保存资料 | ProfileDraft 校验 → Profile Mapper → Review → Wallet → Journal → 回读 | 资料更新结果和公开回读分别表达 | 字段不合法、钱包拒绝、多笔部分完成 |
 | F-ID-04 RotateIdentityKey | 用户轮换 | 读取当前身份与能力 → Review → Wallet 轮换 → 跟踪原执行 → 后端验证 | BAP ID 不变，历史路径可验证 | 钱包拒绝、结果未知、历史不足 |
-| F-ID-05 GetPublicIdentity | 本人或访客查看 | 请求后端公共查询，映射为页面视图 | 返回带来源/覆盖/时点的公开结果 | 404、超时、覆盖不足、来源冲突 |
+| F-ID-05 GetPublicIdentity | 本人身份页 | 请求后端公共查询，映射为本人视图 | 返回带来源/覆盖/时点的公开结果 | 404、超时、覆盖不足、来源冲突 |
 | SwitchAccount | Wallet 事件 | 提升 sessionEpoch，作废未提交意图，重读身份 | 新账户视图 | 旧授权失效，已提交交易保留原归属 |
 | ResumeOperation | 启动/账户恢复 | 读取 Journal，按原 reference/TxID 恢复 | 原操作结果已知或保持未知 | 没有恢复材料时不得重建交易 |
 
@@ -109,25 +111,28 @@ Frontend Identity
 
 ### 5.1 上下文与端口
 
-| 关系 | 方向 | 协作 |
+| 对端 | 方向 | 映射模式 | 翻译位置 | 协作 |
+| --- | --- | --- | --- | --- |
+| Frontend Wallet | 上游 | 客户-供应商 | Wallet Adapter 做防腐与错误归一化 | 会话、授权、签名、执行与恢复；前端唯一交易执行入口 |
+| Backend Identity | 下游只读 | 发布语言/只读服务 | `BackendIdentityReadPort` 做 DTO→视图映射 | 公共 Identity/Profile/Proof、来源与覆盖 |
+| Backend Transaction | 下游 | 客户-供应商 | `SignedTransactionSyncPort` 提交已签原交易与回执 | 原交易同步、提交结果查询；不重做身份归属 |
+| Backend Artifact | 下游只读 | 客户-供应商 | `ArtifactBindingReadPort` 做摘要映射 | 当前有效关联摘要；不写 Binding |
+| Contracts | 契约 | 共享契约 | Contracts | 请求/响应形状、错误码、BDD 场景 |
+
+| 端口 | 来源 | 用途与失败语义 |
 | --- | --- | --- |
-| Wallet | 上游 | 会话、授权、签名、执行、恢复；前端唯一交易执行入口 |
-| Backend Identity | 下游只读 | 公共 Identity/Profile/Proof、来源与覆盖 |
-| Artifact | 下游只读 | 当前有效关联摘要，用于身份页展示；不写 Binding |
-| Contracts | 契约 | 请求/响应形状、错误码、BDD 场景 |
+| `WalletIdentityPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 读取本人 BapId、钱包发布记录、Profile 与轮换能力；不持有私钥 |
+| `WalletExecutionPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 委托 Wallet Action 或两阶段执行；`execute/recover/abort`，结果未知不重建 |
+| `BackendIdentityReadPort` | 本文 | 查询公共身份、Profile、Proof、覆盖；404/超时不等于未发布 |
+| `SignedTransactionSyncPort` | 本文 | 将已签原交易、TxID 和回执交给 Backend Transaction；失败保留原材料 |
+| `ArtifactBindingReadPort` | 本文 | 读取当前有效 Binding 摘要；不判断 Binding 是否有效 |
+| `OperationJournalPort` | 本文 | 保存/恢复 operationId、意图、执行引用、TxID/rawTx 与同步状态 |
 
-| 端口 | 用途与失败语义 |
-| --- | --- |
-| `WalletIdentityPort` | 读取本人 BapId、钱包发布记录、Profile 与轮换能力；不持有私钥 |
-| `WalletExecutionPort` | 委托 Wallet Action 或两阶段执行，恢复原 reference/TxID；结果未知不重建 |
-| `BackendIdentityReadPort` | 查询公共身份、Profile、Proof、覆盖；404/超时不等于未发布 |
-| `OperationJournalPort` | 保存/恢复 operationId、意图、执行引用、TxID/rawTx 与同步状态 |
-
-钱包能力的实际调用顺序和材料限制见[支撑域](../supporting/README.md)；跨端 API 形状见 [Contracts](../../contracts/README.md)。
+Wallet 端口的完整定义在支撑域，本文只声明 Identity 使用哪些操作；跨端 API 形状见 [Contracts](../../contracts/README.md)。
 
 ### 5.2 前端与后端的数据所有权
 
-前端拥有会话、意图、Review、Journal 和编辑态；后端拥有原交易证据、验签结果、公开投影和 Proof。前端可以缓存后端读取结果，但缓存不能升级为权威事实；后端不接收前端的 UI 状态或 Draft。
+前端拥有会话、意图、Review、Journal 和编辑态；Backend Transaction 拥有原交易证据、幂等与提交回执，Backend Identity 拥有验签结果、签名归属、公开投影和 Proof。前端可以缓存后端读取结果，但缓存不能升级为权威事实；后端不接收前端的 UI 状态或 Draft。
 
 ## 6. 属性
 
@@ -136,37 +141,48 @@ Frontend Identity
 | 对象 | 字段 | 约束 |
 | --- | --- | --- |
 | IdentitySession | `sessionEpoch`、`accountRef`、`network`、`walletIdentityState` | 当前会话必填；账户切换递增；不保存私钥 |
-| IdentityIntent | `operationId`、`intentType`、`reviewSnapshot`、`journalRef`、`status` | operationId 唯一；一次操作一个主意图；多笔子操作独立 operationId |
+| IdentityIntent | `operationId`、`intentType`、`sessionEpoch`、`accountRef`、`reviewSnapshot`、`journal`、`status` | operationId 唯一；一次操作一个主意图；多笔子操作独立 operationId；跨会话不重用 |
 | ReviewSnapshot | `operationBapId`、`scope`、`accountRef`、业务字段、目标、执行路径 | 确认后冻结；字段或目标改变必须重新 Review |
-| OperationJournal | `operationId`、`flowId`、`walletReference`、`txid?`、`rawTx?`、`syncState`、`attempts`、`lastObservedAt` | 只保存实际取得的材料；缺失表达 UNKNOWN，不制造 TxID/引用 |
-| ProfileDraft | `name`、`description`、`image`、`type`、脏字段 | 编辑态；按核心认知 PR-A02~A05 校验，不能直接写公开 Profile |
+| OperationJournal | `operationId`、`flowId`、`network`、`scope`、`accountRef`、`walletReference`、`txid?`、`rawTx?`、`businessSnapshotRef`、`lastObservedAt` | 以 operationId + network/scope 定位；只保存实际取得的材料；缺失表达 UNKNOWN，不制造 TxID/引用 |
+| ProfileDraft | `name`、`description`、`image`、`type`、脏字段 | 编辑态，由会话或应用层持有并绑定 `sessionEpoch`；切换账户即丢弃；不写入 Journal，不能直接写公开 Profile |
 
-共享字段 `bapId`、`type`、`status`、`publishTxid`、`createdAt` 以及 Profile 字段约束以核心认知为准；前端只做映射和展示，不定义第二套字段约束。
+共享字段 `bapId`、`type`、`status`、`publishTxid`、`createdAt` 以及 Profile 字段约束以核心认知为准；前端只做映射和展示，不定义第二套字段约束。`ProfileCompleteness` 由本上下文按已读资料与核心 PR-A02/PR-A05 必填约束派生，不单独存储。
 
 ## 7. 状态
 
 ### 7.1 意图状态
 
+意图状态只表达用户意图的生命周期，不复制支撑域的钱包执行/提交状态。
+
 ```plantuml
 @startuml
 [*] --> EDITING
 EDITING --> REVIEWED : 用户确认冻结
-REVIEWED --> AWAITING_WALLET : 请求 Wallet 授权
-AWAITING_WALLET --> EXECUTING : Wallet 开始执行
-AWAITING_WALLET --> CANCELLED : 明确拒绝且未提交
-EXECUTING --> OUTCOME_KNOWN : 取得可确认结果
-EXECUTING --> OUTCOME_UNKNOWN : 超时、丢回执或无法确认
-OUTCOME_UNKNOWN --> OUTCOME_KNOWN : 按原 reference/TxID 恢复
-OUTCOME_UNKNOWN --> FAILED : 核实明确失败
+REVIEWED --> IN_EXECUTION : 请求 Wallet 授权/执行
 REVIEWED --> CANCELLED : 用户取消且未提交
+IN_EXECUTION --> COMPLETED : 业务结果已知且回读完成
+IN_EXECUTION --> FAILED : 核实明确失败
+IN_EXECUTION --> OUTCOME_UNKNOWN : 超时、丢回执或无法确认
+OUTCOME_UNKNOWN --> COMPLETED : 按原 reference/TxID 恢复
+OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 @enduml
 ```
 
-`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。账户切换使 `EDITING`、`REVIEWED`、`AWAITING_WALLET` 失效；已经提交的意图保留原账户归属。钱包执行和提交的详细阶段由[支撑域](../supporting/README.md)定义，本节只到意图业务阶段。
+| 意图状态 | 支撑域操作状态（§6.1） | 说明 |
+| --- | --- | --- |
+| `EDITING` | `DRAFT` | 本地编辑，未冻结 |
+| `REVIEWED` | `REVIEWED` | 已冻结，未调用 Wallet |
+| `IN_EXECUTION` | `WALLET_PENDING / PREPARED / SUBMITTED / READING_BACK` | 已调用 Wallet，具体阶段看支撑域 |
+| `COMPLETED` | `COMPLETED` | 业务结果已知且回读完成 |
+| `FAILED` | `FAILED` | 已核实失败 |
+| `OUTCOME_UNKNOWN` | `OUTCOME_UNKNOWN` | 保留原 reference/TxID，恢复中 |
+| `CANCELLED` | `CANCELLED` | 确认未提交后取消 |
 
-### 7.2 会话与操作的关系
+账户切换只作废 `EDITING`、`REVIEWED`（尚未调用 Wallet）；`IN_EXECUTION`、`OUTCOME_UNKNOWN` 保留原账户 Journal，不改成新账户，也不丢弃恢复材料。`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。意图状态用于展示；`IdentityStatus` 的 PUBLISHING/ROTATING 由本上下文结合 Q-ID-02 与意图派生，ACTIVE 只消费后端已核实公共事实。
 
-`IdentitySession` 负责会话代次；`IdentityIntent` 负责单次操作。会话切换不是意图状态，不能把旧意图改成新账户的意图。Profile 编辑态与会话绑定，切换账户后丢弃或隔离旧 Draft。
+### 7.2 会话、意图与 Journal
+
+`IdentitySession` 负责会话代次；`IdentityIntent` 以 `sessionEpoch`、`accountRef` 绑定创建时的会话，不能把旧意图改成新账户的意图。`OperationJournal` 保留原 `network/scope/accountRef`，账户切换后只允许查询和恢复，不允许以新账户继续提交。Profile 编辑态绑定 `sessionEpoch`，切换账户即丢弃。
 
 ### 7.3 领域事件
 
@@ -189,9 +205,27 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 
 ## 9. 验收与待确认
 
-- BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
-- 前端验证重点：账户切换、取消、重复点击、响应丢失、HTTP 200 但业务未成功、Wallet 拒绝、Journal 恢复。
-- 未关闭项：Wallet Action 是否返回可持久恢复的 reference；operationId 与 Wallet 记录的关联方式；Profile 多笔交易的恢复顺序。实现前以实际 Wallet/SDK 和 fixtures 验证。
+### 9.1 验收映射
+
+| 场景 | 应有结果 | 验证责任 | 状态 |
+| --- | --- | --- | --- |
+| Wallet 拒绝或关闭授权 | 未提交意图显示 Cancelled，Draft 保留 | Frontend Identity | 应有验证 |
+| 账户切换时存在未提交意图 | 未提交意图失效，已提交 Journal 保留原账户 | Frontend Identity / Wallet Adapter | 应有验证 |
+| 账户切换时执行结果未知 | 保留原 reference/TxID，按原账户查询恢复 | Frontend Identity / Wallet Adapter | 应有验证 |
+| 重复点击发布 | 同一 operationId 只产生一次 Wallet 调用 | Frontend Identity | 应有验证 |
+| 丢回执或超时 | 进入 OUTCOME_UNKNOWN，不自动重发 | Frontend Identity / Wallet Adapter | 应有验证 |
+| HTTP 成功但公共回读未完成 | 不显示 Published，只显示处理中/未知 | Frontend Identity / Backend Identity | 应有验证 |
+| Journal 恢复 | 启动后能定位原操作与原账户 | Frontend Identity | 应有验证 |
+
+BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
+
+### 9.2 待确认
+
+| 编号 | 事项 | 拥有方 | 关闭证据 |
+| --- | --- | --- | --- |
+| OQ-FE-01 | 当前 Wallet Action 不返回 actionId/reference，跨会话恢复未实现 | Frontend Wallet Adapter | 固定版本 Action 的实际返回材料，或补持久关联适配 |
+| OQ-FE-02 | operationId 与 Wallet 记录的关联方式未定 | Frontend Identity / Wallet Adapter | 实际调用样例与恢复测试 |
+| OQ-FE-03 | Profile 多笔交易的恢复顺序与部分成功展示未验证 | Frontend Identity | 多笔 fixtures 与账户切换测试 |
 
 ## 10. 依据
 

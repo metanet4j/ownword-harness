@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-domain-frontend-backend-v040",
+  "activeItem": "identity-domain-review-remediation-v040",
   "features": [
     {
       "id": "identity-core-convergence-v040",
@@ -975,6 +975,49 @@
       "pendingDecisions": [
         "前端 IdentitySession/IdentityIntent 字段与现有 TypeScript DTO、Journal 结构的具体映射需在实现设计中确认",
         "后端 v0.1 草案中的 Artifact/Content/Explorer 边界保留为历史输入，不进入 v0.4 Backend Identity 领域设计"
+      ]
+    },
+    {
+      "id": "identity-domain-review-remediation-v040",
+      "name": "整改 Identity 领域设计评审发现",
+      "status": "needs-review",
+      "goal": "关闭前后端 Identity 领域设计评审中的阻断项：补签名路径字段归属，收口原交易同步与 IdentityStatus/IdentityResolution 判定权，消除前端状态机与端口重复，修正核心认知内部矛盾，并更新 skill/模板。",
+      "scope": "核心认知 §7.2/§9.2/§10.1；Identity 前端/后端领域设计；跨端 Identity 契约；Identity 入口；core-principle 与 domain-design 的 SKILL/模板；任务状态。不改产品源码、Contracts 正文或原型。",
+      "dependencies": [
+        "四个子代理的 Identity 评审结论",
+        "用户确认开始修复",
+        "核心 §5.1.2 的按执行端上下文与 §0.1 的共享认知判据"
+      ],
+      "doneCriteria": [
+        "签名路径字段有唯一承接方和值对象定义，核心不再悬空",
+        "原交易接收/幂等/证据归 Backend Transaction；Backend Identity 只消费已同步证据做归属与投影",
+        "IdentityStatus 与 IdentityResolution 的派生/持有端明确，前后端不各自判定",
+        "前端只保留意图状态并给出支撑域执行状态映射；账户切换不丢弃已提交/未知执行",
+        "端口只在所属端定义，补齐同步、历史、Binding 只读与投影端口",
+        "后端聚合/投影二选一并写清事务边界；补 PENDING/STALE 和 network/scope 隔离",
+        "共享契约只保留索引与端到端分工，不重复枚举/端口正文",
+        "修正核心 §10.1 与 §5.4/§5.1.2 的冲突；更新 skill/模板的旧口径",
+        "链接、锚点、编号、JSON 与 diff 检查通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/",
+      "implementationStatus": "documentation-remediated-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "核心：§10.1 改为 metanet4j 只解析验证观测、不构造待签交易；§7.2 签名路径字段承接方改为 Backend Identity；§9.2.1 明确 PUBLISHING/ROTATING 由持有操作的执行端派生、后端不凭未同步操作推断；§5.1.2 增加 SD-10 广播边界。",
+        "前端领域设计：状态机收敛为意图级状态并提供支撑域执行状态映射；账户切换保留 IN_EXECUTION/OUTCOME_UNKNOWN 的 Journal；Intent 增加 sessionEpoch/accountRef；Wallet 端口改为引用支撑域，新增 SignedTransactionSyncPort、ArtifactBindingReadPort；F-ID-05 收窄为本人视图；补 SD-01、映射模式、OQ 与验收表。",
+        "后端领域设计：明确为无可写聚合的只读投影型上下文；原交易接收/幂等/证据归 Backend Transaction，Identity 只读 TransactionEvidenceReader/ChainObservationReader；新增 IdentitySigningPath、AttributionEvidence、EVIDENCE_INCOMPLETE/STALE 状态、network/scope 投影键、RotationHistoryResolver/BindingQueryPort 等端口和集成事件表。",
+        "跨端契约：权威来源、F-ID 端归属、数据所有权按 Transaction/Identity 分工重写；状态表改为持有端指针，端口只留索引；ID-06/07 与 ID-08 分开；集成事件生产方改为 Backend Transaction/Identity/Artifact 全名。",
+        "实现设计与入口：前端实现标注 transport→IdentityResolution 由 Contracts/Backend 唯一判定；后端实现标注同步归 Backend Transaction 并改用领域端口清单；Identity README 登记 D-FE/D-BE 与 EV-ID-01~03；版本清单增加前端/后端领域设计路径。",
+        "Skill/模板：core-principle 增加边界原则与 §0.1 骨架，E- 改为产品实体、EV- 改为集成事件，§5.1.2/§5.2/§7.3/编号表/完工检查同步；domain-design 增加前后端拆分、只读投影型上下文、三层状态、跨端契约与拆分搬迁检查；模板补执行端/权威来源、映射模式、D-* 前缀。",
+        "验证：修改文档相对链接/锚点 0 缺失、围栏成对；feature_list.json 26 个事项 id 唯一；versions/v0.4.0.yaml 可解析；git diff --check（CRLF-aware）通过。",
+        "未执行：产品代码、原型、真实钱包、Java/TS 运行时或主网验证；本次仅文档与 skill/模板。"
+      ],
+      "nextStep": "人工复核整改后的核心、前后端领域设计和跨端契约；重点确认 Backend Transaction/Identity 分工、IdentityStatus/IdentityResolution 派生端和前端意图状态映射。",
+      "pendingDecisions": [
+        "Backend Identity 当前采用无可写聚合、证据引用+投影模型，需实现评审确认是否可接受",
+        "前端 IdentityStatus 展示派生与后端 IdentityResolution 的边界，需在实现设计中用 fixtures 验证"
       ]
     }
   ]
