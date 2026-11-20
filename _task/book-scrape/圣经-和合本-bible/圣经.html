@@ -478,21 +478,27 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   color:var(--ink);font-family:var(--sans);font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
 .vjump-num:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-num.current{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:700}
-/* ---------- 复制经文：单节 / 多选 ---------- */
-.vjump-copy,.vjump-receive{min-height:44px;min-width:44px;padding:.3em .8em;white-space:nowrap;border:1px solid var(--rule);border-radius:var(--r1);touch-action:manipulation;
+/* ---------- 复制经文：长按 / 点选多选 ---------- */
+.vjump-copy{min-height:44px;min-width:44px;padding:.3em .8em;white-space:nowrap;border:1px solid var(--rule);border-radius:var(--r1);touch-action:manipulation;
   background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.vjump-copy:hover,.vjump-receive:hover{border-color:var(--accent-2);color:var(--accent)}
+.vjump-copy:hover{border-color:var(--accent-2);color:var(--accent)}
 .vjump-copy.on{border-color:var(--accent);background:var(--accent-wash);color:var(--accent);font-weight:600}
-.copying .vjump-toggle,.copying .vjump-grid,.copying .vjump-receive{display:none!important}
+.copying .vjump-toggle,.copying .vjump-grid{display:none!important}
 .copying .to-toc,.copying .to-next,.copying .to-top{display:none!important}
 .copying main{padding-bottom:calc(var(--s7) + 76px + env(safe-area-inset-bottom))}
-.copying .chapter-body p.verse{cursor:pointer;-webkit-user-select:none;user-select:none;
-  -webkit-touch-callout:none;touch-action:manipulation}
+/* 有脚本时正文不启用系统划词：长按留给页面多选；无脚本仍可原生选择复制 */
+.js .chapter-body p.verse{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.copying .chapter-body p.verse{cursor:pointer;padding-left:3.2em;touch-action:manipulation}
+.copying .chapter-body p.verse .vnum{left:20px}
+.copying .chapter-body p.verse::before{content:"";position:absolute;left:0;top:.48em;
+  width:18px;height:18px;box-sizing:border-box;border:1.5px solid var(--rule-2);
+  border-radius:4px;background:var(--card)}
+.copying .chapter-body p.verse.selected::before{content:"✓";background:var(--accent);
+  border-color:var(--accent);color:var(--on-accent);font-family:var(--sans);
+  font-size:12px;font-weight:700;line-height:15px;text-align:center}
 .copying .chapter-body p.verse:hover{background:var(--accent-wash)}
 .copying .chapter-body p.verse.selected{background:var(--accent-wash);
   box-shadow:inset 2px 0 0 var(--accent);border-radius:3px}
-.copying .chapter-body p.verse.selected::after{content:"✓";margin-left:.35em;
-  color:var(--accent);font-family:var(--sans);font-size:.78em;font-weight:700}
 .copybar{position:fixed;left:50%;bottom:var(--s4);bottom:calc(var(--s4) + env(safe-area-inset-bottom));
   transform:translateX(-50%);z-index:40;display:flex;align-items:center;
   width:calc(100% - 24px);max-width:520px;padding:7px 8px 7px 14px;
@@ -49822,25 +49828,31 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       var node = e.target;
       while (node && node.nodeType !== 1) node = node.parentNode;
       if (!node || !node.closest) return;
-      var recvBtn = node.closest('.vjump-receive');
-      if (recvBtn) { e.preventDefault(); openChapterReceive(recvBtn); return; }
       var copyBtn = node.closest('.vjump-copy');
       if (copyBtn) { e.preventDefault(); setCopyMode(!COPY_MODE); return; }
       if (COPY_MODE) {
+        // 长按选中的抬手 click 不能把刚选上的节又取消
+        var tapped = node.closest('p.verse');
+        if (tapped && tapped === suppressVerse && Date.now() < suppressAt) {
+          e.preventDefault();
+          suppressVerse = null;
+          return;
+        }
         if (node.closest('#copyRun')) { e.preventDefault(); copySelected(); return; }
         if (node.closest('#copyQuit')) { e.preventDefault(); setCopyMode(false); return; }
         if (node.closest('#copyReceive')) {
           e.preventDefault();
-          var n = document.querySelectorAll('p.verse.selected').length;
+          var n = selectedCount;
           if (n) openReceive('已选 ' + n + ' 节');
           return;
         }
         var p = node.closest('p.verse');
         if (p) {
           e.preventDefault();
-          p.classList.toggle('selected');
+          var on = p.classList.toggle('selected');
+          selectedCount += on ? 1 : -1;
+          if (selectedCount < 0) selectedCount = 0;
           updateCopyBar();
-          if (p.classList.contains('selected')) revealCopyVerse(p);
           return;
         }
       }
@@ -49874,6 +49886,9 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
        「写下思考」在选中的经文后记一段个人思考，复制时一起带上。 */
     var COPY_MODE = false;
     var RECEIVE_OPEN = false;
+    var selectedCount = 0;
+    var suppressVerse = null;
+    var suppressAt = 0;
     var receiveNote = '';
     var copyToastTimer = 0;
     var receiveViewportBound = false;
@@ -49966,13 +49981,6 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         done(false);
       }
     }
-    function revealCopyVerse(p) {
-      var bar = $('copyBar');
-      if (!bar || bar.hidden) return;
-      var r = p.getBoundingClientRect(), b = bar.getBoundingClientRect();
-      // 选到屏幕底部时，固定复制条会盖住这一节；把它顶到条上方
-      if (r.bottom > b.top - 10) window.scrollBy(0, r.bottom - b.top + 14);
-    }
     function syncReceiveViewport() {
       if (!RECEIVE_OPEN) return;
       var panel = $('receivePanel');
@@ -49982,7 +49990,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       panel.style.top = vv.offsetTop + 'px';
     }
     function updateReceiveCopyLabel() {
-      var n = document.querySelectorAll('p.verse.selected').length;
+      var n = selectedCount;
       var btn = $('receiveCopy');
       if (btn) {
         btn.textContent = receiveNoteText() ? '复制经文 + 思考' : '复制经文';
@@ -49990,7 +49998,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       }
     }
     function updateCopyBar() {
-      var n = document.querySelectorAll('p.verse.selected').length;
+      var n = selectedCount;
       var count = $('copyCount'), run = $('copyRun'), recv = $('copyReceive');
       if (count) count.textContent = n ? '已选 ' + n + ' 节' : '点经文选择';
       if (run) run.disabled = !n;
@@ -50039,6 +50047,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       if (!on) {
         closeReceive();
         receiveNote = '';
+        selectedCount = 0;
         Array.prototype.forEach.call(document.querySelectorAll('p.verse.selected'), function (p) {
           p.classList.remove('selected');
         });
@@ -50073,22 +50082,6 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         setCopyMode(false);
       });
     }
-    // 章首「写下思考」：一键把整章选上并打开编辑器，适合读完一章记思考
-    function openChapterReceive(btn) {
-      var sec = btn.closest ? btn.closest('.chapter') : null;
-      if (!sec) return;
-      var verses = sec.querySelectorAll('p.verse');
-      if (!verses.length) return;
-      if (!COPY_MODE) setCopyMode(true, true);
-      Array.prototype.forEach.call(document.querySelectorAll('p.verse.selected'), function (p) {
-        p.classList.remove('selected');
-      });
-      Array.prototype.forEach.call(verses, function (p) { p.classList.add('selected'); });
-      updateCopyBar();
-      var total = Number(sec.getAttribute('data-vcount')) || verses.length;
-      openReceive((sec.getAttribute('data-title') || '本章') + ' · 全章 ' + total + ' 节');
-    }
-
     // 静态 HTML 已按节输出 p.verse、节号与 #v<章>_<节> 锚点；脚本只补章首
     // 「选节」面板，并在首屏 hash、浏览器前进后退时校正落点。
     (function initVerses() {
@@ -50152,7 +50145,6 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
           + '<span class="vjump-caret" aria-hidden="true">▾</span>选节</button>'
           + '<span class="verse-count">共 ' + count + ' 节</span>'
           + '<button type="button" class="vjump-copy" aria-pressed="false">复制</button>'
-          + '<button type="button" class="vjump-receive">写下你的思考</button>'
           + '<div class="vjump-grid" hidden></div>';
         head.appendChild(box);
         // 脚本接管后隐去静态节数，避免与选节入口旁的「共 N 节」重复
@@ -50209,6 +50201,69 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
           if (!a || a.classList.contains('toc-jump')) return;
           if (!a.closest('.chapter-nav, .pager')) return;
           handleJump(e);
+        });
+      }
+
+      /* 长按任意经文进入选择：420ms 内没有明显位移才算长按，滚动不会误触。
+         进入后每节前面出现复选框；系统划词已在 CSS 里关掉，避免菜单抢手势。 */
+      if (mainEl && HAS_TOUCH) {
+        var pressTimer = 0, pressX = 0, pressY = 0, pressTarget = null, pressFired = false;
+        function cancelPress() {
+          clearTimeout(pressTimer);
+          pressTimer = 0;
+          pressTarget = null;
+        }
+        mainEl.addEventListener('touchstart', function (e) {
+          if (COPY_MODE || e.touches.length > 1) return;
+          var node = e.target;
+          while (node && node.nodeType !== 1) node = node.parentNode;
+          if (!node || !node.closest) return;
+          var p = node.closest('p.verse');
+          if (!p) return;
+          pressTarget = p;
+          pressX = e.touches[0].clientX;
+          pressY = e.touches[0].clientY;
+          pressFired = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(function () {
+            pressTimer = 0;
+            if (!pressTarget) return;
+            pressFired = true;
+            suppressVerse = pressTarget;
+            suppressAt = Date.now() + 900;
+            if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+            setCopyMode(true, true);
+            if (!pressTarget.classList.contains('selected')) {
+              pressTarget.classList.add('selected');
+              selectedCount += 1;
+            }
+            updateCopyBar();
+            copyToast('已进入选择，点其他经文继续');
+          }, 420);
+        }, { passive: true });
+        mainEl.addEventListener('touchmove', function (e) {
+          if (!pressTimer) return;
+          var t = e.touches[0];
+          if (Math.abs(t.clientX - pressX) > 10 || Math.abs(t.clientY - pressY) > 10) cancelPress();
+        }, { passive: true });
+        mainEl.addEventListener('touchend', function (e) {
+          var fired = pressFired;
+          pressFired = false;
+          cancelPress();
+          if (fired) {
+            // 长按抬手后浏览器可能补发 click，只压制同一节的那一次
+            suppressAt = Date.now() + 500;
+            if (e.cancelable) e.preventDefault();
+          }
+        }, { passive: false });
+        mainEl.addEventListener('touchcancel', function () {
+          pressFired = false;
+          cancelPress();
+        });
+        mainEl.addEventListener('contextmenu', function (e) {
+          if (pressTimer || (suppressVerse && Date.now() < suppressAt)) {
+            if (e.cancelable) e.preventDefault();
+          }
         });
       }
     })();
