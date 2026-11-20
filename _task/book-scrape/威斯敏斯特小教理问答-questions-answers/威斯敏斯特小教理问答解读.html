@@ -387,12 +387,20 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 /* [hidden] 要靠作者样式兜住：下面几条 display 规则会把它覆盖掉 */
 .numgrid[hidden],.toc[hidden]{display:none!important}
 .nojs #btnMenu{display:none}
-/* 无脚本时改用锚点开合抽屉：<a href="#sidebar"> 靠 :target 滑出 */
+/* 无脚本时不再提供顶部抽屉入口：正文最前面已经有常驻目录，
+   而抽屉靠 #sidebar 改 hash，会把当前章的目标一起清掉。 */
 .menu-link{display:none}
-.nojs .menu-link{display:flex}
 .nojs .close-link{display:flex}
 .close-link{display:none}
+/* 无脚本时一次只显示 #锚点 选中的那一章。
+   1189 章的长页面里，原生锚点要等整页布局完成才准，实测能偏出几十万像素；
+   只保留目标章后文档很短，点目录立刻落到章首。没支持 :has 的浏览器只是
+   多留封面和目录在上方，落点依然准确。 */
+.nojs .chapter:not(:target){display:none}
+.nojs body:has(.chapter:target) .cover,
+.nojs body:has(.chapter:target) .inline-toc{display:none!important}
 .inline-toc{display:none}
+.nojs-tip{margin:0 0 var(--s3);font-family:var(--sans);font-size:12px;line-height:1.7;color:var(--muted)}
 .inline-toc-head{display:flex;align-items:baseline;gap:var(--s3);margin:0 0 var(--s3);
   font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
 .inline-toc-head span{font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--muted)}
@@ -433,6 +441,8 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   body{background:#fff;color:#000;font-size:11pt}
   main{max-width:none;padding:0}
   .chapter{page-break-inside:avoid;padding-top:1.5em}
+  /* 无脚本的单章显示只用于屏幕跳转；打印时恢复全书 */
+  .nojs .chapter:not(:target){display:block!important}
   .answer,.card{background:#fff}
 }
 </style>
@@ -1669,7 +1679,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     </div>
 
     <main>
-      <section class="inline-toc" id="inline-toc" aria-label="目录"><p class="inline-toc-head">目录 <span>点标题或问号即可跳转</span></p><div class="numgrid" id="numgrid-inline">
+      <section class="inline-toc" id="inline-toc" aria-label="目录"><p class="inline-toc-head">目录 <span>点标题或问号即可跳转</span></p><p class="nojs-tip">当前为无脚本模式：目录与按章阅读可用，搜索、字号与主题已隐藏。</p><div class="numgrid" id="numgrid-inline">
 <div class="numgrid-part">第一部分：序言</div>
 <div class="numgrid-body">
 <a class="num" href="#ch-001-人生的首要目的是什么" data-target="ch-001-人生的首要目的是什么">1</a>
@@ -7079,9 +7089,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   var DESKTOP = '(min-width:1024px)';
 
   function $(id) { return document.getElementById(id); }
-  // 脚本能跑：撤掉无脚本兜底的菜单按钮，改由 drawer 那套交互接管
-  doc.classList.remove('nojs');
-  doc.classList.add('js');
+  /* 初始化全部走完才切到 js 模式（见文件末尾）：脚本若在手机上提前抛错，
+     页面会留在 nojs 兜底上 —— 目录、原生锚点和静态节号照样能用，不会出现
+     「抽屉按钮还在、点了却没反应」的半脚本状态。 */
+  var NAV_READY = false;
   function fail(what, e) {
     if (window.console && console.error) console.error(what, e);
     var t = $('barTitle');
@@ -7339,8 +7350,12 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     if (!toc) return;
     var cur = toc.querySelector('.toc-row.current, .toc-ch.current');
     if (!cur) return;
-    var top = cur.offsetTop - toc.clientHeight / 2 + cur.offsetHeight / 2;
-    if (top > 0) toc.scrollTop = top;
+    // 经文目录按卷折叠：当前章所在的卷先展开，再滚到它
+    var book = cur.closest ? cur.closest('details') : null;
+    if (book) book.open = true;
+    var r = cur.getBoundingClientRect(), box = toc.getBoundingClientRect();
+    var top = r.top - box.top - toc.clientHeight / 2 + r.height / 2;
+    if (top > 0) toc.scrollTop += top;
   }
 
   /* ---------- 圣经引用对照：点出处展开原文 ----------
@@ -7634,6 +7649,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         resumeBtn.setAttribute('href', '#' + saved);
       }
     }
+    NAV_READY = true;
   });
 
   /* ---------- 键盘快捷键：上下章、关抽屉 ---------- */
@@ -7858,6 +7874,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       Array.prototype.forEach.call(document.querySelectorAll('.num'), function (n) {
         n.classList[n.getAttribute('data-target') === id ? 'add' : 'remove']('current');
       });
+      // 经文目录是「卷折叠 + 章号网格」，当前章要落在对应的 .toc-ch 上
+      Array.prototype.forEach.call(document.querySelectorAll('.toc-ch'), function (n) {
+        n.classList[n.getAttribute('data-target') === id ? 'add' : 'remove']('current');
+      });
     }
     function markHead(el) {
       Array.prototype.forEach.call(document.querySelectorAll('.toc-sub'), function (s) {
@@ -7971,6 +7991,15 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     measure();
     onScroll();
   });
+
+  /* 初始化到这里才算成功：撤掉无脚本兜底，交给抽屉与按需渲染。
+     中途任何关键模块抛错都会留在 nojs 模式，目录与节号仍可用。 */
+  if (NAV_READY) {
+    doc.classList.remove('nojs');
+    doc.classList.add('js');
+    // 正文里的无脚本目录被隐藏后章节位置变了，让滚动索引重测一次
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
 })();
 </script>
 </body>

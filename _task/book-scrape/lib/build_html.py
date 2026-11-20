@@ -302,14 +302,23 @@ def render_body(blocks, anchors, cid=None, verse_mode=False, ch_index='v1'):
     verse_lines = []
 
     def flush_verses():
-        """经文按「一行一节」输出：行首是节号，随后是经文。
+        """经文按「一节一段」输出，节号与 #v<章>_<节> 锚点写在静态 HTML 里。
 
-        节锚点不写进静态 HTML —— 31,000 个空 span 要 780 KB，
-        而这套阅读器的目标环境是浏览器，脚本会按行号生成 <p class="verse">
-        与 #v<章>_<节> 锚点，体积与节点数都省下来。
+        早期为省体积只在运行时切段：脚本一旦被禁（iOS「文件」快速查看、
+        部分 App 内置 WebView）整章就退回一坨纯文本，节号、节锚点与跳转框
+        一起消失。正文比脚本可靠，节号与锚点必须在构建期就落地。
         """
         if verse_lines:
-            out.append('<div class="verses">%s</div>' % '\n'.join(verse_lines))
+            prefix = (ch_index or 'v1') + '_'
+            rows = []
+            for start, end, text in verse_lines:
+                label = str(start) if start == end else f'{start}–{end}'
+                # 并节（如 29–30）共用一段：段首锚点是起始节，其余节号补空 span
+                tail = ''.join(f'<span id="{prefix}{n}"></span>'
+                               for n in range(start + 1, end + 1))
+                rows.append(f'<p class="verse" id="{prefix}{start}">'
+                            f'<span class="vnum">{label}</span>{text}{tail}</p>')
+            out.append('<div class="verses">%s</div>' % '\n'.join(rows))
             verse_lines.clear()
 
     while i < len(blocks):
@@ -320,9 +329,7 @@ def render_body(blocks, anchors, cid=None, verse_mode=False, ch_index='v1'):
             if v:
                 start = int(v.group(1))
                 end = int(v.group(2) or start)
-                label = str(start) if start == end else f'{start}–{end}'
-                verse_lines.append(f'{label} '
-                                   f'{html.escape(v.group(3), quote=False)}')
+                verse_lines.append((start, end, html.escape(v.group(3), quote=False)))
                 i += 1
                 continue
         if verse_lines:
@@ -685,13 +692,14 @@ def page(meta, chapters_html, toc_html, numgrid_html, stats, filename, first_id,
 # 「第 N 节」跳转框、卷折叠目录。普通书籍不带这段，省下载与样式匹配。
 VERSE_CSS = r"""
 /* ---------- 经文模式 ---------- */
-.chapter-body .verses{white-space:pre-line;margin:0 0 .92em;color:var(--ink-2)}
+/* 静态 HTML 已按节输出 <p class="verse">，这里不再需要 pre-line 分行 */
+.chapter-body .verses{margin:0 0 .92em;color:var(--ink-2)}
 .chapter-body p.verse{text-indent:0;padding-left:2.9em;position:relative}
 .chapter-body p.verse span[id]{display:inline}
 .chapter-body p.verse .vnum{position:absolute;left:0;top:0;min-width:2em;font-family:var(--sans);
-  font-size:.7em;font-weight:600;line-height:2.35;color:var(--accent);text-decoration:none;letter-spacing:.02em}
-.chapter-body p.verse .vnum:hover{text-decoration:underline}
-.chapter-body p.verse:target,.chapter-body p.verse.hit{background:var(--accent-wash);
+  font-size:.7em;font-weight:600;line-height:2.35;color:var(--accent);letter-spacing:.02em}
+.chapter-body p.verse:target,.chapter-body p.verse.hit,
+.chapter-body p.verse:has(span[id]:target){background:var(--accent-wash);
   box-shadow:0 0 0 .3em var(--accent-wash);border-radius:3px}
 .verse-jump{display:flex;flex-wrap:wrap;align-items:center;gap:.55em;margin:.9em 0 0;
   font-family:var(--sans);font-size:12.5px;color:var(--muted)}
@@ -809,7 +817,7 @@ VERSE_JS = r"""
           if (text.toLowerCase().indexOf(q) < 0) return;
           var num = (p.querySelector('.vnum') || {}).textContent || '';
           hits.push({
-            id: p.getAttribute('data-verse'),
+            id: p.id,
             ref: info.title + ':' + num,
             text: text
           });
@@ -891,51 +899,9 @@ VERSE_JS_END = r"""
       if (box) verseJump(box);
     });
 
-    // 把每章「一行一节」的文本生成段落、节锚点与章首跳转框。
-    // 31,000 多节不在静态 HTML 里各写一层标记：静态只存「节号 经文」，
-    // 段落、#v<章>_<节> 锚点与可点的节号都由这里生成。
+    // 静态 HTML 已按节输出 p.verse、节号与 #v<章>_<节> 锚点；脚本只补章首
+    // 「第 N 节」跳转框，并在首屏 hash、浏览器前进后退时校正落点。
     (function initVerses() {
-      var blocks = document.querySelectorAll('.verses');
-      if (!blocks.length) return;
-      var re = /^(\d+)(?:[–\-—](\d+))?\s+([\s\S]*)$/;
-      Array.prototype.forEach.call(blocks, function (block) {
-        var sec = block.closest('.chapter');
-        var prefix = sec ? (sec.getAttribute('data-vid') || '') + '_' : '';
-        // 静态文本按 \n 分行（white-space:pre-line 只是显示效果，textContent 里确有 \n）
-        var lines = block.textContent.split(/\n+/);
-        var frag = document.createDocumentFragment();
-        lines.forEach(function (line) {
-          line = line.replace(/^\s+|\s+$/g, '');
-          if (!line) return;
-          var m = re.exec(line);
-          if (!m) {
-            var plain = document.createElement('p');
-            plain.textContent = line;
-            frag.appendChild(plain);
-            return;
-          }
-          var start = Number(m[1]);
-          var end = Number(m[2] || start);
-          var p = document.createElement('p');
-          p.className = 'verse';
-          p.setAttribute('data-verse', prefix + start);
-          // 并节（如 29–30）共用一个段落，两个锚点都挂在段首
-          for (var n = start; n <= end; n += 1) {
-            var sp = document.createElement('span');
-            sp.id = prefix + n;
-            p.appendChild(sp);
-          }
-          var a = document.createElement('a');
-          a.className = 'vnum';
-          a.href = '#' + prefix + start;
-          a.textContent = start === end ? String(start) : start + '–' + end;
-          p.appendChild(a);
-          p.appendChild(document.createTextNode(m[3]));
-          frag.appendChild(p);
-        });
-        block.textContent = '';
-        block.appendChild(frag);
-      });
       Array.prototype.forEach.call(document.querySelectorAll('.chapter[data-vmax]'), function (sec) {
         var head = sec.querySelector('.chapter-head');
         if (!head) return;
@@ -948,30 +914,63 @@ VERSE_JS_END = r"""
         box.innerHTML = '<label>第 <input class="vjump-input" type="number" min="1" max="'
           + max + '" inputmode="numeric" placeholder="节号" aria-label="跳至本章第几节"> 节</label>'
           + '<button type="button" class="vjump-go">跳转</button>'
-          + '<span class="verse-count" title="点节号可复制该节链接">共 ' + count + ' 节</span>'
+          + '<span class="verse-count">共 ' + count + ' 节</span>'
           + '<span class="vjump-tip" role="status" aria-live="polite"></span>';
         head.appendChild(box);
         // 脚本接管后隐去静态节数，避免与跳转框里的「共 N 节」重复
         var staticCount = head.querySelector('.chapter-count');
         if (staticCount) staticCount.style.display = 'none';
       });
-      /* 直接打开 #v1008_35 这类节链接：锚点由脚本生成，浏览器的原生跳转
-         早已错过。首屏布局在 load 之后才稳定（尤其开了按需渲染），
-         这里等 load + 两帧再定位，之后再补一次校正兜底。 */
-      if (/^#v\d+_/.test(location.hash)) {
-        var goHash = function () {
-          var target = document.getElementById(location.hash.slice(1));
-          if (!target) return;
-          markHit(target.closest ? target.closest('.verse') : null);
-          jumpTo(location.hash);
-          // 章节真实高度可能要再等一次重排才定下来，补一次校正
-          setTimeout(function () { jumpTo(location.hash); }, 260);
-        };
-        var kick = function () {
-          window.requestAnimationFrame(function () { window.requestAnimationFrame(goHash); });
-        };
-        if (document.readyState === 'complete') kick();
-        else window.addEventListener('load', kick);
+
+      /* content-visibility 让屏幕外章节的高度只是估算值，浏览器自带的
+         hash 跳转会偏；导航栏的「上一章/下一章」与直接打开 #v / #ch 链接
+         都统一交给 jumpTo（先 pin 再量）。 */
+      function goHash() {
+        var hash = location.hash;
+        if (!hash) return;
+        var isVerse = /^#v\d+_/.test(hash);
+        if (!isVerse && hash.indexOf('#ch-') !== 0) return;
+        var target = document.getElementById(hash.slice(1));
+        if (!target) return;
+        if (isVerse) markHit(target.closest ? target.closest('.verse') : null);
+        jumpTo(hash);
+      }
+      function kick() {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(goHash);
+        });
+        // 章节真实高度可能要再等一次重排才定下来
+        setTimeout(goHash, 260);
+      }
+      if (document.readyState === 'complete') kick();
+      else window.addEventListener('load', kick);
+      window.addEventListener('hashchange', goHash);
+
+      // 章首/章末的「上一章/下一章」不走 handleJump，单绑一份委托；
+      // 「目录」按钮有自己的开抽屉逻辑，跳过。节号是静态文本，脚本接管后
+      // 点它即可得到该节的 hash 并高亮（无脚本时不会把页面跳到空锚点）。
+      var mainEl = document.querySelector('main');
+      if (mainEl) {
+        bindTap(mainEl, function (e) {
+          var node = (e && e.target) || null;
+          while (node && node.nodeType !== 1) node = node.parentNode;
+          if (!node || !node.closest) return;
+          var num = node.closest('.vnum');
+          if (num) {
+            var verse = num.closest('p.verse');
+            if (verse && verse.id) {
+              if (e.preventDefault) e.preventDefault();
+              if (history.replaceState) history.replaceState(null, '', '#' + verse.id);
+              markHit(verse);
+              jumpTo('#' + verse.id);
+            }
+            return;
+          }
+          var a = node.closest('a[href^="#"]');
+          if (!a || a.classList.contains('toc-jump')) return;
+          if (!a.closest('.chapter-nav, .pager')) return;
+          handleJump(e);
+        });
       }
     })();
 """
@@ -1365,12 +1364,22 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 /* [hidden] 要靠作者样式兜住：下面几条 display 规则会把它覆盖掉 */
 .numgrid[hidden],.toc[hidden]{display:none!important}
 .nojs #btnMenu{display:none}
-/* 无脚本时改用锚点开合抽屉：<a href="#sidebar"> 靠 :target 滑出 */
+/* 无脚本时不再提供顶部抽屉入口：正文最前面已经有常驻目录，
+   而抽屉靠 #sidebar 改 hash，会把当前章的目标一起清掉。 */
 .menu-link{display:none}
-.nojs .menu-link{display:flex}
 .nojs .close-link{display:flex}
 .close-link{display:none}
+/* 无脚本时一次只显示 #锚点 选中的那一章。
+   1189 章的长页面里，原生锚点要等整页布局完成才准，实测能偏出几十万像素；
+   只保留目标章后文档很短，点目录立刻落到章首。没支持 :has 的浏览器只是
+   多留封面和目录在上方，落点依然准确。 */
+.nojs .chapter:not(:target){display:none}
+/* 直接打开 #v1_5 这类节链接时，所在章也要显示（不支持 :has 就维持单章兜底） */
+.nojs .chapter:has(p.verse:target){display:block}
+.nojs body:has(.chapter:target) .cover,
+.nojs body:has(.chapter:target) .inline-toc{display:none!important}
 .inline-toc{display:none}
+.nojs-tip{margin:0 0 var(--s3);font-family:var(--sans);font-size:12px;line-height:1.7;color:var(--muted)}
 .inline-toc-head{display:flex;align-items:baseline;gap:var(--s3);margin:0 0 var(--s3);
   font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
 .inline-toc-head span{font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--muted)}
@@ -1411,6 +1420,8 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   body{background:#fff;color:#000;font-size:11pt}
   main{max-width:none;padding:0}
   .chapter{page-break-inside:avoid;padding-top:1.5em}
+  /* 无脚本的单章显示只用于屏幕跳转；打印时恢复全书 */
+  .nojs .chapter:not(:target){display:block!important}
   .answer,.card{background:#fff}
 }
 {{VERSE_CSS}}</style>
@@ -1519,9 +1530,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   var DESKTOP = '(min-width:1024px)';
 
   function $(id) { return document.getElementById(id); }
-  // 脚本能跑：撤掉无脚本兜底的菜单按钮，改由 drawer 那套交互接管
-  doc.classList.remove('nojs');
-  doc.classList.add('js');
+  /* 初始化全部走完才切到 js 模式（见文件末尾）：脚本若在手机上提前抛错，
+     页面会留在 nojs 兜底上 —— 目录、原生锚点和静态节号照样能用，不会出现
+     「抽屉按钮还在、点了却没反应」的半脚本状态。 */
+  var NAV_READY = false;
   function fail(what, e) {
     if (window.console && console.error) console.error(what, e);
     var t = $('barTitle');
@@ -1779,8 +1791,12 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     if (!toc) return;
     var cur = toc.querySelector('.toc-row.current, .toc-ch.current');
     if (!cur) return;
-    var top = cur.offsetTop - toc.clientHeight / 2 + cur.offsetHeight / 2;
-    if (top > 0) toc.scrollTop = top;
+    // 经文目录按卷折叠：当前章所在的卷先展开，再滚到它
+    var book = cur.closest ? cur.closest('details') : null;
+    if (book) book.open = true;
+    var r = cur.getBoundingClientRect(), box = toc.getBoundingClientRect();
+    var top = r.top - box.top - toc.clientHeight / 2 + r.height / 2;
+    if (top > 0) toc.scrollTop += top;
   }
 
   /* ---------- 圣经引用对照：点出处展开原文 ----------
@@ -2074,6 +2090,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         resumeBtn.setAttribute('href', '#' + saved);
       }
     }
+    NAV_READY = true;
   });
 
   /* ---------- 键盘快捷键：上下章、关抽屉 ---------- */
@@ -2298,6 +2315,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       Array.prototype.forEach.call(document.querySelectorAll('.num'), function (n) {
         n.classList[n.getAttribute('data-target') === id ? 'add' : 'remove']('current');
       });
+      // 经文目录是「卷折叠 + 章号网格」，当前章要落在对应的 .toc-ch 上
+      Array.prototype.forEach.call(document.querySelectorAll('.toc-ch'), function (n) {
+        n.classList[n.getAttribute('data-target') === id ? 'add' : 'remove']('current');
+      });
     }
     function markHead(el) {
       Array.prototype.forEach.call(document.querySelectorAll('.toc-sub'), function (s) {
@@ -2411,6 +2432,15 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     measure();
     onScroll();
   });
+
+  /* 初始化到这里才算成功：撤掉无脚本兜底，交给抽屉与按需渲染。
+     中途任何关键模块抛错都会留在 nojs 模式，目录与节号仍可用。 */
+  if (NAV_READY) {
+    doc.classList.remove('nojs');
+    doc.classList.add('js');
+    // 正文里的无脚本目录被隐藏后章节位置变了，让滚动索引重测一次
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
 })();
 </script>
 </body>
@@ -2510,13 +2540,15 @@ def main():
     has_numbers = any(chapter_number(ch['title']) is not None for ch in chapters)
     numgrid_inline = (build_numgrid(chapters, 'class="numgrid" id="numgrid-inline"')
                       if has_numbers else '')
-    # 经文类书（圣经）的卷-章目录本身就有 150 KB 以上，正文里再存一份副本
-    # 纯粹是重复：它的窄屏抽屉本来就能用 CSS :target 打开，不依赖这份兜底。
-    # 但 #inline-toc 这个锚点被章首「目录」与右下角按钮引用，留一个空占位，
-    # 无脚本时按它仍能跳回目录位置（有脚本时这些入口改开抽屉）。
-    inline_toc = '<span id="inline-toc"></span>' if verse_mode else (
+    # 无脚本兜底目录：以前经文类书为省 150 KB 只在正文里留一个空锚点，
+    # 靠抽屉的 CSS :target 打开；但手机上「目录 → 章节」走原生锚点会在
+    # 一千多章的长页面里落到几十万像素外，表现就是点了没反应。正文里
+    # 必须常备一份能直接点的目录（有脚本时由 .js 规则隐去）。
+    inline_toc = (
         '<section class="inline-toc" id="inline-toc" aria-label="目录">'
         '<p class="inline-toc-head">目录 <span>%s</span></p>'
+        '<p class="nojs-tip">当前为无脚本模式：目录与按章阅读可用，'
+        '搜索、字号与主题已隐藏。</p>'
         % ('点标题或问号即可跳转' if has_numbers else '点卷名展开章号')
         + numgrid_inline + build_toc_html(chapters, headings, 'class="toc toc-copy"', verse_counts)
         + '</section>')
