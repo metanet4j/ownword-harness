@@ -1,6 +1,6 @@
 # Identity 领域设计（OwnWord 统一目标 v0.4.0）
 
-> 状态：needs-review。本文负责用例编排、上下文责任、领域端口与验收映射；术语、实体/属性、关系、业务状态、事件和不变量统一由[核心认知](../../核心认知.md)定义。具体接口与代码映射见[前端](../../frontend/identity/README.md)、[后端](../../backend/identity/README.md)和[Contracts](../../contracts/README.md)。本文件不作为第二份产品事实来源。
+> 状态：needs-review。本文负责聚合归属、用例编排、上下文本地对象、领域事件、领域端口与验收映射；术语、产品实体/属性、关系、业务状态和不变量统一由[核心认知](../../核心认知.md)定义。具体接口与代码映射见[前端](../../frontend/identity/README.md)、[后端](../../backend/identity/README.md)和[Contracts](../../contracts/README.md)。本文件不作为第二份产品事实来源。
 
 ## 1. 领域目标与上下文边界
 
@@ -25,7 +25,7 @@ Identity 负责自身资料和签名归属用例，消费 Artifact 的关联摘�
 
 | 功能引用 | 应用用例 | 主要协作 |
 | --- | --- | --- |
-| F-ID-01 | ResolveMyIdentity | 并行读取 WalletIdentityPort 与 PublicIdentityResolver，组合资料映射；按核心认知 §9.2.4 分流 |
+| F-ID-01 | ResolveMyIdentity | 并行读取 WalletIdentityPort 与 PublicIdentityResolver，组合资料映射；按 §6.3 分流 |
 | F-ID-02 | PublishIdentity | Review → WalletExecutionPort → 执行记录/同步 → 公共回读 |
 | F-ID-03 | UpdateBapProfile | Profile Mapper → Review → Wallet 资料能力 → 子交易记录/回读 |
 | F-ID-04 | RotateIdentityKey | Wallet 轮换能力 → 原执行跟踪 → PublicBapHistoryResolver 核验 |
@@ -36,13 +36,45 @@ Identity 负责自身资料和签名归属用例，消费 Artifact 的关联摘�
 
 ## 4. 战术模型与聚合
 
-模型分类、聚合根、属性和事实源统一见[核心认知 §7](../../核心认知.md#7-实体与属性)，关系基数/唯一定位统一见[§8](../../核心认知.md#8-关系)。本应用通过端口使用 E-ID-01/E-ID-02、V-ID-02/03 与 Q-ID-01/02，不根据数据库或 DTO 新建同名业务定义。
+核心认知定义产品实体、共享属性、关系基数和事实源；本节确定这些实体在本上下文中的聚合归属，不重复字段定义。
 
-命令侧调用 Wallet 管理能力；查询侧构建 Identity/Profile/Proof 视图。交易支撑负责执行和证据关联，Artifact 负责 Binding；Identity 不双写另一个 Current 关系。是否同库或同事务由实现设计决定，不能改变核心模型。
+### 4.1 聚合结构
 
-### 4.1 Identity 与 Profile 字段归属
+~~~text
+Identity 上下文
+├── E-ID-01 BapIdentity（聚合根）
+│   ├── V-ID-01 BapId（不可变标识）
+│   ├── V-ID-02 IdentityKeyHistory（证据视图）
+│   └── V-ID-03 IdentitySignatureProof（证据引用）
+├── E-ID-02 BapProfile（聚合外投影，按 BapId 定位）
+└── Q-ID-01 IdentityResolution / Q-ID-02 WalletIdentityState / V-ID-04 ProfileCompleteness（查询结果）
+~~~
 
-字段定义以[核心认知 ID-A01~08、PR-A01~06](../../核心认知.md#72-bapidentity)为准；DTO/Schema.org 命名转换分别见[前端资料映射](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md#21-资料映射)与[Java 字段映射](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md#32-identity-与-profile-的类型字段边界r-03)。类型声明的待确认策略统一见核心认知 §12.7。
+E-ID-01 是聚合根，保护 BapId 稳定性、发布与轮换证据以及 BapProfile 的当前归属；E-ID-02 不参与 BapId 不变性事务。身份与 Profile 是否同库或同事务由实现设计决定。E-WAL-01 WalletConnection 与 Artifact 的 Binding 不进入本聚合，分别由 Wallet 和 Artifact 上下文持有。
+
+### 4.2 Identity 与 Profile 字段归属
+
+字段定义以[核心认知 ID-A01、ID-A05~08、PR-A01~06](../../核心认知.md#72-bapidentity)为准；原钱包路径字段 ID-A02~A04 已迁出核心，由本上下文维护，见 §4.3。DTO/Schema.org 命名转换分别见[前端资料映射](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md#21-资料映射)与[Java 字段映射](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md#32-identity-与-profile-的类型字段边界r-03)。类型声明的待确认策略统一见核心认知 §12.7。
+
+### 4.3 本地对象与钱包路径字段
+
+以下对象只在本上下文成立，不属于核心认知的产品实体：
+
+| 编号 | 对象 | 类型 | 责任 |
+| --- | --- | --- | --- |
+| D-ID-01 | OperationJournal | 应用持久化实体 | 保存 operationId、业务意图、flowId、钱包引用及恢复证据；不是身份权威 |
+| D-ID-02 | IdentityProjection | 读模型 | 公共 Identity/Profile/Proof 的可重建投影；不写入产品实体 |
+| D-ID-03 | SigningPathAt | 领域服务 | 按交易证据返回签名时有效路径；历史不足或冲突返回 UNKNOWN/CONFLICT |
+
+`SigningPathAt` 同时作为对外端口暴露，端口签名见 §8.1；本节只定义领域服务职责。
+
+钱包签名路径字段属于 Wallet/Identity 上下文内部证据：
+
+| 字段 | 约束 |
+| --- | --- |
+| `rootPath` | 稳定根路径/引用，钱包管理；不能用 currentAddress 冒充 |
+| `currentPath` | 按有效轮换更新；公开归属须有历史证据 |
+| `previousPath?` | 保留轮换历史引用；单个 Previous 不替代 V-ID-02 |
 
 ## 5. 领域行为与业务不变量
 
@@ -68,7 +100,19 @@ WalletIdentityPort 提供 Q-ID-02，PublicIdentityResolver 提供 Q-ID-01，Prof
 
 ### 6.3 本人身份操作分流
 
-分流条件与边界统一见[核心认知 §9.2.4](../../核心认知.md#924-本人操作与异常边界)。本用例先读取钱包和未决执行，再形成可供 Review 的应用结果；对所选 Wallet Action 的实际接口限制由[钱包实现设计](../../frontend/supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md)验证。
+产品约束以[核心认知 §9.2.4](../../核心认知.md#924-本人操作与结果边界)为准；本节定义用例编排和异常处理。本用例先读取钱包和未决执行，再形成可供 Review 的应用结果；对所选 Wallet Action 的实际接口限制由[钱包实现设计](../../frontend/supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md)验证。
+
+| 情况 | 允许的处理 |
+| --- | --- |
+| Wallet 明确提供首次身份/资料 Action；公共 UNKNOWN；无已知冲突或未决原操作 | 可 Review 并请求钱包执行；公共结果继续 UNKNOWN，等待独立回读 |
+| 钱包已有身份、Profile 不完整 | 更新资料，不再次初始化 |
+| 公共已核实身份存在，但钱包无跟踪记录或路径冲突 | 先匹配/恢复钱包记录与控制能力，不自动再建 ID |
+| 钱包读取失败、权限/能力未知或账户不匹配 | 保留 Draft，重读/授权或恢复，不当作新身份 |
+| 原 Action 结果未知，或已有原 TxID/reference | 恢复原执行和原交易；查询未命中不能触发新建/重签 |
+| 会话/网络/scope 切换 | 作废未提交 Review/旧授权；已提交子交易按原身份继续追踪 |
+| 多笔操作后续取消 | 只终止尚未提交步骤，保留已提交子交易及其证据 |
+
+钱包拒绝且确认未提交时才可表达已取消；错误文本、网络超时或丢回执无法证明未提交。高层 Action 可在内部组合签名和提交，应用只保存实际返回的材料，不统一假定广播前一定可取得最终 rawTx。具体调用与恢复能力由 Wallet Adapter 实证。
 
 ### 6.4 执行与恢复
 
@@ -101,19 +145,36 @@ end
 
 ## 7. 领域事件及其可信度
 
-事件定义、触发条件和证据级别统一见[核心认知 EV-ID-01~08](../../核心认知.md#711-identity-相关领域事件)。本用例仅映射生产与消费职责。
+事件分领域事件与集成事件。EV-ID-01~03 是 Identity 上下文内部领域事件，定义在本节；EV-ID-04~08 的契约由[核心认知 §7.11](../../核心认知.md#711-identity-相关集成事件)定义，本表只映射生产与消费。
 
-| 事件引用 | 生产方 | 主要消费方 |
+| 编号 | 领域事件 | 触发与可信度 |
 | --- | --- | --- |
-| EV-ID-01 | Wallet Adapter | Identity Application / Review |
-| EV-ID-02 | Identity Application | Backend Transaction |
-| EV-ID-03/04 | Wallet / Transaction Adapter | 执行日志与恢复服务 |
-| EV-ID-05/06/07 | 公共解析与历史验证 | Identity/Profile 投影及业务回读 |
-| EV-ID-08 | Artifact | Identity / Explorer 查询组合 |
+| EV-ID-01 | WalletIdentityObserved | 读取钱包本人身份/能力并附会话来源；不证明公共发布 |
+| EV-ID-02 | IdentityPublicationRequested | 用户确认发布意图；不证明钱包签名或链上生效 |
+| EV-ID-03 | WalletExecutionRecorded | 记录实际 Action/reference/可得交易；不单独证明网络接受 |
+
+| 事件引用 | 类型 | 生产方 | 主要消费方 |
+| --- | --- | --- | --- |
+| EV-ID-01 | 领域事件 | Wallet Adapter | Identity Application / Review |
+| EV-ID-02 | 领域事件 | Identity Application | Backend Transaction |
+| EV-ID-03 | 领域事件 | Wallet / Transaction Adapter | 执行日志与恢复服务 |
+| EV-ID-04 | 集成事件 | Wallet / Transaction Adapter | 执行日志与恢复服务 |
+| EV-ID-05/06/07 | 集成事件 | 公共解析与历史验证 | Identity/Profile 投影及业务回读 |
+| EV-ID-08 | 集成事件 | Artifact | Identity / Explorer 查询组合 |
 
 ## 8. 跨端协作与数据所有权
 
 ### 8.1 领域端口（逻辑接口，不等于新增 HTTP API）
+
+本表是 Identity 上下文的端口定义；与[核心认知 §5.2](../../核心认知.md#52-接口边界)的能力边界对应如下：
+
+| 核心能力 | 本上下文端口 |
+| --- | --- |
+| Wallet 接入与交易执行 | `WalletIdentityPort`、`WalletExecutionPort` |
+| 公共身份读取 | `PublicIdentityResolver`、`PublicBapHistoryResolver` |
+| 执行与恢复 | `OperationRecoveryRepository` |
+| 签名历史验证 | `SigningPathAt / RotationHistoryResolver` |
+| Artifact 关联读取 | `CurrentBindingQuery` |
 
 | 端口 | 用途与失败语义 |
 | --- | --- |
@@ -167,6 +228,6 @@ end
 | §12.7 类型声明 | 产品 / Protocol / Wallet Adapter | 类型映射、授权与实际声明样例 |
 | §12.8 公共覆盖与历史归属 | Identity / Indexer / Verifier | 覆盖定义、轮换、同块顺序、未确认与 reorg 样例 |
 | §12.1/§12.4 编号与 Binding | Artifact / Indexer | 公开关联、Origin、编号与重组 fixtures |
-| §9.2.4 原执行恢复 | Frontend Wallet / Backend Transaction | 固定版本的拒绝、中断、丢回执与重启恢复样例 |
+| §6.3 / 核心 §9.2.4 原执行恢复 | Frontend Wallet / Backend Transaction | 固定版本的拒绝、中断、丢回执与重启恢复样例 |
 
 上述实施门禁保持开放；文档收敛不代表技术契约、真实钱包或主网已经验收。

@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "core-cognition-doc-position-v040",
+  "activeItem": "identity-domain-role-separation-v040",
   "features": [
     {
       "id": "identity-core-convergence-v040",
@@ -895,6 +895,48 @@
       "pendingDecisions": [
         "§7.2 的 rootPath/currentPath/previousPath 是否迁往领域或支撑域，需在字段级清理任务中确认",
         "§9.2.4 操作分流与恢复步骤是否迁往领域，需与前后端实现设计同步"
+      ]
+    },
+    {
+      "id": "identity-domain-role-separation-v040",
+      "name": "按方案 A 分离核心认知与 Identity 领域设计的角色",
+      "status": "needs-review",
+      "goal": "把聚合归属、钱包路径字段、操作恢复步骤、端口与事件的生产消费映射从核心认知移入 Identity 领域设计，保留跨端共享的实体、属性、状态和不变量，并清理核心到下游的反向链接。",
+      "scope": "核心认知 §5.2、§7.2、§7.11、§9.2.4、§13 的下游链接；Identity 领域设计 §3、§4、§6、§7、§8；Domain、spec、前后端 Identity 入口与 domain-design 技能的相关表述；ADR-002 与历史后端草案的端口引用；任务状态。不改产品事实、契约、代码或原型。",
+      "dependencies": [
+        "用户确认按方案 A 调整",
+        "核心认知 §0.1 的跨端共享核心认知判据",
+        "现有 Identity 领域设计、Frontend/Backend 实现设计与 Contracts 引用",
+        "后端旧草案对聚合根和钱包路径字段的历史定义"
+      ],
+      "doneCriteria": [
+        "核心认知 §7.2 只把 E-ID-01 定义为产品实体，删除聚合根和事务边界表述；钱包路径字段迁入 Identity 领域",
+        "Identity 领域 §4 给出聚合根、聚合成员、聚合外对象和 D-ID 本地对象；字段归属表与核心编号一致",
+        "核心认知 §9.2.4 只保留产品不变量，操作分流与恢复步骤迁入 Identity 领域 §6.3/§6.4",
+        "核心认知 §5.2 只保留跨端能力边界；具体端口由 Domain 定义，ADR-002 与历史草案引用同步",
+        "核心认知 §7.11 只保留跨上下文集成事件；EV-ID-01~03 的领域事件定义与生产消费映射归 Identity 领域",
+        "核心认知不再链接 Domain、Frontend、Contracts 下游文档；Domain/Contracts 的现有引用保持可解析",
+        "Markdown 标题、相对链接、编号唯一性与 JSON 可解析；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/核心认知.md",
+      "implementationStatus": "documentation-written-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "核心认知 §7.2：E-ID-01 改为产品实体，删除聚合根与事务边界表述；ID-A02~A04 钱包路径字段迁入 Identity 领域 §4.3，编号保留不复用；ID-A01、ID-A05~08 等共享属性不动。",
+        "Identity 领域 §4：新增聚合结构（E-ID-01 为根、E-ID-02 为聚合外投影）、D-ID-01~03 本地对象（OperationJournal、IdentityProjection、SigningPathAt）和钱包路径字段表。",
+        "核心认知 §5.2：12 行接口名表改为 8 行跨端能力边界，端口名/失败语义归 Domain、API 形状归 Contracts；ADR-002、后端历史草案与 Domain 入口引用同步。",
+        "核心认知 §9.2.4：分流表与恢复说明迁入 Identity 领域 §6.3，核心只保留取消、结果未知、账户切换三条产品约束。",
+        "核心认知 §7.11：只保留 EV-ID-04~08 集成事件；EV-ID-01~03 的领域事件定义与生产消费映射迁入 Identity 领域 §7。",
+        "核心认知删除 domain/supporting、frontend、contracts 三个下游链接；保留 PRD 与 reference 上游依据。domain-design 技能、Domain/spec 入口、前后端 Identity 入口与两处实现设计引用同步。",
+        "验证：feature_list.json 可解析且 24 个事项 id 唯一；核心认知 911 行、Identity 领域 233 行；修改文件相对链接/锚点 0 缺失、围栏成对；git diff --check 通过。",
+        "未执行：产品代码、原型、真实钱包、Java/TS 运行时或主网验证；本次仅文档与任务状态。"
+      ],
+      "nextStep": "人工复核 A 的职责切分；通过后再评估 Content/Artifact/Relationship 端口迁移与 ID-A02~A04 缺口登记。",
+      "pendingDecisions": [
+        "Content、Artifact、Relationship、Explorer 的端口应在各自领域设计建立后迁出核心能力边界表",
+        "核心 §7.2 的 ID-A02~A04 编号迁出后保留不复用，是否需要在编号表中登记缺口待复核"
       ]
     }
   ]

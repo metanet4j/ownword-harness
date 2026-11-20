@@ -2,7 +2,7 @@
 
 - **技术 Review 依据**：[Identity 跨端设计评审报告](评审报告-Identity-v0.4.0-20261118-103500.md)记录前轮问题；其中自建初始化资格的方案已按 Yours Wallet 管理边界修订，以当前领域文档为准。历史验签、真实钱包集成和主网门禁尚未通过运行验证。
 - **当前共享领域草案（v0.4.0 目标，needs-review）**：[Identity 领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)。
-- **唯一产品事实**：[核心认知](../../核心认知.md)集中 Identity 术语、功能编号、实体/属性、关系、业务状态、事件与规则索引；不从 TypeScript DTO 或 Java 表结构反推业务规则。
+- **唯一产品事实**：[核心认知](../../核心认知.md)集中 Identity 术语、功能编号、实体/属性、关系、业务状态、跨上下文集成事件与规则索引；内部领域事件、聚合归属和端口在本目录领域设计定义。不从 TypeScript DTO 或 Java 表结构反推业务规则。
 - **前端实现入口**：[Frontend / Identity](../../frontend/identity/README.md)。
 - **后端实现入口**：[Backend / Identity](../../backend/identity/README.md)。
 - **共享契约**：[Contracts](../../contracts/README.md)。

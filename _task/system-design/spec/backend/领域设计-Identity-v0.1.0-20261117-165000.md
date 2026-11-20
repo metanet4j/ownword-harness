@@ -312,7 +312,7 @@ domain / application ports
   DomainEventPublisher           // 已验证事件幂等通知
 ```
 
-对外领域端口沿用[核心认知 `5.2](../核心认知.md#52-接口边界)的 `IdentityProvider / BlockchainIndexer / IdentifierResolver` 等名字和能力边界；上列是 Java 后端内部为测试与适配进一步拆分的**建议端口**，不增加第二套公共 Wallet API。
+对外领域端口的历史名称见本草案；当前能力边界以[核心认知 §5.2](../核心认知.md#52-接口边界)为准，具体端口名与失败语义由 Domain/Contracts 定义；上列是 Java 后端内部为测试与适配进一步拆分的**建议端口**，不增加第二套公共 Wallet API。
 
 ### 8.2 依赖方向
 

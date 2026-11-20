@@ -61,7 +61,7 @@ Ports ← Infrastructure (BAP/Bitcoin Verifier, Mongo, Indexer)
 
 ### 3.2 Identity 与 Profile 的类型/字段边界（R-03）
 
-领域属性及类型策略以[核心认知 ID-A01~08、PR-A01~06 和 §12.7](../../核心认知.md#72-bapidentity)为准；下表仅映射当前 Java 字段。
+领域属性及类型策略以[核心认知 ID-A01、ID-A05~08、PR-A01~06 和 §12.7](../../核心认知.md#72-bapidentity)为准；下表仅映射当前 Java 字段。
 
 | 领域字段 | Java 当前输入/输出 | 映射 |
 | --- | --- | --- |
