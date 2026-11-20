@@ -7,6 +7,8 @@
 > 审阅目标：[Identity 跨端领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)、[Context Map](../上下文映射-v0.4.0-20261117-175100.md)、[Frontend 指南](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Backend 指南](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[OpenAPI 草案](../../contracts/openapi/ownword.yaml)、[BDD 草案](../../contracts/acceptance/identity.feature)、[v0.4.0 版本清单](../../versions/v0.4.0.yaml)。
 >
 > **事实权威**：[核心认知](../../核心认知.md)。优先级：P0 阻断真实主网闭环；P1 阻断领域/契约评审通过；P2 影响后续可维护性或发布完备性。
+>
+> 追溯说明：本报告评审的是 2026-11-18 的跨端共享草案；2026-11-20 已拆分为[前端领域设计](领域设计-Identity-前端-v0.4.0-20261120-114539.md)和[后端领域设计](领域设计-Identity-后端-v0.4.0-20261120-114539.md)，文内链接仅作追溯。
 
 ## 1. 评审范围及代码基线
 
@@ -37,7 +39,7 @@
 
 ### R-02 [P1] 共享 `IdentityResolution` 与真实传输结果缺少权威映射
 
-**证据**：[共享领域设计 §6 L93–101](领域设计-Identity-v0.4.0-20261117-175100.md#6-状态与领域结果)仅给出 `published/not-published/unknown`；[前端 `Resolution` L86–105](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L86-L105)允许 `published/incomplete/not-published/unknown/stored/empty`；[Java `storedTestIdentity()` L79–105](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L79-L105)在 `broadcast-mock` 使用 `stored/incomplete/empty`；[核心认知 §6.1](../../核心认知.md#61-mvp)明确 Profile 不完整需补全。
+**证据**：[共享领域设计 §6 L93–101](领域设计-Identity-v0.4.0-20261117-175100.md#6-状态与查询分工)仅给出 `published/not-published/unknown`；[前端 `Resolution` L86–105](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L86-L105)允许 `published/incomplete/not-published/unknown/stored/empty`；[Java `storedTestIdentity()` L79–105](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L79-L105)在 `broadcast-mock` 使用 `stored/incomplete/empty`；[核心认知 §6.1](../../核心认知.md#61-mvp)明确 Profile 不完整需补全。
 
 **影响**：两个端可能把同一个 `kind` 解释成不同的 Identity 生命周期或授权能力；模拟的 `empty` 还可能被误用为公共未发布。
 
@@ -47,7 +49,7 @@
 
 ### R-03 [P1] Identity/Profile 的类型与字段映射尚未落到领域模型
 
-**证据**：[核心认知 §7.2–7.3](../../核心认知.md#72-bapidentity)分别定义 `BAPIdentity.type` 与可变的 `BAPProfile.type`，资料字段称 `description/image`；[共享领域设计 §4 L39–58](领域设计-Identity-v0.4.0-20261117-175100.md#4-战术模型与聚合)的 Identity 聚合结构未列 `type`，也未说明两处 type 的一致性与变更规则；现有 [TypeScript `Profile` L1–7](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L1-L7)采用 `bio/imageUrl/type`，Java [`IdentityProtocol.profile()` L24–30](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityProtocol.java#L24-L30)也使用 `bio/imageUrl`。
+**证据**：[核心认知 §7.2–7.3](../../核心认知.md#72-bapidentity)分别定义 `BAPIdentity.type` 与可变的 `BAPProfile.type`，资料字段称 `description/image`；[共享领域设计 §4 L39–58](领域设计-Identity-v0.4.0-20261117-175100.md#4-模型分工)的 Identity 聚合结构未列 `type`，也未说明两处 type 的一致性与变更规则；现有 [TypeScript `Profile` L1–7](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L1-L7)采用 `bio/imageUrl/type`，Java [`IdentityProtocol.profile()` L24–30](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityProtocol.java#L24-L30)也使用 `bio/imageUrl`。
 
 **影响**：文档不足以告诉开发者 `type` 变更是否修改 Identity 声明，以及领域 `description/image` 与 DTO `bio/imageUrl` 的可逆映射，容易出现写入字段漂移。
 
@@ -67,7 +69,7 @@
 
 ### R-05 [P1] OpenAPI 目前无法作为前后端开发的类型权威
 
-**证据**：[OpenAPI `ownword.yaml`](../../contracts/openapi/ownword.yaml)仅列 `GET /identities/{bapId}` 与 `POST /transactions/sync` 两条 API，返回 `Envelope.data` 为 `additionalProperties: true` 的无约束对象，未定义完整的 `IdentityResolution`、`SyncReceipt`、`Coverage`、`Proof` 及 Error Schema；但[Frontend 指南 §5](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md#5-api契约与测试)已把 `GET /transactions/{txid}` 列为恢复必要接口，Java 代码也有该路径 [`IdentityApi` L109–116](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L109-L116)。
+**证据**：[OpenAPI `ownword.yaml`](../../contracts/openapi/ownword.yaml)仅列 `GET /identities/{bapId}` 与 `POST /transactions/sync` 两条 API，返回 `Envelope.data` 为 `additionalProperties: true` 的无约束对象，未定义完整的 `IdentityResolution`、`SyncReceipt`、`Coverage`、`Proof` 及 Error Schema；但[Frontend 指南 §5](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md#5-实施与验证)已把 `GET /transactions/{txid}` 列为恢复必要接口，Java 代码也有该路径 [`IdentityApi` L109–116](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L109-L116)。
 
 **影响**：无法仅凭 OpenAPI 生成类型安全的前端客户端，也无法通过契约校验捕获状态/字段漂移；误以为该文件是完整、已批准的 v0.4.0 API 会误导后续开发。
 
@@ -87,7 +89,7 @@
 
 ### R-07 [P2] `ResolveIdentityByNumber` 的用例归属与限界上下文图不一致
 
-**证据**：[Identity 领域设计 §3](领域设计-Identity-v0.4.0-20261117-175100.md#3-主要-use-case)把 `ResolveIdentityByNumber` 放在 Identity Use Case；[Context Map](../上下文映射-v0.4.0-20261117-175100.md)将编号/Origin/Current Binding 归 Artifact，把公开 ID 查找归 Explorer；[核心认知 §6.1](../../核心认知.md#61-mvp)也将精确查找归 Explorer。
+**证据**：[Identity 领域设计 §3](领域设计-Identity-v0.4.0-20261117-175100.md#3-功能编号与端归属)把 `ResolveIdentityByNumber` 放在 Identity Use Case；[Context Map](../上下文映射-v0.4.0-20261117-175100.md)将编号/Origin/Current Binding 归 Artifact，把公开 ID 查找归 Explorer；[核心认知 §6.1](../../核心认知.md#61-mvp)也将精确查找归 Explorer。
 
 **影响**：后续开发可能在 Identity 模块内直接访问 Artifact 数据，造成聚合边界穿透。
 

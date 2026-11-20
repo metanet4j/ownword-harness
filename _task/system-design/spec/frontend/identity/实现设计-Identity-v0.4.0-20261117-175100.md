@@ -1,6 +1,6 @@
 # Frontend / Identity 实现设计（OwnWord v0.4.0 目标）
 
-> 状态：needs-review。业务语义遵循[核心认知](../../核心认知.md)、[Identity 领域](../../domain/identity/README.md)和[支撑域](../../domain/supporting/README.md)。本文为实施指南，未修改前端代码或验收真实扩展。
+> 状态：needs-review。业务语义遵循[核心认知](../../核心认知.md)、[Frontend Identity 领域设计](../../domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)、[Identity 跨端契约](../../domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)和[支撑域](../../domain/supporting/README.md)。本文为实施指南，未修改前端代码或验收真实扩展。
 
 ## 1. 实现基线
 

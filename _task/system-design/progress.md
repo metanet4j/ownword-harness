@@ -1,25 +1,26 @@
 # 当前进展
 
-当前事项为 `identity-domain-role-separation-v040`，状态 needs-review。已按方案 A 把聚合归属、钱包路径字段、操作分流与恢复、端口和内部事件从核心认知移入 Identity 领域设计；任务范围和证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-domain-frontend-backend-v040`，状态 needs-review。本次只拆分 Identity：新增前端、后端两份领域设计，并把原跨端共享文档收缩为契约；任务范围和证据见[feature_list.json](feature_list.json)。
 
 ## 当前产出
 
-- [核心认知](spec/核心认知.md)：§5.2 改为跨端能力边界；§7.2 把 E-ID-01 定义为产品实体并迁出钱包路径字段；§7.11 只保留集成事件；§9.2.4 只保留产品约束；删除三个下游链接。
-- [Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)：新增聚合结构、D-ID-01~03 本地对象、钱包路径字段、§6.3 分流表、§7 领域事件定义和 §8 端口映射。
-- [Domain 入口](spec/domain/README.md)、[spec 入口](spec/README.md)、[ADR-001](spec/decisions/ADR-001-统一产品版本与文档职责-20261117-175100.md)、[domain-design 技能](../../.agents/skills/domain-design/SKILL.md)、[Identity 入口](spec/domain/identity/README.md)、[前端入口](spec/frontend/identity/README.md)、[后端入口](spec/backend/identity/README.md)、[后端实现设计](spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[ADR-002](spec/decisions/ADR-002-交易执行归属钱包-20261119-140000.md)、[历史草案](spec/backend/领域设计-Identity-v0.1.0-20261117-165000.md)同步职责表述。
+- [Identity 前端领域设计](spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)：会话、意图、Review、Journal、Draft、前端端口与意图状态机；EV-ID-01~03 领域事件。
+- [Identity 后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)：BapIdentity 聚合、TransactionEvidence、验签归属、Identity/Profile 投影、同步与投影状态、后端端口。
+- [Identity 跨端领域契约](spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)：上下文边界、F-ID 端归属、模型分工、共享规则、状态分工、集成事件、端口归属和验收映射。
+- [Identity 领域入口](spec/domain/identity/README.md)、[Domain 入口](spec/domain/README.md)、[前端入口](spec/frontend/identity/README.md)、[后端入口](spec/backend/identity/README.md)与两份实现设计已更新链接和职责表述。
 
 ## 解决的问题
 
-核心认知原先把 Identity 的聚合根、钱包路径字段、端口名、恢复步骤和内部事件都写成产品事实；Identity 领域设计只剩引用。方案 A 把上下文决策迁回领域：核心保留共享实体、属性、状态、不变量和集成事件；领域负责聚合、本地对象、内部事件、端口与用例编排。
+原 Identity 领域设计把前后端的会话、聚合、端口、状态和事件放在同一份文档里，前端实现与后端实现只能在文档底部各自解释。现在按执行端拆成两个上下文：前端围绕用户意图、Review、执行恢复和本地状态；后端围绕原交易验签、历史归属、同步和可重建投影。跨端只保留契约与验收，不再承载任一端的聚合或端口。
 
 ## 验证范围
 
-- `feature_list.json` 可解析且 24 个事项 id 唯一；修改文件中相对链接与锚点 0 缺失、围栏成对；`git diff --check` 通过。
-- 核心认知 911 行，Identity 领域 233 行。
+- `feature_list.json` 可解析且 25 个事项 id 唯一；修改文档相对链接与锚点 0 缺失、围栏成对；`git diff --check` 通过。
+- 新增前端领域设计 202 行、后端领域设计 197 行，跨端契约 148 行；核心认知只改 §7.11 的事件归属措辞。
 - 未运行产品代码、原型、真实钱包、Java/TS 运行时或主网验证；本次仅文档改动。
 
 ## 实施限制与下一步
 
-Content、Artifact、Relationship、Explorer 的端口仍在核心能力边界中按能力描述，待各自领域设计建立后再细化；ID-A02~A04 迁出后保留不复用，编号缺口是否登记待复核。
+前端 DTO、Journal 结构与现有 TypeScript 实现的具体映射，以及后端旧草案中 Artifact/Content/Explorer 边界的取舍，仍需在实现设计中确认。Content、Artifact、Relationship、Explorer 尚未按同样方式拆分。
 
-唯一下一步：人工复核 A 的职责切分与领域文档结构。
+唯一下一步：人工复核前后端 Identity 领域设计的聚合、状态和端口切分。

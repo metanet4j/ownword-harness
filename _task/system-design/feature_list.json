@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-domain-role-separation-v040",
+  "activeItem": "identity-domain-frontend-backend-v040",
   "features": [
     {
       "id": "identity-core-convergence-v040",
@@ -937,6 +937,44 @@
       "pendingDecisions": [
         "Content、Artifact、Relationship、Explorer 的端口应在各自领域设计建立后迁出核心能力边界表",
         "核心 §7.2 的 ID-A02~A04 编号迁出后保留不复用，是否需要在编号表中登记缺口待复核"
+      ]
+    },
+    {
+      "id": "identity-domain-frontend-backend-v040",
+      "name": "拆分 Identity 前端与后端领域设计",
+      "status": "needs-review",
+      "goal": "为 Identity 建立前端、后端两份上下文领域设计，把当前跨端共享文档收缩为跨端契约与端归属映射；前端聚焦会话、意图、Review、日志与恢复，后端聚焦验签、历史归属、同步与投影。",
+      "scope": "新增 Identity 前端领域设计、后端领域设计；重写当前跨端 Identity 领域设计为共享契约；更新 Identity、Domain、前后端实现入口与任务状态。不改核心产品事实、Contracts、代码或原型。",
+      "dependencies": [
+        "用户确认先只处理 Identity 的前后端领域设计",
+        "核心认知 §5.1.2 的按执行端限界上下文与 §7/§9 的共享事实",
+        "当前跨端 Identity 领域设计、前端实现设计、后端实现设计与后端 v0.1 领域草案",
+        "domain-design 七维结构与 domain-driven-design 的上下文/聚合判据"
+      ],
+      "doneCriteria": [
+        "前端 Identity 领域设计按七维组织，定义 IdentitySession、IdentityIntent、ReviewSnapshot、OperationJournal、ProfileDraft、端口与操作状态，不复制核心实体/属性定义",
+        "后端 Identity 领域设计按七维组织，定义 BapIdentity 聚合、验签/历史归属、TransactionEvidence、IdentityProjection、同步与投影状态、端口，不复制核心身份生命周期",
+        "当前跨端 Identity 文档收缩为共享契约：上下文边界、F-ID 端归属、跨端事件/验收/待确认，不再承载前后端聚合或端口",
+        "Identity/Domain/前后端入口链接到新文档，旧文档与实现设计引用可解析",
+        "Markdown 标题、相对链接、锚点与 JSON 可解析；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/",
+      "implementationStatus": "documentation-written-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增前端 Identity 领域设计（202 行）：七维结构、IdentitySession/IdentityIntent/ReviewSnapshot/OperationJournal/ProfileDraft、四个前端端口、意图状态机与 EV-ID-01~03。",
+        "新增后端 Identity 领域设计（197 行）：BapIdentity 聚合、TransactionEvidence、SignatureAttribution、IdentityProjection/ProfileProjection、同步与投影状态、六个后端端口；未复制核心身份生命周期。",
+        "跨端共享文档收缩为 148 行契约：上下文边界、F-ID 端归属、模型分工、ID-01~12 责任、状态分工、集成事件、端口归属、验收与待确认；不再承载前后端聚合或端口表。",
+        "更新 Identity 入口、Domain 入口、前后端领域入口、前后端实现设计、历史 Review 追溯说明与核心 §7.11 的事件定义指向；旧路径与引用保持可解析。",
+        "验证：feature_list.json 可解析且 25 个事项 id 唯一；修改文档相对链接/锚点 0 缺失、围栏成对；git diff --check 通过。",
+        "未执行：产品代码、原型、真实钱包、Java/TS 运行时或主网验证；本次仅文档与任务状态。"
+      ],
+      "nextStep": "人工复核前后端 Identity 领域设计的聚合、状态和端口切分；通过后再评估 Content、Artifact、Relationship、Explorer 的领域拆分。",
+      "pendingDecisions": [
+        "前端 IdentitySession/IdentityIntent 字段与现有 TypeScript DTO、Journal 结构的具体映射需在实现设计中确认",
+        "后端 v0.1 草案中的 Artifact/Content/Explorer 边界保留为历史输入，不进入 v0.4 Backend Identity 领域设计"
       ]
     }
   ]

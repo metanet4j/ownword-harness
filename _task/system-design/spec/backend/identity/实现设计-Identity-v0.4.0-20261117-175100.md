@@ -1,6 +1,6 @@
 # Backend / Identity 实现设计（OwnWord v0.4.0 目标）
 
-> **状态：needs-review。** 对应[Identity 跨端领域设计](../../domain/identity/README.md)。本文件从已核实 Java 实现及[原后端 DDD 草案](../领域设计-Identity-v0.1.0-20261117-165000.md)提取后端职责，不以本次文档整理宣称 Java 重构已经完成。
+> **状态：needs-review。** 对应[Backend Identity 领域设计](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)和[Identity 跨端契约](../../domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)。本文件从已核实 Java 实现及[原后端 DDD 草案](../领域设计-Identity-v0.1.0-20261117-165000.md)提取后端职责，不以本次文档整理宣称 Java 重构已经完成。
 
 ## 1. 代码基线与职责
 

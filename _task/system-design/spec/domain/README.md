@@ -11,7 +11,7 @@
 | 子域 | 前端 | 后端 | 当前领域入口 | 状态 |
 | --- | --- | --- | --- | --- |
 | 全局 | — | — | [上下文映射](上下文映射-v0.4.0-20261117-175100.md) | 按执行端重划，待评审 |
-| Identity（SD-01） | Identity | Identity | [Identity 领域设计](identity/README.md) | 已整理跨端草案，待评审 |
+| Identity（SD-01） | Identity | Identity | [前端领域设计](identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md) / [后端领域设计](identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md) / [跨端契约](identity/领域设计-Identity-v0.4.0-20261117-175100.md) | 已拆分，待评审 |
 | Content（SD-02） | Content | Content | [领域入口](content/README.md) | 已有 v0.2.0 真实集成与 Revision 契约，待抽取独立领域设计 |
 | Artifact（SD-03） | Artifact | Artifact | [领域入口](artifact/README.md) | SDK 有协议构造；两端业务实现待建 |
 | Relationship（SD-04） | Relationship | Relationship | [领域入口](relationship/README.md) | 能力未开放，生产协议待验证 |
