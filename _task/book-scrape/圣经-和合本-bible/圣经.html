@@ -48845,9 +48845,17 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       if (Math.abs(t.clientX - x) > TAP_SLOP || Math.abs(t.clientY - y) > TAP_SLOP) return;
       action(e);
     });
-    // 动作已经在 touchend 执行；这次合成 click 必须吃掉，否则一次点击触发两遍
+    // 动作已经在 touchend 执行；这次合成 click 必须吃掉，否则一次点击触发两遍。
+    // 但 <summary> 是浏览器原生的展开/收起控件：touchend 里 action 通常什么都不做，
+    // 再 preventDefault 就会让目录里的卷永远展不开；这里放行给默认行为。
     node.addEventListener('click', function (e) {
-      if (TOUCH_CLICK) { e.preventDefault(); return; }
+      if (TOUCH_CLICK) {
+        var t = e.target;
+        while (t && t.nodeType !== 1) t = t.parentNode;
+        if (t && t.closest && t.closest('summary')) { TOUCH_CLICK = false; return; }
+        e.preventDefault();
+        return;
+      }
       action(e);
     });
   }
@@ -49206,7 +49214,8 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       // 目录与编号网格的跳转改地址栏的 hash，章节链接才能直接分享
       var id = decodeURIComponent(String(href).replace(/^#/, ''));
       if (document.getElementById(id) && history.replaceState) {
-        history.replaceState(null, '', '#' + id);
+        // 部分浏览器的 file:// 页面会拒绝 History API，失败也不影响已经完成的跳转
+        try { history.replaceState(null, '', '#' + id); } catch (err) {}
       }
       // 落到某一节时高亮那一节，否则从搜索结果跳过去只见页面移动、不知落在哪
       if (/^v\d+_/.test(id)) {
@@ -49743,7 +49752,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       var target = document.getElementById((box.getAttribute('data-prefix') || '') + n);
       if (!target) return;
       var p = (target.closest && target.closest('p.verse')) || target;
-      if (history.replaceState) { history.replaceState(null, '', '#' + p.id); }
+      try { if (history.replaceState) history.replaceState(null, '', '#' + p.id); } catch (err) {}
       markHit(p);
       markVerseNum(box, n);
       toggleVerseGrid(box, false);
@@ -49841,7 +49850,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
             var verse = num.closest('p.verse');
             if (verse && verse.id) {
               if (e.preventDefault) e.preventDefault();
-              if (history.replaceState) history.replaceState(null, '', '#' + verse.id);
+              try { if (history.replaceState) history.replaceState(null, '', '#' + verse.id); } catch (err) {}
               markHit(verse);
               jumpTo('#' + verse.id);
             }
