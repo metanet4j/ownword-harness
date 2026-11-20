@@ -13,7 +13,7 @@ description: >-
   target is such a deck first. Also use for setting up, importing, or authoring reusable
   design systems, UI kits, brand tokens, or component libraries. Harness-agnostic for
   Claude Code, Cursor, Codex Agent, and similar file-capable agents.
-  OwnWord 原型任务默认使用 claude-design；本技能按项目设计总指南提供旧版兼容能力。
+  OwnWord 不使用本技能承接原型设计与迭代；原型任务使用 claude-design。仅在需要 Figma、GitHub、HTML 导入或 PPTX、视频、PDF 导出等兼容能力时按需加载。
 ---
 
 # Design
