@@ -1,9 +1,9 @@
 # 当前交接
 
-当前事项 `identity-domain-review-remediation-v040` 已交付，状态 needs-review，无其他 in-progress 项。已按评审意见整改 Identity 的核心表述、前端/后端领域设计、跨端契约和 skill/模板；范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
+当前事项 `responsibility-structure-v040` 已交付，状态 needs-review，无其他 in-progress 项。已新增设计、代码模块与 reference 的职责结构；范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
 
-关键变化：签名路径字段由 Backend Identity 承接；原交易接收/幂等/原始证据归 Backend Transaction，Identity 只消费已同步证据；IdentityStatus 由前端结合钱包状态与意图派生，后端只产出 IdentityResolution；前端只保留意图状态并映射支撑域执行状态；端口只在所属端定义；跨端契约收缩为索引与端分工。core-principle/domain-design 已补前后端拆分、只读投影型上下文和 E-/EV-/D-* 编号规则。
+从 [职责结构](spec/职责结构.md) 进入。文档只写结构和简单定位，不写类、DTO、API、端口、测试或提交 SHA。代码模块按子仓库列出：`frontend/ownword-web` 与 6 个 `backend/metanet4j-*` 仓库；`metanet4j-component` 采用已确认定位。`designs/` 原型归设计方，`reference` 只提供上游证据。
 
-已通过：修改文档相对链接/锚点 0 缺失、围栏成对；`feature_list.json` 可解析且 26 个事项 id 唯一；`versions/v0.4.0.yaml` 可解析；`git diff --check`（CRLF-aware）通过。未运行产品代码、原型、真实钱包、Java/TS 运行时或主网验证。
+已通过：`feature_list.json` 可解析且 27 个事项 id 唯一；新文档无相对链接；只新增/修改文档与任务文件。未运行产品代码、原型、真实钱包、Java/TS 运行时或主网验证。
 
-唯一下一步：人工复核整改后的核心、前后端领域设计和跨端契约，重点确认 Transaction/Identity 分工与 IdentityStatus/IdentityResolution 派生边界。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。
+唯一下一步：人工复核职责结构和子仓库定位；通过后再决定是否在 `AGENTS.md` 或 `reference/README.md` 增加交叉引用。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。

@@ -10,6 +10,7 @@
 4. [契约入口](contracts/README.md)：当前 API、协议验证的契约状态和 BDD 验收映射。
 5. [前端开发入口](frontend/identity/README.md)和[后端开发入口](backend/identity/README.md)：领域用例如何在各自代码中实施、验证和恢复。
 6. [架构决策](decisions/README.md)与[统一版本清单](versions/v0.4.0.yaml)：明确决策、待决问题及交付进度。
+7. [职责结构](职责结构.md)：设计方、代码模块与 reference 的定位、子仓库职责和事实归属。
 
 ## 版本原则
 
