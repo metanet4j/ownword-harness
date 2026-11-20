@@ -143,11 +143,11 @@ OwnWord 已固定 Spectrum S2。若其通用流程要求选择设计系统，直
 - **原型工程**：默认在用户指定的现有仓库或 worktree 中工作，直接修改 HTML、JSX、CSS 等可维护源码，沿用目录、资源引用、构建、预览和检查入口。加载新版的设计方法，不要求改名为 `.dc.html`、新增 `canvas.json` 或迁移页面。新建原型延续项目已有工程方式。
 - **可编辑画布**：用户要求画布编辑器，或目标本来已有 `project/canvas.json` 时，使用新版 Design 格式及其 `scripts/artifact.mjs`。仅此路径适用技能正文中的画布文件格式、上传和编辑器命令；接入既有原型内容时，按本轮已确认范围处理。
 
-前端/UI 的方案、自评与实际页面评审按第 2.1、8.1 节执行。原型工程使用其现有命令构建和预览；画布先运行 `node .agents/skills/claude-design/scripts/artifact.mjs check <原型目录>`，再用 `open <原型目录>` 启动编辑器，并完成项目要求的浏览器验证。
+前端/UI 的方案、自评与实际页面评审按第 2.1、8.1 节执行。原型工程使用其现有命令构建和预览。画布按技能 Creating／Revising 的顺序执行：写入 `project/` 文件后 `open <画布根目录>` 启动编辑器，构图完成后 `check <画布根目录>`；修订时先 `check` 再 `open`。两种载体都完成项目要求的浏览器验证。
 
 需要在真实页面上评论或使用完整画布编辑器时，使用 `claude-design` 的[通用原型接入工具](../.agents/skills/claude-design/scripts/prototype-review/README.md)。同一工具按目录复用，提供真实交互、直接评论与原生完整画布入口；用户选择画布编辑时，将当前页面作为可编辑元素的设计副本接入，保留业务原型。设计稿与 React 源码分别保存，不能把画布编辑宣称为业务源码已同步；不以整页截图冒充可编辑元素。评审意见的实施范围、方案确认及验收继续按第 6.3 节执行。
 
-旧版 `baoyu-design` 按需提供既有导入、导出及辅助脚本；使用其具体能力时才加载对应说明，不作为新版承接原型的前置步骤。设计技能不能定义 OwnWord 产品事实，也不能覆盖核心认知、本文或当前版本已经确定的设计约束。
+原型设计与迭代由 `claude-design` 承接，不依赖其他设计技能。设计技能不能定义 OwnWord 产品事实，也不能覆盖核心认知、本文或当前版本已经确定的设计约束。
 
 ### 6.2 实现检查：react-spectrum
 
@@ -159,18 +159,18 @@ OwnWord 已固定 Spectrum S2。若其通用流程要求选择设计系统，直
 
 [prototype-iteration](../.agents/skills/prototype-iteration/SKILL.md) 负责高保真原型新增与修改的方案确认和验收交付。新增页面、功能或交互，修改布局、视觉、文案或修复原型问题时加载。
 
-方案页、开工确认、基准证据、对照页及验收状态的执行要求统一维护在该技能中；设计执行按第 6.1 节选择载体，实现检查由 `react-spectrum` 负责。
+方案页、开工确认、基准证据、对照页及验收状态的执行要求统一维护在该技能中；设计执行按第 6.1 节选择载体，实现检查由 `react-spectrum` 负责，原型提交与版本递增按 `prototype-versioning` 执行。
 
 ### 6.4 可编辑产物与图表：新版 Artifact 技能
 
-[baoyu-design 上游仓库](https://github.com/JimLiu/baoyu-design/blob/main/README.zh-CN.md)提供以下五个技能。主设计职责见第 6.1 节，其他技能按产物需要调用；安装来源与本地内容校验值见根目录 `skills-lock.json`。`claude-design` 包含 OwnWord 入口与通用原型接入工具，画布格式和原生编辑器沿用上游。
+以下五项技能按产物需要调用，主设计职责见第 6.1 节。安装来源见根目录 `skills-lock.json`；其 `computedHash` 与本地 `SKILL.md` 内容不一致，不能作为本地内容校验依据。`claude-design` 包含 OwnWord 入口与通用原型接入工具，画布格式和原生编辑器沿用其上游实现。
 
 | 技能 | 使用范围与入口 |
 | --- | --- |
-| [claude-design](../.agents/skills/claude-design/SKILL.md) | 默认承接原型工程的设计与迭代；需要可编辑多画板画布时，使用 `project/canvas.json` 与 `.dc.html`。 |
-| [claude-slides](../.agents/skills/claude-slides/SKILL.md) | 可编辑幻灯片，入口为 `project/deck.json` 与每页 HTML。 |
-| [claude-design-system](../.agents/skills/claude-design-system/SKILL.md) | 编辑器可读取的设计系统资料，入口为 `project/design-system.json`；OwnWord 中用于整理或适配已绑定版本的 Spectrum S2。 |
-| [claude-dashboard](../.agents/skills/claude-dashboard/SKILL.md) | 有数据集与来源追溯的独立仪表盘、数据报告，内容通过其脚本写入 `db/`。 |
+| [claude-design](../.agents/skills/claude-design/SKILL.md) | 默认承接原型工程的设计与迭代；需要可编辑多画板画布时，使用 `project/canvas.json` 与 `project/<名称>.dc.html`。画布须先完成设计系统安装（`project/ds/<folder>/tokens.json` 与 `designSystems` 记录）；画板运行时为 React 18，S2 1.6.0 要求 React 19，挂载真实 S2 组件前须核对兼容性。 |
+| [claude-slides](../.agents/skills/claude-slides/SKILL.md) | 可编辑幻灯片，入口为 `project/deck.json` 与 `project/slides/<id>.html`（每页一个 `<section>`），编辑器可导出 PDF、HTML、PPTX。 |
+| [claude-design-system](../.agents/skills/claude-design-system/SKILL.md) | 可编辑的设计系统资料，入口为 `project/design-system.json`。属可选能力；OwnWord 现役 S2 以第 5 节的绑定证据为准，不作为版本依据或符合性证明。 |
+| [claude-dashboard](../.agents/skills/claude-dashboard/SKILL.md) | 有数据集与来源追溯的独立仪表盘、数据报告；数据集与页面以文档经 `write-db` 写入 `db/`，附件文件存 `_blobs/`。 |
 | [dataviz](../.agents/skills/dataviz/SKILL.md) | 按需补充图表选型、颜色验证、标记、交互和无障碍方法。 |
 
 OwnWord 使用这些技能时：
@@ -178,7 +178,7 @@ OwnWord 使用这些技能时：
 - 按第 1 节的优先级处理冲突。技能中“仅运行自带 check，未经请求不得额外验证”的要求不能取消项目的 Preview、截图评审和实现检查；“未经请求不提交”的默认要求按根 `AGENTS.md` 的提交规则处理。用户明确要求的范围与授权继续有效。
 - 沿用绑定的 Spectrum S2，不因技能提示重新选择设计系统、采用默认品牌字体或另建配色。图表参数来自绑定系统；需要补充映射时记录来源和待核实项，不反向修改官方 Token。
 - 新版技能直接承接现有原型工程；启用画布编辑器及其格式转换按第 6.1 节处理。消费副本与实际组件仍按第 5、7 节核实。
-- `claude-dashboard` 的页面运行时不支持 React；OwnWord 产品仪表盘由 `claude-design` 沿用 S2 工程实现，独立数据报告可使用 `claude-dashboard`。需要画布编辑器时，另行核对其 React 运行时与项目绑定版本的兼容性，不能降级项目依赖或以外观相似的组件替换 S2。
+- `claude-dashboard` 的页面运行时不支持 React（其页面脚本不使用网络、模块或 React）；OwnWord 产品仪表盘由 `claude-design` 沿用 S2 工程实现，独立数据报告可使用 `claude-dashboard`。
 
 ## 7. 与原型实现配合
 
@@ -186,7 +186,8 @@ OwnWord 使用这些技能时：
 
 - 符合性以项目绑定版本的官方 S2 为准，导入 bundle 只是原型实现载体；
 - 绑定文件或封装与官方实现有差异时，记录差异及影响，不能以封装行为反向定义 S2；
-- 修复应修改导入来源中的可维护源文件，再编译和重新导入，不直接修改生成 bundle 或消费副本；
+- 原型页面改动修改原型可维护源码并运行原型构建，不直接修改生成 bundle 或消费副本；
+- 设计系统资料改动修改 `designs/react-spectrum-s2/sources/` 后，运行其 `tools/regenerate.mjs` 与原型内 `build-design-system.mjs` 重新导入；该链路当前 `--check` 未通过，修复前不作为可用流程；
 - 源文件不完整时，明确记录缺少的资料；完成 bundle 接入不代表已经符合 S2；
 - OwnWord 基础 UI 使用绑定版本的 S2 Token，不采用与项目约束冲突的自由扩色规则；
 - 品牌表达不得覆盖组件必要的交互状态和 Accessibility 行为。
@@ -206,6 +207,8 @@ claude-design + frontend-design（设计方案与自评）
         ↓
 prototype-iteration（方案页与开工确认）
         ↓
+保存修改前基准与版本信息
+        ↓
 Prototype / Preview
         ↓
 截图设计评审与定点修订
@@ -213,6 +216,8 @@ Prototype / Preview
 react-spectrum 实现检查
         ↓
 Verify
+        ↓
+prototype-versioning（版本递增、构建清单与提交）
         ↓
 prototype-iteration（对照页与验收交付）
 ```
@@ -225,10 +230,12 @@ prototype-iteration（对照页与验收交付）
 4. 明确用户任务、信息层级、内容关系和操作顺序；
 5. 确认 Spectrum S2 绑定版本和实际实现来源；
 6. 新增或修改高保真原型时加载 `prototype-iteration`，使用 `claude-design` 按第 2.1 节完成方案与自评，交付方案页并满足该技能的开工确认要求；
-7. 按已确认方案实现原型，Preview；
-8. 按第 8.1 节评审实际页面并定点修订；
-9. 使用 `react-spectrum` 检查组件、Token、交互与 Accessibility；
-10. 验证页面同时满足核心认知、本文、版本设计文档和绑定版本 S2，记录实际检查与待核实项，并按 `prototype-iteration` 交付对照页供用户验收。
+7. 保存修改前基准：按 `prototype-iteration` 第 1 节记录版本、入口、样例数据、视口、语言、主题与页面状态，并保存受影响区域截图；
+8. 按已确认方案实现原型，Preview；
+9. 按第 8.1 节评审实际页面并定点修订；
+10. 使用 `react-spectrum` 检查组件、Token、交互与 Accessibility；
+11. 按 `prototype-versioning` 递增原型版本、更新构建清单并提交原型；
+12. 验证页面同时满足核心认知、本文、版本设计文档和绑定版本 S2，记录实际检查与待核实项，并按 `prototype-iteration` 交付对照页供用户验收。
 
 ### 8.1 实际页面的设计评审
 

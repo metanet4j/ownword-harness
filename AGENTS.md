@@ -36,7 +36,9 @@ OwnWord 设计与设计系统
     ↓
 当前版本设计文档
     ↓
-Design Skill / Spectrum S2
+绑定版本 Spectrum S2
+    ↓
+Design Skill（claude-design 等）
     ↓
 Prototype / Preview / Verify
 ```
