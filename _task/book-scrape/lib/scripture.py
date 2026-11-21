@@ -364,7 +364,8 @@ def render_reference(groups, escape, inline=True):
     个节点、首屏慢一倍，而用户是「点了才看」。这里只存一份纯文本，
     点开时由页面脚本切成段落插进文档。
 
-    data-text 里每节占一行（「完整出处\\t经文」），比嵌套标签省得多。
+    data-text 里每节占一行（「完整出处\\t经文」），出处单独占一行做分组头：
+    页面按点中的那一个出处取它自己的几节，不再把整组引用一起铺开。
 
     一行里的出处必须是「书 章:节」，不能只留节号：一组引用常横跨多卷
     （如「诗篇 86:9；以赛亚书 60:21；罗马书 11:36」），只写 9、21、36
@@ -379,6 +380,8 @@ def render_reference(groups, escape, inline=True):
             tags.append(f'<span class="ref">{escape(label)}</span>')
         else:
             tags.append(f'<span class="ref-miss" title="和合本无此节">{escape(label)}</span>')
+        if rows:
+            lines.append(label)          # 分组头（不含 \t），与下面的经节行区分
         for n, text in rows:
             where = f'{group["book"]} {n}' if group['single'] else f'{group["book"]} {group["chap"]}:{n}'
             lines.append(f'{where}\t{text}')

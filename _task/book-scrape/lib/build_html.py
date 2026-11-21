@@ -1768,7 +1768,8 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 /* 源文写了和合本没有的节（本书 4 处，均为原文笔误）：标灰不可点 */
 .ref-miss{display:inline-block;padding:0 .22em;color:var(--muted);cursor:help;
   border-bottom:1px dotted var(--rule-2);white-space:nowrap}
-.refs.open .ref{background:var(--accent-wash);border-bottom-style:solid}
+/* 只标点中的那一个出处：展开的面板只属于它 */
+.refs .ref.on{background:var(--accent-wash);border-bottom-style:solid}
 .ref-body{display:none}
 .refs.open+.ref-body{display:block}
 /* 面板本身必须是块盒：包着的是逐节的块级 .ref-text，
@@ -2799,18 +2800,38 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     var wrap = document.querySelector('main');
     if (!wrap || !document.querySelector('.refs')) return;
 
-    function panelFor(box) {
+    /* 一处引用块里常有多个出处（诗篇 86:9；以赛亚书 60:21；…）。
+       data-text 按出处分组：分组头单独一行，下面是该处的「出处\t经文」。
+       点哪个出处就只铺哪一处，不在同一块里堆别人家的经文。 */
+    function groupsOf(box) {
+      var raw = box.getAttribute('data-text');
+      if (!raw) return [];
+      var out = [], cur = null;
+      raw.split('\n').forEach(function (line) {
+        if (line.indexOf('\t') < 0) {
+          cur = { label: line, rows: [] };
+          out.push(cur);
+          return;
+        }
+        if (!cur) { cur = { label: '', rows: [] }; out.push(cur); }
+        cur.rows.push(line);
+      });
+      return out;
+    }
+    function bodyFor(box) {
       var body = box.nextElementSibling;
       if (body && body.classList && body.classList.contains('ref-body')) return body;
-      var raw = box.getAttribute('data-text');
-      if (!raw) return null;
       body = document.createElement('span');
       body.className = 'ref-body';
+      box.parentNode.insertBefore(body, box.nextSibling);
+      return body;
+    }
+    function fillBody(body, rows) {
+      body.textContent = '';
       var inner = document.createElement('span');
       inner.className = 'ref-text-wrap';
-      raw.split('\n').forEach(function (line) {
+      rows.forEach(function (line) {
         var tab = line.indexOf('\t');
-        if (tab < 0) return;
         var row = document.createElement('span');
         row.className = 'ref-v';
         var num = document.createElement('b');
@@ -2823,25 +2844,40 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         inner.appendChild(para);
       });
       body.appendChild(inner);
-      box.parentNode.insertBefore(body, box.nextSibling);
-      return body;
+    }
+    function setActive(box, chip) {
+      Array.prototype.forEach.call(box.querySelectorAll('.ref'), function (c) {
+        c.classList[c === chip ? 'add' : 'remove']('on');
+      });
     }
 
     bindTap(wrap, function (e) {
       var node = (e && e.target) || null;
       while (node && node.nodeType !== 1) node = node.parentNode;
       if (!node || !node.closest) return;
-      var tag = node.closest('.ref');
-      if (!tag) return;
-      var box = tag.parentNode;                    // .refs
+      var chip = node.closest('.ref');
+      if (!chip) return;
+      var box = chip.parentNode;                    // .refs
       if (!box.classList.contains('refs')) return;
-      // 同一处只保留一个展开面板
+      // 同一页只保留一处展开
       Array.prototype.forEach.call(document.querySelectorAll('.refs.open'), function (o) {
         if (o !== box) o.classList.remove('open');
       });
-      var body = panelFor(box);
-      if (!body) return;
-      box.classList.toggle('open');
+      var label = (chip.textContent || '').trim();
+      // 再点同一个出处就收起
+      if (box.classList.contains('open') && box.getAttribute('data-active') === label) {
+        box.classList.remove('open');
+        return;
+      }
+      var rows = null;
+      groupsOf(box).forEach(function (g) {
+        if (rows === null && g.label === label && g.rows.length) rows = g.rows;
+      });
+      if (!rows) return;                            // 取不到经文的出处不可点
+      fillBody(bodyFor(box), rows);
+      box.setAttribute('data-active', label);
+      setActive(box, chip);
+      box.classList.add('open');
     }, true);
   });
 
