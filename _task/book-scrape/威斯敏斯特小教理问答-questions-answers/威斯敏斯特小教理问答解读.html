@@ -7224,7 +7224,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   var hitClear = 0;
   var TAP_SLOP = 10;
   var TOUCH_CLICK = false;
-  function bindTap(node, action) {
+  /* keepNative：容器只做局部增强（如经文对照），容器里其余的链接仍归浏览器管。
+     这类容器不能吞合成 click —— 一吞就会把「本章要点」、上一章/下一章等
+     原生锚点一起废掉，触摸设备上表现为点了没反应。 */
+  function bindTap(node, action, keepNative) {
     if (!node) return;
     if (!HAS_TOUCH) { node.addEventListener('click', action); return; }
     var x = 0, y = 0, moved = false;
@@ -7245,13 +7248,15 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       action(e);
     });
     // 动作已经在 touchend 执行；这次合成 click 必须吃掉，否则一次点击触发两遍。
-    // 但 <summary> 是浏览器原生的展开/收起控件：touchend 里 action 通常什么都不做，
-    // 再 preventDefault 就会让目录里的卷永远展不开；这里放行给默认行为。
+    // 放行两类：<summary> 是浏览器原生的展开/收起控件；keepNative 容器里那些
+    // 不归脚本管的链接，要靠这次 click 的默认行为导航。
     node.addEventListener('click', function (e) {
       if (TOUCH_CLICK) {
+        TOUCH_CLICK = false;
         var t = e.target;
         while (t && t.nodeType !== 1) t = t.parentNode;
-        if (t && t.closest && t.closest('summary')) { TOUCH_CLICK = false; return; }
+        if (keepNative) return;
+        if (t && t.closest && t.closest('summary')) return;
         e.preventDefault();
         return;
       }
@@ -7418,7 +7423,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       var body = panelFor(box);
       if (!body) return;
       box.classList.toggle('open');
-    });
+    }, true);
   });
 
   safe('导航', function () {
