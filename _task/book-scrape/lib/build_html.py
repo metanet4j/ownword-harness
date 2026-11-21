@@ -448,7 +448,10 @@ def render_body(blocks, anchors, cid=None, verse_mode=False, ch_index='v1'):
                 while i < len(blocks) and blocks[i]['type'] in ('ul', 'ol'):
                     inner.append(render_block(blocks[i], anchors))
                     i += 1
-                out.append('<div class="answer"><span class="answer-tag">答</span>'
+                copy_btn = (f'<button class="copy-qa" type="button" data-copy="{cid}">复制问答</button>'
+                            if cid else '')
+                out.append('<div class="answer"><div class="answer-head">'
+                           '<span class="answer-tag">答</span>' + copy_btn + '</div>'
                            '<div class="answer-text">' + ''.join(inner) + '</div></div>')
                 continue
         out.append(render_block(block, anchors))
@@ -1168,29 +1171,6 @@ VERSE_JS_END = r"""
         }).join('\n');
       }).join('\n\n');
     }
-    function copyText(text, done) {
-      /* 先走同步的 execCommand：file://、QQ 浏览器这类环境里，异步的
-         Clipboard API 可能被拒，拒绝后再调 execCommand 已经丢了用户手势。
-         execCommand 失败才退回 Clipboard API。 */
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;font-size:16px';
-      document.body.appendChild(ta);
-      ta.select();
-      try { ta.setSelectionRange(0, text.length); } catch (e) {}
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      if (ok) { done(true); return; }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-        } catch (e) { done(false); }
-      } else {
-        done(false);
-      }
-    }
     function updateCopyBar() {
       var n = selectedCount;
       var count = $('copyCount'), run = $('copyRun'), recv = $('copyReceive'), mark = $('copyMark');
@@ -1739,6 +1719,13 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding-top:.7em;padding-bottom:.7em}
 .answer{margin:0 0 1.4em;padding:var(--s4) var(--s4) var(--s3);background:var(--card);
   border:1px solid var(--rule);border-radius:var(--r2)}
+.answer-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  margin:0 0 var(--s2)}
+.answer-head .answer-tag{margin-bottom:0}
+.copy-qa{flex:none;font-family:var(--sans);font-size:12px;line-height:1;color:var(--muted);
+  padding:8px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);
+  cursor:pointer}
+.copy-qa:hover{color:var(--accent);border-color:var(--accent-2);background:var(--accent-wash)}
 .answer-tag{display:inline-flex;align-items:center;justify-content:center;width:1.95em;height:1.95em;
   border-radius:var(--r1);background:var(--accent);color:var(--on-accent);font-family:var(--sans);font-size:.74em;
   font-weight:700;margin-bottom:var(--s2)}
@@ -1944,7 +1931,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   .inline-toc .toc-kids{display:none}
 }
 @media print{
-  .sidebar,.bar,.progress,.scrim,.to-top,.pager,.cover-actions,.side-foot,
+  .sidebar,.bar,.progress,.scrim,.to-top,.pager,.cover-actions,.side-foot,.copy-qa,
   .inline-toc,.verse-jump,.copybar{display:none!important}
   .to-toc{display:none!important}
   .to-next{display:none!important}
@@ -2385,6 +2372,30 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   var exitCopyMode = function () {};
   var syncMarkButton = function () {};
   var renderMarksUI = function () {};
+
+  function copyText(text, done) {
+    /* 先走同步的 execCommand：file://、QQ 浏览器这类环境里，异步的
+       Clipboard API 可能被拒，拒绝后再调 execCommand 已经丢了用户手势。
+       execCommand 失败才退回 Clipboard API。 */
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) { done(true); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } catch (e) { done(false); }
+    } else {
+      done(false);
+    }
+  }
 
   function showToast(text) {
     var t = $('toast');
@@ -2879,6 +2890,50 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       setActive(box, chip);
       box.classList.add('open');
     }, true);
+  });
+
+  /* ---------- 复制本问：问 + 答 ----------
+     页面评论要的是「每一问能整段复制」，只带问与答，解读正文不进剪贴板。 */
+  safe('复制问答', function () {
+    var main = document.querySelector('main');
+    if (!main) return;
+    main.addEventListener('click', function (e) {
+      var node = e && e.target;
+      while (node && node.nodeType !== 1) node = node.parentNode;
+      var btn = node && node.closest ? node.closest('.copy-qa') : null;
+      if (!btn) return;
+      var sec = btn.closest('.chapter');
+      if (!sec) return;
+      var title = (sec.getAttribute('data-title') || '').trim();
+      var ans = sec.querySelector('.answer .answer-text');
+      var text = title;
+      if (ans) {
+        /* 复制的是给人读的文本：经文出处要还原成「（书 章:节）」，不能把
+           页面上的出处小标签直接拼进句子里。 */
+        var clone = ans.cloneNode(true);
+        Array.prototype.forEach.call(clone.querySelectorAll('.refs'), function (box) {
+          var labels = [];
+          Array.prototype.forEach.call(box.querySelectorAll('.ref, .ref-miss'), function (c) {
+            labels.push((c.textContent || '').trim());
+          });
+          box.parentNode.replaceChild(
+            document.createTextNode(labels.length ? '（' + labels.join('；') + '）' : ''), box);
+        });
+        /* innerText 要排版过的节点才给换行：临时挂到屏幕外量一次 */
+        var holder = document.createElement('div');
+        holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:32em';
+        holder.appendChild(clone);
+        document.body.appendChild(holder);
+        var body = (clone.innerText || clone.textContent || '').trim();
+        document.body.removeChild(holder);
+        // 原文里出处前常有空格（「上帝是个灵 （约4:24）」），复制时收紧
+        body = body.replace(/[ \t]+（/g, '（').replace(/[ \t]+$/gm, '');
+        if (body) text += '\n\n答：' + body;
+      }
+      copyText(text, function (ok) {
+        showToast(ok ? '已复制问与答' : '复制失败，请手动选择文本');
+      });
+    });
   });
 
   safe('导航', function () {
