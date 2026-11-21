@@ -1773,15 +1773,16 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 .refs.open+.ref-body{display:block}
 /* 面板本身必须是块盒：包着的是逐节的块级 .ref-text，
    span 默认 inline 会在第一个块级子元素处断开，底色和左侧竖线只画出一截空条 */
-.ref-text-wrap{display:block;margin:.7em 0 1em;padding:var(--s3) var(--s4);background:var(--surface);
+.ref-text-wrap{display:block;margin:.45em 0 .7em;padding:calc(var(--s2) + 2px) var(--s3);
+  background:var(--surface);
   border-left:3px solid var(--accent-2);border-radius:0 var(--r1) var(--r1) 0;
-  font-family:var(--serif);font-size:.94em;line-height:1.85;color:var(--ink-2)}
-.ref-text{display:block;margin:.1em 0}
+  font-family:var(--serif);font-size:.94em;line-height:1.68;color:var(--ink-2)}
+.ref-text{display:block;margin:0}
 .ref-v{display:block}
 /* 行首是完整出处（「哥林多前书 10:31」），不能从中间折行 */
 .ref-v b{display:inline-block;margin-right:.4em;color:var(--accent);
   font-family:var(--sans);font-size:.78em;font-weight:700;white-space:nowrap}
-.ref-text+.ref-text{border-top:1px dotted var(--rule);padding-top:.3em;margin-top:.3em}
+.ref-text+.ref-text{border-top:1px dotted var(--rule);padding-top:.15em;margin-top:.15em}
 
 /* ---------- 章首导航条 ---------- */
 .chapter-nav{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s5);padding:0 0 var(--s3);
@@ -1795,10 +1796,20 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 .chapter-nav span.gap{flex:none}
 
 /* ---------- 本章要点（小节索引） ---------- */
-.chapter-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0 0 var(--s5);
-  padding:var(--s3) var(--s4);background:var(--card);border:1px solid var(--rule);border-radius:var(--r2)}
-.chapter-sum .sum-label{flex:none;font-family:var(--sans);font-size:11.5px;font-weight:700;
+.chapter-sum{margin:0 0 var(--s5);padding:var(--s3) var(--s4);background:var(--card);
+  border:1px solid var(--rule);border-radius:var(--r2)}
+/* 默认收起：一章多则二十几条要点，全铺开会占掉半屏。details 不靠脚本，
+   快速查看里也能展开。 */
+.chapter-sum>summary{display:flex;align-items:baseline;gap:var(--s2);cursor:pointer;
+  list-style:none;font-family:var(--sans)}
+.chapter-sum>summary::-webkit-details-marker{display:none}
+.chapter-sum>summary::after{content:"展开";margin-left:auto;font-size:11.5px;color:var(--muted)}
+.chapter-sum[open]>summary::after{content:"收起"}
+.chapter-sum .sum-label{flex:none;font-size:11.5px;font-weight:700;
   letter-spacing:.14em;color:var(--accent)}
+.chapter-sum .sum-count{flex:none;font-size:11px;color:var(--muted)}
+.chapter-sum .sum-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;
+  margin-top:var(--s2)}
 .chapter-sum a{font-family:var(--sans);font-size:12.5px;color:var(--muted);text-decoration:none;
   padding:2px 8px;border-radius:999px;background:var(--surface)}
 .chapter-sum a:hover{color:var(--accent);background:var(--accent-wash)}
@@ -1844,10 +1855,16 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   .sidebar{position:sticky;top:0;height:100vh;width:auto;transform:none!important;box-shadow:none!important}
   .side-head{padding-top:var(--s4)}
   #btnMenu{display:none}
+  /* 宽屏侧栏常驻，没有可关的抽屉：这个叉点了只会没反应，直接不显示 */
+  #btnClose{display:none!important}
   .menu-link,.close-link{display:none!important}
   .scrim{display:none}
   .bar-title{text-align:left;padding-left:var(--s2)}
-  main{max-width:calc(var(--measure) + 2em);padding:0 var(--s6) var(--s7)}
+  /* 阅读栏按整个窗口居中，而不是只在「侧栏右边的格子」里居中：
+     336px 是侧栏宽度，窄窗口时退到只留一点间距，避免压到侧栏。 */
+  main{max-width:calc(var(--measure) + 2em);padding:0 var(--s6) var(--s7);
+    margin-left:max(var(--s3), calc((100vw - var(--measure) - 2em) / 2 - 336px));
+    margin-right:auto}
   .chapter{padding-top:var(--s7)}  .cover{min-height:calc(100svh - 54px)}
   .to-top{right:var(--s6)}
 }
@@ -3566,8 +3583,10 @@ def main():
         if len(heads) >= 2:
             links = ''.join('<a href="#%s">%s</a>' % (h['id'], html.escape(h['t'], quote=False))
                             for h in heads)
-            summary = ('<nav class="chapter-sum" aria-label="本章要点">'
-                       '<span class="sum-label">本章要点</span>' + links + '</nav>')
+            summary = ('<details class="chapter-sum">'
+                       '<summary><span class="sum-label">本章要点</span>'
+                       '<span class="sum-count">' + str(len(heads)) + ' 条</span></summary>'
+                       '<div class="sum-links">' + links + '</div></details>')
 
         rendered, _ = render_chapter(ch, md, anchors, pager, ''.join(nav_top), summary,
                                      verse_mode, 'v%d' % (idx + 1), blocks)
