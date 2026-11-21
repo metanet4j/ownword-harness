@@ -166,6 +166,11 @@ def render_inline(text, anchors):
             elif m.group('link'):
                 label = html.escape(m.group('text'), quote=False)
                 href = m.group('href')
+                if href.startswith('#'):
+                    # 目录页补出来的章内锚点：直接当页内跳转
+                    pieces.append(f'<a class="jump" href="{html.escape(href, quote=True)}">{label}</a>')
+                    pos = m.end()
+                    continue
                 target = anchors.get(os.path.basename(href))
                 if target:
                     pieces.append(f'<a class="jump" href="#{target}">{label}</a>')
@@ -185,6 +190,10 @@ def render_inline(text, anchors):
 
 # 圣经引用对照：由 main() 在 manifest 声明 scripture 段时注入
 SCRIPTURE = None
+
+# 目录页里「部分 / 分类 / 问句」原本是纯文本，按整串文字对到章锚点后补成链接。
+# 由 main() 按 manifest 顺序填：部分与分类取该组第一问，问句取它自己。
+TEXT_LINKS = {}
 
 
 def render_text(text):
@@ -231,17 +240,24 @@ def render_block(block, anchors, hid=None):
     if kind == 'p':
         text = block['text'].lstrip('　')
         inner = render_inline(text, anchors)
+        if block.get('jump'):
+            inner = f'<a class="jump" href="{block["jump"]}">{inner}</a>'
         return f'<p>{inner}</p>'
     if kind in ('h2', 'h3', 'h4', 'h5', 'h6'):
         level = min(int(kind[1]), 4)
         attr = f' id="{hid}"' if hid else ''
+        jump = block.get('jump') or ''
+
+        def linked(inner):
+            return f'<a class="jump" href="{jump}">{inner}</a>' if jump else inner
+
         if kind == 'h2':
             num, text = split_index(block['text'])
             if num:
                 return (f'<h2{attr}><span class="idx">解读 {html.escape(num, quote=False)}</span>'
-                        f'<span class="ht">{render_inline(text, anchors)}</span></h2>')
-            return f'<h2{attr}><span class="ht">{render_inline(block["text"], anchors)}</span></h2>'
-        return f'<h{level}{attr}>{render_inline(block["text"], anchors)}</h{level}>'
+                        f'<span class="ht">{linked(render_inline(text, anchors))}</span></h2>')
+            return f'<h2{attr}><span class="ht">{linked(render_inline(block["text"], anchors))}</span></h2>'
+        return f'<h{level}{attr}>{linked(render_inline(block["text"], anchors))}</h{level}>'
     if kind == 'quote':
         text = block['text']
         audio = AUDIO_RE.match(text)
@@ -260,6 +276,8 @@ def render_block(block, anchors, hid=None):
         parts = [f'<{tag}{start}>']
         for item in block['items']:
             inner = render_inline(item['text'], anchors)
+            if item.get('jump'):
+                inner = f'<a class="jump" href="{item["jump"]}">{inner}</a>'
             for child in item['children']:
                 inner += render_block(child, anchors)
             parts.append(f'<li>{inner}</li>')
@@ -292,6 +310,39 @@ def drop_empty_headings(blocks):
         if not empty:
             kept.append(block)
     return kept
+
+
+def linkify_toc_blocks(blocks):
+    """给目录页里的纯文本条目挂上章锚点。
+
+    抓来的「简介」章正文本身就是一份目录：部分标题（## 第一部分：序言）、
+    分类（**一、人生的首要目的**）与问句（- 1问：…）都是纯文本，在阅读版里
+    是不带链接的死字。这里按整串文字对到章锚点（部分与分类取该组第一问，
+    问句取它自己），只认完全相同的文字，正文里的其他句子不受影响。
+
+    只给 block 挂 jump 键、不改 text：同一份 blocks 还要拿去生成侧栏目录的
+    小节标题（.toc-sub），标成 Markdown 链接会把「[第一部分：序言](#…)」
+    原样显示在目录里。
+    """
+    if not TEXT_LINKS:
+        return blocks
+    for b in blocks:
+        kind = b['type']
+        if kind in ('h2', 'h3', 'h4', 'h5', 'h6'):
+            target = TEXT_LINKS.get(b['text'].strip())
+            if target:
+                b['jump'] = '#' + target
+        elif kind == 'p':
+            key = b['text'].replace('**', '').strip()
+            target = TEXT_LINKS.get(key)
+            if target and '](' not in b['text']:
+                b['jump'] = '#' + target
+        elif kind in ('ul', 'ol'):
+            for item in b['items']:
+                target = TEXT_LINKS.get(item['text'].strip())
+                if target and '](' not in item['text']:
+                    item['jump'] = '#' + target
+    return blocks
 
 
 def render_body(blocks, anchors, cid=None, verse_mode=False, ch_index='v1'):
@@ -410,7 +461,7 @@ def render_chapter(ch, md, anchors, pager='', nav_top='', summary='', verse_mode
                    ch_index='v1', blocks=None):
     """渲染一章：标题 + 章首导航 + 本章要点 + 正文 + 章末导航。"""
     if blocks is None:
-        blocks = drop_empty_headings(parse_markdown(md))
+        blocks = linkify_toc_blocks(drop_empty_headings(parse_markdown(md)))
     body = [b for b in blocks if b['type'] != 'h1']
     title = ch['title']
     category = ch.get('category') or ''
@@ -3445,6 +3496,16 @@ def main():
     chapters = manifest['chapters']
     verse_mode = bool(manifest.get('site', {}).get('verses'))
 
+    # 目录页补链接：部分 / 分类 / 问句 → 对应章锚点
+    global TEXT_LINKS
+    TEXT_LINKS = {}
+    for ch in chapters:
+        cid = 'ch-' + ch['slug']
+        for key in (ch.get('title'), ch.get('category'), ch.get('part')):
+            key = (key or '').strip()
+            if key:
+                TEXT_LINKS.setdefault(key, cid)
+
     # 圣经引用对照：manifest 里声明 scripture 段时启用（见 lib/scripture.py）
     global SCRIPTURE
     SCRIPTURE = scripture.load(manifest)
@@ -3464,7 +3525,7 @@ def main():
         md = open(path, encoding='utf-8').read()
         # 整章只解析一次：编号、小节锚点与正文都从这一份 blocks 出发，
         # 去掉空标题后再编号，目录与小节锚点因此不会错位
-        blocks = drop_empty_headings(parse_markdown(md))
+        blocks = linkify_toc_blocks(drop_empty_headings(parse_markdown(md)))
 
         cid = 'ch-' + ch['slug']
         if verse_mode:
