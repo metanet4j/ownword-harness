@@ -172,6 +172,18 @@ iPhone「文件」App 里点 `.html` 走快速查看预览，它**只渲染 HTML
 
 > 这个阅读器不绑定 Spectrum S2：S2 是 React 组件库，绑定它要引入 React 运行时，与「单文件离线、手机直开」冲突；S2 也没有长文阅读排版这套东西。它的视觉令牌自成一套，集中在 `:root`，需要换成 S2 色阶时改这一处即可。
 
+### 在真实页面上评论
+
+`claude-design` 自带的评论工具可以直接对着已构建的阅读版点选、写意见：工具在响应里注入入口脚本，不改 HTML 产物；意见存在书目录的 `.prototype-review/`（该目录自带忽略规则，不进库）。
+
+```bash
+cd _task/book-scrape
+ln -sf "<书名>.html" "<书名-英文名>/index.html"   # 工具要求原型目录里有 index.html
+node ../../.agents/skills/claude-design/scripts/prototype-review/server.mjs "<书名-英文名>" --port 4316
+```
+
+右下角「评论」（或 `Alt+Shift+C`）→ 点元素或拖框 → 写意见保存。代理用 `server.mjs comments "<书名-英文名>"` 读取，`artifact.mjs comment-reply` 在编辑器里回复。工具只监听 `127.0.0.1`，手机上要看仍用 `python3 -m http.server`。
+
 ## 圣经引用对照
 
 神学类书籍的正文里到处是「（诗86:9；赛60:21；罗11:36）」这样的出处。`lib/scripture.py` 把它们变成可点击的编号，点一下在原地展开和合本原文，方便对照。
