@@ -1827,16 +1827,25 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
    只保留目标章后文档很短，点目录立刻落到章首。没支持 :has 的浏览器只是
    多留封面和目录在上方，落点依然准确。 */
 .nojs .chapter:not(:target){display:none}
-/* 直接打开 #v1_5 这类节链接时，所在章也要显示（不支持 :has 就维持单章兜底） */
-.nojs .chapter:has(p.verse:target){display:block}
+/* 锚点落在章内（#v1_5 这样的节、或本章要点里 #…-s3 这样的小节）时，所在的
+   章也要显示：只要章里命中了 :target 就算。少了这条，点「本章要点」会把
+   当前章一起藏掉，退回目录，看起来就是「点了没反应」。 */
+.nojs .chapter:has(:target){display:block}
+/* 小节标题跳过来会压在粘性顶栏下面 */
+.nojs .chapter-body [id]{scroll-margin-top:calc(56px + env(safe-area-inset-top))}
 .nojs body:has(.chapter:target) .cover,
-.nojs body:has(.chapter:target) .inline-toc{display:none!important}
+.nojs body:has(.chapter:target) .inline-toc,
+.nojs body:has(.chapter :target) .cover,
+.nojs body:has(.chapter :target) .inline-toc{display:none!important}
 .inline-toc{display:none}
 .nojs-tip{margin:0 0 var(--s3);font-family:var(--sans);font-size:12px;line-height:1.7;color:var(--muted)}
 .inline-toc-head{display:flex;align-items:baseline;gap:var(--s3);margin:0 0 var(--s3);
   font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
 .inline-toc-head span{font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--muted)}
 .nojs #numgrid{display:none!important}
+/* 无脚本时经文对照展不开，出处只当标注读，不留「点得动」的假象 */
+.nojs .ref{cursor:default}
+.nojs .ref:hover{background:none}
 .nojs .tab,.nojs .search-wrap,.nojs .to-top,.nojs .progress,
 .nojs .toast,.nojs .size-panel,
 .nojs #btnSize,.nojs #btnTheme{display:none!important}
