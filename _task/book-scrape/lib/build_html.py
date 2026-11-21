@@ -3069,6 +3069,13 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     var heads = Array.prototype.slice.call(document.querySelectorAll('.chapter-body h2[id]'));
     var bar = $('bar');
     var barTitle = $('barTitle');
+    var topBar = document.querySelector('.bar');
+    /* 阅读线：跳转会把目标标题放在「顶栏 + 18px」处（见 jumpTo），
+       判定当前章必须用同一个偏移。顶栏带 env(safe-area-inset-top)，
+       刘海屏上是 54+47=101px，写死 72 会把整章判成上一章。 */
+    function readLine() {
+      return (topBar ? topBar.offsetHeight : 54) + 18;
+    }
     var posText = $('posText');
     var nextBtn = $('btnNextFloat');
     var lastId = null, lastHead = null, ticking = false;
@@ -3331,6 +3338,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       window.requestAnimationFrame(function () {
         ticking = false;
         var y = scrollPos();
+        var line = readLine();
         var max = document.documentElement.scrollHeight - window.innerHeight;
         var ratio, pct, si, sec;
         if (SINGLE) {
@@ -3350,14 +3358,14 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
           si = Math.max(0, sections.indexOf(sec));
           var secTopPx = secTop.length ? secTop[0] : sec.getBoundingClientRect().top + y;
           var secH = sec.offsetHeight || 1;
-          // 章内进度按顶栏下方 96px 的阅读线算；整本进度 = 章序号 + 章内比例
-          var intra = Math.min(1, Math.max(0, (y + 96 - secTopPx) / secH));
+          // 章内进度按顶栏下方 24px 的阅读线算；整本进度 = 章序号 + 章内比例
+          var intra = Math.min(1, Math.max(0, (y + line + 24 - secTopPx) / secH));
           ratio = Math.min(1, (si + intra) / sections.length);
           pct = Math.round(ratio * 100);
         } else {
           ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
           pct = Math.round(ratio * 100);
-          si = lastAt(secTop, y + 72);
+          si = lastAt(secTop, y + line);
           sec = sections[si >= 0 ? si : 0];
           if (!sec) return;
         }
@@ -3386,8 +3394,11 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
           if (pos !== shownPos) { shownPos = pos; posText.textContent = pos; }
         }
 
-        var hi = lastAt(headTop, y + 96);
+        var hi = lastAt(headTop, y + line + 24);
         var head = hi >= 0 ? (SINGLE ? curHeads[hi] : heads[hi]) : null;
+        // 章首还没走到本章第一个小节时，最后一个「已过」的标题属于上一章，
+        // 拿它高亮就会把目录的解读条目点到上一章去（章首停住时尤其明显）。
+        if (head && !SINGLE && sec && head.closest('.chapter') !== sec) head = null;
         var hid = head ? head.id : null;
         if (hid !== lastHead) { lastHead = hid; markHead(head); }
 
