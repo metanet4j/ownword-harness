@@ -756,6 +756,7 @@ VERSE_CSS = r"""
 .copybar .copy-run{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .copybar .copy-run:disabled{opacity:.4;cursor:default}
 .copybar .copy-quit{color:var(--muted)}
+.copybar .copy-mark{border-color:var(--accent-2);color:var(--accent)}
 .copybar .copy-receive.has{border-color:var(--accent);color:var(--accent);font-weight:600}
 /* ---------- 写下思考：全屏纸面，键盘弹起时靠 visualViewport 收住 ---------- */
 .receive-panel{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
@@ -784,6 +785,31 @@ VERSE_CSS = r"""
 .receive-foot .receive-copy{flex:1;padding:0 14px;background:var(--accent);border-color:var(--accent);
   color:var(--on-accent);font-weight:600}
 .receive-foot .receive-copy:disabled{opacity:.4}
+/* ---------- 收藏面板：复用全屏纸面，加标签与已选经文 ---------- */
+.mark-panel .receive-head{padding-left:18px}
+.mark-body{flex:1;min-height:0;overflow:auto;width:100%;max-width:760px;margin:0 auto;padding:14px 18px 10px}
+.mark-selected{max-height:170px;overflow:auto;padding:10px 13px;border:1px solid var(--rule);
+  border-radius:var(--r2);background:var(--surface)}
+.mark-selected .m-label{margin:0 0 5px;color:var(--accent);font-family:var(--sans);
+  font-size:10px;font-weight:700;letter-spacing:.12em}
+.mark-verse{margin:0;color:var(--ink-2);font-family:var(--serif);font-size:12.5px;line-height:1.75}
+.mark-verse .vnum{display:inline-block;min-width:1.6em;color:var(--accent);font-family:var(--sans);
+  font-size:9.5px;font-weight:700}
+.field{margin-top:15px}
+.field-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 7px;
+  color:var(--ink);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.08em}
+.field-label em{font-style:normal;font-weight:400;letter-spacing:0;color:var(--muted);font-size:10.5px}
+.tag-picks{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.tag-input{width:100%;height:38px;padding:0 11px;border:1px solid var(--rule);border-radius:var(--r1);
+  background:var(--card);color:var(--ink);font-family:var(--sans);font-size:13px}
+.tag-input::placeholder{color:var(--muted)}
+.mark-panel .receive-text{flex:none;min-height:150px;padding:10px 12px;border:1px solid var(--rule);
+  border-radius:var(--r2);background:var(--card);font-family:var(--serif);font-size:14.5px;line-height:1.9}
+.mark-panel .receive-foot{max-width:760px}
+.mark-panel .receive-copy{flex:1}
+.mark-remove{margin-right:auto;padding:0 10px;border:0;background:transparent;color:var(--muted);
+  font-family:var(--sans);font-size:12px;cursor:pointer}
+.mark-remove:hover{color:var(--accent)}
 .nojs .verse-jump{display:none}
 .chapter-count{margin:.5em 0 0;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 /* 经文目录：卷折叠 + 章号网格，66 卷 1189 章压成一屏可扫的列表 */
@@ -995,12 +1021,8 @@ VERSE_JS_END = r"""
         }
         if (node.closest('#copyRun')) { e.preventDefault(); copySelected(); return; }
         if (node.closest('#copyQuit')) { e.preventDefault(); setCopyMode(false); return; }
-        if (node.closest('#copyReceive')) {
-          e.preventDefault();
-          var n = selectedCount;
-          if (n) openReceive('已选 ' + n + ' 节');
-          return;
-        }
+        if (node.closest('#copyMark')) { e.preventDefault(); openMarkPanel({ mode: 'verse' }); return; }
+        if (node.closest('#copyReceive')) { e.preventDefault(); openMarkPanel({ mode: 'verse', focusNote: true }); return; }
         var p = node.closest('p.verse');
         if (p) {
           e.preventDefault();
@@ -1029,8 +1051,7 @@ VERSE_JS_END = r"""
       });
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      if (RECEIVE_OPEN) { closeReceive(); return; }
+      if (e.key !== 'Escape' || markOpen) return;
       if (COPY_MODE) { setCopyMode(false); return; }
       var open = document.querySelector('.verse-jump.open');
       if (open) toggleVerseGrid(open, false);
@@ -1040,13 +1061,9 @@ VERSE_JS_END = r"""
        复制模式里点任意一节切换选中，可跨章；底部条汇总后一次复制。
        「写下思考」在选中的经文后记一段个人思考，复制时一起带上。 */
     var COPY_MODE = false;
-    var RECEIVE_OPEN = false;
     var selectedCount = 0;
     var suppressVerse = null;
     var suppressAt = 0;
-    var receiveNote = '';
-    var copyToastTimer = 0;
-    var receiveViewportBound = false;
 
     function selectedVerses() {
       return Array.prototype.slice.call(document.querySelectorAll('p.verse.selected'));
@@ -1100,19 +1117,6 @@ VERSE_JS_END = r"""
         }).join('\n');
       }).join('\n\n');
     }
-    function receiveNoteText() {
-      return receiveNote.replace(/^\s+|\s+$/g, '');
-    }
-    function copyToast(text) {
-      var t = $('toast');
-      if (!t) return;
-      t.textContent = text;
-      // 思考面板盖在 toast 之上，错误提示要临时抬到面板上方
-      t.style.zIndex = RECEIVE_OPEN ? '90' : '';
-      t.classList.add('on');
-      clearTimeout(copyToastTimer);
-      copyToastTimer = setTimeout(function () { t.classList.remove('on'); }, 1600);
-    }
     function copyText(text, done) {
       /* 先走同步的 execCommand：file://、QQ 浏览器这类环境里，异步的
          Clipboard API 可能被拒，拒绝后再调 execCommand 已经丢了用户手势。
@@ -1136,63 +1140,13 @@ VERSE_JS_END = r"""
         done(false);
       }
     }
-    function syncReceiveViewport() {
-      if (!RECEIVE_OPEN) return;
-      var panel = $('receivePanel');
-      if (!panel || !window.visualViewport) return;
-      var vv = window.visualViewport;
-      panel.style.height = vv.height + 'px';
-      panel.style.top = vv.offsetTop + 'px';
-    }
-    function updateReceiveCopyLabel() {
-      var n = selectedCount;
-      var btn = $('receiveCopy');
-      if (btn) {
-        btn.textContent = receiveNoteText() ? '复制经文 + 思考' : '复制经文';
-        btn.disabled = !n;
-      }
-    }
     function updateCopyBar() {
       var n = selectedCount;
-      var count = $('copyCount'), run = $('copyRun'), recv = $('copyReceive');
+      var count = $('copyCount'), run = $('copyRun'), recv = $('copyReceive'), mark = $('copyMark');
       if (count) count.textContent = n ? '已选 ' + n + ' 节' : '点经文选择';
       if (run) run.disabled = !n;
-      if (recv) {
-        recv.disabled = !n;
-        recv.textContent = '写下你的思考';
-        recv.className = receiveNoteText() ? 'copy-receive has' : 'copy-receive';
-      }
-      updateReceiveCopyLabel();
-    }
-    function openReceive(label) {
-      var panel = $('receivePanel'), input = $('receiveInput');
-      if (!panel || !input) return;
-      var ref = $('receiveRef');
-      if (ref) ref.textContent = label || '';
-      input.value = receiveNote;
-      panel.hidden = false;
-      RECEIVE_OPEN = true;
-      lockBody(true);
-      syncReceiveViewport();
-      updateReceiveCopyLabel();
-      if (window.visualViewport && !receiveViewportBound) {
-        receiveViewportBound = true;
-        window.visualViewport.addEventListener('resize', syncReceiveViewport);
-        window.visualViewport.addEventListener('scroll', syncReceiveViewport);
-      }
-      // 在点击事件里同步聚焦，iOS 才会直接弹键盘
-      try { input.focus(); } catch (e) {}
-    }
-    function closeReceive() {
-      if (!RECEIVE_OPEN) return;
-      RECEIVE_OPEN = false;
-      var panel = $('receivePanel');
-      if (panel) {
-        panel.hidden = true;
-        panel.style.height = '';
-        panel.style.top = '';
-      }
-      lockBody(false);
+      if (recv) { recv.disabled = !n; recv.textContent = '写思考'; recv.className = 'copy-receive'; }
+      if (mark) mark.disabled = !n;
     }
     function setCopyMode(on, quiet) {
       COPY_MODE = on;
@@ -1200,8 +1154,6 @@ VERSE_JS_END = r"""
       var bar = $('copyBar');
       if (bar) bar.hidden = !on;
       if (!on) {
-        closeReceive();
-        receiveNote = '';
         selectedCount = 0;
         Array.prototype.forEach.call(document.querySelectorAll('p.verse.selected'), function (p) {
           p.classList.remove('selected');
@@ -1218,25 +1170,55 @@ VERSE_JS_END = r"""
         Array.prototype.forEach.call(document.querySelectorAll('.verse-jump.open'), function (b) {
           toggleVerseGrid(b, false);
         });
-        if (!quiet) copyToast('点经文选择，可多选');
+        if (!quiet) showToast('点经文选择，可多选');
       }
     }
     function copySelected() {
       var list = selectedVerses();
       if (!list.length) return;
-      if (RECEIVE_OPEN) {
-        var input = $('receiveInput');
-        if (input) receiveNote = input.value;
-      }
-      var body = copyBody();
-      var note = receiveNoteText();
-      if (note) body += '\n\n【思考】\n' + note;
-      copyText(body, function (ok) {
-        if (!ok) { copyToast('复制失败，请长按经文手动选择'); return; }
-        copyToast(note ? '已复制 ' + list.length + ' 节经文与思考' : '已复制 ' + list.length + ' 节经文');
+      copyText(copyBody(), function (ok) {
+        if (!ok) { showToast('复制失败，请长按经文手动选择'); return; }
+        showToast('已复制 ' + list.length + ' 节经文');
         setCopyMode(false);
       });
     }
+    /* 收藏面板从这里取当前多选：范围、经文摘录与跳转章。 */
+    selectionInfo = function () {
+      var list = selectedVerses();
+      if (!list.length) return null;
+      var groups = selectedGroups();
+      var sec = list[0].closest ? list[0].closest('.chapter') : null;
+      if (!sec) return null;
+      var bookName = '';
+      var ref = groups.map(function (g, i) {
+        var r = groupRef(g);
+        if (i === 0) {
+          var m = /^(.+?)\s+\d+:/.exec(r);
+          if (m) bookName = m[1];
+        } else if (bookName && r.indexOf(bookName + ' ') === 0) {
+          r = r.slice(bookName.length + 1);
+        }
+        return r;
+      }).join('；');
+      var text = groups.map(function (g) {
+        return g.rows.map(function (row) { return row.label + ' ' + verseText(row.p); }).join('\n');
+      }).join('\n');
+      return {
+        ch: sec.id,
+        verses: list.map(function (p) { return p.id; }),
+        ref: ref,
+        text: text.slice(0, 300),
+        full: text
+      };
+    };
+    copySelectionText = function (note, done) {
+      if (!selectedVerses().length) { done(false); return; }
+      var body = copyBody();
+      if (note) body += '\n\n【思考】\n' + note;
+      copyText(body, done);
+    };
+    exitCopyMode = function () { setCopyMode(false); };
+
     // 静态 HTML 已按节输出 p.verse、节号与 #v<章>_<节> 锚点；脚本只补章首
     // 「选节」面板，并在首屏 hash、浏览器前进后退时校正落点。
     (function initVerses() {
@@ -1248,44 +1230,11 @@ VERSE_JS_END = r"""
       bar.setAttribute('role', 'region');
       bar.setAttribute('aria-label', '复制经文');
       bar.innerHTML = '<span class="copy-count" id="copyCount" aria-live="polite">点经文选择</span>'
-        + '<button type="button" class="copy-receive" id="copyReceive" disabled>写下你的思考</button>'
+        + '<button type="button" class="copy-receive" id="copyReceive" disabled>写思考</button>'
+        + '<button type="button" class="copy-mark" id="copyMark" disabled>收藏</button>'
         + '<button type="button" class="copy-run" id="copyRun" disabled>复制</button>'
         + '<button type="button" class="copy-quit" id="copyQuit">取消</button>';
       document.body.appendChild(bar);
-
-      var panel = document.createElement('div');
-      panel.id = 'receivePanel';
-      panel.className = 'receive-panel';
-      panel.hidden = true;
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-modal', 'true');
-      panel.setAttribute('aria-label', '写下你的思考');
-      panel.innerHTML = '<div class="receive-head">'
-        + '<div class="receive-title"><strong>写下你的思考</strong>'
-        + '<span class="receive-ref" id="receiveRef"></span></div>'
-        + '<button type="button" class="receive-close" id="receiveClose" aria-label="关闭思考">×</button>'
-        + '</div>'
-        + '<textarea class="receive-text" id="receiveInput" placeholder="写下你的思考…" aria-label="写下你的思考"></textarea>'
-        + '<div class="receive-foot">'
-        + '<button type="button" class="receive-cancel" id="receiveCancel">关闭</button>'
-        + '<button type="button" class="receive-copy" id="receiveCopy">复制经文</button>'
-        + '</div>';
-      document.body.appendChild(panel);
-      var receiveInput = $('receiveInput');
-      if (receiveInput) {
-        receiveInput.addEventListener('input', function () {
-          receiveNote = receiveInput.value;
-          updateCopyBar();
-        });
-      }
-      ['receiveClose', 'receiveCancel'].forEach(function (id) {
-        var b = $(id);
-        if (b) b.addEventListener('click', function (e) { e.preventDefault(); closeReceive(); });
-      });
-      var receiveCopy = $('receiveCopy');
-      if (receiveCopy) {
-        receiveCopy.addEventListener('click', function (e) { e.preventDefault(); copySelected(); });
-      }
 
       Array.prototype.forEach.call(document.querySelectorAll('.chapter[data-vmax]'), function (sec) {
         var head = sec.querySelector('.chapter-head');
@@ -1393,7 +1342,7 @@ VERSE_JS_END = r"""
               selectedCount += 1;
             }
             updateCopyBar();
-            copyToast('已进入选择，点其他经文继续');
+            showToast('已进入选择，点其他经文继续');
           }, 420);
         }, { passive: true });
         mainEl.addEventListener('touchmove', function (e) {
@@ -1606,13 +1555,48 @@ hr{border:none;border-top:1px solid var(--rule);margin:2em 0}
 .side-foot button{border:1px solid var(--rule);background:var(--card);color:var(--muted);border-radius:var(--r1);
   padding:6px 11px;font-family:var(--sans);font-size:12px;cursor:pointer}
 .side-foot button:hover{color:var(--accent);border-color:var(--accent-2)}
-.marks{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 var(--s3) var(--s3)}
-.marks-empty{padding:var(--s5) var(--s3);font-family:var(--sans);font-size:13px;color:var(--muted);line-height:1.8}
-.marks .toc-item{padding-left:var(--s3)}
-.mark-row{display:flex;align-items:center;gap:var(--s2)}
-.mark-row .del{flex:none;border:0;background:transparent;color:var(--muted);cursor:pointer;
-  font-size:15px;padding:8px 10px;border-radius:var(--r1)}
-.mark-row .del:hover{color:var(--accent);background:var(--accent-wash)}
+/* ---------- 书签：标签筛选 + 收藏条目 ---------- */
+.marks{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 0 var(--s3)}
+.tagbar{position:sticky;top:0;z-index:2;padding:9px 12px 10px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.tagbar-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 7px}
+.tagbar-title span{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+.tagbar-title em{font-style:normal;font-family:var(--sans);font-size:10.5px;color:var(--muted)}
+.tagbar .chips{display:flex;flex-wrap:wrap;gap:5px}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:2px 9px;
+  border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink-2);
+  font-family:var(--sans);font-size:11.5px;line-height:1.5;cursor:pointer}
+.tag-chip .n{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.tag-chip.on{border-color:var(--accent-2);background:var(--accent-wash);color:var(--accent);font-weight:600}
+.tag-chip.on .n{color:var(--accent)}
+.mark-entry{padding:10px 12px 11px;border-bottom:1px solid var(--rule)}
+.mark-entry:last-child{border-bottom:0}
+.mark-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+.mark-ref{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:600;text-decoration:none}
+.mark-ref:hover{color:var(--accent)}
+.mark-kind{flex:none;padding:0 4px;border:1px solid var(--rule);border-radius:4px;
+  color:var(--muted);font-family:var(--sans);font-size:9.5px;line-height:15px}
+.mark-actions{display:flex;align-items:center;flex:none}
+.mark-edit,.mark-del{border:0;background:transparent;color:var(--muted);font-family:var(--sans);
+  font-size:11px;padding:4px 5px;border-radius:var(--r1);cursor:pointer}
+.mark-edit:hover,.mark-del:hover{color:var(--accent);background:var(--accent-wash)}
+.mark-tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 0}
+.mark-tags .tag{padding:0 6px;border-radius:999px;background:var(--accent-wash);
+  color:var(--accent);font-family:var(--sans);font-size:10px;line-height:17px}
+.mark-text{margin:5px 0 0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--muted);font-family:var(--serif);font-size:12.5px;line-height:1.7}
+.mark-note{margin:5px 0 0;padding-left:9px;border-left:2px solid var(--accent-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--ink-2);font-family:var(--serif);font-size:12.5px;line-height:1.7}
+.mark-note b{margin-right:4px;color:var(--accent);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.06em}
+.mark-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;
+  color:var(--muted);font-family:var(--sans);font-size:10.5px}
+.marks-empty{padding:26px 16px}
+.marks-empty strong{display:block;margin-bottom:6px;color:var(--ink);font-family:var(--sans);font-size:13.5px}
+.marks-empty p{margin:0;color:var(--muted);font-family:var(--sans);font-size:12px;line-height:1.8}
+.marks-empty .empty-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.marks-empty .empty-actions span{padding:4px 9px;border:1px solid var(--rule);border-radius:999px;
+  background:var(--card);color:var(--ink-2);font-family:var(--sans);font-size:11px}
 
 /* ---------- 封面（题名页） ---------- */
 /* 纸感靠一层静态径向渐变：只绘制一次，不随滚动重绘（原先铺满 body 的
@@ -2294,6 +2278,396 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       });
     }
   }
+  /* ---------- 收藏：数据、迁移与收藏面板 ----------
+     收藏从“章级星标”扩展为可带标签与思考的条目。存在 localStorage：
+     kind=chapter 保留原来的章收藏，kind=verse 存一次多选（可跨章）。 */
+  var MARKS_KEY = 'ow_book_marks_v2';
+  var LEGACY_MARKS_KEY = 'ow_book_marks';
+  var markEntries = null;
+  var markFilter = '';
+  var markOpen = false;
+  var markEditing = null;
+  var markMode = 'verse';
+  var markSelection = null;
+  var markDraftTags = [];
+  var markSaveCopy = false;
+  var markViewportBound = false;
+  var toastTimer = 0;
+  /* 导航模块与复制模块在收藏面板之前初始化，用钩子把两边接起来 */
+  var selectionInfo = function () { return null; };
+  var copySelectionText = function (note, done) { done(false); };
+  var exitCopyMode = function () {};
+  var syncMarkButton = function () {};
+  var renderMarksUI = function () {};
+
+  function showToast(text) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = text;
+    t.style.zIndex = markOpen ? '90' : '';
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1600);
+  }
+  function curChapter() {
+    var id = store.get(POS_KEY, '');
+    if (id && document.getElementById(id)) return document.getElementById(id);
+    return document.querySelector('.chapter');
+  }
+  function markTagClean(t) {
+    t = String(t || '').replace(/^#+/, '').replace(/\s+/g, ' ').trim();
+    return t ? t.slice(0, 16) : '';
+  }
+  function markParseTags(text) {
+    return String(text || '').split(/[\s,，;；]+/).map(markTagClean).filter(Boolean);
+  }
+  function markUniqueTags(list) {
+    var out = [], seen = {};
+    list.forEach(function (t) {
+      if (t && !seen[t]) { seen[t] = 1; out.push(t); }
+    });
+    return out.slice(0, 12);
+  }
+  function normalizeMark(e) {
+    if (!e || typeof e !== 'object') return null;
+    var kind = e.kind === 'chapter' ? 'chapter' : 'verse';
+    var ch = typeof e.ch === 'string' ? e.ch : '';
+    var chEl = ch ? document.getElementById(ch) : null;
+    if (!chEl) return null;
+    var verses = Array.isArray(e.verses) ? e.verses.filter(function (v) {
+      return typeof v === 'string' && document.getElementById(v);
+    }) : [];
+    if (kind === 'verse' && !verses.length) return null;
+    var at = Number(e.at) || Date.now();
+    return {
+      id: typeof e.id === 'string' && e.id ? e.id : 'm-' + at + '-' + Math.random().toString(36).slice(2, 6),
+      kind: kind,
+      ch: ch,
+      verses: verses,
+      ref: typeof e.ref === 'string' && e.ref ? e.ref : (chEl.getAttribute('data-title') || ch),
+      text: typeof e.text === 'string' ? e.text.slice(0, 300) : '',
+      tags: markUniqueTags(Array.isArray(e.tags) ? e.tags.map(markTagClean) : []),
+      note: typeof e.note === 'string' ? e.note.slice(0, 4000) : '',
+      at: at
+    };
+  }
+  function getMarks() {
+    if (markEntries) return markEntries;
+    markEntries = [];
+    var raw = store.get(MARKS_KEY, null);
+    if (raw !== null) {
+      try {
+        var list = JSON.parse(raw);
+        if (Array.isArray(list)) markEntries = list.map(normalizeMark).filter(Boolean);
+      } catch (e) {}
+      return markEntries;
+    }
+    // 旧版只存章 id；一次性迁到 v2，旧键保留不动
+    var legacyRaw = store.get(LEGACY_MARKS_KEY, '');
+    if (legacyRaw) {
+      try {
+        var legacy = JSON.parse(legacyRaw);
+        if (Array.isArray(legacy)) {
+          markEntries = legacy.map(function (id) {
+            var ch = document.getElementById(id);
+            if (!ch) return null;
+            return normalizeMark({ kind: 'chapter', ch: id, ref: ch.getAttribute('data-title') || id, at: Date.now() });
+          }).filter(Boolean);
+          saveMarks(markEntries);
+        }
+      } catch (e) {}
+    }
+    return markEntries;
+  }
+  function saveMarks(list) {
+    try {
+      localStorage.setItem(MARKS_KEY, JSON.stringify(list));
+      markEntries = list;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function findMark(id) {
+    var list = getMarks();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function chapterMark(chId) {
+    var list = getMarks();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].kind === 'chapter' && list[i].ch === chId) return list[i];
+    }
+    return null;
+  }
+  /* 同一组节再点「收藏/写思考」时更新原条目，不再存一份重复范围。 */
+  function findVerseMark(info) {
+    if (!info) return null;
+    var want = info.verses.join(',');
+    var list = getMarks();
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.kind === 'verse' && e.ch === info.ch && e.verses.join(',') === want) return e;
+    }
+    return null;
+  }
+  function collectMarkTags(list) {
+    var counts = {};
+    list.forEach(function (e) {
+      e.tags.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
+    });
+    return Object.keys(counts).map(function (t) { return { name: t, count: counts[t] }; })
+      .sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
+  }
+  function markTime(ts) {
+    try {
+      var d = new Date(ts), now = new Date();
+      var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      if (d.toDateString() === now.toDateString()) return '今天 ' + hm;
+      if (d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+      return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    } catch (e) { return ''; }
+  }
+  function escMark(text) {
+    return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function markTagsHtml(tags) {
+    return tags.map(function (t) { return '<span class="tag">' + escMark(t) + '</span>'; }).join('');
+  }
+  function markHref(e) {
+    return e.kind === 'verse' && e.verses.length ? '#' + e.verses[0] : '#' + e.ch;
+  }
+  function deleteMarkById(id) {
+    var list = getMarks().filter(function (e) { return e.id !== id; });
+    if (!saveMarks(list)) { showToast('删除失败，请稍后重试'); return false; }
+    syncMarkButton();
+    renderMarksUI();
+    showToast('已删除收藏');
+    return true;
+  }
+  function syncMarkViewport() {
+    if (!markOpen) return;
+    var panel = $('markPanel');
+    if (!panel || !window.visualViewport) return;
+    panel.style.height = window.visualViewport.height + 'px';
+    panel.style.top = window.visualViewport.offsetTop + 'px';
+  }
+  function renderMarkTagPicks() {
+    var box = $('markTagPicks');
+    if (!box) return;
+    var all = collectMarkTags(getMarks()).map(function (t) { return t.name; });
+    var tags = markUniqueTags(markDraftTags.concat(all));
+    box.innerHTML = tags.map(function (t) {
+      var on = markDraftTags.indexOf(t) >= 0;
+      return '<button type="button" class="tag-chip' + (on ? ' on' : '') + '" data-tag="' + escMark(t) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escMark(t) + '</button>';
+    }).join('');
+  }
+  function addDraftTag(text) {
+    var t = markTagClean(text);
+    if (!t || markDraftTags.indexOf(t) >= 0) return;
+    if (markDraftTags.length >= 12) { showToast('最多 12 个标签'); return; }
+    markDraftTags.push(t);
+    renderMarkTagPicks();
+  }
+  function ensureMarkPanel() {
+    if ($('markPanel')) return;
+    var panel = document.createElement('div');
+    panel.id = 'markPanel';
+    panel.className = 'receive-panel mark-panel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', '收藏');
+    panel.innerHTML = '<div class="receive-head">'
+      + '<div class="receive-title"><strong id="markTitle">收藏经文</strong><span class="receive-ref" id="markRef"></span></div>'
+      + '<button type="button" class="receive-close" id="markClose" aria-label="关闭收藏">×</button>'
+      + '</div>'
+      + '<div class="mark-body">'
+      + '<div class="mark-selected" id="markSelected" hidden><p class="m-label">已选经文</p><div id="markVerses"></div></div>'
+      + '<div class="field"><p class="field-label">标签 <em>点击已有标签，或输入新标签</em></p>'
+      + '<div class="tag-picks" id="markTagPicks"></div>'
+      + '<input class="tag-input" id="markTagInput" type="text" placeholder="输入新标签，空格或逗号分隔" aria-label="新标签">'
+      + '</div>'
+      + '<div class="field"><p class="field-label">思考 <em>可选，之后可在书签里查看</em></p>'
+      + '<textarea class="receive-text" id="markNote" placeholder="写下你的思考…" aria-label="思考"></textarea>'
+      + '</div>'
+      + '</div>'
+      + '<div class="receive-foot">'
+      + '<button type="button" class="mark-remove" id="markRemove" hidden>取消收藏</button>'
+      + '<button type="button" class="receive-cancel" id="markCancel">取消</button>'
+      + '<button type="button" class="receive-copy" id="markSave">保存收藏</button>'
+      + '</div>';
+    document.body.appendChild(panel);
+    $('markClose').addEventListener('click', closeMarkPanel);
+    $('markCancel').addEventListener('click', closeMarkPanel);
+    $('markRemove').addEventListener('click', function () {
+      if (!markEditing) return;
+      if (deleteMarkById(markEditing.id)) closeMarkPanel();
+    });
+    $('markSave').addEventListener('click', saveMarkFromPanel);
+    $('markTagPicks').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.tag-chip') : null;
+      if (!b) return;
+      var t = b.getAttribute('data-tag');
+      var i = markDraftTags.indexOf(t);
+      if (i >= 0) markDraftTags.splice(i, 1);
+      else if (markDraftTags.length < 12) markDraftTags.push(t);
+      else showToast('最多 12 个标签');
+      renderMarkTagPicks();
+    });
+    $('markTagInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
+        e.preventDefault();
+        addDraftTag(this.value);
+        this.value = '';
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (markOpen && e.key === 'Escape') { e.preventDefault(); closeMarkPanel(); }
+    });
+  }
+  function openMarkPanel(opts) {
+    opts = opts || {};
+    ensureMarkPanel();
+    if (markOpen) return;
+    markEditing = opts.entry || (opts.id ? findMark(opts.id) : null);
+    markMode = opts.mode || (markEditing ? 'edit' : 'verse');
+    markSelection = null;
+    markDraftTags = [];
+    markSaveCopy = false;
+    var isEdit = !!markEditing;
+    var focusNote = !!opts.focusNote;
+    var title = $('markTitle'), ref = $('markRef'), selBox = $('markSelected'), versesBox = $('markVerses');
+    var note = $('markNote'), tagInput = $('markTagInput'), remove = $('markRemove'), save = $('markSave');
+    var panel = $('markPanel');
+    if (opts.id && !markEditing) { showToast('收藏不存在'); return; }
+    if (isEdit) {
+      markDraftTags = markEditing.tags.slice();
+      note.value = markEditing.note || '';
+      title.textContent = '编辑收藏';
+      ref.textContent = markEditing.ref;
+      remove.hidden = false;
+      save.textContent = '保存';
+      if (markEditing.kind === 'verse' && markEditing.text) {
+        selBox.hidden = false;
+        versesBox.innerHTML = markEditing.text.split('\n').map(function (line) {
+          return '<p class="mark-verse">' + escMark(line) + '</p>';
+        }).join('');
+      } else {
+        selBox.hidden = true;
+        versesBox.innerHTML = '';
+      }
+    } else if (markMode === 'chapter') {
+      var ch = curChapter();
+      if (!ch) return;
+      markSelection = { ch: ch.id, verses: [], ref: ch.getAttribute('data-title') || '本章', text: '' };
+      title.textContent = '收藏本章';
+      ref.textContent = markSelection.ref + ' · 整章';
+      selBox.hidden = true;
+      versesBox.innerHTML = '';
+      note.value = '';
+      remove.hidden = true;
+      save.textContent = '保存收藏';
+    } else {
+      var info = selectionInfo();
+      if (!info) { showToast('请先选择经文'); return; }
+      markSelection = info;
+      markSaveCopy = focusNote;
+      ref.textContent = info.ref + ' · ' + info.verses.length + ' 节';
+      selBox.hidden = false;
+      versesBox.innerHTML = (info.full || info.text).split('\n').map(function (line) {
+        return '<p class="mark-verse">' + escMark(line) + '</p>';
+      }).join('');
+      var sameVerse = findVerseMark(info);
+      if (sameVerse) {
+        markEditing = sameVerse;
+        markDraftTags = sameVerse.tags.slice();
+        note.value = sameVerse.note || '';
+        title.textContent = focusNote ? '写下你的思考' : '编辑收藏';
+        remove.hidden = false;
+        save.textContent = focusNote ? '保存并复制' : '保存';
+      } else {
+        note.value = '';
+        title.textContent = focusNote ? '写下你的思考' : '收藏经文';
+        remove.hidden = true;
+        save.textContent = focusNote ? '保存并复制' : '保存收藏';
+      }
+    }
+    tagInput.value = '';
+    renderMarkTagPicks();
+    panel.hidden = false;
+    markOpen = true;
+    openSidebar(false);
+    lockBody(true);
+    syncMarkViewport();
+    if (window.visualViewport && !markViewportBound) {
+      markViewportBound = true;
+      window.visualViewport.addEventListener('resize', syncMarkViewport);
+      window.visualViewport.addEventListener('scroll', syncMarkViewport);
+    }
+    try {
+      if (focusNote) note.focus({ preventScroll: true });
+      else tagInput.focus({ preventScroll: true });
+    } catch (e) {
+      try { (focusNote ? note : tagInput).focus(); } catch (e2) {}
+    }
+  }
+  function closeMarkPanel() {
+    if (!markOpen) return;
+    markOpen = false;
+    var panel = $('markPanel');
+    if (panel) {
+      panel.hidden = true;
+      panel.style.height = '';
+      panel.style.top = '';
+    }
+    lockBody(false);
+    markEditing = null;
+    markSelection = null;
+    markDraftTags = [];
+    markSaveCopy = false;
+  }
+  function saveMarkFromPanel() {
+    var tagInput = $('markTagInput'), noteInput = $('markNote');
+    var tags = markUniqueTags(markDraftTags.concat(markParseTags(tagInput.value)));
+    var note = noteInput.value.replace(/\s+$/, '').slice(0, 4000);
+    var list = getMarks().slice();
+    var entry = null, wasEdit = !!markEditing, saveCopy = markSaveCopy;
+    if (markEditing) {
+      entry = {
+        id: markEditing.id, kind: markEditing.kind, ch: markEditing.ch,
+        verses: markEditing.verses.slice(), ref: markEditing.ref, text: markEditing.text,
+        tags: tags, note: note, at: Date.now()
+      };
+      var idx = -1;
+      for (var i = 0; i < list.length; i++) if (list[i].id === entry.id) { idx = i; break; }
+      if (idx < 0) { showToast('收藏不存在'); return; }
+      list[idx] = entry;
+    } else {
+      var info = markSelection;
+      if (!info) { showToast('请先选择经文'); return; }
+      entry = {
+        id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        kind: markMode === 'chapter' ? 'chapter' : 'verse',
+        ch: info.ch, verses: info.verses.slice(), ref: info.ref, text: info.text || '',
+        tags: tags, note: note, at: Date.now()
+      };
+      list.push(entry);
+    }
+    if (!saveMarks(list)) { showToast('保存失败，存储空间不足'); return; }
+    syncMarkButton();
+    renderMarksUI();
+    closeMarkPanel();
+    showToast(wasEdit ? '已保存收藏' : (markMode === 'chapter' ? '已收藏本章' : '已收藏 ' + entry.verses.length + ' 节'));
+    if (saveCopy) {
+      copySelectionText(note, function (ok) {
+        if (ok) { showToast('已复制并保存思考'); exitCopyMode(); }
+        else showToast('已保存；复制失败，请长按经文手动选择');
+      });
+    }
+  }
   /* 键盘弹出时可视视口会变矮，抽屉高度跟着可视视口走 */
   function syncViewport() {
     if (!sidebar || !window.visualViewport) return;
@@ -2501,67 +2875,103 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       });
     });
 
-    /* ---------- 书签 ---------- */
-    var MARKS_KEY = 'ow_book_marks';
-    function getMarks() {
-      try { var v = JSON.parse(store.get(MARKS_KEY, '[]')); return Array.isArray(v) ? v : []; }
-      catch (e) { return []; }
-    }
-    function setMarks(list) { store.set(MARKS_KEY, JSON.stringify(list)); }
-    function curChapter() {
-      var id = store.get(POS_KEY, '');
-      if (id && document.getElementById(id)) return document.getElementById(id);
-      return document.querySelector('.chapter');
-    }
+    /* ---------- 书签：标签筛选 + 收藏条目 ---------- */
     function syncMarkBtn() {
       var btn = $('btnMark'), ch = curChapter();
       if (!btn || !ch) return;
-      var on = getMarks().indexOf(ch.id) >= 0;
+      var on = !!chapterMark(ch.id);
       btn.textContent = on ? '\u2605 已收藏' : '\u2606 收藏本章';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    syncMarkButton = syncMarkBtn;
+
+    function markEntryHtml(e) {
+      var kind = e.kind === 'chapter' ? '章' : '节';
+      var meta = e.kind === 'chapter' ? '整章' : (e.verses.length + ' 节');
+      var tags = e.tags.length ? '<div class="mark-tags">' + markTagsHtml(e.tags) + '</div>' : '';
+      var text = e.text ? '<p class="mark-text">' + escMark(e.text.replace(/\n/g, ' ')) + '</p>' : '';
+      var note = e.note ? '<p class="mark-note"><b>思考</b>' + escMark(e.note) + '</p>' : '';
+      return '<article class="mark-entry">'
+        + '<div class="mark-top"><a class="mark-ref" href="' + markHref(e) + '">' + escMark(e.ref) + '</a>'
+        + '<span class="mark-kind">' + kind + '</span>'
+        + '<span class="mark-actions">'
+        + '<button type="button" class="mark-edit" data-id="' + escMark(e.id) + '">编辑</button>'
+        + '<button type="button" class="mark-del" data-id="' + escMark(e.id) + '" aria-label="删除收藏">×</button>'
+        + '</span></div>'
+        + tags + text + note
+        + '<div class="mark-foot"><span>' + escMark(markTime(e.at)) + ' · ' + meta + '</span><span>跳转 ›</span></div>'
+        + '</article>';
+    }
     function renderMarks() {
       if (!marksBox) return;
-      var list = getMarks(), parts = [];
+      var list = getMarks().slice().sort(function (a, b) { return b.at - a.at; });
+      var parts = [];
       if (!list.length) {
-        parts.push('<p class="marks-empty">还没有书签。\u9605读时点左下角「收藏本章」，' +
-                   '\u4e0b次就能在这里一键回到。</p>');
+        parts.push('<div class="marks-empty"><strong>还没有收藏</strong>'
+          + '<p>读经时长按一节经文，或点章首「复制」进入多选后收藏；也可以点左下角「收藏本章」。</p>'
+          + '<div class="empty-actions"><span>长按选节</span><span>收藏本章</span></div></div>');
       } else {
-        list.forEach(function (id) {
-          var ch = document.getElementById(id);
-          if (!ch) return;
-          parts.push('<div class="mark-row"><a class="toc-item" href="#' + id + '">'
-                     + (ch.getAttribute('data-title') || id) + '</a>'
-                     + '<button class="del" data-id="' + id + '" aria-label="删除书签">\u00d7</button></div>');
-        });
+        var tags = collectMarkTags(list);
+        if (markFilter && !tags.some(function (t) { return t.name === markFilter; })) markFilter = '';
+        parts.push('<div class="tagbar"><div class="tagbar-title"><span>按标签筛选</span><em>' + list.length + ' 条收藏</em></div><div class="chips">'
+          + '<button type="button" class="tag-chip' + (markFilter ? '' : ' on') + '" data-tag="">全部 <span class="n">' + list.length + '</span></button>'
+          + tags.map(function (t) {
+              return '<button type="button" class="tag-chip' + (markFilter === t.name ? ' on' : '') + '" data-tag="' + escMark(t.name) + '">' + escMark(t.name) + ' <span class="n">' + t.count + '</span></button>';
+            }).join('')
+          + '</div></div>');
+        var shown = markFilter ? list.filter(function (e) { return e.tags.indexOf(markFilter) >= 0; }) : list;
+        if (!shown.length) {
+          parts.push('<div class="marks-empty"><strong>没有这个标签的收藏</strong>'
+            + '<p>「' + escMark(markFilter) + '」还没有收藏。清除筛选，或给已有收藏加上这个标签。</p>'
+            + '<div class="empty-actions"><button type="button" class="tag-chip" data-tag="">清除筛选</button></div></div>');
+        } else {
+          shown.forEach(function (e) { parts.push(markEntryHtml(e)); });
+        }
       }
       marksBox.innerHTML = parts.join('');
       syncMarkBtn();
     }
+    renderMarksUI = renderMarks;
+
     bindTap($('btnMark'), function () {
       var ch = curChapter();
       if (!ch) return;
-      var list = getMarks(), i = list.indexOf(ch.id);
-      if (i >= 0) list.splice(i, 1); else list.push(ch.id);
-      setMarks(list);
-      syncMarkBtn();
-      if (marksBox && !marksBox.hidden) renderMarks();
+      openMarkPanel({ mode: 'chapter', entry: chapterMark(ch.id) });
     });
     if (marksBox) {
       bindTap(marksBox, function (e) {
         var node = (e && e.target) || null;
         while (node && node.nodeType !== 1) node = node.parentNode;
         if (!node || !node.closest) return;
-        var del = node.closest('button.del');
+        var chip = node.closest('.tag-chip');
+        if (chip) {
+          if (e.preventDefault) e.preventDefault();
+          markFilter = chip.getAttribute('data-tag') || '';
+          renderMarks();
+          return;
+        }
+        var edit = node.closest('.mark-edit');
+        if (edit) {
+          if (e.preventDefault) e.preventDefault();
+          openMarkPanel({ mode: 'edit', id: edit.getAttribute('data-id') });
+          return;
+        }
+        var del = node.closest('.mark-del');
         if (del) {
           if (e.preventDefault) e.preventDefault();
-          var id = del.getAttribute('data-id');
-          var list = getMarks().filter(function (x) { return x !== id; });
-          setMarks(list); renderMarks();
+          deleteMarkById(del.getAttribute('data-id'));
           return;
         }
         var a = node.closest('a[href^="#"]');
-        if (a) { handleJump(e); }
+        if (a) { handleJump(e); return; }
+        var entryEl = node.closest('.mark-entry');
+        if (entryEl) {
+          var refLink = entryEl.querySelector('a.mark-ref');
+          if (refLink) {
+            if (e.preventDefault) e.preventDefault();
+            handleJump({ target: refLink, preventDefault: function () {} });
+          }
+        }
       });
     }
     syncMarkBtn();
@@ -2944,6 +3354,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
           markCurrent(sec.id);
           store.set(POS_KEY, sec.id);
           syncNext(sec);
+          syncMarkButton();
         }
         var titleText = pct + '% · ' + title;
         if (titleText !== shownTitle) { shownTitle = titleText; barTitle.textContent = titleText; }
