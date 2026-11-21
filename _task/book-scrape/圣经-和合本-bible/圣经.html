@@ -1,7 +1,20 @@
 <!doctype html>
-<html lang="zh-CN" class="nojs verse cv" style="--cvh:2969px" data-theme="paper">
+<html lang="zh-CN" class="nojs verse cv single" style="--cvh:2969px" data-theme="paper">
 <head>
 <meta charset="utf-8">
+<script>
+/* 尽早切 js：首屏不要先画无脚本目录、等底部大脚本跑完再整本展开。
+   底部脚本若解析失败，load 时 __OW_STARTED 仍是 0，这里会退回 nojs。 */
+(function () {
+  var d = document.documentElement;
+  d.className = d.className.replace(/\bnojs\b/g, '').replace(/\bjs\b/g, '') + ' js';
+  window.__OW_STARTED = 0;
+  window.addEventListener('load', function () {
+    if (window.__OW_STARTED) return;
+    d.className = d.className.replace(/\bjs\b/g, '').replace(/\bnojs\b/g, '') + ' nojs';
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f4efe4">
@@ -222,6 +235,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 /* 被跳转命中的章节退出按需渲染：它的高度一旦是估算值，落到节就会偏，
    而且恢复按需渲染的瞬间位置还会再变一次。 */
 .cv .chapter.pin{content-visibility:visible}
+/* 章数多的书（圣经 1189 章）在脚本模式下按章显示：只有当前章进入布局，
+   打开时不再把整本书一次排完。脚本不可用时 .js 不存在，仍走 nojs 的
+   :target 单章兜底，两边互不影响。 */
+.js.single .chapter:not(.current){display:none}
 .kicker{margin:0 0 var(--s3);font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.16em;
   color:var(--accent)}
 .qmark{display:flex;align-items:baseline;gap:.34em;margin:0 0 .1em}
@@ -445,6 +462,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   .chapter{page-break-inside:avoid;padding-top:1.5em}
   /* 无脚本的单章显示只用于屏幕跳转；打印时恢复全书 */
   .nojs .chapter:not(:target){display:block!important}
+  .js.single .chapter:not(.current){display:block!important}
   .answer,.card{background:#fff}
 }
 
@@ -48753,10 +48771,13 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   var DESKTOP = '(min-width:1024px)';
 
   function $(id) { return document.getElementById(id); }
-  /* 初始化全部走完才切到 js 模式（见文件末尾）：脚本若在手机上提前抛错，
-     页面会留在 nojs 兜底上 —— 目录、原生锚点和静态节号照样能用，不会出现
-     「抽屉按钮还在、点了却没反应」的半脚本状态。 */
+  /* 脚本一开始就切 js：首屏不能先画一遍无脚本目录、等脚本跑完再整本展开，
+     否则又会变成「打开时加载所有章节」。导航模块若失败，末尾或 window.error
+     会退回 nojs —— 目录、原生锚点和静态节号照样能用。 */
   var NAV_READY = false;
+  var BOOTED = false;
+  doc.classList.remove('nojs');
+  doc.classList.add('js');
   function fail(what, e) {
     if (window.console && console.error) console.error(what, e);
     var t = $('barTitle');
@@ -48766,6 +48787,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   function safe(what, fn) { try { fn(); } catch (e) { fail(what, e); } }
   window.addEventListener('error', function (ev) {
     fail('脚本', ev.error || new Error(ev.message));
+    if (!BOOTED) { doc.classList.add('nojs'); doc.classList.remove('js'); }
   });
 
   /* 触摸能力判定：'ontouchstart' 在部分桌面 Chromium（如 headless、安卓平板
@@ -48880,6 +48902,12 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   /* 章数多的书（见 page() 里的 .cv）开了 content-visibility，
      章节位置会随渲染变化，滚动停下后必须重测。 */
   var HAS_CV = doc.classList.contains('cv');
+  /* 章数多的书（见 page() 里的 .single）：脚本模式下一次只显示当前章，
+     其余章节 display:none，打开时不必为 1189 章付布局成本。 */
+  var SINGLE = doc.classList.contains('single');
+  var currentSec = null;
+  /* 索引模块在导航模块之后初始化；这里先占位，切章时同步重测位置。 */
+  var remeasure = function () {};
   /* 经文类书（见 page() 里的 .verse）：有按节定位这套东西 */
   var VERSE = doc.classList.contains('verse');
   /* 节高亮的定时器：跳转框与搜索结果共用，连续点击时只保留最后一次 */
@@ -48958,6 +48986,54 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
       window.scrollTo(0, top);
     }
   }
+  /* 单章模式里「回到顶部」与章首「目录」指的是当前章开头，不是上面的封面 */
+  function topOfReading() {
+    if (SINGLE && currentSec) {
+      var barH = document.querySelector('.bar').offsetHeight;
+      return Math.max(currentSec.getBoundingClientRect().top + scrollPos() - barH - 18, 0);
+    }
+    return 0;
+  }
+  /* 单章模式（见 page() 里的 .single）：让目标章成为唯一参与布局的章节。
+     先切 .current 再定位，否则目标还在 display:none 里，量到的位置是 0。 */
+  function setCurrentChapter(sec) {
+    if (!SINGLE || !sec || sec === currentSec) return;
+    if (currentSec) currentSec.classList.remove('current');
+    currentSec = sec;
+    sec.classList.add('current');
+    remeasure();
+  }
+  /* 目录/网格/搜索/书签/封面/上一章下一章共用同一个跳转入口。
+     放在模块作用域：章首委托与 side 栏绑定都在这里取，别再嵌进导航模块，
+     否则章首的委托会拿到 undefined（native hash 虽然还能兜住，但会报错）。 */
+  function handleJump(e) {
+    var node = (e && e.target) || null;
+    while (node && node.nodeType !== 1) node = node.parentNode;
+    if (!node || !node.closest) return;
+    var a = node.closest('a[href^="#"]');
+    if (!a) return;
+    if (e.preventDefault) e.preventDefault();
+    // 必须先恢复 body 滚动再定位：解锁时会把页面移回原位，反过来会覆盖跳转结果
+    openSidebar(false);
+    var href = a.getAttribute('href');
+    jumpTo(href);
+    // 目录与编号网格的跳转改地址栏的 hash，章节链接才能直接分享
+    var id = decodeURIComponent(String(href).replace(/^#/, ''));
+    if (document.getElementById(id) && history.replaceState) {
+      // 部分浏览器的 file:// 页面会拒绝 History API，失败也不影响已经完成的跳转
+      try { history.replaceState(null, '', '#' + id); } catch (err) {}
+    }
+    // 落到某一节时高亮那一节，否则从搜索结果跳过去只见页面移动、不知落在哪
+    if (/^v\d+_/.test(id)) {
+      var el = document.getElementById(id);
+      var block = el && el.closest ? el.closest('.verse') : null;
+      if (block) {
+        block.classList.add('hit');
+        clearTimeout(hitClear);
+        hitClear = setTimeout(function () { block.classList.remove('hit'); }, 4000);
+      }
+    }
+  }
   /* 跳转与经文深链都要用：放在模块作用域，别藏在某个 safe() 闭包里。
 
      content-visibility 让屏幕外章节的高度只是估算值，直接算落点会偏几百
@@ -48970,6 +49046,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     if (!el) return;
     var root = document.documentElement;
     var sec = el.closest ? el.closest('.chapter') : null;
+    if (sec) setCurrentChapter(sec);
     if (sec && root.classList.contains('cv')) {
       // 让目标章节退出按需渲染并强制整页重排，之后量到的才是真实位置
       sec.classList.add('pin');
@@ -49173,7 +49250,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     Array.prototype.forEach.call(document.querySelectorAll('.toc-jump'), function (a) {
       bindTap(a, function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (isDesktop()) scrollToY(0, true); else openSidebar(true);
+        if (isDesktop()) scrollToY(topOfReading(), true); else openSidebar(true);
       });
     });
 
@@ -49189,7 +49266,9 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         var kind = tab.getAttribute('data-tab');
         var isNum = kind === 'num', isMark = kind === 'mark';
         toc.hidden = isNum || isMark;
-        numgrid.hidden = !isNum;
+        // 没有编号章节的书（圣经按卷章排）不生成 #numgrid，页签里也没有「按问号」；
+        // 这里必须判空，否则切到「书签」会在 numgrid.hidden 上抛错，侧栏整块空白。
+        if (numgrid) numgrid.hidden = !isNum;
         if (marksBox) marksBox.hidden = !isMark;
         search.parentNode.style.display = (isNum || isMark) ? 'none' : '';
         if (isMark) renderMarks();
@@ -49261,34 +49340,6 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     }
     syncMarkBtn();
 
-    function handleJump(e) {
-      var node = (e && e.target) || null;
-      while (node && node.nodeType !== 1) node = node.parentNode;
-      if (!node || !node.closest) return;
-      var a = node.closest('a[href^="#"]');
-      if (!a) return;
-      if (e.preventDefault) e.preventDefault();
-      // 必须先恢复 body 滚动再定位：解锁时会把页面移回原位，反过来会覆盖跳转结果
-      openSidebar(false);
-      var href = a.getAttribute('href');
-      jumpTo(href);
-      // 目录与编号网格的跳转改地址栏的 hash，章节链接才能直接分享
-      var id = decodeURIComponent(String(href).replace(/^#/, ''));
-      if (document.getElementById(id) && history.replaceState) {
-        // 部分浏览器的 file:// 页面会拒绝 History API，失败也不影响已经完成的跳转
-        try { history.replaceState(null, '', '#' + id); } catch (err) {}
-      }
-      // 落到某一节时高亮那一节，否则从搜索结果跳过去只见页面移动、不知落在哪
-      if (/^v\d+_/.test(id)) {
-        var el = document.getElementById(id);
-        var block = el && el.closest ? el.closest('.verse') : null;
-        if (block) {
-          block.classList.add('hit');
-          clearTimeout(hitClear);
-          hitClear = setTimeout(function () { block.classList.remove('hit'); }, 4000);
-        }
-      }
-    }
     bindTap(toc, handleJump);
     bindTap(numgrid, handleJump);
     // 搜索结果里的每条也是 #锚点：点它同样要落到目标节，并收起抽屉
@@ -49299,10 +49350,10 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 
     // 顶部进度条在手机上只有 3px 高，点不准还抢状态栏下拉手势：窄屏不接管点击
     var progress = $('progress');
-    function backToTop() { openSidebar(false); scrollToY(0, true); }
+    function backToTop() { openSidebar(false); scrollToY(topOfReading(), true); }
     bindTap($('btnTop'), backToTop);
     bindTap(toTop, backToTop);
-    if (!HAS_TOUCH) {
+    if (!HAS_TOUCH && !SINGLE) {
       bindTap(progress, function (e) {
         var r = progress.getBoundingClientRect();
         var ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -49329,6 +49380,8 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
   safe('快捷键', function () {
     function sections() { return Array.prototype.slice.call(document.querySelectorAll('.chapter')); }
     function current() {
+      // 单章模式里屏幕外的章节都是 display:none，offsetTop 全为 0，只能看当前章
+      if (SINGLE) return currentSec || sections()[0];
       var list = sections(), top = scrollPos() + 72, found = list[0];
       for (var i = 0; i < list.length; i++) {
         if (list[i].offsetTop <= top) found = list[i]; else break;
@@ -49345,6 +49398,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         var next = e.key === '[' ? list[i - 1] : list[i + 1];
         if (next) {
           e.preventDefault();
+          if (SINGLE) { jumpTo('#' + next.id); return; }
           var barH = document.querySelector('.bar').offsetHeight;
           var top = next.getBoundingClientRect().top + scrollPos() - barH - 14;
           scrollToY(top, true);
@@ -49666,14 +49720,27 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
        例外：章数多的书启用了 content-visibility，屏幕外章节的高度只是估算，
        滚动经过时会逐段变成真实高度，缓存随之失效。这里在滚动停止后
        重测一次（滚动进行中不测，避免卡顿），再校正当前章。 */
-    var secTop = [], headTop = [], measuredAt = 0, remeasureTimer = 0;
+    var secTop = [], headTop = [], curHeads = [], measuredAt = 0, remeasureTimer = 0;
     function measure() {
-      secTop = sections.map(function (el) { return el.offsetTop; });
-      headTop = heads.map(function (el) { return el.offsetTop; });
+      if (SINGLE) {
+        // 单章模式只量当前章：其余章节是 display:none，offsetTop 没有意义
+        var sec = currentSec;
+        curHeads = sec
+          ? Array.prototype.slice.call(sec.querySelectorAll('.chapter-body h2[id]'))
+          : [];
+        var y = scrollPos();
+        secTop = sec ? [sec.getBoundingClientRect().top + y] : [];
+        headTop = curHeads.map(function (el) { return el.getBoundingClientRect().top + y; });
+      } else {
+        secTop = sections.map(function (el) { return el.offsetTop; });
+        headTop = heads.map(function (el) { return el.offsetTop; });
+      }
       measuredAt = Date.now();
       posText.setAttribute('data-chars',
         Math.max(1, (document.querySelector('main') || document.body).textContent.length));
     }
+    // 切章后章节位置与章内小节全部变了，导航模块通过这里同步重测
+    remeasure = function () { measure(); onScroll(); };
     // 最后一项满足 top <= y 的下标；都不满足返回 -1
     function lastAt(list, y) {
       var lo = 0, hi = list.length - 1, ans = -1;
@@ -49712,15 +49779,39 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         ticking = false;
         var y = scrollPos();
         var max = document.documentElement.scrollHeight - window.innerHeight;
-        var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-        var pct = Math.round(ratio * 100);
+        var ratio, pct, si, sec;
+        if (SINGLE) {
+          sec = currentSec;
+          if (!sec) {
+            // 封面：还没进入任何一章，顶栏显示书名而不是第 1 章
+            bar.style.width = '0%';
+            toTop.classList.remove('show');
+            if (document.title && shownTitle !== document.title) {
+              shownTitle = document.title;
+              barTitle.textContent = document.title;
+            }
+            var coverPos = '0% · 0/' + sections.length;
+            if (posText.textContent !== coverPos) posText.textContent = coverPos;
+            return;
+          }
+          si = Math.max(0, sections.indexOf(sec));
+          var secTopPx = secTop.length ? secTop[0] : sec.getBoundingClientRect().top + y;
+          var secH = sec.offsetHeight || 1;
+          // 章内进度按顶栏下方 96px 的阅读线算；整本进度 = 章序号 + 章内比例
+          var intra = Math.min(1, Math.max(0, (y + 96 - secTopPx) / secH));
+          ratio = Math.min(1, (si + intra) / sections.length);
+          pct = Math.round(ratio * 100);
+        } else {
+          ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+          pct = Math.round(ratio * 100);
+          si = lastAt(secTop, y + 72);
+          sec = sections[si >= 0 ? si : 0];
+          if (!sec) return;
+        }
 
         bar.style.width = (ratio * 100) + '%';
         toTop.classList[y > 600 ? 'add' : 'remove']('show');
 
-        var si = lastAt(secTop, y + 72);
-        var sec = sections[si >= 0 ? si : 0];
-        if (!sec) return;
         var title = sec.getAttribute('data-title') || '';
         if (sec.id !== lastId) {
           lastId = sec.id;
@@ -49742,7 +49833,7 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
         }
 
         var hi = lastAt(headTop, y + 96);
-        var head = hi >= 0 ? heads[hi] : null;
+        var head = hi >= 0 ? (SINGLE ? curHeads[hi] : heads[hi]) : null;
         var hid = head ? head.id : null;
         if (hid !== lastHead) { lastHead = hid; markHead(head); }
 
@@ -50275,13 +50366,13 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
     onScroll();
   });
 
-  /* 初始化到这里才算成功：撤掉无脚本兜底，交给抽屉与按需渲染。
-     中途任何关键模块抛错都会留在 nojs 模式，目录与节号仍可用。 */
-  if (NAV_READY) {
-    doc.classList.remove('nojs');
-    doc.classList.add('js');
-    // 正文里的无脚本目录被隐藏后章节位置变了，让滚动索引重测一次
-    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  /* 到这里初始化结束。导航没起来就退回 nojs 兜底，目录与节号仍可用；
+     起来了就保持一开始就切好的 js，不再做一次整本显示切换。 */
+  BOOTED = true;
+  window.__OW_STARTED = 1;
+  if (!NAV_READY) {
+    doc.classList.add('nojs');
+    doc.classList.remove('js');
   }
 })();
 </script>
