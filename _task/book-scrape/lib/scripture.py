@@ -297,7 +297,11 @@ class Scripture:
         self.verse_chars = 0
 
     def lookup(self, refs):
-        """refs -> [(标签, [(节号, 经文)])]，按引用顺序。"""
+        """refs -> [{'label', 'rows', 'book', 'chap', 'single'}]，按引用顺序。
+
+        除了标签与经文，还要留下卷名、章号、是否单章书：展开面板里一节一行，
+        得靠这些把「节号」拼成完整出处（见 render_reference）。
+        """
         out = []
         for book, chap, start, end in refs:
             # 单章书（约二、约三、犹大、腓利门、俄巴底亚）整卷只有一章：
@@ -314,12 +318,14 @@ class Scripture:
             label = f'{book} {chap}:{start}' if not single else f'{book} {start}'
             if end and end != start:
                 label += f'-{end}'
+            group = {'label': label, 'rows': rows, 'book': book,
+                     'chap': chap, 'single': single}
             if not rows:
                 self.misses.append(label)
-                out.append((label, []))
+                out.append(group)
                 continue
             self.verse_chars += sum(len(t) for _, t in rows)
-            out.append((label, rows))
+            out.append(group)
         return out
 
     def verse_count(self, book, chap):
@@ -358,18 +364,24 @@ def render_reference(groups, escape, inline=True):
     个节点、首屏慢一倍，而用户是「点了才看」。这里只存一份纯文本，
     点开时由页面脚本切成段落插进文档。
 
-    data-text 里每节占一行（「节号\\t经文」），比嵌套标签省得多。
+    data-text 里每节占一行（「完整出处\\t经文」），比嵌套标签省得多。
+
+    一行里的出处必须是「书 章:节」，不能只留节号：一组引用常横跨多卷
+    （如「诗篇 86:9；以赛亚书 60:21；罗马书 11:36」），只写 9、21、36
+    读者无从判断这一节出自哪一卷。
     """
     tags = []
     lines = []
-    for label, rows in groups:
+    for group in groups:
+        label, rows = group['label'], group['rows']
         # 取不到经文的出处不加 .ref（不可点），否则点了没反应
         if rows:
             tags.append(f'<span class="ref">{escape(label)}</span>')
         else:
             tags.append(f'<span class="ref-miss" title="和合本无此节">{escape(label)}</span>')
         for n, text in rows:
-            lines.append(f'{n}\t{text}')
+            where = f'{group["book"]} {n}' if group['single'] else f'{group["book"]} {group["chap"]}:{n}'
+            lines.append(f'{where}\t{text}')
     if not lines or not inline:
         # 没取到经文（或配置为不内嵌）：只留出处，不造空面板
         return '<span class="refs">' + '；'.join(tags) + '</span>'

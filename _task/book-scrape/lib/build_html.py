@@ -1720,13 +1720,16 @@ main{max-width:var(--measure);margin:0 auto;padding:0 var(--s5) calc(var(--s7) +
 .refs.open .ref{background:var(--accent-wash);border-bottom-style:solid}
 .ref-body{display:none}
 .refs.open+.ref-body{display:block}
-.ref-text-wrap{margin:.7em 0 1em;padding:var(--s3) var(--s4);background:var(--surface);
+/* 面板本身必须是块盒：包着的是逐节的块级 .ref-text，
+   span 默认 inline 会在第一个块级子元素处断开，底色和左侧竖线只画出一截空条 */
+.ref-text-wrap{display:block;margin:.7em 0 1em;padding:var(--s3) var(--s4);background:var(--surface);
   border-left:3px solid var(--accent-2);border-radius:0 var(--r1) var(--r1) 0;
   font-family:var(--serif);font-size:.94em;line-height:1.85;color:var(--ink-2)}
 .ref-text{display:block;margin:.1em 0}
 .ref-v{display:block}
-.ref-v b{display:inline-block;min-width:1.7em;margin-right:.3em;color:var(--accent);
-  font-family:var(--sans);font-size:.78em;font-weight:700}
+/* 行首是完整出处（「哥林多前书 10:31」），不能从中间折行 */
+.ref-v b{display:inline-block;margin-right:.4em;color:var(--accent);
+  font-family:var(--sans);font-size:.78em;font-weight:700;white-space:nowrap}
 .ref-text+.ref-text{border-top:1px dotted var(--rule);padding-top:.3em;margin-top:.3em}
 
 /* ---------- 章首导航条 ---------- */
