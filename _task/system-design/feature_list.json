@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "responsibility-structure-v040",
+  "activeItem": "frontend-domain-design-consistency-v040",
   "features": [
     {
       "id": "identity-core-convergence-v040",
@@ -1057,6 +1057,43 @@
       "nextStep": "人工复核职责结构和子仓库定位；通过后再决定是否在 AGENTS.md 或 reference/README.md 增加交叉引用。",
       "pendingDecisions": [
         "职责结构文档是否长期保持稳定文件名，还是以后随版本复制"
+      ]
+    },
+    {
+      "id": "frontend-domain-design-consistency-v040",
+      "name": "前端领域设计补充设计一致性约束",
+      "status": "needs-review",
+      "goal": "把设计一致性作为前端领域设计的必填边界约束：引用核心认知与设计总指南，约束组件/Token、交互、文案、状态、标识展示、主题/语言和无障碍，不把视觉规范写进领域文档。",
+      "scope": "Identity 前端领域设计；domain-design 技能与七维模版、七维要点；Domain 入口写作规则；任务状态。不改产品事实、设计系统、原型或代码。",
+      "dependencies": [
+        "用户要求前端领域设计必须考虑设计一致性问题",
+        "核心认知 §10.5 与 §3 的体验一致性要求",
+        "standard/OwnWord设计与设计系统.md 的设计治理与 S2 绑定规则",
+        "domain-design 的七维结构与前后端拆分规则"
+      ],
+      "doneCriteria": [
+        "Identity 前端领域设计新增设计一致性约束与验收项，引用核心 §10.5、设计总指南和当前版本设计文档",
+        "domain-design 技能要求在边界维写设计一致性约束，并加入交付检查",
+        "七维模版提供 Frontend 设计一致性小节，七维要点补反模式",
+        "域入口说明前端领域设计需引用设计一致性，不复制视觉规范",
+        "链接、锚点、JSON 与 diff 检查通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md",
+      "implementationStatus": "documentation-written-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "Identity 前端领域设计新增 §8.1 设计一致性约束（251 行）：引用核心 §10.5、设计与设计系统指南和当前版本设计文档，约束 Review/状态/错误/取消/未知文案、S2 组件与 Token、标识展示、主题/语言与无障碍，并明确不写视觉规范。",
+        "前端验收映射新增四项：跨页面交互与文案一致、BAP ID 展示与复制、Light/Dark 与语言切换、S2 组件与 Token 使用。",
+        "domain-design 技能在边界维新增“前端设计一致性约束”，交付检查增加对应项；七维模版新增 Frontend 设计一致性小节；七维要点补两条反模式。",
+        "Domain 入口写作规则要求前端领域设计引用 §10.5 与设计系统指南，不复制视觉规范。",
+        "验证：修改文档相对链接/锚点可解析；feature_list.json 可解析且 28 个事项 id 唯一；未修改产品事实、设计系统、原型或代码。",
+        "未执行：浏览器、原型、真实钱包、Java/TS 运行时或主网验证；本次仅文档与 skill/模板。"
+      ],
+      "nextStep": "人工复核前端领域设计的设计一致性约束，再评估是否在 Content、Artifact、Relationship、Reading 前端上下文复用同样要求。",
+      "pendingDecisions": [
+        "设计一致性是否需要在其他前端上下文（Content、Artifact、Relationship、Reading）建立同样的验收项"
       ]
     }
   ]

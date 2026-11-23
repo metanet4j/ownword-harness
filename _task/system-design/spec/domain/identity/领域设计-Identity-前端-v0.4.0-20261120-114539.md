@@ -203,6 +203,16 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - 不把页面路由参数、缓存、Journal 或 HTTP 成功当作权限或公开事实。
 - 失败必须说明发生了什么、影响什么、下一步做什么；未知与拒绝、取消分开表达。
 
+### 8.1 设计一致性约束
+
+本上下文遵循[核心认知 §10.5](../../核心认知.md#105-ui-与无障碍)、[OwnWord 设计与设计系统](../../../../../standard/OwnWord设计与设计系统.md)和当前版本设计文档；Spectrum S2 是唯一主设计系统。领域设计只列可验收的一致性约束，不定义视觉规范。
+
+- 同一 Identity 操作在 Setup、Profile、Rotation、账户切换等页面使用一致的 Review 顺序、状态名、错误/取消/未知文案和反馈位置。
+- 组件、Token、表单校验和交互状态复用绑定版本的 Spectrum S2；不新增第二套按钮、状态色或表单规则；自定义布局仍须满足 S2 的交互与无障碍基线。
+- BAP ID 等协议标识的缩略展示与完整复制一致；协议值不翻译、不本地化数字、不加千位分隔符。
+- 状态不能只靠颜色表达；Light/Dark 切换不得改变协议字段、内容或业务结果；默认 locale 与主题行为遵循核心认知。
+- 失败、取消、未知在不同页面使用同一套用户语义，不得用不同词表达同一状态。
+
 ## 9. 验收与待确认
 
 ### 9.1 验收映射
@@ -216,6 +226,10 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 | 丢回执或超时 | 进入 OUTCOME_UNKNOWN，不自动重发 | Frontend Identity / Wallet Adapter | 应有验证 |
 | HTTP 成功但公共回读未完成 | 不显示 Published，只显示处理中/未知 | Frontend Identity / Backend Identity | 应有验证 |
 | Journal 恢复 | 启动后能定位原操作与原账户 | Frontend Identity | 应有验证 |
+| 同一操作跨 Setup、Profile、Rotation、账户切换 | Review、状态、错误、取消、未知文案和反馈位置一致 | Frontend Identity / Design check | 应有验证 |
+| BAP ID 展示与复制 | 缩略展示，复制返回完整原值 | Frontend Identity | 应有验证 |
+| Light/Dark 或语言切换 | 协议字段、内容和业务结果不变；状态不只靠颜色 | Frontend Identity | 应有验证 |
+| Spectrum S2 组件与 Token | 使用绑定版本，不引入第二套组件、状态色或表单规则 | Design check / Frontend Identity | 应有验证 |
 
 BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
 
@@ -230,6 +244,7 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../.
 ## 10. 依据
 
 - [核心认知](../../核心认知.md)
+- [OwnWord 设计与设计系统](../../../../../standard/OwnWord设计与设计系统.md)
 - [Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)
 - [上下文映射](../上下文映射-v0.4.0-20261117-175100.md)
 - [支撑域](../supporting/README.md)
