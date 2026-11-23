@@ -61,7 +61,7 @@ Prototype / Preview / Verify
 | 已明确要求使用子代理协作 | [子代理协作](standard/子代理协作-20260917-194638.md) |
 | 选择验证范围、运行检查或判断是否完成 | [测试与验证](standard/测试与验证-20260917-194638.md) |
 | 设计、修改或评审 OwnWord 界面与原型，核对设计系统使用 | [OwnWord 设计与设计系统](standard/OwnWord设计与设计系统.md) |
-| 编写、修改或评审代码，核对数据库、接口、日志、测试或时序图规范 | [工程规范](standard/engineering/README.md) |
+| 编写、修改或评审代码，核对接口、日志、测试或时序图规范 | [工程规范](standard/engineering/README.md) |
 
 ## Working Rules
 
