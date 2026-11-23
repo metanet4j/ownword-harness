@@ -1,11 +1,17 @@
-```
 # Deep Modules and AI-First Design
 
-This reference defines the design target for every transformation in the refactor-code
-skill: **deep modules** — simple interfaces hiding substantial functionality — organized
-around **domain boundaries** and documented with **CONTEXT.md** files. It exists because
-the default gravity of "clean code" refactoring pulls the other way, toward shallow
-modules, and that direction is expensive in AI-maintained codebases.
+This reference defines the design target for design review and refactoring: **deep
+modules** — simple interfaces hiding substantial functionality — organized around
+**domain boundaries** and documented with **CONTEXT.md** files.
+
+## Scope
+
+Coding follows `engineering/code-rules.md`: split by change boundary, not by function line count.
+This file applies to design review and refactoring, where it can reject a split that
+only adds pass-through layers.
+
+It exists because the default gravity of "clean code" refactoring pulls the other way,
+toward shallow modules, and that direction is expensive in AI-maintained codebases.
 
 ## Shallow vs. Deep
 
@@ -68,12 +74,12 @@ layer, all three must hold:
    refactor made the codebase shallower — reconsider.
 
 The same test applies to design patterns: a pattern that passes is a tool; a pattern
-that fails is ceremony. See the design-patterns skill's "Evaluate Fit" step.
+that fails is ceremony.
 
 ## Shallow-Module Smells (Refactor Candidates)
 
-These are as much technical debt as god classes — flag them in Phase 1 and collapse
-them in Phase 3:
+These are as much technical debt as god classes — flag them before refactoring and
+collapse them during refactoring:
 
 | Smell | Fix |
 |---|---|
@@ -103,9 +109,9 @@ value at a fraction of the structure.
 
 ## CONTEXT.md: Persistent Context per Module
 
-Every significant module directory gets a `CONTEXT.md`. It is the agent-facing (and
-human-facing) summary that survives between sessions, so nobody has to re-derive the
-module from source every time.
+OwnWord 用核心认知与模块 `AGENTS.md` 承担模块上下文职责；模块需要独立上下文时再建 `CONTEXT.md`。`CONTEXT.md`
+是面向 agent（也面向人）的摘要，跨会话保留模块的目的、语言、边界、不变量和关键流程，
+避免每次从源码重新推导。
 
 Template:
 
@@ -136,8 +142,8 @@ One paragraph: what capability this module provides and for whom.
 Rules:
 
 - Keep it under ~80 lines — it is a map, not a mirror of the code.
-- Phase 1 (analyze-codebase) reads existing CONTEXT.md files first and flags stale ones.
-- Phase 3 (refactor-code, Pass 3) writes or refreshes CONTEXT.md for every module touched.
+- Read existing CONTEXT.md files first and flag stale ones.
+- Write or refresh CONTEXT.md for every module touched.
 - Treat a wrong CONTEXT.md as a bug: agents will trust it.
 
 ## Optimize for Now, Not for Hypothetical Futures
@@ -152,6 +158,4 @@ is the single biggest generator of shallow layers. Two facts make it a bad trade
    executed in days behind a test safety net — which is this framework's whole premise.
 
 Build the simplest deep structure that serves today's requirements. When a real
-requirement arrives, run the four phases and restructure with evidence instead of
-guesses.
-```
+requirement arrives, restructure with evidence instead of guesses.
