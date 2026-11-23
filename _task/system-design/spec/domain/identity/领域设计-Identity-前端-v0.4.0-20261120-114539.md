@@ -203,15 +203,20 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - 不把页面路由参数、缓存、Journal 或 HTTP 成功当作权限或公开事实。
 - 失败必须说明发生了什么、影响什么、下一步做什么；未知与拒绝、取消分开表达。
 
-### 8.1 设计一致性约束
+### 8.1 数据一致性约束
 
-本上下文遵循[核心认知 §10.5](../../核心认知.md#105-ui-与无障碍)、[OwnWord 设计与设计系统](../../../../../standard/OwnWord设计与设计系统.md)和当前版本设计文档；Spectrum S2 是唯一主设计系统。领域设计只列可验收的一致性约束，不定义视觉规范。
+本上下文的数据一致性指：同一 Identity 或 operation 在本地会话、意图、Journal、页面视图和后端回读之间不能互相矛盾或覆盖。设计系统负责组件、Token、交互与无障碍的一致性，本文不重复。
 
-- 同一 Identity 操作在 Setup、Profile、Rotation、账户切换等页面使用一致的 Review 顺序、状态名、错误/取消/未知文案和反馈位置。
-- 组件、Token、表单校验和交互状态复用绑定版本的 Spectrum S2；不新增第二套按钮、状态色或表单规则；自定义布局仍须满足 S2 的交互与无障碍基线。
-- BAP ID 等协议标识的缩略展示与完整复制一致；协议值不翻译、不本地化数字、不加千位分隔符。
-- 状态不能只靠颜色表达；Light/Dark 切换不得改变协议字段、内容或业务结果；默认 locale 与主题行为遵循核心认知。
-- 失败、取消、未知在不同页面使用同一套用户语义，不得用不同词表达同一状态。
+数据来源分层见[核心认知 §5.3](../../核心认知.md#53-事实来源)，状态维度见[§9.2](../../核心认知.md#92-identity)。
+
+- `Q-ID-02` 钱包观测、`Q-ID-01` 公共查询、`V-ID-04` 资料完整度、`IdentityIntent`、`OperationJournal` 各自表达，不合并成单一 `status` 或本地权威记录。
+- 同一 `operationId` 的意图、Journal 和页面状态必须指向同一份记录；页面显示、Journal 记录和后端回执不得分叉。
+- 本地缓存与后端回读必须带 source、observedAt；旧缓存不得覆盖已核实的较新事实，stale 数据必须显示或重新查询。
+- 账户切换按 `sessionEpoch`、`accountRef` 隔离数据；旧 Draft 和未提交意图不得作为新账户数据展示；已提交 Journal 保留原账户。
+- 本地写入或同步后必须回读核对；未完成回读不得显示 Published 或业务成功。
+- 多笔子操作按 `operationId` 独立保存，不能把部分成功合并成整体成功或整体失败。
+- `ProfileDraft` 是编辑态，不与公开 Profile 投影共用一份数据；保存后以回读结果更新。
+- 删除、失效和未知保留来源与时点，不把未知当空值或不存在。
 
 ## 9. 验收与待确认
 
@@ -226,10 +231,11 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 | 丢回执或超时 | 进入 OUTCOME_UNKNOWN，不自动重发 | Frontend Identity / Wallet Adapter | 应有验证 |
 | HTTP 成功但公共回读未完成 | 不显示 Published，只显示处理中/未知 | Frontend Identity / Backend Identity | 应有验证 |
 | Journal 恢复 | 启动后能定位原操作与原账户 | Frontend Identity | 应有验证 |
-| 同一操作跨 Setup、Profile、Rotation、账户切换 | Review、状态、错误、取消、未知文案和反馈位置一致 | Frontend Identity / Design check | 应有验证 |
-| BAP ID 展示与复制 | 缩略展示，复制返回完整原值 | Frontend Identity | 应有验证 |
-| Light/Dark 或语言切换 | 协议字段、内容和业务结果不变；状态不只靠颜色 | Frontend Identity | 应有验证 |
-| Spectrum S2 组件与 Token | 使用绑定版本，不引入第二套组件、状态色或表单规则 | Design check / Frontend Identity | 应有验证 |
+| 同一 operationId 的意图、Journal 与页面状态 | 指向同一记录，不出现分叉 | Frontend Identity | 应有验证 |
+| 本地缓存与后端回读 | 带 source/observedAt；旧缓存不覆盖已核实新事实，stale 可见 | Frontend Identity / Backend Identity | 应有验证 |
+| 账户切换后的本地数据 | 旧 Draft/未提交意图隔离；已提交 Journal 保留原账户 | Frontend Identity / Wallet Adapter | 应有验证 |
+| ProfileDraft 与公开 Profile | 编辑态不当作公开事实；保存后以回读更新 | Frontend Identity | 应有验证 |
+| 多笔子操作 | 每笔独立 operationId/记录，部分成功不合并为整体 | Frontend Identity | 应有验证 |
 
 BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
 
@@ -244,7 +250,6 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../.
 ## 10. 依据
 
 - [核心认知](../../核心认知.md)
-- [OwnWord 设计与设计系统](../../../../../standard/OwnWord设计与设计系统.md)
 - [Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)
 - [上下文映射](../上下文映射-v0.4.0-20261117-175100.md)
 - [支撑域](../supporting/README.md)
