@@ -15,6 +15,8 @@ license: MIT
 
 Use this skill to make a repository easier for coding agents to start, stay in scope, verify work, and resume across sessions. Keep the harness small enough that agents actually follow it.
 
+Scope: building or auditing a complete harness. For editing a single `AGENTS.md` or `CLAUDE.md` line, use `writing-for-agents` instead.
+
 Not for model selection, prompt tuning in isolation, chat UI design, or general app architecture.
 
 ## Core Model
@@ -32,7 +34,7 @@ Every useful coding-agent harness has five subsystems:
 ## First Move
 
 1. Inspect what already exists: instruction files, feature/state files, verification commands, docs, package manifests.
-2. Before creating or editing a harness artifact, read its matching file in `templates/` and the applicable schema. Check the result against those fields and types; explicit user requirements override template defaults.
+2. Before creating or editing a harness artifact, read its matching file in `templates/` and the applicable schema. Check the result against those fields and types; explicit user requirements override template defaults. If the target project already has an older-format `feature_list.json`, keep its existing fields and do not migrate it to the template structure unless the user asks.
 3. Ask only for missing context that cannot be inferred safely: target agent, desired file name, tolerance for structure, and whether overwriting is allowed.
 4. Prefer a minimal harness first. Add memory, tool safety, multi-agent, or benchmark details only when the user's problem calls for them.
 
@@ -43,7 +45,7 @@ Every useful coding-agent harness has five subsystems:
 Use the bundled script when working on a local repository:
 
 ```bash
-node skills/harness-creator/scripts/create-harness.mjs --target /path/to/project
+node .agents/skills/harness-creator/scripts/create-harness.mjs --target /path/to/project
 ```
 
 Options:
@@ -60,7 +62,7 @@ Then explain what was created and how the user should replace placeholder featur
 Run:
 
 ```bash
-node skills/harness-creator/scripts/validate-harness.mjs --target /path/to/project
+node .agents/skills/harness-creator/scripts/validate-harness.mjs --target /path/to/project
 ```
 
 Report the five subsystem scores, the lowest-scoring area, and the first 2-3 changes that would improve reliability. Treat the lowest score as a candidate bottleneck; confirm with failures, logs, or task outcomes before claiming causality.
@@ -70,8 +72,8 @@ Report the five subsystem scores, the lowest-scoring area, and the first 2-3 cha
 Use when the user wants a shareable assessment:
 
 ```bash
-node skills/harness-creator/scripts/render-assessment-html.mjs --target /path/to/project
-node skills/harness-creator/scripts/run-benchmark.mjs --target /path/to/project --html /path/to/report.html
+node .agents/skills/harness-creator/scripts/render-assessment-html.mjs --target /path/to/project
+node .agents/skills/harness-creator/scripts/run-benchmark.mjs --target /path/to/project --html /path/to/report.html
 ```
 
 Be clear that this is a structural benchmark. The benchmark first runs a self-check — it scaffolds a throwaway harness and validates it, proving the bundled scripts work end-to-end — then scores the target and eval coverage. Real effectiveness still needs before/after agent sessions on representative tasks.

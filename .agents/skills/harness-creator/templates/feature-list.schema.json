@@ -4,6 +4,49 @@
   "description": "Track feature implementation state for agent-driven development",
   "type": "object",
   "properties": {
+    "activeFeature": {
+      "type": ["string", "null"],
+      "pattern": "^feat-\\d+$",
+      "description": "当前进行中的功能 ID；无进行中功能时为 null"
+    },
+    "environment": {
+      "type": "object",
+      "description": "当前工作目录及本地 Git 仓库事实，开始工作和提交后核实更新",
+      "properties": {
+        "worktree": {
+          "type": "string",
+          "minLength": 1,
+          "description": "任务工作目录"
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "仓库路径，相对任务工作目录"
+              },
+              "branch": {
+                "type": "string",
+                "description": "当前本地分支，初始化时从 Git 核实填写"
+              },
+              "commit": {
+                "type": "string",
+                "description": "当前 HEAD 的完整提交 ID，初始化时从 Git 核实填写"
+              },
+              "upstream": {
+                "type": ["string", "null"],
+                "description": "上游跟踪分支；没有上游时为 null"
+              }
+            },
+            "required": ["path", "branch", "commit", "upstream"]
+          }
+        }
+      },
+      "required": ["worktree", "repositories"]
+    },
     "features": {
       "type": "array",
       "items": {
@@ -34,14 +77,31 @@
             "enum": ["not-started", "in-progress", "blocked", "done"],
             "description": "Current implementation state"
           },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "实现或验证本功能前必须阅读的文档路径，相对任务根目录；无依赖时为空数组"
+          },
+          "doneCriteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "可核验的验收标准；全部满足且有证据后才能标记完成"
+          },
           "evidence": {
             "type": "string",
             "description": "Verification evidence when status is 'done'"
           }
         },
-        "required": ["id", "name", "description", "status"]
+        "required": ["id", "name", "description", "status", "doneCriteria"]
       }
     }
   },
-  "required": ["features"]
+  "required": ["activeFeature", "environment", "features"]
 }

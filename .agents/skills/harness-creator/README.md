@@ -10,14 +10,14 @@ It helps a repository provide five things agents need: instructions, state, veri
 npx skills add walkinglabs/learn-harness-engineering --skill harness-creator
 ```
 
-Or copy `skills/harness-creator/` into your skill path.
+Or copy `.agents/skills/harness-creator/` into your skill path.
 
 ## Use
 
 ```bash
-node skills/harness-creator/scripts/create-harness.mjs --target /path/to/project
-node skills/harness-creator/scripts/validate-harness.mjs --target /path/to/project
-node skills/harness-creator/scripts/run-benchmark.mjs --target /path/to/project --html /path/to/report.html
+node .agents/skills/harness-creator/scripts/create-harness.mjs --target /path/to/project
+node .agents/skills/harness-creator/scripts/validate-harness.mjs --target /path/to/project
+node .agents/skills/harness-creator/scripts/run-benchmark.mjs --target /path/to/project --html /path/to/report.html
 ```
 
 The scripts use only Node.js built-in modules. They can be run after copying the skill directory into another repository.

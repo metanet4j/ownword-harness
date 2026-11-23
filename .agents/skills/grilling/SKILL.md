@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: 分轮追问并检验计划、决策或想法；用户要求 grilling 或压力测试思路时使用。先说明改动目标，每题用 BDD Given/When/Then 实际场景解释选项与推荐理由。
+description: 用户明确要求 grilling、压力测试或逐轮追问时使用；先说明改动目标，每题用 BDD Given/When/Then 实际场景解释选项与推荐理由。普通方案评审直接给结论，不走本技能。
 ---
 
 # 场景式追问
