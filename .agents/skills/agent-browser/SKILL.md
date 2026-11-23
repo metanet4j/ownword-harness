@@ -22,6 +22,13 @@ agent-browser skills get core --full      # include full command reference and t
 
 The CLI serves skill content that always matches the installed version, so instructions never go stale. The content in this stub cannot change between releases, which is why it just points at `skills get core`.
 
+## 本机环境（OwnWord 工作站）
+
+- Chrome 已存在：`/home/haodev/.cache/puppeteer/chrome/linux-local/chrome-linux64/chrome`，用 `AGENT_BROWSER_EXECUTABLE_PATH` 指向它即可，不要跑 `agent-browser install`（Chrome for Testing 在本机下载会超时）。
+- 沙箱里 `/run/user/1000` 只读，先把 `XDG_RUNTIME_DIR` 指到可写目录（如工作区 `.cache/`），否则报 `Failed to create socket directory: Read-only file system`。
+- 截图里中文变成方框时，把中文字体放进该 `HOME` 的 `~/.local/share/fonts`，再 `fc-cache -f`。
+- 本文件是入口存根，操作指南以 `agent-browser skills get core` 为准，安装版本用 `agent-browser --version` 查。
+
 ## Specialized skills
 
 Load a specialized skill when the task falls outside browser web pages:
