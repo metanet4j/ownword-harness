@@ -1,28 +1,73 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: 分轮追问并检验计划、决策或想法；用户要求 grilling 或压力测试思路时使用。先说明改动目标，每题用 BDD Given/When/Then 实际场景解释选项与推荐理由。
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+# 场景式追问
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+围绕计划、决策或想法持续追问，直到双方形成共同理解。将决策整理成设计树：每个决策挂接依赖它的后续决策。
 
-Format a round like so:
+## 提供方案前说明目标
 
+提出任何方案、备选处理方式或推荐答案前，必须先用业务语言说明改动目标：当前要解决什么问题、希望得到什么结果，以及如何观察目标是否达到。目标写在方案和选项之前，不用技术实现代替目标。
+
+目标来自用户要求和已确认依据；尚不明确时先澄清目标，再比较方案。每题写明本题服务的改动目标，避免用户只能看到处理手段却不知道为何要改。
+
+## 轮次
+
+- 每轮只问前置条件已确定的问题，这些问题组成当前 frontier。本轮问完这些问题，编号并给推荐答案，然后等待用户回答。
+- 一个问题依赖本轮尚未回答的另一个问题时，留到下一轮；不把推荐答案当成用户已确认的决定。
+- 收到回答后重算设计树和 frontier；已确认事项沿用，不重复询问。
+- 事实由代理查证，决策交给用户。需要环境事实时，按工作区委派规则派子代理调查；调查未完成的前提仍为未决，仅推迟依赖它的问题，继续询问其他已具备前提的问题。
+
+## 每题用 BDD 场景说明
+
+每个决策问题都必须先给贴近当前业务的具体场景，再让用户选择。使用标准拼写 **Given / When / Then**，同时写中文解释。
+
+- Given（已有情况）：写清谁、什么业务对象、关键输入和初始状态；只使用已确认事实。虚构标识或演示数据标明“示例”，不冒充真实记录。
+- When（发生动作）：描述一次具体操作或事件，例如提交、重试、超时或回调；一题只决定一项业务行为。
+- Then（结果差异）：在相同 Given 和 When 下，列出 2–3 个选项各自可观察的结果，以及用户能理解的收益或代价。这里是候选预期，不代表当前系统已经如此实现。
+- 推荐：明确推荐哪个选项，并结合该场景说明原因。必要术语随场景解释，避免只问抽象概念。
+- 用户表示不理解时，先换成更贴近其业务的场景，解释选项的具体差别，再等回答；不继续推进依赖该决定的问题。
+
+### 提问格式
+
+```text
+Q1：<用业务语言写一个明确问题>
+
+改动目标：<要解决的问题、期望业务结果及可观察的判据>。
+
+Given（已有情况）：<业务对象、输入、关系或初始状态>
+When（发生动作）：<一次具体操作或事件>
+Then（结果差异）：
+A．<结果及其收益或代价>
+B．<结果及其收益或代价>
+
+推荐 A：<结合当前场景说明理由>。
+请选择 A/B，或说明您希望的结果。
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-➡️ <your recommended answer>
+本轮其余问题沿用同一格式，不省略场景。
 
----
+### 示例：同一处方重复提交
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+以下为假设场景，`P001` 是虚构标识。
 
-➡️ <your recommended answer>
+```text
+Q1：第一次提交已受理，用户再次提交同一处方时，系统应该怎样处理？
+
+改动目标：客户端未收到响应后，重试仍能得到明确的处理结果，让用户知道处方是否已受理。
+
+Given（已有情况）：处方 P001 已生成一条报送单并受理成功，但客户端没有收到响应。
+When（发生动作）：用户点击重试，再次提交 P001，提交内容与第一次相同。
+Then（结果差异）：
+A．返回原报送单的受理结果，不新增报送单。用户能继续查看原单，避免重复处理。
+B．新建第二条报送单，再次报送。两次提交分别留单，需要额外处理重复业务的风险。
+
+推荐 A：第一次业务已受理，重复提交复用原结果，用户无需判断第一次是否成功。
+请选择 A/B，或说明您希望的结果。
 ```
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+## 完成条件
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
-
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+frontier 为空、各分支均已处理且无未说明的假设时，汇总已确认决策，请用户确认双方理解一致；确认后再进入实施。

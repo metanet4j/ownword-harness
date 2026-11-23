@@ -32,8 +32,9 @@ Every useful coding-agent harness has five subsystems:
 ## First Move
 
 1. Inspect what already exists: instruction files, feature/state files, verification commands, docs, package manifests.
-2. Ask only for missing context that cannot be inferred safely: target agent, desired file name, tolerance for structure, and whether overwriting is allowed.
-3. Prefer a minimal harness first. Add memory, tool safety, multi-agent, or benchmark details only when the user's problem calls for them.
+2. Before creating or editing a harness artifact, read its matching file in `templates/` and the applicable schema. Check the result against those fields and types; explicit user requirements override template defaults.
+3. Ask only for missing context that cannot be inferred safely: target agent, desired file name, tolerance for structure, and whether overwriting is allowed.
+4. Prefer a minimal harness first. Add memory, tool safety, multi-agent, or benchmark details only when the user's problem calls for them.
 
 ## Common Tasks
 
