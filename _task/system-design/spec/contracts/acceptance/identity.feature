@@ -1,5 +1,5 @@
-# Sources: 核心认知.md F-ID-01~06; §6.4/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5/§10.2/§10.8/§11.10/§11.17/§11.21-22/§12.7-12.9
-# Review: R-01~R-07. All scenarios are design assertions; not executable tests.
+# Sources: 核心认知.md F-ID-01~06; §6.4/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§10.8/§11.10/§11.17/§11.21-24/§12.7-12.10
+# Review: R-01~R-08. All scenarios are design assertions; not executable tests.
 # @requires-indexer and @requires-mainnet are pending external evidence, not pass status.
 @identity @v0_4_0 @draft
 Feature: Consistent BAP identity language and verifiable publication
@@ -152,9 +152,10 @@ Feature: Consistent BAP identity language and verifiable publication
     Then the simulated receipt cannot be shown as confirmed mainnet publication
     And the public BAP identity must be independently resolved and verified
 
-  @R07 @availability @admin
-  Scenario: Operator-disabled identity blocks new operations inside OwnWord
-    Given a published BAP identity is disabled by an operator with a recorded reason and time
+  @R07 @availability
+  Scenario: Maintained disable blocks new operations inside OwnWord
+    Given a published BAP identity has an append-only disable record with a reason, operator reference and time
+    And the record was written through controlled data maintenance without a wallet signature
     When the client attempts a new identity operation or synchronizes a new operationId for that identity
     Then the backend rejects the operation with IDENTITY_DISABLED
     And no new identity projection or verified attribution is created
@@ -166,12 +167,12 @@ Feature: Consistent BAP identity language and verifiable publication
     When a visitor reads its public identity, profile, content list or relationship list
     Then the response reports availability disabled with an effective time
     And it does not report the identity as not-published, unknown, not-found or empty
-    And it does not expose the internal operator reason or operator identity
+    And it does not expose the internal reason or operator reference
 
   @R07 @availability
   Scenario: Enabling restores the same identity without republishing
     Given an identity was disabled after its identity and content transactions were verified
-    When an operator enables it again
+    When an enable record is appended through controlled data maintenance
     Then the same BAP ID is available again with its existing verified facts
     And no new chain transaction or identity declaration is required
     And the disable and enable records remain append-only
@@ -189,10 +190,50 @@ Feature: Consistent BAP identity language and verifiable publication
     Then chain evidence, IdentityStatus and public index conclusions for that BAP ID are unchanged
     And another client or protocol reader still observes the same on-chain identity
 
-  @R07 @availability @admin
+  @R07 @availability
   Scenario: Repeated disable is audited without changing state twice
     Given an identity is already disabled
-    When an operator disables it again with a new reason
+    When another disable record is appended through controlled data maintenance
     Then the availability remains disabled
-    And a new audit record is appended with operator and time
-    And a replayed request with the same idempotency key returns the original record
+    And a new audit record is appended with operator reference and time
+    And a replayed maintenance request with the same reference returns the original record
+
+  @R08 @destruction
+  Scenario: Verified root-signed destruction yields a terminal DESTROYED state
+    Given a BAP ID history contains an ID transaction with address 0
+    And it is signed by the root address of the first ID transaction
+    And the destruction and prior rotation chain order is verifiable with sufficient coverage
+    When the backend verifies the identity
+    Then the public result is DESTROYED with the destruction TxID and proof
+    And no new identity operation or new operationId is admitted for that identity
+    And stored transactions, content and proofs remain traceable
+
+  @R08 @destruction
+  Scenario: Destroyed identity is reported as destroyed, not missing or disabled
+    Given an identity is DESTROYED with verified evidence
+    When a visitor reads its public identity, profile, content or relationship data
+    Then the response reports destroyed with the destruction evidence
+    And it is not reported as not-published, unknown, not-found or disabled
+    And historical content remains readable with the author marked destroyed
+
+  @R08 @destruction
+  Scenario: Destruction is never inferred from local state or missing indexer support
+    Given an identity has a disabled record, or the indexer rejects address 0, or only a REVOKE attestation exists
+    When the backend resolves the identity
+    Then the result is not DESTROYED
+    And the identity keeps ACTIVE or UNKNOWN with the unresolved reason
+
+  @R08 @destruction
+  Scenario: A destroyed identity cannot be re-enabled
+    Given an identity is DESTROYED and an enable availability record is later appended
+    When the identity is resolved and an operation is attempted
+    Then the terminal result remains DESTROYED
+    And the enable record is kept only as history
+    And no identity operation is admitted
+
+  @R08 @destruction
+  Scenario: Conflicting or reorged destruction evidence stays unresolved
+    Given destruction evidence is conflicting, reorged or missing coverage
+    When the identity is resolved
+    Then the result is UNKNOWN or CONFLICT with the reasons and sources
+    And DESTROYED is not displayed until the evidence is re-verified

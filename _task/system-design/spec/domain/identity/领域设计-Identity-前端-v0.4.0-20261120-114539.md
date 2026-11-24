@@ -19,7 +19,8 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 - 不构造、签名或广播交易；交易执行统一由 Wallet 上下文完成。
 - 不验签、不解析链上交易、不判断公共存在性；这些属于 Backend Identity、Transaction 和 Chain Query。
 - 不维护钱包密钥生命周期、Profile 公开投影或身份权威记录。
-- 不提供身份停用或启用入口，不判定运营决策是否合理；只消费后端可用性结果并展示不可用。
+- 不提供身份停用或启用入口，不判定维护决策是否合理；只消费后端可用性结果并展示不可用。
+- 不发起身份销毁，也不持有 root 密钥；只消费已验证的 `DESTROYED` 结论并展示销毁证据。
 - 不把 HTTP 成功、钱包回执或本地日志当作公开身份已发布。
 
 ### 1.3 与 Backend Identity 的分工
@@ -45,6 +46,7 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 | `IdentityResolution`、`WalletIdentityState`、`ProfileCompleteness` | [核心认知 §7.10、§9.2](../../核心认知.md#710-identity-证明与查询模型) |
 | `IdentityStatus`、本人操作边界 | [核心认知 §9.2](../../核心认知.md#92-identity) |
 | `IdentityAvailability`、停用后的可用与不可用边界 | [核心认知 §9.2.5](../../核心认知.md#925-身份可用性)、[§10.2 ID-13](../../核心认知.md#102-identity) |
+| `IdentityDestruction`、`DESTROYED` 与停用的区别 | [核心认知 §9.2.6](../../核心认知.md#926-身份销毁)、[§10.2 ID-14](../../核心认知.md#102-identity) |
 | `IdentityIntent`、`ReviewSnapshot`、`OperationJournal`、`ProfileDraft` | 本文 §3，属于前端上下文本地对象 |
 
 禁用词：不在前端领域使用 `Verified Identity` 表示钱包连接成功；不把 Wallet Connection 称为登录账号；不把本地日志称为 Published；不把停用写成未发布、不存在、已撤销或空内容。
@@ -82,7 +84,8 @@ Frontend Identity
 | D-FE-03 | ReviewSnapshot | 值对象 | 冻结的操作 BapId、scope、账户、业务字段、目标与执行路径 |
 | D-FE-04 | OperationJournal | 持久化实体 | 保存 operationId、flowId、钱包引用、TxID/rawTx、同步与恢复证据 |
 | D-FE-05 | ProfileDraft | 编辑态值对象 | 用户正在编辑的资料字段；验证后才能进入 Review |
-| D-FE-06 | AvailabilityView | 只读视图 | `state`、`effectiveAt`、`observedAt` 与通用说明；只消费后端结果，不缓存为权威，不提供运营入口 |
+| D-FE-06 | AvailabilityView | 只读视图 | `state`、`effectiveAt`、`observedAt` 与通用说明；只消费后端结果，不缓存为权威，不提供维护入口 |
+| D-FE-07 | DestructionView | 只读视图 | `DESTROYED`、`destroyedTxid`、root 校验与观测时点；只在证据充分时展示，不提供恢复入口 |
 
 对象名称和字段是实现建议，不要求与 TypeScript 类型逐个同名；核心产品实体仍使用核心认知编号。
 
@@ -92,25 +95,26 @@ Frontend Identity
 
 | 用例 | 触发方 | 编排 | 成功结果 | 失败分支 |
 | --- | --- | --- | --- | --- |
-| F-ID-01 ResolveMyIdentity | Wallet 连接/账户切换 | 读取 Q-ID-02，并行请求后端公共查询，组合资料完整度 | 本人视图、公共结果和缺失原因分别可见 | 钱包失败、公共 UNKNOWN、scope 不符 |
+| F-ID-01 ResolveMyIdentity | Wallet 连接/账户切换 | 读取 Q-ID-02，并行请求后端公共查询，组合资料完整度与销毁状态 | 本人视图、公共结果、销毁或缺失原因分别可见 | 钱包失败、公共 UNKNOWN、scope 不符、销毁未决 |
 | F-ID-02 PublishIdentity | 用户发布 | 生成 IdentityIntent → ReviewSnapshot → Wallet Action → 保存 Journal → 同步/回读 | 执行已知、业务结果可见、Proof 入口可用 | 拒绝、取消、结果未知、回执丢失 |
 | F-ID-03 UpdateBapProfile | 用户保存资料 | ProfileDraft 校验 → Profile Mapper → Review → Wallet → Journal → 回读 | 资料更新结果和公开回读分别表达 | 字段不合法、钱包拒绝、多笔部分完成 |
 | F-ID-04 RotateIdentityKey | 用户轮换 | 读取当前身份与能力 → Review → Wallet 轮换 → 跟踪原执行 → 后端验证 | BAP ID 不变，历史路径可验证 | 钱包拒绝、结果未知、历史不足 |
-| F-ID-05 GetPublicIdentity | 本人身份页 | 请求后端公共查询，映射为本人视图 | 返回带来源/覆盖/时点的公开结果 | 404、超时、覆盖不足、来源冲突 |
-| GateIdentityOperation | 操作入口/Review | 读取可用性 → 停用或未知返回拒绝 → 允许才生成意图与 Review | 允许进入下一步 | 停用拒绝、可用性未知重试、结果过期重读 |
+| F-ID-05 GetPublicIdentity | 本人身份页 | 请求后端公共查询，映射为本人视图 | 返回带来源/覆盖/时点的公开结果与销毁结论 | 404、超时、覆盖不足、来源冲突 |
+| GateIdentityOperation | 操作入口/Review | 读取生命周期与可用性 → DESTROYED/DISABLED/未知返回拒绝 → 允许才生成意图与 Review | 允许进入下一步 | 已销毁、停用、状态未知、结果过期重读 |
 | SwitchAccount | Wallet 事件 | 提升 sessionEpoch，作废未提交意图，重读身份 | 新账户视图 | 旧授权失效，已提交交易保留原归属 |
 | ResumeOperation | 启动/账户恢复 | 读取 Journal，按原 reference/TxID 恢复 | 原操作结果已知或保持未知 | 没有恢复材料时不得重建交易 |
 
 ### 4.2 失败分支
 
-每次操作必须区分四类结果：
+每次操作必须区分五类结果：
 
 - **拒绝**：用户或规则不允许，不产生提交；保留 Draft/编辑态。身份可用性为 `DISABLED` 或未知时属于此类，不进入 Wallet 授权。
 - **取消**：用户关闭 Wallet 或明确中止；可在确认未提交时显示 Cancelled。
 - **结果未知**：超时、丢回执、Adapter 无法确认；先按原 reference/TxID 恢复，不自动创建另一笔交易。
 - **不可用**：后端表达身份已停用时，展示不可用与生效时点，保留本地未提交内容，不解释为未发布或不存在。
+- **已销毁**：后端表达 `DESTROYED` 时展示销毁状态与证据，不解释为停用、未发布或可恢复；不提供重新发布或启用入口。
 
-前端不得把 HTTP 200、钱包返回 TxID 或本地 Journal 写入当作公开身份已发布；公共结果仍由 Backend Identity 回读。可用性判定以本次操作前重新读取的结果为准，不能用页面加载时的旧缓存放行。
+前端不得把 HTTP 200、钱包返回 TxID 或本地 Journal 写入当作公开身份已发布；公共结果仍由 Backend Identity 回读。销毁与可用性判定以本次操作前重新读取的结果为准，不能用页面加载时的旧缓存放行；`DESTROYED` 优先于 `DISABLED`，且不能由本地状态或停用记录推断。
 
 ## 5. 关系
 
@@ -130,6 +134,7 @@ Frontend Identity
 | `WalletExecutionPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 委托 Wallet Action 或两阶段执行；`execute/recover/abort`，结果未知不重建 |
 | `BackendIdentityReadPort` | 本文 | 查询公共身份、Profile、Proof、覆盖与可用性；404/超时不等于未发布 |
 | `IdentityAvailabilityReadPort` | 本文 | 在意图、Review 与同步前读取 `IdentityAvailability`；停用或未知时拒绝，不缓存为权威 |
+| `IdentityDestructionReadPort` | 本文 | 读取已验证的销毁结论与证据；未验证或冲突时按未知处理，不据缺失推断销毁 |
 | `SignedTransactionSyncPort` | 本文 | 将已签原交易、TxID 和回执交给 Backend Transaction；失败保留原材料 |
 | `ArtifactBindingReadPort` | 本文 | 读取当前有效 Binding 摘要；不判断 Binding 是否有效 |
 | `OperationJournalPort` | 本文 | 保存/恢复 operationId、意图、执行引用、TxID/rawTx 与同步状态 |
@@ -138,7 +143,7 @@ Wallet 端口的完整定义在支撑域，本文只声明 Identity 使用哪些
 
 ### 5.2 前端与后端的数据所有权
 
-前端拥有会话、意图、Review、Journal 和编辑态；Backend Transaction 拥有原交易证据、幂等与提交回执，Backend Identity 拥有验签结果、签名归属、公开投影、Proof 和本地身份可用性。前端可以缓存后端读取结果，但缓存不能升级为权威事实；可用性缓存不得放行停用或未知状态的操作。后端不接收前端的 UI 状态或 Draft。
+前端拥有会话、意图、Review、Journal 和编辑态；Backend Transaction 拥有原交易证据、幂等与提交回执，Backend Identity 拥有验签结果、签名归属、公开投影、Proof、销毁证明和本地身份可用性。前端可以缓存后端读取结果，但缓存不能升级为权威事实；可用性与销毁缓存不得放行停用、销毁或未知状态的操作。后端不接收前端的 UI 状态或 Draft。
 
 ## 6. 属性
 
@@ -147,11 +152,12 @@ Wallet 端口的完整定义在支撑域，本文只声明 Identity 使用哪些
 | 对象 | 字段 | 约束 |
 | --- | --- | --- |
 | IdentitySession | `sessionEpoch`、`accountRef`、`network`、`walletIdentityState` | 当前会话必填；账户切换递增；不保存私钥 |
-| IdentityIntent | `operationId`、`intentType`、`sessionEpoch`、`accountRef`、`reviewSnapshot`、`journal`、`availabilityAtReview`、`status` | operationId 唯一；一次操作一个主意图；多笔子操作独立 operationId；跨会话不重用；可用性快照只证明检查时点 |
+| IdentityIntent | `operationId`、`intentType`、`sessionEpoch`、`accountRef`、`reviewSnapshot`、`journal`、`availabilityAtReview`、`destructionAtReview`、`status` | operationId 唯一；一次操作一个主意图；多笔子操作独立 operationId；跨会话不重用；快照只证明检查时点 |
 | ReviewSnapshot | `operationBapId`、`scope`、`accountRef`、业务字段、目标、执行路径 | 确认后冻结；字段或目标改变必须重新 Review |
 | OperationJournal | `operationId`、`flowId`、`network`、`scope`、`accountRef`、`walletReference`、`txid?`、`rawTx?`、`businessSnapshotRef`、`lastObservedAt` | 以 operationId + network/scope 定位；只保存实际取得的材料；缺失表达 UNKNOWN，不制造 TxID/引用 |
 | ProfileDraft | `name`、`description`、`image`、`type`、脏字段 | 编辑态，由会话或应用层持有并绑定 `sessionEpoch`；切换账户即丢弃；不写入 Journal，不能直接写公开 Profile |
 | AvailabilityView | `state`、`effectiveAt`、`observedAt`、`message` | 只读；以本次读取为准；不持久化为权威，不提供停用/启用入口；未知与停用分开表达 |
+| DestructionView | `state`、`destroyedTxid`、`rootSignatureVerified`、`observedAt`、`message` | 只读；仅在证据充分时展示 `DESTROYED`；不提供恢复；与停用分别表达 |
 
 共享字段 `bapId`、`type`、`status`、`publishTxid`、`createdAt` 以及 Profile 字段约束以核心认知为准；前端只做映射和展示，不定义第二套字段约束。`ProfileCompleteness` 由本上下文按已读资料与核心 PR-A02/PR-A05 必填约束派生，不单独存储。
 
@@ -189,17 +195,17 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | `OUTCOME_UNKNOWN` | `OUTCOME_UNKNOWN` | 保留原 reference/TxID，恢复中 |
 | `CANCELLED` | `CANCELLED` | 确认未提交后取消 |
 
-账户切换只作废 `EDITING`、`REVIEWED`（尚未调用 Wallet）；`IN_EXECUTION`、`OUTCOME_UNKNOWN` 保留原账户 Journal，不改成新账户，也不丢弃恢复材料。`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。意图状态用于展示；`IdentityStatus` 的 PUBLISHING/ROTATING 由本上下文结合 Q-ID-02 与意图派生，ACTIVE 只消费后端已核实公共事实。`IdentityAvailability` 不进入意图状态，只作为准入条件与不可用展示。
+账户切换只作废 `EDITING`、`REVIEWED`（尚未调用 Wallet）；`IN_EXECUTION`、`OUTCOME_UNKNOWN` 保留原账户 Journal，不改成新账户，也不丢弃恢复材料。`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。意图状态用于展示；`IdentityStatus` 的 PUBLISHING/ROTATING 由本上下文结合 Q-ID-02 与意图派生，ACTIVE 只消费后端已核实公共事实。`IdentityAvailability` 与 `DESTROYED` 不进入意图状态，只作为准入条件与不可用/已销毁展示；两者均不能替代 `IdentityStatus` 的链上判定。`DESTROYED` 只消费后端已验证销毁结果，不由本端从停用记录、`REVOKE` 或索引缺失派生；后端因 reorg 退出销毁时按新回读更新。
 
 ### 7.2 会话、意图与 Journal
 
 `IdentitySession` 负责会话代次；`IdentityIntent` 以 `sessionEpoch`、`accountRef` 绑定创建时的会话，不能把旧意图改成新账户的意图。`OperationJournal` 保留原 `network/scope/accountRef`，账户切换后只允许查询和恢复，不允许以新账户继续提交。Profile 编辑态绑定 `sessionEpoch`，切换账户即丢弃。
 
-可用性在每个意图创建、Review 确认和同步前重新读取，快照记入 `IdentityIntent.availabilityAtReview` 并只证明检查时点。停用或未知时不得以缓存、页面加载结果或旧 Review 放行；启用后需要重新读取才恢复入口，已提交操作的 Journal 不因停用删除。
+可用性在每个意图创建、Review 确认和同步前重新读取，快照记入 `IdentityIntent.availabilityAtReview` 并只证明检查时点。停用或未知时不得以缓存、页面加载结果或旧 Review 放行；启用后需要重新读取才恢复入口，已提交操作的 Journal 不因停用删除。销毁结论同样在操作前重读并记入 `destructionAtReview`；`DESTROYED` 是终态，不因启用、缓存或旧 Review 恢复。
 
 ### 7.3 领域事件
 
-EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04~09 是跨上下文集成事件，契约见[核心认知 §7.11](../../核心认知.md#711-identity-相关集成事件)。
+EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04~10 是跨上下文集成事件，契约见[核心认知 §7.11](../../核心认知.md#711-identity-相关集成事件)。
 
 | 编号 | 领域事件 | 触发与可信度 |
 | --- | --- | --- |
@@ -214,8 +220,9 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - 不验签、不解析链上交易、不判断公共身份存在性。
 - 不维护公开 Profile 投影、BAP 密钥历史或 Artifact Binding。
 - 不把页面路由参数、缓存、Journal 或 HTTP 成功当作权限或公开事实。
-- 不提供身份停用或启用入口，不判断运营理由，不把停用解释为未发布、不存在或链上撤销。
-- 失败必须说明发生了什么、影响什么、下一步做什么；未知与拒绝、取消、停用分开表达。
+- 不提供身份停用或启用入口，不判断维护理由，不把停用解释为未发布、不存在或链上撤销。
+- 不发起销毁、不提供恢复入口，不把销毁解释为停用、内容删除或可重新发布。
+- 失败必须说明发生了什么、影响什么、下一步做什么；未知与拒绝、取消、停用、销毁分开表达。
 
 ### 8.1 数据一致性约束
 
@@ -223,7 +230,7 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 
 数据来源分层见[核心认知 §5.3](../../核心认知.md#53-事实来源)，状态维度见[§9.2](../../核心认知.md#92-identity)。
 
-- `Q-ID-02` 钱包观测、`Q-ID-01` 公共查询、`V-ID-04` 资料完整度、`IdentityAvailability`、`IdentityIntent`、`OperationJournal` 各自表达，不合并成单一 `status` 或本地权威记录。
+- `Q-ID-02` 钱包观测、`Q-ID-01` 公共查询、`V-ID-04` 资料完整度、`IdentityAvailability`、`DESTROYED`、`IdentityIntent`、`OperationJournal` 各自表达，不合并成单一 `status` 或本地权威记录。
 - 同一 `operationId` 的意图、Journal 和页面状态必须指向同一份记录；页面显示、Journal 记录和后端回执不得分叉。
 - 本地缓存与后端回读必须带 source、observedAt；旧缓存不得覆盖已核实的较新事实，stale 数据必须显示或重新查询。
 - 账户切换按 `sessionEpoch`、`accountRef` 隔离数据；旧 Draft 和未提交意图不得作为新账户数据展示；已提交 Journal 保留原账户。
@@ -232,6 +239,7 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - `ProfileDraft` 是编辑态，不与公开 Profile 投影共用一份数据；保存后以回读结果更新。
 - 删除、失效和未知保留来源与时点，不把未知当空值或不存在。
 - 身份可用性与链上证据分层保存：停用不覆盖 `Q-ID-01` 证据或时间，启用不伪造停用期间的事实；可用性缓存必须带 `observedAt`，每次操作前重读，不得离线放行。
+- 销毁结论只能来自可重放的销毁证据；本地缓存或停用记录不得把身份升级为 `DESTROYED`，销毁后也不得因启用、重新加载或旧页面恢复操作入口。后端因 reorg 或证据修订退出 `DESTROYED` 时，前端必须按新回读更新，不保留旧销毁结论。
 
 ## 9. 验收与待确认
 
@@ -255,6 +263,9 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 | 可用性读取失败 | 拒绝操作并可重试，显示“可用性未知”，不放行为可用 | Frontend Identity | 应有验证 |
 | 启用后 | 重新读取可用性后恢复入口，显示原 BAP ID 与既有事实 | Frontend Identity / Backend Identity | 应有验证 |
 | 可用性缓存 | 带 observedAt 且不被旧缓存放行；停用不覆盖链上证据 | Frontend Identity | 应有验证 |
+| 已验证销毁 | 展示 DESTROYED 与证据，拒绝操作，不提供恢复 | Frontend Identity / Backend Identity | 应有验证 |
+| 销毁未验证或索引缺失 | 保持 ACTIVE/UNKNOWN，不显示已销毁 | Frontend Identity / Backend Identity | 应有验证 |
+| 已销毁身份存在停用记录 | 展示销毁而非停用；启用不恢复功能 | Frontend Identity | 应有验证 |
 
 BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
 
@@ -265,7 +276,8 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../.
 | OQ-FE-01 | 当前 Wallet Action 不返回 actionId/reference，跨会话恢复未实现 | Frontend Wallet Adapter | 固定版本 Action 的实际返回材料，或补持久关联适配 |
 | OQ-FE-02 | operationId 与 Wallet 记录的关联方式未定 | Frontend Identity / Wallet Adapter | 实际调用样例与恢复测试 |
 | OQ-FE-03 | Profile 多笔交易的恢复顺序与部分成功展示未验证 | Frontend Identity | 多笔 fixtures 与账户切换测试 |
-| OQ-FE-04 | 停用状态的用户可见说明、申诉引导与管理端通知渠道未定 | Frontend Identity / 平台运营 | 文案与流程评审、可用性状态样例 |
+| OQ-FE-04 | 停用状态的用户可见说明、申诉引导与维护通知渠道未定 | Frontend Identity / 平台维护 | 文案与流程评审、可用性状态样例 |
+| OQ-FE-05 | 销毁状态的公开文案、历史内容展示与作者标记未定；参考实现无销毁 Action | Frontend Identity / BAP 验证器 | 文案评审、销毁交易样例与真实回读 |
 
 ## 10. 依据
 

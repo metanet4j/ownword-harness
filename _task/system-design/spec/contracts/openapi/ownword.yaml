@@ -9,9 +9,11 @@ info:
     Identity availability (enabled/disabled) is an OwnWord-local control state,
     not a chain fact and not IdentityResolution. Disabled identities must be
     reported as explicitly unavailable, never as not-published, unknown or 404.
-    Admin availability endpoints are candidates pending the operator
-    authentication contract (核心认知 §12.9); they must not be exposed on an
-    unauthenticated public path.
+    Availability is maintained through controlled data entry in this phase; no
+    admin HTTP API is part of this contract. DESTROYED is a separate, verified
+    BAP chain fact (root-signed ID transaction to address 0) and must never be
+    computed from disabled records, REVOKE transactions or missing indexer
+    fields.
 x-ownword-contract-status: needs-review
 x-ownword-approval: pending-code-fixtures-and-Indexer-proofs
 x-ownword-source:
@@ -29,7 +31,7 @@ x-ownword-source:
     - Signing-time BAP key history and replayable public identity projection
     - Locked wallet identity Action authorization, transaction materials and lost-response recovery
     - Full transaction chain-state and Ordinal query contracts (no new HTTP paths defined)
-    - Operator authentication, credential custody and audit access for availability endpoints
+    - Identity destruction proof (root-signed ID to 0), chain order and Indexer support
 paths:
   /api/v1/identities/{bapId}:
     get:
@@ -42,7 +44,10 @@ paths:
         When the identity is disabled in OwnWord, data.availability.state is
         disabled and presentable profile/content conclusions are withheld; kind
         must not be rewritten as not-published, unknown or empty. Absent
-        availability means "not evaluated", not enabled.
+        availability means "not evaluated", not enabled. A verified BAP
+        destruction transaction returns kind=destroyed with destroyedTxid and
+        evidence; destroyed must not be encoded as disabled, not-published,
+        unknown or 404.
       parameters:
         - $ref: '#/components/parameters/BapId'
       responses:
@@ -66,9 +71,10 @@ paths:
         The server validates raw transaction, recomputed TxID, BAP signature,
         expected identity, idempotency and network observation. HTTP 200/201/202
         never proves full mainnet history or final confirmation. A new
-        operationId is rejected when the identity is disabled (403
-        IDENTITY_DISABLED) or its availability cannot be resolved (503
-        IDENTITY_AVAILABILITY_UNKNOWN, retryable). Idempotent replay of an
+        operationId is rejected when the identity is destroyed (403
+        IDENTITY_DESTROYED), disabled (403 IDENTITY_DISABLED), or its state
+        cannot be resolved (503 IDENTITY_AVAILABILITY_UNKNOWN /
+        IDENTITY_DESTRUCTION_UNKNOWN, retryable). Idempotent replay of an
         already stored operationId still returns the original receipt.
       parameters:
         - name: Idempotency-Key
@@ -107,7 +113,7 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '403':
-          $ref: '#/components/responses/IdentityDisabled'
+          $ref: '#/components/responses/IdentityUnavailable'
         '422':
           $ref: '#/components/responses/InvalidProof'
         '502':
@@ -170,126 +176,7 @@ paths:
                 $ref: '#/components/schemas/OperationEnvelope'
         '404':
           $ref: '#/components/responses/NotFound'
-  /api/v1/admin/identities/{bapId}/availability:
-    get:
-      operationId: getIdentityAvailabilityAdmin
-      x-ownword-design-proposal: candidate-admin-contract-pending-operator-authentication
-      summary: Read current identity availability and append-only audit records
-      description: >
-        Operator-only read. Availability is an OwnWord-local control state; it
-        does not change chain facts, IdentityResolution or the BAP ID. A missing
-        record means enabled for that network/scope, but it does not prove that
-        the identity exists or has any public evidence. A failed read must not be
-        reported as enabled. The operator cannot choose mainnet or
-        broadcast-mock; scope is server-configured.
-      security:
-        - OperatorBearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/BapId'
-      responses:
-        '200':
-          description: Current availability plus audit history
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AvailabilityAdminEnvelope'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/AdminUnauthorized'
-        '403':
-          $ref: '#/components/responses/AdminForbidden'
-        '503':
-          $ref: '#/components/responses/StorageUnavailable'
-  /api/v1/admin/identities/{bapId}/availability/disable:
-    post:
-      operationId: disableIdentity
-      x-ownword-design-proposal: candidate-admin-contract-pending-operator-authentication
-      summary: Disable an identity inside OwnWord
-      description: >
-        Appends an immutable disable record. No wallet signature and no
-        on-chain transaction are involved, and no identity fact or public
-        projection is created. Repeated disable keeps the state and appends an
-        audit record; replaying the same idempotency key returns the original
-        record. Existing evidence, published content and bindings are never
-        deleted. Scope is server-configured; the request cannot select mainnet
-        or broadcast-mock.
-      security:
-        - OperatorBearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/BapId'
-        - $ref: '#/components/parameters/AdminIdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AvailabilityDisableRequest'
-      responses:
-        '200':
-          description: Availability record appended and effective
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AvailabilityAdminEnvelope'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/AdminUnauthorized'
-        '403':
-          $ref: '#/components/responses/AdminForbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '503':
-          $ref: '#/components/responses/StorageUnavailable'
-  /api/v1/admin/identities/{bapId}/availability/enable:
-    post:
-      operationId: enableIdentity
-      x-ownword-design-proposal: candidate-admin-contract-pending-operator-authentication
-      summary: Enable an identity inside OwnWord
-      description: >
-        Appends an immutable enable record and restores identity-related
-        functions inside OwnWord. It does not create, republish or revoke any
-        chain fact. Repeated enable keeps the state and appends an audit record.
-        Scope is server-configured, matching the disabled record.
-      security:
-        - OperatorBearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/BapId'
-        - $ref: '#/components/parameters/AdminIdempotencyKey'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AvailabilityEnableRequest'
-      responses:
-        '200':
-          description: Availability record appended and effective
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AvailabilityAdminEnvelope'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/AdminUnauthorized'
-        '403':
-          $ref: '#/components/responses/AdminForbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '503':
-          $ref: '#/components/responses/StorageUnavailable'
 components:
-  securitySchemes:
-    OperatorBearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: opaque
-      description: >
-        Candidate operator credential. Credentials must never be shipped to a
-        browser bundle or stored in the public client. The concrete identity
-        provider, scopes and custody remain pending (核心认知 §12.9).
   parameters:
     BapId:
       name: bapId
@@ -308,14 +195,6 @@ components:
       name: id
       in: path
       required: true
-      schema:
-        type: string
-        minLength: 1
-    AdminIdempotencyKey:
-      name: Idempotency-Key
-      in: header
-      required: false
-      description: Optional operator request key; replay returns the original audit record
       schema:
         type: string
         minLength: 1
@@ -358,30 +237,20 @@ components:
             $ref: '#/components/schemas/ErrorEnvelope'
     AvailabilityUnavailable:
       description: >
-        Identity availability could not be resolved, or storage failed while
-        reading it. retryable is true; code is IDENTITY_AVAILABILITY_UNKNOWN or
-        STORAGE_UNAVAILABLE. Callers must not treat this as enabled.
+        Identity availability or destruction evidence could not be resolved,
+        or storage failed while reading it. retryable is true; code is
+        IDENTITY_AVAILABILITY_UNKNOWN, IDENTITY_DESTRUCTION_UNKNOWN or
+        STORAGE_UNAVAILABLE. Callers must not treat this as enabled or active.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorEnvelope'
-    IdentityDisabled:
+    IdentityUnavailable:
       description: >
-        The target identity is disabled in OwnWord. No new identity-related
+        The target identity is disabled in OwnWord (code IDENTITY_DISABLED) or
+        destroyed on chain (code IDENTITY_DESTROYED). No new identity-related
         operation is admitted; this is not a not-found or not-published result.
-        code is IDENTITY_DISABLED and retryable is false.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-    AdminUnauthorized:
-      description: Operator credential is missing, expired or invalid; code is ADMIN_UNAUTHORIZED
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-    AdminForbidden:
-      description: Operator credential lacks availability-management permission; code is ADMIN_FORBIDDEN
+        retryable is false for both.
       content:
         application/json:
           schema:
@@ -467,6 +336,7 @@ components:
         transport lowercase; adapters map them to the domain ENABLED/DISABLED.
         Absent means "not evaluated", never "enabled". DISABLED is not a chain
         conclusion and must not be mapped to not-published, unknown or 404.
+        DESTROYED is a separate chain fact and is never represented here.
       required: [state]
       properties:
         state:
@@ -483,76 +353,8 @@ components:
         message:
           type: string
           description: >
-            Generic public explanation. Never the internal operator reason or
-            operator identity.
-    AvailabilityRecordDto:
-      type: object
-      additionalProperties: true
-      description: >
-        One append-only availability change. Records are never edited or
-        deleted; the current state is the latest effective record.
-      required: [recordId, bapId, scope, state, effectiveAt]
-      properties:
-        recordId:
-          type: string
-        bapId:
-          type: string
-          minLength: 1
-        scope:
-          type: string
-          enum: [mainnet, broadcast-mock]
-        state:
-          type: string
-          enum: [enabled, disabled]
-        effectiveAt:
-          type: string
-          format: date-time
-        operatorRef:
-          type: string
-          description: Audit-only operator reference; never returned by public endpoints
-        reason:
-          type: string
-          description: Audit-only operator reason; never returned by public endpoints
-        requestRef:
-          type: [string, 'null']
-    AvailabilityDisableRequest:
-      type: object
-      additionalProperties: false
-      required: [reason]
-      description: Disable requires an audit reason; the operator and time are recorded server-side.
-      properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 1000
-        requestRef:
-          type: string
-    AvailabilityEnableRequest:
-      type: object
-      additionalProperties: false
-      description: Enable may omit the reason; if present it is stored for audit only.
-      properties:
-        reason:
-          type: string
-          maxLength: 1000
-        requestRef:
-          type: string
-    AvailabilityAdminEnvelope:
-      type: object
-      required: [data, meta]
-      properties:
-        data:
-          type: object
-          required: [availability, records]
-          properties:
-            availability:
-              $ref: '#/components/schemas/Availability'
-            records:
-              type: array
-              items:
-                $ref: '#/components/schemas/AvailabilityRecordDto'
-        meta:
-          $ref: '#/components/schemas/Meta'
+            Generic public explanation. Never the internal maintenance
+            reason or maintainer identity.
     ProfileDto:
       type: object
       description: >
@@ -597,6 +399,14 @@ components:
             - $ref: '#/components/schemas/ProfileDto'
         availability:
           $ref: '#/components/schemas/Availability'
+        destroyedTxid:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: >
+            Complete TxID of the verified root-signed BAP destruction
+            transaction. Present only with kind=destroyed; must never be
+            inferred from disabled records, REVOKE transactions or missing
+            indexer support.
         idTxid:
           type: [string, 'null']
         profileTxid:
@@ -636,6 +446,19 @@ components:
               type: string
               const: not-published
       description: Requires sufficient coverage, not a single indexer 404
+    DestroyedIdentity:
+      allOf:
+        - $ref: '#/components/schemas/IdentityCommon'
+        - type: object
+          required: [kind, destroyedTxid]
+          properties:
+            kind:
+              type: string
+              const: destroyed
+      description: >
+        Verified BAP destruction: root-signed ID transaction with address 0,
+        sufficient chain order and coverage. Historical content and evidence
+        remain traceable; the identity is terminal and not re-enableable.
     UnknownIdentity:
       allOf:
         - $ref: '#/components/schemas/IdentityCommon'
@@ -683,10 +506,12 @@ components:
               const: broadcast-mock
     IdentityResolutionDto:
       description: >
-        Six observed/typed kind alternatives. Use an adapter to convert
-        transport values and evidence into the public-domain result.
+        Seven typed kind alternatives. Use an adapter to convert transport
+        values and evidence into the public-domain result; destroyed requires
+        verified destruction proof.
       oneOf:
         - $ref: '#/components/schemas/PublishedIdentity'
+        - $ref: '#/components/schemas/DestroyedIdentity'
         - $ref: '#/components/schemas/NotPublishedIdentity'
         - $ref: '#/components/schemas/UnknownIdentity'
         - $ref: '#/components/schemas/IncompleteIdentity'
@@ -696,6 +521,7 @@ components:
         propertyName: kind
         mapping:
           published: '#/components/schemas/PublishedIdentity'
+          destroyed: '#/components/schemas/DestroyedIdentity'
           not-published: '#/components/schemas/NotPublishedIdentity'
           unknown: '#/components/schemas/UnknownIdentity'
           incomplete: '#/components/schemas/IncompleteIdentity'

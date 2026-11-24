@@ -155,7 +155,8 @@ designRemediation:
     - signing-time-key-rotation-verifier
     - profile-type-identity-type-change-contract
     - strict-openapi-validation-and-java-typescript-fixtures
-    - operator-authentication-and-availability-audit
+    - identity-destruction-proof-and-chain-order
+    - availability-data-maintenance-audit
   runtimeTestsExecuted: false
   supportingAcceptance: _task/system-design/spec/contracts/acceptance/supporting.feature
 
@@ -181,7 +182,10 @@ releaseGates:
   - id: public-binding-and-ordinal-number-contract
     status: open
     source: _task/system-design/spec/核心认知.md
-  - id: operator-authentication-and-availability-audit
+  - id: identity-destruction-proof-and-chain-order
+    status: open
+    source: _task/system-design/spec/核心认知.md
+  - id: availability-data-maintenance-audit
     status: open
     source: _task/system-design/spec/核心认知.md
 

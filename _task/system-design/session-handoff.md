@@ -2,10 +2,12 @@
 
 当前事项 `identity-availability-v040` 已交付，状态 needs-review，无其他 in-progress 项。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
 
-用户裁决：停用/启用仅由平台管理侧发起、无需钱包签名；只作为 OwnWord 本地状态，不改链上事实或其他客户端；公开读取隐藏或标记不可用；可随时启用并保留操作方、原因、时点审计。
+用户裁决分两轮：① 停用/启用只留状态入口，后台管理功能暂不处理，通过修改数据生效，公开读取隐藏或标记不可用；② BAP 协议支持销毁身份，需独立状态与状态边界，不能与停用混同。
 
-已落地：核心认知 §9.2.5（ENABLED/DISABLED、无记录为启用、读取失败为未知）、ID-A09、F-ID-06、EV-ID-09、ID-13、不变量 16/17、§11.21/22、§12.9；后端领域设计把可用性记录定为唯一可写本地记录（D-BE-09/10、门禁用例、§7.4、OQ-BE-05），前端新增 AvailabilityView、REJECTED 意图状态与门禁；Transaction 在接收新 operationId 前经 `IdentityAvailabilityReader` 准入；OpenAPI 增 `availability` 与三条候选运营端接口，Identity BDD 增 6 个场景（24 个）；PRD 增 §3.2 与 P01-D/E。
+已落地：核心认知 §9.2.5（ENABLED/DISABLED、数据维护、审计）与 §9.2.6（DESTROYED、root 签名 `ID ... 0`、终态、证据门槛）、ID-A09/A10、F-ID-06、V-ID-05、EV-ID-09/10、ID-13/14、不变量 16~19、§11.21~24、§12.9/12.10；后端新增 VerifyIdentityDestruction、D-BE-11/12、§7.5，前端新增 DestructionView 与双状态门禁；Transaction 先查销毁再查可用性；OpenAPI 移除管理端路由并增加 `kind=destroyed`/`destroyedTxid`；BDD 29 个场景；PRD 区分停用与销毁。
 
-已通过：相对链接/锚点可解析；OpenAPI YAML 可解析（8 路径、27 schema）；feature_list.json 可解析且 29 个 id 唯一；表格列数检查通过。未运行浏览器、原型、真实钱包、Java/TS 运行时、管理端鉴权或主网验证。
+参考实现：BAP PROTOCOL 定义销毁；bsv-bap 0.3.4 无实现；1sat-stack 对地址 0 解析失败；Yours/@1sat/actions 无销毁 Action。故销毁证明仍待 §12.10 关闭，关闭前保持 ACTIVE/UNKNOWN。
 
-唯一下一步：人工复核可用性语义、停用身份公开不可用表现与管理端鉴权边界（核心认知 §12.9）。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。
+已通过：相对链接/锚点可解析；OpenAPI YAML 可解析（5 路径、24 schema，无管理端路由）；feature_list.json 可解析且 29 个 id 唯一；表格列数检查通过。未运行浏览器、原型、真实钱包、Java/TS 运行时、数据维护或主网验证。
+
+唯一下一步：人工复核停用与销毁的状态边界、销毁证据门槛与公开页面表现。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。

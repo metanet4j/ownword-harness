@@ -1099,24 +1099,26 @@
     },
     {
       "id": "identity-availability-v040",
-      "name": "Identity 增加本地身份可用性（停用/启用）",
+      "name": "Identity 增加本地可用性与协议销毁状态",
       "status": "needs-review",
-      "goal": "在 Identity 增加平台运营可停用、启用的本地可用性状态：被停用身份在 OwnWord 内不能使用任何身份相关功能，公开读取显式表达不可用；不改变链上事实、BAP ID 或 IdentityStatus；停用与启用保留操作方、原因、时点和历史。",
-      "scope": "核心认知术语、全局不变量、F-ID-06、ID-A09、§9.2.5、EV-ID-09、ID-13、§10.6、验收与 §12.9；Identity 跨端契约；前后端 Identity 领域设计；支撑域交易准入与上下文映射；OpenAPI 与 Identity BDD；前后端 Identity 实现设计；v0.4.0 PRD 公开页面表现；任务状态。不改原型、业务代码、设计系统或其他上下文规则。",
+      "goal": "在 Identity 中区分两类状态：平台本地可停用/启用的可用性（只保留状态与记录入口，通过受控数据维护生效，不做后台管理功能），以及 BAP root 签名销毁交易证明的 DESTROYED 终态；两者在数据、门禁、公开展示与验收中严格区分，销毁不能被停用、启用或索引缺失推断或覆盖。",
+      "scope": "核心认知术语、不变量、F-ID-06、ID-A09/A10、§9.2.5、§9.2.6、V-ID-05、EV-ID-09/10、ID-13/14、§10.6、验收与 §12.9/12.10；Identity 跨端契约；前后端 Identity 领域设计；支撑域交易准入与上下文映射；OpenAPI 与 Identity BDD；前后端 Identity 实现设计；v0.4.0 PRD 公开页面表现；版本清单与任务状态。不改原型、业务代码、设计系统或其他上下文规则。",
       "dependencies": [
-        "用户裁决：停用/启用仅平台管理侧、无需钱包签名；仅 OwnWord 本地系统状态；连公开读取隐藏或标记不可用；可随时启用并保留历史审计",
+        "用户裁决：停用/启用仅平台侧、只留状态与记录入口、通过修改数据生效，后台管理功能暂不处理；公开读取隐藏或标记不可用；可随时启用并保留审计",
+        "用户要求：BAP 协议支持销毁身份，需有独立状态与状态边界，不能与停用混同",
+        "BAP PROTOCOL：root 签名 `ID ... 0` 交易销毁身份；`REVOKE` 仅撤销 attestation",
+        "本地参考实现：bsv-bap 0.3.4 无销毁实现；1sat-stack BAP lookup 不能解析地址 0；Yours/@1sat/actions 无销毁 Action",
         "核心认知 §9.2 状态维度、§5.3 事实来源与 §10.6 平台责任",
-        "现有 F-ID-01~05、ID-01~12、EV-ID-04~08 与后端只读投影上下文边界",
-        "现有 Backend Transaction 同步入口与公开查询组合"
+        "现有 F-ID-01~05、ID-01~12、EV-ID-04~08 与后端只读投影上下文边界"
       ],
       "doneCriteria": [
-        "核心认知新增 IdentityAvailability 术语、ID-A09、F-ID-06、§9.2.5、EV-ID-09、ID-13、不变量 16/17、验收 21/22 与 §12.9 待确认",
-        "跨端契约分配 F-ID-06、ID-13 的端责任，并登记状态、事件、验收与待验证映射",
-        "后端领域设计明确本地可写可用性记录、门禁策略、端口、状态、边界、验收与 OQ，并修正纯只读上下文表述",
-        "前端领域设计加入可用性门禁、REJECTED 意图状态、不可用展示与数据一致性约束",
-        "支撑域与上下文映射明确 Transaction 新操作准入和可用性读取方向",
-        "OpenAPI 增加 availability 字段、运营端候选接口与错误响应；Identity BDD 增加停用/启用场景",
-        "PRD v0.4.0 增加停用身份的公开访问表现与 BDD 场景",
+        "核心认知新增 IdentityAvailability/IdentityDestruction 术语、ID-A09/A10、F-ID-06、§9.2.5、§9.2.6、V-ID-05、EV-ID-09/10、ID-13/14、不变量 16~19、验收 21~24 与 §12.9/12.10",
+        "停用/启用明确为仅留状态与记录入口、通过受控数据维护生效，无后台管理功能、登录或 HTTP 管理接口",
+        "销毁明确为 root 签名 `ID ... 0` 链上事实，只有验证通过才得出 DESTROYED；证据不足保持 ACTIVE/UNKNOWN",
+        "跨端契约、前后端领域设计、支撑域与上下文映射完成端责任、门禁顺序、事件与验收映射，且销毁优先于停用",
+        "OpenAPI 去除管理端路由，增加 destroyed 结果与销毁字段、403/503 语义；Identity BDD 覆盖停用与销毁场景",
+        "PRD 区分停用与销毁的公开表现，且不提供恢复销毁入口",
+        "前后端实现设计给出数据维护写入约束、销毁验证流水线与现有 Indexer/SDK 缺口",
         "链接、锚点、YAML、JSON 与表格校验通过；人工复核前保持 needs-review"
       ],
       "prdVersion": "v0.4.0",
@@ -1125,20 +1127,24 @@
       "implementationStatus": "documentation-written-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
-        "核心认知新增 §9.2.5 身份可用性、F-ID-06、ID-A09、EV-ID-09、ID-13、不变量 16/17、§11.21/22 和 §12.9；明确 ENABLED/DISABLED、无记录为启用、读取失败为未知、停用不改写链上事实。",
-        "后端领域设计把 IdentityAvailabilityRecord 定为唯一可写本地记录，新增 D-BE-09/10、四个用例、可用性状态、三个端口、EV-ID-09 与 OQ-BE-05，并明确不写入可重建投影、重建不清除停用。",
-        "前端领域设计新增 AvailabilityView、GateIdentityOperation、REJECTED 意图状态、可用性快照与数据一致性；不提供停用/启用入口。",
-        "跨端契约、支撑域和上下文映射明确 Transaction 在接收新 operationId 前经 IdentityAvailabilityReader 准入；停用不删除已存证据。",
-        "OpenAPI 新增 availability 字段、三条候选运营端接口、OperatorBearerAuth 与 401/403 响应；Identity BDD 新增 6 个停用/启用场景（24 个场景）。",
-        "PRD v0.4.0 新增 §3.2 停用身份公开访问表和 P01-D/E；明确不可用不显示为未找到、未发布或空列表。",
-        "验证：修改文档相对链接与锚点可解析（既有 draft/相对路径问题不在本次范围）；OpenAPI YAML 可解析（8 条路径、27 个 schema）；feature_list.json 可解析；Markdown 表格列数检查通过。",
-        "未执行：浏览器、原型、真实钱包、Java/TS 运行时、管理端鉴权或主网验证；本次仅文档。"
+        "核心认知新增 §9.2.5 可用性与 §9.2.6 销毁：停用可逆、仅 OwnWord；销毁由 root 签名 `ID ... 0` 交易证明、当前视为终态；不变量 16~19、验收 21~24、§12.9 数据维护与 §12.10 销毁证明待确认。",
+        "停用/启用改为只保留状态与记录入口，通过受控数据维护追加记录，无后台管理功能/管理接口；数据维护仍受 only-append、原因/操作方与已销毁拒绝约束。",
+        "后端领域设计新增 VerifyIdentityDestruction、D-BE-11/12、§7.5 终态、销毁与可用性分开的读取端口及 OQ-BE-06；销毁不写入本地控制记录，重建投影不能清除停用。",
+        "前端领域设计新增 DestructionView、销毁快照、GateIdentityOperation 同时读取生命周期与可用性；销毁优先且不提供恢复/发布入口。",
+        "跨端契约、支撑域与上下文映射明确 Transaction 在读新 operationId 前先查销毁再查可用性；DESTROYED 拒绝码与终态优先。",
+        "OpenAPI 移除三条管理端路由与管理鉴权，保留 5 条已核实路由；新增 `kind=destroyed`、`destroyedTxid`、DESTROYED 403 与状态未知 503 语义。",
+        "Identity BDD 改为受控数据维护表述并新增 5 个销毁场景（29 个场景），覆盖证据验证、终态、不能推断、不可恢复与冲突/reorg。",
+        "PRD v0.4.0 区分停用与销毁的公开表现，新增 P01-F/G；明确本版不提供停用/启用/销毁入口。",
+        "参考实现核查：BAP PROTOCOL 定义销毁；bsv-bap 0.3.4 源码无实现；1sat-stack BAP lookup 对地址 0 解析失败；Yours 与 @1sat/actions 无销毁 Action。",
+        "验证：修改文档相对链接与锚点可解析；OpenAPI YAML 可解析（5 条路径、24 个 schema）；feature_list.json 可解析；Markdown 表格列数检查通过。",
+        "未执行：浏览器、原型、真实钱包、Java/TS 运行时、受控数据维护或主网验证；本次仅文档。"
       ],
-      "nextStep": "人工复核身份可用性语义、停用身份公开不可用表现、管理端鉴权与凭据边界；再决定是否补运营端原型与 §12.9 关闭计划。",
+      "nextStep": "人工复核停用/销毁的状态边界、销毁证据门槛与公开表现；再决定数据维护操作规程和是否补运营端/销毁展示原型。",
       "pendingDecisions": [
-        "运营端身份来源、鉴权方案、权限矩阵和凭据保管（核心认知 §12.9）",
-        "停用状态的用户可见文案、申诉引导与管理端通知渠道",
-        "是否在原型中制作运营端停用/启用界面"
+        "停用/启用的数据维护操作方标识、数据访问权限、变更审批与审计访问（核心认知 §12.9）",
+        "销毁交易解析、root 签名、与轮换/重组的链序、reorg 与索引支持（核心认知 §12.10）",
+        "停用与销毁的用户可见文案、申诉/咨询引导",
+        "是否在原型中制作停用/启用或销毁状态的公开页面展示"
       ]
     }
   ]
