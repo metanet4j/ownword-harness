@@ -281,3 +281,28 @@ Feature: Consistent BAP identity language and verifiable publication
     When the backend projects the record
     Then the result is UNKNOWN with history-coverage-unknown
     And simulated attribution is not promoted to a mainnet proof
+
+  @R09 @attribution
+  Scenario: Explicit identityKey attribute agrees with the signature
+    Given an on-chain record carries an explicit bapID or identityKey attribute in its protocol payload
+    And its identity signature resolves to the same BAP ID at signing time
+    When the backend attributes the record
+    Then the result is ATTRIBUTED with the explicit field as the identity attribute
+    And consumers may display that BAP ID as author or endpoint
+
+  @R09 @attribution
+  Scenario: Explicit identityKey attribute conflicts with the signature
+    Given an on-chain record carries an explicit bapID or identityKey attribute
+    And its identity signature resolves to a different BAP ID
+    When the backend attributes the record
+    Then the result is CONFLICT
+    And the backend does not choose between the field and the signature
+    And no author or endpoint is displayed
+
+  @R09 @attribution
+  Scenario: Signature-only identity attribute is allowed where the protocol defines no field
+    Given a protocol record has no explicit bapID or identityKey field by specification
+    And it carries a valid identity signature over the business payload
+    When the backend attributes the record
+    Then the identity attribute comes from the signing-time key path
+    And the result is ATTRIBUTED only when the BAP ID is unique

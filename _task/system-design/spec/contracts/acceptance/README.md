@@ -2,7 +2,7 @@
 
 BDD 文件是将已批准 PRD 行为转换为可执行验收的**派生资产**；**PRD 和[核心认知](../../核心认知.md)仍是规则权威**。
 
-- [identity.feature](identity.feature)：35 个 Identity 设计级场景（Outline 含 8 行映射样例），覆盖钱包委托、公共状态、DTO/Profile、密钥轮换、同步与恢复、全链数据身份归属、身份可用性与停用门禁、销毁证明与终态边界。
+- [identity.feature](identity.feature)：38 个 Identity 设计级场景（Outline 含 8 行映射样例），覆盖钱包委托、公共状态、DTO/Profile、密钥轮换、同步与恢复、全链数据身份归属、身份可用性与停用门禁、销毁证明与终态边界。
 - [supporting.feature](supporting.feature)：16 个支撑域场景，覆盖 SUP-01~10 的授权、签名、执行/恢复、链状态、Ordinal 输出/历史和编号缺口。
 - [artifact.feature](artifact.feature)：编号待确认与 Current Binding 的产品行为草案，**不代表公开 Binding 协议已经落地**。
 - 需求来源：[Identity v0.1.0 PRD](../../prd/v0.1/设计文档v0.1.md)、[Artifact v0.3.0 PRD](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)、[Identity 领域设计](../../domain/identity/README.md)和[支撑域设计](../../domain/supporting/README.md)。所有场景 needs-review，尚未接入自动测试运行器。

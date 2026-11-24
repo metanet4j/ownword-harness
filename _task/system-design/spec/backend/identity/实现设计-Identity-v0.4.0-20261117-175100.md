@@ -113,6 +113,7 @@ VerifiedBapAttribution | PendingProof | Rejected
 - `PostProtocol.decode` 校验 Post 的 BAP + MAP + AIP 签名覆盖并返回签名地址，但不判定 BapId。
 - `ContentAuthors` 从 ID 输出重建 root→轮换地址→BapId 映射，按签名地址解析作者；同一地址歧义时返回 `null`，且明确不信任投影中的 `valid`/`currentAddress`。
 - `ContentApi.bindAuthor` 仅在 simulated 模式把解析结果标为已验证；live 模式标为 `history-coverage-unknown`，`authorBapId` 为空。这说明作者归属能力已有原型，但主网历史覆盖未关闭。
+- 协议显式身份字段不一致：BitcoinSchema Follow/Friend/Unfollow 在 MAP 中携带 `bapID`，属于显式 identityKey 身份属性；Post/Revision 没有该字段，只能依赖 AIP 签名。现实现未校验 `bapID` 显式字段与签名归属是否一致，也未把两者不一致判为 CONFLICT。
 - `metanet4j-component-bap.DefaultBapValidator.verifySig` 只按 root 地址验签，`findIdentityKey` 依赖签名地址已注册；它不是按签名时有效路径的通用验证，不能直接作为全链归属能力。
 - ownword 模块没有 Follow/Friend、Artifact/Binding 的归属实现；`metanet4j-component-bsocial` 存在但未接入该 API。
 
@@ -121,12 +122,14 @@ VerifiedBapAttribution | PendingProof | Rejected
 ~~~text
 任意链上业务数据
 → 协议适配器定位业务载荷与 AIP 签名位置（不判定身份）
+→ 读取协议显式 identityKey/BAP ID 字段，并与身份签名比对
 → Identity 验签 + 签名时有效路径 + 唯一 BapId
 → V-ID-06（ATTRIBUTED / UNATTRIBUTED / UNKNOWN / CONFLICT）
 → Content / Relationship / Artifact / Explorer / Reading 只消费
 ~~~
 
-- 归属矩阵至少覆盖：BAP `ID`/`ALIAS`/`ATTEST`/`REVOKE`/`DATA`、Post/Revision、Follow/Unfollow/Friend、Artifact/Binding 及后续协议；每类都需要真实交易向量。
+- 归属矩阵至少覆盖：BAP `ID`/`ALIAS`/`ATTEST`/`REVOKE`/`DATA`、Post/Revision、Follow/Unfollow/Friend、Artifact/Binding 及后续协议；每类都需要真实交易向量，并记录该协议是否有显式 identityKey/BAP ID 字段。
+- 显式字段与签名归属必须一致：一致才可 `ATTRIBUTED`；不一致 `CONFLICT`；协议无显式字段时只接受身份签名；不得为补字段而自造私有 DTO 或链上字段。
 - 主网历史、checkpoint 与重组覆盖未满足前，live 模式保持 `history-coverage-unknown`；simulated 的归属不能提升为主网证明。
 - 未归属、未知和冲突必须分别保留原因与证据；不得用付款地址、owner、creator、Binding 或自报 `bapId` 回填作者。
 

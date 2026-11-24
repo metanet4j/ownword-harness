@@ -2,11 +2,11 @@
 
 当前事项 `identity-attribution-v040` 已交付，状态 needs-review，无其他 in-progress 项。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
 
-用户要求：Identity 域提供所有链上数据的身份确定能力，通过数据签名；所有链上数据必须归属到 identity 身份；写入核心认知。
+用户要求：Identity 域提供所有链上数据的身份确定能力；所有链上数据必须具备 identityKey 身份属性（协议显式字段或数据签名），并归属到 identity 身份；写入核心认知。
 
-已落地：核心认知 §6.6 全链业务数据归属、IdentityAttribution、目标 10、不变量 20/21、V-ID-06、ID-15、§10.6 责任、验收 25/26、§12.11；跨端契约与后端领域设计新增 `AttributeChainData`、D-BE-13、§7.6 四种归属结果与 `IdentityAttributionReader`；支撑域和上下文映射要求其他上下文只消费归属；OpenAPI 增 `attributionStatus`/`attributionBapId`；BDD 35 个场景；PRD 与前端领域设计要求未归属不显示作者。
+已落地：核心认知 §6.6 全链业务数据归属与 identityKey 身份属性（显式字段或签名，二者一致）、IdentityAttribution、目标 10、不变量 20/21、V-ID-06（identityAttribute）、ID-15、§10.6 责任、验收 25/26、§12.11；跨端契约与后端领域设计新增 `AttributeChainData`、D-BE-13、§7.6 四种归属结果与 `IdentityAttributionReader`；支撑域和上下文映射要求其他上下文只消费归属；OpenAPI 增 `attributionStatus`/`attributionBapId`；BDD 38 个场景；PRD 与前端领域设计要求未归属不显示作者。
 
-代码现状：`AipHelper.verifySign`、`IdentityProtocol`（ID/ALIAS）、`PostProtocol`（Post AIP）、`ContentAuthors`（按 ID 链解析作者、歧义返回 null）已存在；`ContentApi` 仅在 simulated 模式标 verified，live 为 `history-coverage-unknown`；Follow/Friend 与 Artifact/Binding 未接入；`metanet4j-component-bap.verifySig` 只按 root 地址验签。统一能力与主网历史覆盖待 §12.11 关闭。
+代码现状：`AipHelper.verifySign`、`IdentityProtocol`（ID/ALIAS）、`PostProtocol`（Post AIP）、`ContentAuthors`（按 ID 链解析作者、歧义返回 null）已存在；Follow/Friend 的 MAP `bapID` 尚未与签名比对，Post 无显式字段；`ContentApi` 仅在 simulated 模式标 verified，live 为 `history-coverage-unknown`；Follow/Friend 与 Artifact/Binding 未接入；`metanet4j-component-bap.verifySig` 只按 root 地址验签。统一能力与主网历史覆盖待 §12.11 关闭。
 
 已通过：文档相对链接/锚点可解析；OpenAPI YAML 可解析；feature_list.json 可解析且 30 个 id 唯一；表格列数检查通过。未运行真实交易向量、主网历史、浏览器或 Java/TS 运行时验证。
 

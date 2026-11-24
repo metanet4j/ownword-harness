@@ -219,7 +219,7 @@ Backend Transaction 拥有原交易接收、幂等和原始证据；Backend Chai
 | IdentitySigningPath | `rootPath`、`currentPath`、`previousPath?`、`effectiveChainOrder`、`evidenceRefs`、`source` | 原 ID-A02~A04 承接；路径由钱包提供，历史归属按签名时链序验证 |
 | IdentityAvailabilityRecord | `recordId`、`network`、`scope`、`bapId`、`state`、`operatorRef`、`reason`、`effectiveAt`、`requestRef?` | 只追加；`network+scope+bapId` 定位序列；当前状态取最后一条已生效记录；`reason` 仅供审计，不进入公共 DTO；已销毁身份拒绝新增 |
 | IdentityDestructionProof | `bapId`、`destroyTxid`、`rootAddress`、`signedCoverage?`、`rootSignatureVerified`、`chainOrder`、`coverage`、`observedAt` | 引用核心 V-ID-05；缺失或冲突不得得出 DESTROYED |
-| IdentityAttribution | `dataRef`、`result`、`bapId?`、`signer?`、`signedCoverage?`、`signingPath?`、`verification`、`coverage`、`observedAt` | 引用核心 V-ID-06；`ATTRIBUTED` 必须有 V-ID-03 与签名时路径；不填默认身份 |
+| IdentityAttribution | `dataRef`、`result`、`bapId?`、`signer?`、`identityAttribute`、`signedCoverage?`、`signingPath?`、`verification`、`coverage`、`observedAt` | 引用核心 V-ID-06；`ATTRIBUTED` 必须有身份属性、V-ID-03 与签名时路径；显式字段与签名不一致为 CONFLICT；不填默认身份 |
 | IdentityAvailabilityView | `state`、`effectiveAt`、`recordRef?`、`observedAt` | 只读组合结果；无记录为 `ENABLED`；读取失败表达未知，不默认启用 |
 
 共享字段 `bapId`、`type`、`status`、`publishTxid`、`createdAt` 以及 Profile 字段约束以核心认知为准；后端只做验证、派生和引用。
@@ -286,10 +286,10 @@ EV-ID-04 由 Backend Transaction 发出，EV-ID-08 由 Backend Artifact 发出�
 
 `IdentityAttribution` 只有 `ATTRIBUTED`、`UNATTRIBUTED`、`UNKNOWN`、`CONFLICT`，定义见[核心认知 §6.6、§7.10](../../核心认知.md#66-全部链上业务数据的身份归属)。
 
-- `ATTRIBUTED`：签名覆盖有效、签名时路径可核验，且唯一指向一个 BapId；下游才可把它展示为该身份的数据。
-- `UNATTRIBUTED`：签名缺失、覆盖不符或协议未要求/不支持身份签名；该数据不得进入个人主页、关系人数或身份时间线。
+- `ATTRIBUTED`：存在 identityKey 身份属性（协议显式字段或身份签名）、签名覆盖有效、签名时路径可核验，且唯一指向一个 BapId；下游才可把它展示为该身份的数据。
+- `UNATTRIBUTED`：缺少 identityKey 身份属性、签名缺失、覆盖不符或协议未定义身份字段且无身份签名；该数据不得进入个人主页、关系人数或身份时间线。
 - `UNKNOWN`：历史、checkpoint、来源或验证器版本不足；保留原因并允许重查，不降级为未归属结论。
-- `CONFLICT`：同一签名地址对应多个 BapId、多来源互斥或链序冲突；保留各证据，不按“最后写入”选作者。
+- `CONFLICT`：协议显式 identityKey/BAP ID 字段与签名归属不一致、同一签名地址对应多个 BapId、多来源互斥或链序冲突；保留各证据，不按“最后写入”选作者，也不选择字段或签名之一。
 - 归属结果按原交易与签名时密钥历史重建；reorg、轮换补齐或验证器升级后重放，不能把投影中的 `bapId`/`valid` 当作证据。
 
 ## 8. 边界

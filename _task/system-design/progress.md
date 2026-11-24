@@ -1,22 +1,22 @@
 # 当前进展
 
-当前事项为 `identity-attribution-v040`，状态 needs-review。已把“所有进入 OwnWord 业务模型的链上数据必须通过可验证身份签名归属到唯一 BAP ID”写入核心认知，并明确 Identity 域是唯一的归属能力提供方；Content、Relationship、Artifact、Explorer、Reading 只消费归属结果。任务范围和证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-attribution-v040`，状态 needs-review。已把“所有进入 OwnWord 业务模型的链上数据必须具备 identityKey 身份属性（协议显式字段或身份签名），并归属到唯一 BAP ID”写入核心认知，并明确 Identity 域是唯一的归属能力提供方；Content、Relationship、Artifact、Explorer、Reading 只消费归属结果。任务范围和证据见[feature_list.json](feature_list.json)。
 
 ## 当前产出
 
-- [核心认知](spec/核心认知.md)：新增 `IdentityAttribution` 术语、目标 10、不变量 20/21、§5.2 归属能力、§6.6 全链归属、V-ID-06、ID-15、§10.6 责任、验收 25/26 与 §12.11。
+- [核心认知](spec/核心认知.md)：新增 `IdentityAttribution` 术语、目标 10、不变量 20/21、§5.2 归属能力、§6.4 身份属性一致性、§6.6 全链归属与 identityKey 身份属性、V-ID-06、ID-15、§10.6 责任、验收 25/26 与 §12.11。
 - [Identity 跨端契约](spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)：ID-15 端责任、归属验收与 §12.11 映射。
 - [Identity 后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)：`AttributeChainData`、D-BE-13、§7.6 归属结果、`IdentityAttributionReader` 与 OQ-BE-07。
 - [后端实现设计](spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)：记录现有 AIP/ID/ALIAS/Post/ContentAuthors 能力与主网 `history-coverage-unknown`、协议覆盖缺口。
 - [支撑域](spec/domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)、[上下文映射](spec/domain/上下文映射-v0.4.0-20261117-175100.md)：其他上下文只消费归属，不按地址/owner/creator 推断。
-- [OpenAPI](spec/contracts/openapi/ownword.yaml)、[Identity BDD](spec/contracts/acceptance/identity.feature)：`attributionStatus`/`attributionBapId` 与 6 个归属场景（35 个）。
+- [OpenAPI](spec/contracts/openapi/ownword.yaml)、[Identity BDD](spec/contracts/acceptance/identity.feature)：`attributionStatus`/`attributionBapId` 与 9 个归属场景（38 个），含显式字段一致、冲突与仅签名形式。
 - [PRD v0.4.0](spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[前端领域设计](spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)：作者/端点只在归属通过后显示，未归属显示待核实。
 
 ## 代码现状
 
-底层能力已有：`AipHelper.verifySign` 验签；`IdentityProtocol` 校验 BAP ID/ALIAS；`PostProtocol` 校验 Post AIP；`ContentAuthors` 从 ID 输出重建 root/轮换地址到 BapId 的映射，地址歧义返回 `null`；`ContentApi` 仅在 simulated 模式标为 verified，live 为 `history-coverage-unknown`。
+底层能力已有：`AipHelper.verifySign` 验签；`IdentityProtocol` 校验 BAP ID/ALIAS；`PostProtocol` 校验 Post AIP；`ContentAuthors` 从 ID 输出重建 root/轮换地址到 BapId 的映射，地址歧义返回 `null`；`ContentApi` 仅在 simulated 模式标为 verified，live 为 `history-coverage-unknown`。Social 记录的 MAP `bapID` 属显式字段，但尚未与签名归属比对；Post/Revision 无显式字段。
 
-尚未统一：Follow/Friend 与 Artifact/Binding 未接入归属；`metanet4j-component-bap` 的 `verifySig` 只按 root 地址验签，不是按签名时路径的通用验证。统一能力与主网历史覆盖登记为 §12.11/OQ-BE-07。
+尚未统一：Follow/Friend 的显式 `bapID` 未与签名比对；Artifact/Binding 未接入归属；`metanet4j-component-bap` 的 `verifySig` 只按 root 地址验签，不是按签名时路径的通用验证。统一能力、显式字段一致性与主网历史覆盖登记为 §12.11/OQ-BE-07。
 
 ## 解决的问题
 

@@ -567,7 +567,9 @@ components:
           description: >
             Verified BAP attribution of the business payload. Only attributed
             allows presenting the data as that identity's content, relation or
-            artifact operation.
+            artifact operation. The record must carry an identityKey identity
+            attribute (explicit bapID/identityKey field or identity signature);
+            an explicit field that disagrees with the signature is conflict.
         attributionBapId:
           type: [string, 'null']
         networkAccepted:
