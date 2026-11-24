@@ -4,8 +4,8 @@
 
 | 目录 | 当前入口 | 状态 |
 | --- | --- | --- |
-| OpenAPI | [ownword.yaml](openapi/ownword.yaml) | **needs-review**：当前包含 Identity 查询、TransactionSync、交易与操作恢复的五条已核实 Java 路由；类型与错误 Schema 为候选，仍需响应 fixture 验证 |
-| Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 18 个场景（Outline 含 8 行映射）、支撑域 16 个、Artifact 2 个；均尚未接入执行框架 |
+| OpenAPI | [ownword.yaml](openapi/ownword.yaml) | **needs-review**：当前包含 Identity 查询、TransactionSync、交易与操作恢复的五条已核实 Java 路由，以及三条候选运营端身份可用性路由（鉴权契约待核心认知 §12.9）；类型与错误 Schema 为候选，仍需响应 fixture 验证 |
+| Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 24 个场景（Outline 含 8 行映射）、支撑域 16 个、Artifact 2 个；均尚未接入执行框架 |
 | Upstream | [Yours 与 1sat 接入依据](upstream/接入依据-Yours与1sat-20261118-164032.md) | **needs-review**：外部接口、鉴权与固定版本源码证据；不等同于 OwnWord 已批准 HTTP 契约 |
 
 开发规则：
@@ -16,5 +16,6 @@
 4. 用户授权、签名、广播、同步、公共链上可发现性是不同阶段；测试和合同不把模拟成功当成主网事实。
 5. 本人身份动作与授权委托 Wallet/SDK；公共 `IdentityResolution=unknown` 不单独否决钱包已有动作。已知冲突、钱包能力不明和原执行未决先恢复；不新增 OwnWord Root 控制型初始化许可 API。
 6. Artifact Binding 的公开链上协议、签名封装与数字 ID 解析端点，在[核心认知 §12](../核心认知.md#12-待确认)关闭之前不创建虚构的生产 API。
+7. 公开身份、内容与关系读取必须应用[核心认知 §9.2.5](../核心认知.md#925-身份可用性)的身份可用性：停用或未知时返回显式不可用，不得返回 404、空列表或未发布；运营端接口必须独立鉴权，用户端不得持有管理凭据。
 
 业务约束统一引用[核心认知](../核心认知.md)；用例与责任映射见 [Identity 领域设计](../domain/identity/README.md)、[支撑域设计](../domain/supporting/README.md)，目标状态见[统一版本基线](../versions/v0.4.0.yaml)。链/Ordinal 逻辑端口需经实际 fixtures 确认后再定义 HTTP 契约。

@@ -155,6 +155,7 @@ designRemediation:
     - signing-time-key-rotation-verifier
     - profile-type-identity-type-change-contract
     - strict-openapi-validation-and-java-typescript-fixtures
+    - operator-authentication-and-availability-audit
   runtimeTestsExecuted: false
   supportingAcceptance: _task/system-design/spec/contracts/acceptance/supporting.feature
 
@@ -178,6 +179,9 @@ releaseGates:
     status: open
     source: 知识库/前端/ownword-v0.2.0/README.md
   - id: public-binding-and-ordinal-number-contract
+    status: open
+    source: _task/system-design/spec/核心认知.md
+  - id: operator-authentication-and-availability-audit
     status: open
     source: _task/system-design/spec/核心认知.md
 

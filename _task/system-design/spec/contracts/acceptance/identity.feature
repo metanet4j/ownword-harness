@@ -1,5 +1,5 @@
-# Sources: 核心认知.md F-ID-01~05; §6.4/§7.2-7.3/§7.10-7.11/§9.2/§10.2/§10.8/§11.10/§11.17/§12.7-12.8
-# Review: R-01~R-06. All scenarios are design assertions; not executable tests.
+# Sources: 核心认知.md F-ID-01~06; §6.4/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5/§10.2/§10.8/§11.10/§11.17/§11.21-22/§12.7-12.9
+# Review: R-01~R-07. All scenarios are design assertions; not executable tests.
 # @requires-indexer and @requires-mainnet are pending external evidence, not pass status.
 @identity @v0_4_0 @draft
 Feature: Consistent BAP identity language and verifiable publication
@@ -151,3 +151,48 @@ Feature: Consistent BAP identity language and verifiable publication
     When the user switches the application to mainnet
     Then the simulated receipt cannot be shown as confirmed mainnet publication
     And the public BAP identity must be independently resolved and verified
+
+  @R07 @availability @admin
+  Scenario: Operator-disabled identity blocks new operations inside OwnWord
+    Given a published BAP identity is disabled by an operator with a recorded reason and time
+    When the client attempts a new identity operation or synchronizes a new operationId for that identity
+    Then the backend rejects the operation with IDENTITY_DISABLED
+    And no new identity projection or verified attribution is created
+    And already stored transactions and evidence remain unchanged
+
+  @R07 @availability
+  Scenario: Disabled identity is explicitly unavailable, not missing
+    Given an identity disabled in OwnWord still has valid published chain evidence
+    When a visitor reads its public identity, profile, content list or relationship list
+    Then the response reports availability disabled with an effective time
+    And it does not report the identity as not-published, unknown, not-found or empty
+    And it does not expose the internal operator reason or operator identity
+
+  @R07 @availability
+  Scenario: Enabling restores the same identity without republishing
+    Given an identity was disabled after its identity and content transactions were verified
+    When an operator enables it again
+    Then the same BAP ID is available again with its existing verified facts
+    And no new chain transaction or identity declaration is required
+    And the disable and enable records remain append-only
+
+  @R07 @availability
+  Scenario: Availability failure never bypasses or fabricates a suspension
+    Given the availability store cannot be read for the target identity
+    When a new identity operation is requested
+    Then the write is rejected with a retryable availability-unknown error
+    And public reads report availability unknown rather than enabled or disabled
+
+  @R07 @availability
+  Scenario: Disable does not change chain facts or other clients
+    Given an identity is disabled in OwnWord
+    Then chain evidence, IdentityStatus and public index conclusions for that BAP ID are unchanged
+    And another client or protocol reader still observes the same on-chain identity
+
+  @R07 @availability @admin
+  Scenario: Repeated disable is audited without changing state twice
+    Given an identity is already disabled
+    When an operator disables it again with a new reason
+    Then the availability remains disabled
+    And a new audit record is appended with operator and time
+    And a replayed request with the same idempotency key returns the original record

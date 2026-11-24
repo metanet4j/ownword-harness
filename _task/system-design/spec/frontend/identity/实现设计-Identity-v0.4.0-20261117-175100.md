@@ -45,13 +45,21 @@ transport→`IdentityResolution` 的判定表以 Contracts 为唯一权威，由
 | mainnet / incomplete | PUBLISHED 或 UNKNOWN（后端判定） | 兼容设计，实际响应 fixture 待验证 |
 | broadcast-mock / stored、incomplete、empty | 隔离模拟结果 | 不形成主网身份结论，不提升为 Proof 或授权 |
 | 超时、5xx、坏响应或 scope 不匹配 | UNKNOWN + 错误原因 | 按失败来源重试；钱包能力独立判断 |
+| `availability.state = disabled` | `DISABLED` | 拒绝身份写操作，展示不可用与生效时点；不改写公共查询结论 |
+| `availability.state = unknown` 或字段缺失 | 未知 | 不放行操作，显示“可用性未知”并可重试 |
+
+### 2.3 可用性门禁
+
+可用性归 Backend Identity，前端只消费。门禁在创建意图、确认 Review 和同步前各读取一次，结果记入 `IdentityIntent.availabilityAtReview`；页面加载时的旧结果不得放行。停用或未知时进入 `REJECTED`，不调用 Wallet，保留 Draft 与 Journal。公开页面（Frontend Reading）在渲染身份、内容或关系前应用同一结果：停用显示不可用与生效时点，未知显示待核实；两者都不使用 404、空列表或“未发布”文案。
+
+前端不提供停用或启用入口，不保存管理凭据，也不根据本地存储推断可用性。后端在同步时再次判定；前端拒绝不能替代后端门禁，后端拒绝也不能被前端解释为身份不存在。
 
 ## 3. 交易执行与恢复
 
 前端通过 `WalletExecutionPort` 选择已核实的 Action 路径或两阶段路径；具体调用顺序和可取得的材料以[钱包接入 §2–4](../supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md#2-已核实的身份-action-顺序)的版本取证为准。
 
-1. Review 冻结操作 BapId、scope、账户、业务字段、目标及所选执行路径。
-2. 调用前保存 operationId、业务意图、flowId/步骤及适配器可用的恢复关联；再次检查会话。
+1. 创建意图与 Review 冻结操作 BapId、scope、账户、业务字段、目标及所选执行路径；冻结前重新读取可用性，停用或未知不进入 Review。
+2. 调用前保存 operationId、业务意图、flowId/步骤及适配器可用的恢复关联；再次检查会话与可用性。
 3. 委托钱包执行，立即保存实际返回的 reference、TxID、交易材料及错误。两阶段路径在继续提交前保存其真实 Prepared 材料。
 4. 高层调用中断或回执丢失时，按可取得的原钱包记录/TxID 恢复；禁止自动再调用创建 Action。当前身份 Action 不返回 actionId/reference，也未接收业务 operationId；Toolbox 会话外 pending reference 恢复未实现。需验证持久查询关联或补适配，缺口保持 UNKNOWN。
 5. 原交易可取得且满足同步条件时，按现有四字段契约同步；独立回读交易状态与公共 Identity/Profile。
@@ -72,6 +80,6 @@ transport→`IdentityResolution` 的判定表以 Contracts 为唯一权威，由
 
 先固定 Yours 实际依赖和身份/执行接口，核实授权、交易材料及恢复引用；再接入 Mapper、交易日志和公共回读。复用现有 API，不为逻辑端口假设新的 HTTP 路由。签名历史、普通 Transfer 身份签名、编号和 Binding 缺口按支撑域门禁处理。
 
-对应设计验收见[Identity BDD](../../contracts/acceptance/identity.feature)和[支撑域 BDD](../../contracts/acceptance/supporting.feature)。实施时覆盖：钱包新建与已存在、公共 unknown、明确冲突、授权拒绝、会话切换、丢回执恢复、同 TxID 同步、BEEF 解码及多笔部分完成。再运行所改前端的适用类型/构建检查和真实扩展集成；模拟结果与主网结果分别记录。
+对应设计验收见[Identity BDD](../../contracts/acceptance/identity.feature)和[支撑域 BDD](../../contracts/acceptance/supporting.feature)。实施时覆盖：钱包新建与已存在、公共 unknown、明确冲突、授权拒绝、会话切换、丢回执恢复、同 TxID 同步、BEEF 解码及多笔部分完成；可用性覆盖停用拒绝、可用性未知重试、启用后恢复和停用身份公开页面的不可用表达。再运行所改前端的适用类型/构建检查和真实扩展集成；模拟结果与主网结果分别记录。
 
 版本与发布状态见[Manifest](../../versions/v0.4.0.yaml)。原型的确定性模拟不提供钱包或主网能力证据。

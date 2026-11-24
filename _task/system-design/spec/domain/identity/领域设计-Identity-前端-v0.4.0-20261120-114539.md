@@ -19,6 +19,7 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 - 不构造、签名或广播交易；交易执行统一由 Wallet 上下文完成。
 - 不验签、不解析链上交易、不判断公共存在性；这些属于 Backend Identity、Transaction 和 Chain Query。
 - 不维护钱包密钥生命周期、Profile 公开投影或身份权威记录。
+- 不提供身份停用或启用入口，不判定运营决策是否合理；只消费后端可用性结果并展示不可用。
 - 不把 HTTP 成功、钱包回执或本地日志当作公开身份已发布。
 
 ### 1.3 与 Backend Identity 的分工
@@ -43,9 +44,10 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 | `BapId`、`BapIdentity`、`BapProfile` | [核心认知 §2、§7.2–7.3](../../核心认知.md#72-bapidentity) |
 | `IdentityResolution`、`WalletIdentityState`、`ProfileCompleteness` | [核心认知 §7.10、§9.2](../../核心认知.md#710-identity-证明与查询模型) |
 | `IdentityStatus`、本人操作边界 | [核心认知 §9.2](../../核心认知.md#92-identity) |
+| `IdentityAvailability`、停用后的可用与不可用边界 | [核心认知 §9.2.5](../../核心认知.md#925-身份可用性)、[§10.2 ID-13](../../核心认知.md#102-identity) |
 | `IdentityIntent`、`ReviewSnapshot`、`OperationJournal`、`ProfileDraft` | 本文 §3，属于前端上下文本地对象 |
 
-禁用词：不在前端领域使用 `Verified Identity` 表示钱包连接成功；不把 Wallet Connection 称为登录账号；不把本地日志称为 Published。
+禁用词：不在前端领域使用 `Verified Identity` 表示钱包连接成功；不把 Wallet Connection 称为登录账号；不把本地日志称为 Published；不把停用写成未发布、不存在、已撤销或空内容。
 
 ## 3. 结构
 
@@ -80,6 +82,7 @@ Frontend Identity
 | D-FE-03 | ReviewSnapshot | 值对象 | 冻结的操作 BapId、scope、账户、业务字段、目标与执行路径 |
 | D-FE-04 | OperationJournal | 持久化实体 | 保存 operationId、flowId、钱包引用、TxID/rawTx、同步与恢复证据 |
 | D-FE-05 | ProfileDraft | 编辑态值对象 | 用户正在编辑的资料字段；验证后才能进入 Review |
+| D-FE-06 | AvailabilityView | 只读视图 | `state`、`effectiveAt`、`observedAt` 与通用说明；只消费后端结果，不缓存为权威，不提供运营入口 |
 
 对象名称和字段是实现建议，不要求与 TypeScript 类型逐个同名；核心产品实体仍使用核心认知编号。
 
@@ -94,18 +97,20 @@ Frontend Identity
 | F-ID-03 UpdateBapProfile | 用户保存资料 | ProfileDraft 校验 → Profile Mapper → Review → Wallet → Journal → 回读 | 资料更新结果和公开回读分别表达 | 字段不合法、钱包拒绝、多笔部分完成 |
 | F-ID-04 RotateIdentityKey | 用户轮换 | 读取当前身份与能力 → Review → Wallet 轮换 → 跟踪原执行 → 后端验证 | BAP ID 不变，历史路径可验证 | 钱包拒绝、结果未知、历史不足 |
 | F-ID-05 GetPublicIdentity | 本人身份页 | 请求后端公共查询，映射为本人视图 | 返回带来源/覆盖/时点的公开结果 | 404、超时、覆盖不足、来源冲突 |
+| GateIdentityOperation | 操作入口/Review | 读取可用性 → 停用或未知返回拒绝 → 允许才生成意图与 Review | 允许进入下一步 | 停用拒绝、可用性未知重试、结果过期重读 |
 | SwitchAccount | Wallet 事件 | 提升 sessionEpoch，作废未提交意图，重读身份 | 新账户视图 | 旧授权失效，已提交交易保留原归属 |
 | ResumeOperation | 启动/账户恢复 | 读取 Journal，按原 reference/TxID 恢复 | 原操作结果已知或保持未知 | 没有恢复材料时不得重建交易 |
 
 ### 4.2 失败分支
 
-每次操作必须区分三类结果：
+每次操作必须区分四类结果：
 
-- **拒绝**：用户或规则不允许，不产生提交；保留 Draft/编辑态。
+- **拒绝**：用户或规则不允许，不产生提交；保留 Draft/编辑态。身份可用性为 `DISABLED` 或未知时属于此类，不进入 Wallet 授权。
 - **取消**：用户关闭 Wallet 或明确中止；可在确认未提交时显示 Cancelled。
 - **结果未知**：超时、丢回执、Adapter 无法确认；先按原 reference/TxID 恢复，不自动创建另一笔交易。
+- **不可用**：后端表达身份已停用时，展示不可用与生效时点，保留本地未提交内容，不解释为未发布或不存在。
 
-前端不得把 HTTP 200、钱包返回 TxID 或本地 Journal 写入当作公开身份已发布；公共结果仍由 Backend Identity 回读。
+前端不得把 HTTP 200、钱包返回 TxID 或本地 Journal 写入当作公开身份已发布；公共结果仍由 Backend Identity 回读。可用性判定以本次操作前重新读取的结果为准，不能用页面加载时的旧缓存放行。
 
 ## 5. 关系
 
@@ -123,7 +128,8 @@ Frontend Identity
 | --- | --- | --- |
 | `WalletIdentityPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 读取本人 BapId、钱包发布记录、Profile 与轮换能力；不持有私钥 |
 | `WalletExecutionPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 委托 Wallet Action 或两阶段执行；`execute/recover/abort`，结果未知不重建 |
-| `BackendIdentityReadPort` | 本文 | 查询公共身份、Profile、Proof、覆盖；404/超时不等于未发布 |
+| `BackendIdentityReadPort` | 本文 | 查询公共身份、Profile、Proof、覆盖与可用性；404/超时不等于未发布 |
+| `IdentityAvailabilityReadPort` | 本文 | 在意图、Review 与同步前读取 `IdentityAvailability`；停用或未知时拒绝，不缓存为权威 |
 | `SignedTransactionSyncPort` | 本文 | 将已签原交易、TxID 和回执交给 Backend Transaction；失败保留原材料 |
 | `ArtifactBindingReadPort` | 本文 | 读取当前有效 Binding 摘要；不判断 Binding 是否有效 |
 | `OperationJournalPort` | 本文 | 保存/恢复 operationId、意图、执行引用、TxID/rawTx 与同步状态 |
@@ -132,7 +138,7 @@ Wallet 端口的完整定义在支撑域，本文只声明 Identity 使用哪些
 
 ### 5.2 前端与后端的数据所有权
 
-前端拥有会话、意图、Review、Journal 和编辑态；Backend Transaction 拥有原交易证据、幂等与提交回执，Backend Identity 拥有验签结果、签名归属、公开投影和 Proof。前端可以缓存后端读取结果，但缓存不能升级为权威事实；后端不接收前端的 UI 状态或 Draft。
+前端拥有会话、意图、Review、Journal 和编辑态；Backend Transaction 拥有原交易证据、幂等与提交回执，Backend Identity 拥有验签结果、签名归属、公开投影、Proof 和本地身份可用性。前端可以缓存后端读取结果，但缓存不能升级为权威事实；可用性缓存不得放行停用或未知状态的操作。后端不接收前端的 UI 状态或 Draft。
 
 ## 6. 属性
 
@@ -141,10 +147,11 @@ Wallet 端口的完整定义在支撑域，本文只声明 Identity 使用哪些
 | 对象 | 字段 | 约束 |
 | --- | --- | --- |
 | IdentitySession | `sessionEpoch`、`accountRef`、`network`、`walletIdentityState` | 当前会话必填；账户切换递增；不保存私钥 |
-| IdentityIntent | `operationId`、`intentType`、`sessionEpoch`、`accountRef`、`reviewSnapshot`、`journal`、`status` | operationId 唯一；一次操作一个主意图；多笔子操作独立 operationId；跨会话不重用 |
+| IdentityIntent | `operationId`、`intentType`、`sessionEpoch`、`accountRef`、`reviewSnapshot`、`journal`、`availabilityAtReview`、`status` | operationId 唯一；一次操作一个主意图；多笔子操作独立 operationId；跨会话不重用；可用性快照只证明检查时点 |
 | ReviewSnapshot | `operationBapId`、`scope`、`accountRef`、业务字段、目标、执行路径 | 确认后冻结；字段或目标改变必须重新 Review |
 | OperationJournal | `operationId`、`flowId`、`network`、`scope`、`accountRef`、`walletReference`、`txid?`、`rawTx?`、`businessSnapshotRef`、`lastObservedAt` | 以 operationId + network/scope 定位；只保存实际取得的材料；缺失表达 UNKNOWN，不制造 TxID/引用 |
 | ProfileDraft | `name`、`description`、`image`、`type`、脏字段 | 编辑态，由会话或应用层持有并绑定 `sessionEpoch`；切换账户即丢弃；不写入 Journal，不能直接写公开 Profile |
+| AvailabilityView | `state`、`effectiveAt`、`observedAt`、`message` | 只读；以本次读取为准；不持久化为权威，不提供停用/启用入口；未知与停用分开表达 |
 
 共享字段 `bapId`、`type`、`status`、`publishTxid`、`createdAt` 以及 Profile 字段约束以核心认知为准；前端只做映射和展示，不定义第二套字段约束。`ProfileCompleteness` 由本上下文按已读资料与核心 PR-A02/PR-A05 必填约束派生，不单独存储。
 
@@ -158,6 +165,9 @@ Wallet 端口的完整定义在支撑域，本文只声明 Identity 使用哪些
 @startuml
 [*] --> EDITING
 EDITING --> REVIEWED : 用户确认冻结
+EDITING --> REJECTED : 可用性或规则不允许
+REVIEWED --> REJECTED : 可用性停用或未知
+REJECTED --> EDITING : 重新读取可用性后修改
 REVIEWED --> IN_EXECUTION : 请求 Wallet 授权/执行
 REVIEWED --> CANCELLED : 用户取消且未提交
 IN_EXECUTION --> COMPLETED : 业务结果已知且回读完成
@@ -172,21 +182,24 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | --- | --- | --- |
 | `EDITING` | `DRAFT` | 本地编辑，未冻结 |
 | `REVIEWED` | `REVIEWED` | 已冻结，未调用 Wallet |
+| `REJECTED` | — | 规则或可用性不允许，未调用 Wallet；保留 Draft/编辑态 |
 | `IN_EXECUTION` | `WALLET_PENDING / PREPARED / SUBMITTED / READING_BACK` | 已调用 Wallet，具体阶段看支撑域 |
 | `COMPLETED` | `COMPLETED` | 业务结果已知且回读完成 |
 | `FAILED` | `FAILED` | 已核实失败 |
 | `OUTCOME_UNKNOWN` | `OUTCOME_UNKNOWN` | 保留原 reference/TxID，恢复中 |
 | `CANCELLED` | `CANCELLED` | 确认未提交后取消 |
 
-账户切换只作废 `EDITING`、`REVIEWED`（尚未调用 Wallet）；`IN_EXECUTION`、`OUTCOME_UNKNOWN` 保留原账户 Journal，不改成新账户，也不丢弃恢复材料。`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。意图状态用于展示；`IdentityStatus` 的 PUBLISHING/ROTATING 由本上下文结合 Q-ID-02 与意图派生，ACTIVE 只消费后端已核实公共事实。
+账户切换只作废 `EDITING`、`REVIEWED`（尚未调用 Wallet）；`IN_EXECUTION`、`OUTCOME_UNKNOWN` 保留原账户 Journal，不改成新账户，也不丢弃恢复材料。`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。意图状态用于展示；`IdentityStatus` 的 PUBLISHING/ROTATING 由本上下文结合 Q-ID-02 与意图派生，ACTIVE 只消费后端已核实公共事实。`IdentityAvailability` 不进入意图状态，只作为准入条件与不可用展示。
 
 ### 7.2 会话、意图与 Journal
 
 `IdentitySession` 负责会话代次；`IdentityIntent` 以 `sessionEpoch`、`accountRef` 绑定创建时的会话，不能把旧意图改成新账户的意图。`OperationJournal` 保留原 `network/scope/accountRef`，账户切换后只允许查询和恢复，不允许以新账户继续提交。Profile 编辑态绑定 `sessionEpoch`，切换账户即丢弃。
 
+可用性在每个意图创建、Review 确认和同步前重新读取，快照记入 `IdentityIntent.availabilityAtReview` 并只证明检查时点。停用或未知时不得以缓存、页面加载结果或旧 Review 放行；启用后需要重新读取才恢复入口，已提交操作的 Journal 不因停用删除。
+
 ### 7.3 领域事件
 
-EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04~08 是跨上下文集成事件，契约见[核心认知 §7.11](../../核心认知.md#711-identity-相关集成事件)。
+EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04~09 是跨上下文集成事件，契约见[核心认知 §7.11](../../核心认知.md#711-identity-相关集成事件)。
 
 | 编号 | 领域事件 | 触发与可信度 |
 | --- | --- | --- |
@@ -201,7 +214,8 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - 不验签、不解析链上交易、不判断公共身份存在性。
 - 不维护公开 Profile 投影、BAP 密钥历史或 Artifact Binding。
 - 不把页面路由参数、缓存、Journal 或 HTTP 成功当作权限或公开事实。
-- 失败必须说明发生了什么、影响什么、下一步做什么；未知与拒绝、取消分开表达。
+- 不提供身份停用或启用入口，不判断运营理由，不把停用解释为未发布、不存在或链上撤销。
+- 失败必须说明发生了什么、影响什么、下一步做什么；未知与拒绝、取消、停用分开表达。
 
 ### 8.1 数据一致性约束
 
@@ -209,7 +223,7 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 
 数据来源分层见[核心认知 §5.3](../../核心认知.md#53-事实来源)，状态维度见[§9.2](../../核心认知.md#92-identity)。
 
-- `Q-ID-02` 钱包观测、`Q-ID-01` 公共查询、`V-ID-04` 资料完整度、`IdentityIntent`、`OperationJournal` 各自表达，不合并成单一 `status` 或本地权威记录。
+- `Q-ID-02` 钱包观测、`Q-ID-01` 公共查询、`V-ID-04` 资料完整度、`IdentityAvailability`、`IdentityIntent`、`OperationJournal` 各自表达，不合并成单一 `status` 或本地权威记录。
 - 同一 `operationId` 的意图、Journal 和页面状态必须指向同一份记录；页面显示、Journal 记录和后端回执不得分叉。
 - 本地缓存与后端回读必须带 source、observedAt；旧缓存不得覆盖已核实的较新事实，stale 数据必须显示或重新查询。
 - 账户切换按 `sessionEpoch`、`accountRef` 隔离数据；旧 Draft 和未提交意图不得作为新账户数据展示；已提交 Journal 保留原账户。
@@ -217,6 +231,7 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - 多笔子操作按 `operationId` 独立保存，不能把部分成功合并成整体成功或整体失败。
 - `ProfileDraft` 是编辑态，不与公开 Profile 投影共用一份数据；保存后以回读结果更新。
 - 删除、失效和未知保留来源与时点，不把未知当空值或不存在。
+- 身份可用性与链上证据分层保存：停用不覆盖 `Q-ID-01` 证据或时间，启用不伪造停用期间的事实；可用性缓存必须带 `observedAt`，每次操作前重读，不得离线放行。
 
 ## 9. 验收与待确认
 
@@ -236,6 +251,10 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 | 账户切换后的本地数据 | 旧 Draft/未提交意图隔离；已提交 Journal 保留原账户 | Frontend Identity / Wallet Adapter | 应有验证 |
 | ProfileDraft 与公开 Profile | 编辑态不当作公开事实；保存后以回读更新 | Frontend Identity | 应有验证 |
 | 多笔子操作 | 每笔独立 operationId/记录，部分成功不合并为整体 | Frontend Identity | 应有验证 |
+| 身份已停用 | 操作被拒绝、不调用 Wallet，页面展示不可用与生效时点，Draft 保留 | Frontend Identity / Backend Identity | 应有验证 |
+| 可用性读取失败 | 拒绝操作并可重试，显示“可用性未知”，不放行为可用 | Frontend Identity | 应有验证 |
+| 启用后 | 重新读取可用性后恢复入口，显示原 BAP ID 与既有事实 | Frontend Identity / Backend Identity | 应有验证 |
+| 可用性缓存 | 带 observedAt 且不被旧缓存放行；停用不覆盖链上证据 | Frontend Identity | 应有验证 |
 
 BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
 
@@ -246,6 +265,7 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../.
 | OQ-FE-01 | 当前 Wallet Action 不返回 actionId/reference，跨会话恢复未实现 | Frontend Wallet Adapter | 固定版本 Action 的实际返回材料，或补持久关联适配 |
 | OQ-FE-02 | operationId 与 Wallet 记录的关联方式未定 | Frontend Identity / Wallet Adapter | 实际调用样例与恢复测试 |
 | OQ-FE-03 | Profile 多笔交易的恢复顺序与部分成功展示未验证 | Frontend Identity | 多笔 fixtures 与账户切换测试 |
+| OQ-FE-04 | 停用状态的用户可见说明、申诉引导与管理端通知渠道未定 | Frontend Identity / 平台运营 | 文案与流程评审、可用性状态样例 |
 
 ## 10. 依据
 

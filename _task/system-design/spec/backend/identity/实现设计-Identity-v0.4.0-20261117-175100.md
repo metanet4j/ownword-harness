@@ -31,6 +31,8 @@
 | `BuildIdentityProjection` | 从已验证 ID/ALIAS/图片与密钥历史派生当前 Identity/Profile | 本地存储不是公共链真相 |
 | `VerifyKeyRotation` | 依据签名发生时有效路径核验并保留历史 | BAP ID 稳定，不能只按当前地址判旧交易 |
 | `ResolveCurrentBinding` | 通过 Artifact 公开证据查询 Current Binding | Identity 不维护第二套 Binding 写模型 |
+| `DisableIdentity / EnableIdentity` | 平台运营按 BAP ID 追加可用性记录并发布 EV-ID-09；不需要钱包签名或链上交易 | 只追加、可审计；不改写链上证据 |
+| `ResolveIdentityAvailability` | 向 Transaction、Reading 与公开查询提供可用性与门禁结果 | 停用或未知时写入口拒绝；不得用缓存放行 |
 | `ReplayObservedTransactions` | 幂等重放 rawTx 与可靠观测，修正投影 | 支持历史回放、重组与升级 |
 
 设计建议是将端口和领域策略逐步从现有 Controller 拆出，保持已通过的测试、运行约束和外部 API 兼容；并不要求一次性更换模块、Mongo 或 Spring 配置。
@@ -47,7 +49,7 @@ Domain（BapIdentity、身份归属、不可变规则、事件）
 Ports ← Infrastructure (BAP/Bitcoin Verifier, Mongo, Indexer)
 ~~~
 
-建议端口以[Backend Identity 领域设计 §5](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)为准：`TransactionEvidenceReader`、`ChainObservationReader`、`IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`RotationHistoryResolver`、`IdentityProjectionRepository`、`BindingQueryPort`、`DomainEventPublisher`。`TransactionSyncRepository` 属 Backend Transaction，不放在本上下文。端口是**目标架构**，不表示已存在同名 Java 接口。
+建议端口以[Backend Identity 领域设计 §5](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)为准：`TransactionEvidenceReader`、`ChainObservationReader`、`IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`RotationHistoryResolver`、`IdentityProjectionRepository`、`BindingQueryPort`、`DomainEventPublisher`、`IdentityAvailabilityRepository`、`IdentityAvailabilityReader`、`OperatorIdentityResolver`。`TransactionSyncRepository` 属 Backend Transaction，不放在本上下文。端口是**目标架构**，不表示已存在同名 Java 接口。
 
 `BapId / TransactionId / IdentitySignatureProof / ChainObservation` 采用不可混淆的值对象；格式检查不等于验证签名、所有权或公共存在性。私钥、Seed Phrase、WIF 永不进入后端。
 
@@ -60,6 +62,8 @@ Ports ← Infrastructure (BAP/Bitcoin Verifier, Mongo, Indexer)
 **当前缺口**：本地 `IdentityApi` 无投影时，对 BAP 上游使用 `BodyHandlers.discarding()`，随后返回 unknown；`TransactionSyncApi` 写入 chain_events，本模块未发现生成 identity_projection 的写入管线。应接通公共响应解析、原事件重放和身份/资料投影，再用真实 fixtures 验收。不能把同步 receipt 当公共身份投影。
 
 交易执行与查询的完整分工见[支撑域](../../domain/supporting/README.md)。逻辑端口不代表已部署同名 Java 接口或 HTTP 路由。
+
+身份可用性不是钱包能力，也不由钱包返回：它由平台运营在 OwnWord 内变更，经 `IdentityAvailabilityRepository` 只追加保存，并由 `IdentityAvailabilityReader` 提供给同步门禁与公开组合。钱包仍以自身记录决定能否执行 Action；两者分别判断，不能用钱包回执证明已启用，也不能用停用状态修改钱包记录。
 
 ### 3.2 Identity 与 Profile 的类型/字段边界（R-03）
 
@@ -136,6 +140,37 @@ Validate request
 - HTTP 404 `TRANSACTION_NOT_FOUND`（模拟 scope）或上游异常不能证明该笔交易未广播；客户端先按照原 TxID 及 Wallet 回执恢复。
 - 身份流程按实际交易划分：钱包可同笔产生 ID + ALIAS，头像等可另笔提交。多笔流程每笔独立 operationId，flowId 由客户端关联，不能向现有四字段 Sync 添加未支持字段。
 
+### 4.3 身份可用性门禁与运营端接口
+
+可用性记录是 **Backend Identity** 的本地控制数据，原交易接收仍是 Backend Transaction 的职责。目标实现：
+
+~~~text
+POST /api/v1/transactions/sync
+→ 基础校验与 operationId/TxID 幂等
+→ IdentityAvailabilityReader(network, scope, bapId)
+   ├─ DISABLED → 403 IDENTITY_DISABLED，不落新证据、不改投影
+   ├─ UNKNOWN  → 503 IDENTITY_AVAILABILITY_UNKNOWN（retryable）
+   └─ ENABLED  → 继续协议解析、验签、观测与投影
+~~~
+
+- 已存 `operationId` 的幂等重放直接返回原回执，不重新走准入，也不产生新投影结论。
+- 停用不删除已存 rawTx、签名证明、观测或投影；启用后按原 `operationId`/TxID 补同步原交易。
+- 公开 Identity 投影不保存可用性字段；查询时组合 `availability`，停用时抑制 Profile、内容与关系结论，序列化层必须过滤 `reason`、`operatorRef`。
+- 可用性读取失败时写入口 fail-closed；不能用缓存 `ENABLED` 放行，也不能把故障显示为停用。
+
+运营端接口（候选见 [OpenAPI](../../contracts/openapi/ownword.yaml)，鉴权待核心认知 §12.9 关闭）：
+
+| 方法 | 路径 | 行为 |
+| --- | --- | --- |
+| GET | `/api/v1/admin/identities/{bapId}/availability` | 读取当前可用性、生效时点与只追加记录 |
+| POST | `/api/v1/admin/identities/{bapId}/availability/disable` | 追加停用记录；`reason` 必填；操作方来自鉴权结果，不接受客户端自报 |
+| POST | `/api/v1/admin/identities/{bapId}/availability/enable` | 追加启用记录；`reason` 可选；重复启用状态不变 |
+
+- 管理端路由必须独立鉴权并限制来源；管理凭据不得进入浏览器包、用户端配置、日志或公共响应。
+- 服务端生成 `recordId`、`effectiveAt` 与序号；相同 `Idempotency-Key` 重放返回原记录，不重复追加。
+- 记录只追加、不更新、不删除；当前状态取最后一条已生效记录，并发变更按服务端序列排序并全部保留。
+- 停用只改变 OwnWord 内准入与公开展示，不构造、不广播任何链上交易，也不宣称协议级撤销。
+
 ## 5. 数据模型与一致性
 
 Mongo 在此阶段承担已同步原交易、日志与可重建读投影；仓储/集合现状以真实代码为准，后续抽取 Repository 时不得自行改写语义。
@@ -148,6 +183,7 @@ Mongo 在此阶段承担已同步原交易、日志与可重建读投影；仓�
 | 身份签名路径历史 | BapId + 可验证轮换记录 | 不能仅缓存当前 signer；需支持 `SigningPathAt(tx)`、冲突与重组重放 |
 | 提交与链上观测 | network/scope/txid + source + observedAt + 可选块锚 | 接收/接受/入块独立；重组或冲突时重新派生当前结论，保留旧观测 |
 | Current Binding 查询 | Artifact 公开关联和 Origin | 不在 Identity 再保存第二份当前关系 |
+| 身份可用性记录 | `network/scope/bapId` + 服务端序号 | 只追加；当前状态取最后一条；不与身份投影同文档；重建投影不得清除 |
 
 对现有 Mongo 实际键、部分唯一索引、scope 实现有任何修改前先写迁移与回放测试；本表是**目标逻辑约束**而不是声明已经部署了同名集合或复合键。
 
@@ -175,6 +211,7 @@ Ordinal 交易详情需结合原交易逐输出解析、getByTxid、getSpend 和
 2. 补 R-02/03/05 的完整 DTO fixtures、Mapper、Error schema、HTTP 契约测试；再从 Controller 抽 `IdentitySignatureVerifier`、`PublicBapResolver` 和投影端口，不破坏已有 API。
 3. 依据 R-04 补 Key Rotation 历史路径、原交易回放、来源覆盖不足、链序冲突和 reorg 测试。
 4. 在 Artifact 的公开 Binding 与编号契约经过实测后接入只读 `BindingQueryPort`。
-5. 真实钱包扩展、公共历史和主网资金/广播门禁单独验收，不用模拟或本地测试结果代替。
+5. 建可用性记录、写入门禁与公开组合；运营端鉴权与凭据保管在核心认知 §12.9 关闭后再部署，之前不暴露到公共路径。
+6. 真实钱包扩展、公共历史和主网资金/广播门禁单独验收，不用模拟或本地测试结果代替。
 
-**待确认**：Binding 公开协议、Ordinals 编号 API、普通 Transfer 身份签名、签名历史验证、公共 BAP 覆盖度、现有部署运行态。详细清单见[核心认知 §12](../../核心认知.md#12-待确认)。
+**待确认**：Binding 公开协议、Ordinals 编号 API、普通 Transfer 身份签名、签名历史验证、公共 BAP 覆盖度、运营端鉴权、现有部署运行态。详细清单见[核心认知 §12](../../核心认知.md#12-待确认)。

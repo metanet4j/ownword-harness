@@ -6,6 +6,12 @@ info:
     Candidate v0.4.0 cross-end contract. Current Java/TypeScript fields are
     modeled where grounded. Unverified semantics and optional fields are
     explicitly marked pending; this is not an approved production SDK contract.
+    Identity availability (enabled/disabled) is an OwnWord-local control state,
+    not a chain fact and not IdentityResolution. Disabled identities must be
+    reported as explicitly unavailable, never as not-published, unknown or 404.
+    Admin availability endpoints are candidates pending the operator
+    authentication contract (核心认知 §12.9); they must not be exposed on an
+    unauthenticated public path.
 x-ownword-contract-status: needs-review
 x-ownword-approval: pending-code-fixtures-and-Indexer-proofs
 x-ownword-source:
@@ -23,6 +29,7 @@ x-ownword-source:
     - Signing-time BAP key history and replayable public identity projection
     - Locked wallet identity Action authorization, transaction materials and lost-response recovery
     - Full transaction chain-state and Ordinal query contracts (no new HTTP paths defined)
+    - Operator authentication, credential custody and audit access for availability endpoints
 paths:
   /api/v1/identities/{bapId}:
     get:
@@ -32,6 +39,10 @@ paths:
         The server may return kind=unknown with insufficient public coverage.
         A wallet-local BAP ID or indexer 404 cannot prove public nonexistence.
         This endpoint does not decide whether a wallet can initialize identity.
+        When the identity is disabled in OwnWord, data.availability.state is
+        disabled and presentable profile/content conclusions are withheld; kind
+        must not be rewritten as not-published, unknown or empty. Absent
+        availability means "not evaluated", not enabled.
       parameters:
         - $ref: '#/components/parameters/BapId'
       responses:
@@ -54,7 +65,11 @@ paths:
       description: >
         The server validates raw transaction, recomputed TxID, BAP signature,
         expected identity, idempotency and network observation. HTTP 200/201/202
-        never proves full mainnet history or final confirmation.
+        never proves full mainnet history or final confirmation. A new
+        operationId is rejected when the identity is disabled (403
+        IDENTITY_DISABLED) or its availability cannot be resolved (503
+        IDENTITY_AVAILABILITY_UNKNOWN, retryable). Idempotent replay of an
+        already stored operationId still returns the original receipt.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -91,12 +106,14 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
+        '403':
+          $ref: '#/components/responses/IdentityDisabled'
         '422':
           $ref: '#/components/responses/InvalidProof'
         '502':
           $ref: '#/components/responses/UpstreamUnavailable'
         '503':
-          $ref: '#/components/responses/StorageUnavailable'
+          $ref: '#/components/responses/AvailabilityUnavailable'
   /api/v1/transactions/{txid}:
     get:
       operationId: getTransactionEvidence
@@ -153,7 +170,126 @@ paths:
                 $ref: '#/components/schemas/OperationEnvelope'
         '404':
           $ref: '#/components/responses/NotFound'
+  /api/v1/admin/identities/{bapId}/availability:
+    get:
+      operationId: getIdentityAvailabilityAdmin
+      x-ownword-design-proposal: candidate-admin-contract-pending-operator-authentication
+      summary: Read current identity availability and append-only audit records
+      description: >
+        Operator-only read. Availability is an OwnWord-local control state; it
+        does not change chain facts, IdentityResolution or the BAP ID. A missing
+        record means enabled for that network/scope, but it does not prove that
+        the identity exists or has any public evidence. A failed read must not be
+        reported as enabled. The operator cannot choose mainnet or
+        broadcast-mock; scope is server-configured.
+      security:
+        - OperatorBearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BapId'
+      responses:
+        '200':
+          description: Current availability plus audit history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityAdminEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/admin/identities/{bapId}/availability/disable:
+    post:
+      operationId: disableIdentity
+      x-ownword-design-proposal: candidate-admin-contract-pending-operator-authentication
+      summary: Disable an identity inside OwnWord
+      description: >
+        Appends an immutable disable record. No wallet signature and no
+        on-chain transaction are involved, and no identity fact or public
+        projection is created. Repeated disable keeps the state and appends an
+        audit record; replaying the same idempotency key returns the original
+        record. Existing evidence, published content and bindings are never
+        deleted. Scope is server-configured; the request cannot select mainnet
+        or broadcast-mock.
+      security:
+        - OperatorBearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BapId'
+        - $ref: '#/components/parameters/AdminIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityDisableRequest'
+      responses:
+        '200':
+          description: Availability record appended and effective
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityAdminEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/admin/identities/{bapId}/availability/enable:
+    post:
+      operationId: enableIdentity
+      x-ownword-design-proposal: candidate-admin-contract-pending-operator-authentication
+      summary: Enable an identity inside OwnWord
+      description: >
+        Appends an immutable enable record and restores identity-related
+        functions inside OwnWord. It does not create, republish or revoke any
+        chain fact. Repeated enable keeps the state and appends an audit record.
+        Scope is server-configured, matching the disabled record.
+      security:
+        - OperatorBearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BapId'
+        - $ref: '#/components/parameters/AdminIdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityEnableRequest'
+      responses:
+        '200':
+          description: Availability record appended and effective
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityAdminEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
 components:
+  securitySchemes:
+    OperatorBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: >
+        Candidate operator credential. Credentials must never be shipped to a
+        browser bundle or stored in the public client. The concrete identity
+        provider, scopes and custody remain pending (核心认知 §12.9).
   parameters:
     BapId:
       name: bapId
@@ -172,6 +308,14 @@ components:
       name: id
       in: path
       required: true
+      schema:
+        type: string
+        minLength: 1
+    AdminIdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Optional operator request key; replay returns the original audit record
       schema:
         type: string
         minLength: 1
@@ -208,6 +352,36 @@ components:
             $ref: '#/components/schemas/ErrorEnvelope'
     StorageUnavailable:
       description: Database or local asset storage unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AvailabilityUnavailable:
+      description: >
+        Identity availability could not be resolved, or storage failed while
+        reading it. retryable is true; code is IDENTITY_AVAILABILITY_UNKNOWN or
+        STORAGE_UNAVAILABLE. Callers must not treat this as enabled.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    IdentityDisabled:
+      description: >
+        The target identity is disabled in OwnWord. No new identity-related
+        operation is admitted; this is not a not-found or not-published result.
+        code is IDENTITY_DISABLED and retryable is false.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AdminUnauthorized:
+      description: Operator credential is missing, expired or invalid; code is ADMIN_UNAUTHORIZED
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AdminForbidden:
+      description: Operator credential lacks availability-management permission; code is ADMIN_FORBIDDEN
       content:
         application/json:
           schema:
@@ -285,6 +459,100 @@ components:
           minimum: 0
         blockHash:
           type: string
+    Availability:
+      type: object
+      additionalProperties: true
+      description: >
+        OwnWord-local availability attached to public identity reads. Values are
+        transport lowercase; adapters map them to the domain ENABLED/DISABLED.
+        Absent means "not evaluated", never "enabled". DISABLED is not a chain
+        conclusion and must not be mapped to not-published, unknown or 404.
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [enabled, disabled, unknown]
+        effectiveAt:
+          type: [string, 'null']
+          format: date-time
+        observedAt:
+          type: [string, 'null']
+          format: date-time
+        recordRef:
+          type: [string, 'null']
+        message:
+          type: string
+          description: >
+            Generic public explanation. Never the internal operator reason or
+            operator identity.
+    AvailabilityRecordDto:
+      type: object
+      additionalProperties: true
+      description: >
+        One append-only availability change. Records are never edited or
+        deleted; the current state is the latest effective record.
+      required: [recordId, bapId, scope, state, effectiveAt]
+      properties:
+        recordId:
+          type: string
+        bapId:
+          type: string
+          minLength: 1
+        scope:
+          type: string
+          enum: [mainnet, broadcast-mock]
+        state:
+          type: string
+          enum: [enabled, disabled]
+        effectiveAt:
+          type: string
+          format: date-time
+        operatorRef:
+          type: string
+          description: Audit-only operator reference; never returned by public endpoints
+        reason:
+          type: string
+          description: Audit-only operator reason; never returned by public endpoints
+        requestRef:
+          type: [string, 'null']
+    AvailabilityDisableRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      description: Disable requires an audit reason; the operator and time are recorded server-side.
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        requestRef:
+          type: string
+    AvailabilityEnableRequest:
+      type: object
+      additionalProperties: false
+      description: Enable may omit the reason; if present it is stored for audit only.
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+        requestRef:
+          type: string
+    AvailabilityAdminEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [availability, records]
+          properties:
+            availability:
+              $ref: '#/components/schemas/Availability'
+            records:
+              type: array
+              items:
+                $ref: '#/components/schemas/AvailabilityRecordDto'
+        meta:
+          $ref: '#/components/schemas/Meta'
     ProfileDto:
       type: object
       description: >
@@ -308,6 +576,10 @@ components:
       description: >
         Known response fields. Live projection field completeness still
         requires fixture tests; therefore some properties remain optional.
+        When availability.state is disabled, presentable profile, content and
+        relationship conclusions must be omitted while kind keeps the
+        evidence-derived transport value; disabled must never be encoded as
+        not-published, unknown or 404.
       required: [kind, bapId, scope]
       additionalProperties: true
       properties:
@@ -323,6 +595,8 @@ components:
           oneOf:
             - type: 'null'
             - $ref: '#/components/schemas/ProfileDto'
+        availability:
+          $ref: '#/components/schemas/Availability'
         idTxid:
           type: [string, 'null']
         profileTxid:
