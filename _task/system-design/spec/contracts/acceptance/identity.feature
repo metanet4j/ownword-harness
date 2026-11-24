@@ -1,5 +1,5 @@
-# Sources: 核心认知.md F-ID-01~06; §6.4/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§10.8/§11.10/§11.17/§11.21-24/§12.7-12.10
-# Review: R-01~R-08. All scenarios are design assertions; not executable tests.
+# Sources: 核心认知.md F-ID-01~06; §4.20-21/§6.4/§6.6/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§10.8/§11.10/§11.17/§11.21-26/§12.7-12.11
+# Review: R-01~R-09. All scenarios are design assertions; not executable tests.
 # @requires-indexer and @requires-mainnet are pending external evidence, not pass status.
 @identity @v0_4_0 @draft
 Feature: Consistent BAP identity language and verifiable publication
@@ -237,3 +237,47 @@ Feature: Consistent BAP identity language and verifiable publication
     When the identity is resolved
     Then the result is UNKNOWN or CONFLICT with the reasons and sources
     And DESTROYED is not displayed until the evidence is re-verified
+
+  @R09 @attribution
+  Scenario: Every projected on-chain record has one verified identity attribution
+    Given an on-chain post, relationship record or artifact operation carries an AIP signature by a key valid at signing time
+    When the backend projects the record
+    Then the record is attributed to exactly one BAP ID with V-ID-06 evidence
+    And consumers display that BAP ID as author or relationship endpoint
+    And the evidence keeps the transaction, signature location, signing-time path and source
+
+  @R09 @attribution
+  Scenario: Missing or mismatched signature cannot produce an author
+    Given an on-chain record lacks a valid identity signature or its signed payload was changed
+    When the backend attributes the data
+    Then the result is UNATTRIBUTED or CONFLICT with the reason
+    And no author, relationship endpoint or artifact ownership is displayed for it
+
+  @R09 @attribution
+  Scenario: Address, owner or self-declared identity cannot replace attribution
+    Given a record has a payer address, UTXO owner, artifact creator or owner, or a self-declared bapId
+    And it has no valid identity signature over the business payload
+    When the backend resolves attribution
+    Then it is not attributed from any of those fields
+    And the record remains unattributed or unknown
+
+  @R09 @attribution
+  Scenario: Rotation preserves historical attribution
+    Given a record was signed by a key that was later rotated
+    When attribution is recomputed
+    Then it remains attributed to the same BAP ID
+    And verification uses the key path valid at the record's signing time
+
+  @R09 @attribution
+  Scenario: Ambiguous signing address stays in conflict
+    Given the same signing address can be reached from more than one BAP ID
+    When the backend attributes the record
+    Then the result is CONFLICT
+    And no author is chosen by last-write or local ordering
+
+  @R09 @attribution
+  Scenario: Insufficient mainnet history does not become simulated proof
+    Given mainnet history or checkpoint coverage is insufficient for signing-time attribution
+    When the backend projects the record
+    Then the result is UNKNOWN with history-coverage-unknown
+    And simulated attribution is not promoted to a mainnet proof

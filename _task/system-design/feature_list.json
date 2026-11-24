@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-availability-v040",
+  "activeItem": "identity-attribution-v040",
   "features": [
     {
       "id": "identity-core-convergence-v040",
@@ -1145,6 +1145,53 @@
         "销毁交易解析、root 签名、与轮换/重组的链序、reorg 与索引支持（核心认知 §12.10）",
         "停用与销毁的用户可见文案、申诉/咨询引导",
         "是否在原型中制作停用/启用或销毁状态的公开页面展示"
+      ]
+    },
+    {
+      "id": "identity-attribution-v040",
+      "name": "Identity 统一全链业务数据身份归属",
+      "status": "needs-review",
+      "goal": "把“所有进入 OwnWord 业务模型的链上数据必须通过可验证身份签名归属到唯一 BAP ID”写入核心认知，并由 Identity 域提供唯一的归属能力与可重放证据；Content、Relationship、Artifact、Explorer、Reading 只消费结果，不以地址、owner、creator 或自报 bapId 推断作者。",
+      "scope": "核心认知术语、目标、不变量 20/21、模块与上下文职责、§5.2、§6.6、§7.10 V-ID-06、ID-15、§10.6、验收 25/26 与 §12.11；Identity 跨端契约；后端 Identity 领域设计与实现设计；支撑域与上下文映射；OpenAPI 归属字段；Identity BDD；PRD 与前端 Identity 领域设计的归属展示；版本清单与任务状态。不改原型、业务代码、设计系统或其他上下文规则。",
+      "dependencies": [
+        "用户要求：Identity 域提供所有链上数据的身份确定能力，通过数据签名；所有链上数据必须归属到 identity 身份，并写入核心认知",
+        "核心认知 §6.4 全链交易身份签名、§4 不变量与 §5.2 能力边界",
+        "现有后端能力：AipHelper 验签、IdentityProtocol 校验 ID/ALIAS、PostProtocol 校验 Post AIP、ContentAuthors 按 ID 链解析作者、ContentApi 仅在 simulated 模式标为 verified",
+        "现有缺口：Follow/Friend 与 Artifact/Binding 归属未接入；主网历史/checkpoint 未满足；BAP 组件按 root 地址验签，不是按签名时路径的通用验证"
+      ],
+      "doneCriteria": [
+        "核心认知新增 IdentityAttribution 术语、目标 10、不变量 20/21、§6.6 全链归属、V-ID-06、ID-15、§10.6 责任、验收 25/26 与 §12.11",
+        "明确 Identity 是唯一归属能力提供方；Content、Relationship、Artifact、Explorer、Reading 只消费，不各自验签或按地址推断",
+        "归属结果区分 ATTRIBUTED/UNATTRIBUTED/UNKNOWN/CONFLICT，未归属不得作为任何身份的数据展示",
+        "跨端契约、后端领域设计、支撑域与上下文映射完成职责与端口映射，并保留签名时密钥历史与可重放证据",
+        "后端实现设计记录现有 AIP/ID/ALIAS/Post/ContentAuthors 能力、主网 history-coverage-unknown 与协议覆盖缺口",
+        "OpenAPI 增加归属状态字段与不可用地址推断的说明；BDD 覆盖归属成功、缺失、歧义、轮换与主网覆盖不足",
+        "PRD 与前端领域设计明确作者/端点只在归属通过后显示，未归属不显示地址",
+        "链接、锚点、YAML、JSON 与表格校验通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/核心认知.md；_task/system-design/spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md",
+      "implementationStatus": "documentation-written-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "核心认知新增 §6.6：每一条进入业务模型的链上记录必须经 AIP/BAP 签名与签名时有效路径归属到唯一 BapId；无法归属只能标未归属。",
+        "核心认知新增 IdentityAttribution、V-ID-06、ID-15、目标 10、不变量 20/21、验收 25/26 与 §12.11；模块和上下文职责明确 Identity 提供归属，其他上下文只消费。",
+        "后端领域设计新增 AttributeChainData、D-BE-13、§7.6 归属结果（ATTRIBUTED/UNATTRIBUTED/UNKNOWN/CONFLICT）与 OQ-BE-07；归属不填默认身份。",
+        "后端实现设计记录已核实源码：AipHelper.verifySign；IdentityProtocol 仅 ID/ALIAS；PostProtocol 校验 Post AIP；ContentAuthors 按 ID 链解析作者且歧义返回 null；ContentApi 仅在 simulated 标 verified，live 为 history-coverage-unknown。",
+        "同时记录缺口：Follow/Friend、Artifact/Binding 未接入归属；metanet4j-component-bap 按 root 地址验签，不能作为签名时路径的通用验证。",
+        "支撑域与上下文映射要求 Content/Relationship/Artifact/Reading 消费 IdentityAttributionReader，不按付款地址、owner、creator 或自报 bapId 推断。",
+        "OpenAPI 增加 attributionStatus/attributionBapId 字段与全链归属说明；Identity BDD 新增 6 个归属场景（35 个）。",
+        "PRD 增加作者只在归属通过后显示、未归属显示待核实的规则与 P03-D；前端领域设计同步展示与数据一致性。",
+        "验证：文档相对链接与锚点可解析；OpenAPI YAML 可解析；feature_list.json 可解析；Markdown 表格列数检查通过。",
+        "未执行：真实交易向量、主网历史/checkpoint、Follow/Friend 与 Artifact 归属、浏览器或 Java/TS 运行时验证；本次仅文档。"
+      ],
+      "nextStep": "人工复核全链归属规则与 Identity 能力边界；随后以各协议真实交易向量关闭 §12.11，并把现有 AIP/ID/ALIAS/Post 归属收敛为统一 AttributeChainData。",
+      "pendingDecisions": [
+        "归属协议覆盖（BAP ATTEST/REVOKE/DATA、Follow/Friend、Artifact/Binding）与 fixtures",
+        "主网历史、checkpoint、轮换与重组覆盖的关闭标准",
+        "第三方/非 AIP 数据是否展示、如何标注未归属",
+        "Content/Relationship/Artifact 是否各自保留协议适配器，仅共享归属判定"
       ]
     }
   ]

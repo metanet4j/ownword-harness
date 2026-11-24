@@ -561,6 +561,15 @@ components:
         identitySignature:
           type: string
           enum: [valid, invalid, unverified]
+        attributionStatus:
+          type: string
+          enum: [attributed, unattributed, unknown, conflict]
+          description: >
+            Verified BAP attribution of the business payload. Only attributed
+            allows presenting the data as that identity's content, relation or
+            artifact operation.
+        attributionBapId:
+          type: [string, 'null']
         networkAccepted:
           type: [boolean, 'null']
         createdAt:

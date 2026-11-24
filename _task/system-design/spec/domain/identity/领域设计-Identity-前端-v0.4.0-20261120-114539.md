@@ -47,6 +47,7 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 | `IdentityStatus`、本人操作边界 | [核心认知 §9.2](../../核心认知.md#92-identity) |
 | `IdentityAvailability`、停用后的可用与不可用边界 | [核心认知 §9.2.5](../../核心认知.md#925-身份可用性)、[§10.2 ID-13](../../核心认知.md#102-identity) |
 | `IdentityDestruction`、`DESTROYED` 与停用的区别 | [核心认知 §9.2.6](../../核心认知.md#926-身份销毁)、[§10.2 ID-14](../../核心认知.md#102-identity) |
+| `IdentityAttribution`、全链业务数据归属 | [核心认知 §6.6](../../核心认知.md#66-全部链上业务数据的身份归属)、[§10.2 ID-15](../../核心认知.md#102-identity) |
 | `IdentityIntent`、`ReviewSnapshot`、`OperationJournal`、`ProfileDraft` | 本文 §3，属于前端上下文本地对象 |
 
 禁用词：不在前端领域使用 `Verified Identity` 表示钱包连接成功；不把 Wallet Connection 称为登录账号；不把本地日志称为 Published；不把停用写成未发布、不存在、已撤销或空内容。
@@ -240,6 +241,7 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 - 删除、失效和未知保留来源与时点，不把未知当空值或不存在。
 - 身份可用性与链上证据分层保存：停用不覆盖 `Q-ID-01` 证据或时间，启用不伪造停用期间的事实；可用性缓存必须带 `observedAt`，每次操作前重读，不得离线放行。
 - 销毁结论只能来自可重放的销毁证据；本地缓存或停用记录不得把身份升级为 `DESTROYED`，销毁后也不得因启用、重新加载或旧页面恢复操作入口。后端因 reorg 或证据修订退出 `DESTROYED` 时，前端必须按新回读更新，不保留旧销毁结论。
+- 作者、关系端点与资产归属只消费后端 `IdentityAttribution` 结果；未归属、未知或冲突时显示待核实，不用签名地址、付款地址、owner 或自报 `bapId` 补齐作者。
 
 ## 9. 验收与待确认
 
@@ -266,6 +268,7 @@ EV-ID-01~03 是前端上下文内部领域事件，契约在此定义；EV-ID-04
 | 已验证销毁 | 展示 DESTROYED 与证据，拒绝操作，不提供恢复 | Frontend Identity / Backend Identity | 应有验证 |
 | 销毁未验证或索引缺失 | 保持 ACTIVE/UNKNOWN，不显示已销毁 | Frontend Identity / Backend Identity | 应有验证 |
 | 已销毁身份存在停用记录 | 展示销毁而非停用；启用不恢复功能 | Frontend Identity | 应有验证 |
+| 内容或关系归属未通过 | 显示作者/端点未归属或待核实，不显示地址替代 | Frontend Identity / Backend Identity | 应有验证 |
 
 BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
 

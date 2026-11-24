@@ -4,7 +4,7 @@
 
 ## 1. 目的与边界
 
-Backend Identity 从 Backend Transaction 与 Backend Chain Query 提供的已验证事实出发，判定签名归属与历史路径，维护可重建的公共身份与 Profile 投影，并向其他上下文和前端提供带来源、覆盖和时点的查询结果。它不接收私钥，不构造或广播交易，不重复接收原交易，也不处理用户的编辑态和 Review。
+Backend Identity 从 Backend Transaction 与 Backend Chain Query 提供的已验证事实出发，判定签名归属与历史路径，维护可重建的公共身份与 Profile 投影，并向其他上下文和前端提供带来源、覆盖和时点的查询结果。它同时为所有进入业务模型的链上业务数据提供统一的身份归属判定（ID-15）：Content、Relationship、Artifact、Explorer、Reading 只能消费其结果，不得各自实现验签或地址映射。它不接收私钥，不构造或广播交易，不重复接收原交易，也不处理用户的编辑态和 Review。
 
 同时，本上下文维护 OwnWord 本地的身份可用性记录（F-ID-06）：平台维护停用或启用身份时追加不可变审计记录，并向写入入口、公开读取和其他后端上下文提供门禁判定。该记录不是链上事实，不进入公共身份投影，也不是身份生命周期的替代；本期只保留状态与记录入口，通过受控数据维护追加记录，不实现后台管理功能。
 
@@ -16,6 +16,7 @@ Backend Identity 从 Backend Transaction 与 Backend Chain Query 提供的已验
 - [F-ID-05](../../核心认知.md#61-mvp)：按 BAP ID 返回公共 Identity/Profile/Proof 与来源覆盖。
 - [F-ID-06](../../核心认知.md#61-mvp)：平台维护停用/启用身份的本地记录、门禁与维护审计。
 - [ID-14](../../核心认知.md#102-identity)：验证 root 签名销毁交易与链序，维护 `DESTROYED` 终态边界。
+- [ID-15](../../核心认知.md#102-identity)：为全部链上业务数据提供 V-ID-06 归属结果与可重放证据。
 - 为 Backend Content 作者、Backend Artifact Binding、Frontend Reading 提供已验证的 BAP ID 与 Proof。
 
 ### 1.2 不追求
@@ -31,6 +32,8 @@ Backend Identity 从 Backend Transaction 与 Backend Chain Query 提供的已验
 - 不判定维护决策是否合理，也不对外宣称协议级撤销或链上事实变化。
 - 不用停用删除已存证据、改写 `IdentityStatus`/`IdentityResolution`，或伪造 404、未发布与空列表。
 - 不因索引器缺少销毁支持、地址 `0` 解析失败、`REVOKE` 交易或本地停用记录推断 `DESTROYED`。
+- 不为无身份签名、验签失败、历史不足或地址歧义的数据伪造作者；不用付款地址、owner、creator、Binding 或自报 `bapId` 推断归属。
+- 不把未归属数据作为任何身份的内容、关系或资产展示；对外必须能区分未归属、未知与冲突。
 
 ### 1.3 与上下游的分工
 
@@ -54,7 +57,7 @@ Backend Identity 从 Backend Transaction 与 Backend Chain Query 提供的已验
 | 下游消费方 | 方向 | 协作 | Backend Identity 的边界 |
 | --- | --- | --- | --- |
 | Backend Transaction | 下游消费 | `IdentityAvailabilityReader` 提供门禁判定 | 判定拒绝原因；不接收原交易 |
-| Backend Content / Artifact / Relationship / Reading | 下游只读 | 查询可用性与销毁状态，消费 EV-ID-09/10 | 只给状态与记录引用，不提供内容/关系规则 |
+| Backend Content / Artifact / Relationship / Reading | 下游只读 | 查询可用性、销毁状态与身份归属，消费 EV-ID-09/10 | 只给状态、归属结果与证据引用，不提供内容/关系规则，不代做验签 |
 | 受控数据维护（非 HTTP 管理接口） | 上游触发 | 维护操作方按操作规程追加可用性记录 | 只校验并保存记录，不提供管理功能或登录 |
 
 同一子域两端是两个上下文、两套模型和两个权威来源，见[核心认知 §5.1.2](../../核心认知.md#512-限界上下文)与[上下文映射](../上下文映射-v0.4.0-20261117-175100.md)。
@@ -70,6 +73,7 @@ Backend Identity 从 Backend Transaction 与 Backend Chain Query 提供的已验
 | 公共查询与资料完整度 | [核心认知 §9.2](../../核心认知.md#92-identity) |
 | `IdentityAvailability`、停用门禁与维护审计 | [核心认知 §9.2.5](../../核心认知.md#925-身份可用性)、[§10.2 ID-13](../../核心认知.md#102-identity) |
 | `IdentityDestruction`、`DESTROYED`、V-ID-05 | [核心认知 §7.10、§9.2.6](../../核心认知.md#926-身份销毁)、[§10.2 ID-14](../../核心认知.md#102-identity) |
+| `IdentityAttribution`、V-ID-06、全链归属 | [核心认知 §6.6、§7.10](../../核心认知.md#66-全部链上业务数据的身份归属)、[§10.2 ID-15](../../核心认知.md#102-identity) |
 | `BlockchainTransaction`、链上观测 | [核心认知 §7.9](../../核心认知.md#79-blockchaintransaction)、[链上状态](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) |
 | `AttributionEvidence`、`SignatureAttribution`、`IdentityProjection`、`IdentitySigningPath` | 本文 §3.2，属于后端上下文本地对象 |
 
@@ -124,6 +128,7 @@ Backend Identity
 | D-BE-10 | IdentityAvailabilityPolicy | 领域服务 | 判定停用/启用是否生效、重复变更幂等、可用性未知时写入口 fail-closed；不判定维护决策合理性 |
 | D-BE-11 | IdentityDestructionPolicy | 领域服务 | 判定销毁交易、root 归属、签名、链序与覆盖是否足以得出 DESTROYED；不足时保持 ACTIVE/UNKNOWN |
 | D-BE-12 | IdentityDestructionProof | 证据引用（只读） | 引用核心 V-ID-05；保存销毁交易、root 地址、链序裁决与观测，不保存私钥或自造交易 |
+| D-BE-13 | IdentityAttribution | 读模型 | 引用核心 V-ID-06：`dataRef`、归属结果、`bapId`/`signer`、覆盖、签名时路径与观测；供 Content/Relationship/Artifact/Reading 消费 |
 
 对象名称和字段是实现建议；共享产品实体仍使用核心认知编号，不另行定义同名实体表。
 
@@ -134,7 +139,7 @@ Backend Identity
 | 用例 | 类型 | 功能引用 | 编排 | 成功结果 | 失败分支 |
 | --- | --- | --- | --- | --- | --- |
 | ConsumeVerifiedEvidence | 命令 | F-ID-02/03/04 | 读取 Transaction 证据与 Chain Query 观测，登记 Attributions | 证据可验证、可重放 | 证据缺失、引用不一致 |
-| VerifyIdentityAttribution | 命令 | F-ID-02/03/04 | 取签名覆盖 → 取签名时有效路径 → 校验归属 → 返回验证结果 | 有效归属或 UNKNOWN/CONFLICT | 签名无效、历史不足、链序冲突 |
+| AttributeChainData | 命令 | ID-15 | 取任意链上业务数据的签名覆盖 → 取签名时有效路径 → 校验归属 → 生成 V-ID-06 | ATTRIBUTED / UNATTRIBUTED / UNKNOWN / CONFLICT + 证据 | 签名缺失或无效、覆盖不符、历史不足、地址歧义、链序冲突 |
 | VerifyKeyRotation | 命令 | F-ID-04 | 验证旧/新路径授权、稳定 BapId、生效链序 | 轮换有效，保留历史引用 | 旧路径无效、链序不明、冲突 |
 | VerifyProfileDeclaration | 命令 | F-ID-03 | 从已验证证据派生 Profile 更新 | Profile 投影更新 | 资料声明缺失、来源冲突 |
 | ProjectPublicIdentity | 命令 | F-ID-01/05 | 从证据派生 Identity/Profile/Proof 投影 | 可查询投影 | 证据不足、投影失败 |
@@ -174,7 +179,7 @@ Backend Identity
 | Frontend Reading / Explorer | 下游 | 发布语言 | 查询 DTO→视图 | 公开身份、Profile、Proof |
 | Frontend Identity | 下游只读 | 发布语言 | `IdentityResolution` 映射 | 本人视图与 Proof 展示 |
 | Backend Transaction | 下游消费 | 发布语言 | `IdentityAvailabilityReader` 归一化拒绝原因 | 新 operationId 准入判定 |
-| Backend Content / Artifact / Relationship / Reading | 下游只读 | 发布语言 | 可用性与销毁查询 + EV-ID-09/10 | 公开读取不可用或已销毁表达 |
+| Backend Content / Artifact / Relationship / Reading | 下游只读 | 发布语言 | 可用性/销毁查询、`IdentityAttributionReader` + EV-ID-09/10 | 公开读取不可用/已销毁/未归属表达 |
 | 受控数据维护（非 HTTP） | 上游触发 | 客户-供应商 | 维护操作规程直接调用 Repository 或内部命令 | 追加停用/启用记录与审计；不提供管理功能 |
 | Contracts | 契约 | 共享契约 | Contracts | API 形状、错误码、事件 schema |
 
@@ -194,6 +199,7 @@ Backend Identity
 | `IdentityAvailabilityRepository` | 只追加读写可用性记录；按 `network/scope/bapId` 取当前状态与历史；写入失败不得宣称生效 |
 | `IdentityAvailabilityReader` | 供 Transaction、Content、Artifact、Relationship、Reading 查询可用性；失败返回未知，写入口 fail-closed |
 | `IdentityDestructionReader` | 供写入口与公开读取查询销毁结论；失败返回未知，写入口 fail-closed，绝不按启用放行 |
+| `IdentityAttributionReader` | 供 Content、Relationship、Artifact、Explorer、Reading 查询 V-ID-06 归属结果；无证据时返回 UNATTRIBUTED/UNKNOWN，不返回默认身份 |
 
 ### 5.2 数据所有权
 
@@ -213,6 +219,7 @@ Backend Transaction 拥有原交易接收、幂等和原始证据；Backend Chai
 | IdentitySigningPath | `rootPath`、`currentPath`、`previousPath?`、`effectiveChainOrder`、`evidenceRefs`、`source` | 原 ID-A02~A04 承接；路径由钱包提供，历史归属按签名时链序验证 |
 | IdentityAvailabilityRecord | `recordId`、`network`、`scope`、`bapId`、`state`、`operatorRef`、`reason`、`effectiveAt`、`requestRef?` | 只追加；`network+scope+bapId` 定位序列；当前状态取最后一条已生效记录；`reason` 仅供审计，不进入公共 DTO；已销毁身份拒绝新增 |
 | IdentityDestructionProof | `bapId`、`destroyTxid`、`rootAddress`、`signedCoverage?`、`rootSignatureVerified`、`chainOrder`、`coverage`、`observedAt` | 引用核心 V-ID-05；缺失或冲突不得得出 DESTROYED |
+| IdentityAttribution | `dataRef`、`result`、`bapId?`、`signer?`、`signedCoverage?`、`signingPath?`、`verification`、`coverage`、`observedAt` | 引用核心 V-ID-06；`ATTRIBUTED` 必须有 V-ID-03 与签名时路径；不填默认身份 |
 | IdentityAvailabilityView | `state`、`effectiveAt`、`recordRef?`、`observedAt` | 只读组合结果；无记录为 `ENABLED`；读取失败表达未知，不默认启用 |
 
 共享字段 `bapId`、`type`、`status`、`publishTxid`、`createdAt` 以及 Profile 字段约束以核心认知为准；后端只做验证、派生和引用。
@@ -275,6 +282,16 @@ EV-ID-04 由 Backend Transaction 发出，EV-ID-08 由 Backend Artifact 发出�
 - 已销毁身份不再接受停用或启用维护写入；不得据停用记录、`REVOKE` 交易、索引缺失或地址 `0` 解析失败推断销毁。
 - 销毁不删除已存证据、已发布内容或历史关系；销毁结论按证据重放。reorg 撤销销毁证明时回到 ACTIVE/PUBLISHED，证据冲突时回退为 UNKNOWN，均保留原销毁证据与修订原因；这不等于提供本地恢复入口。
 
+### 7.6 归属结果
+
+`IdentityAttribution` 只有 `ATTRIBUTED`、`UNATTRIBUTED`、`UNKNOWN`、`CONFLICT`，定义见[核心认知 §6.6、§7.10](../../核心认知.md#66-全部链上业务数据的身份归属)。
+
+- `ATTRIBUTED`：签名覆盖有效、签名时路径可核验，且唯一指向一个 BapId；下游才可把它展示为该身份的数据。
+- `UNATTRIBUTED`：签名缺失、覆盖不符或协议未要求/不支持身份签名；该数据不得进入个人主页、关系人数或身份时间线。
+- `UNKNOWN`：历史、checkpoint、来源或验证器版本不足；保留原因并允许重查，不降级为未归属结论。
+- `CONFLICT`：同一签名地址对应多个 BapId、多来源互斥或链序冲突；保留各证据，不按“最后写入”选作者。
+- 归属结果按原交易与签名时密钥历史重建；reorg、轮换补齐或验证器升级后重放，不能把投影中的 `bapId`/`valid` 当作证据。
+
 ## 8. 边界
 
 - 不接收原交易、不做形状/TxID 校验、不做 operationId 幂等或原始证据持久化。
@@ -315,6 +332,10 @@ EV-ID-04 由 Backend Transaction 发出，EV-ID-08 由 Backend Artifact 发出�
 | 销毁身份公开读取 | 显示已销毁与证据，不显示为未找到、未发布或停用 | Backend Identity / Reading | 应有验证 |
 | 销毁证据不足或索引不支持 | 保持 ACTIVE/UNKNOWN，不显示已销毁 | Backend Identity / Chain Query | 应有验证 |
 | 已销毁身份收到启用记录 | 记录保留为历史，结论仍为 DESTROYED | Backend Identity | 应有验证 |
+| 任意链上业务数据签名有效 | ATTRIBUTED + 唯一 BapId + V-ID-06 证据 | Backend Identity | 应有验证 |
+| 签名缺失、覆盖不符或地址歧义 | UNATTRIBUTED/UNKNOWN/CONFLICT，不显示作者 | Backend Identity / Content / Relationship | 应有验证 |
+| 以 owner/creator/付款地址推断作者 | 拒绝归属，保持未归属 | Backend Identity | 应有验证 |
+| Rotation 后的旧数据 | 按签名时路径仍归属原 BapId | Backend Identity | 应有验证 |
 
 BDD：[Identity](../../contracts/acceptance/identity.feature)、[Artifact](../../contracts/acceptance/artifact.feature)、[支撑域](../../contracts/acceptance/supporting.feature)。
 
@@ -328,6 +349,7 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[Artifact](../..
 | OQ-BE-04 | 真实 Indexer/节点响应与 reorg 观测未核实 | Backend Chain Query | 固定版本响应与重组样例 |
 | OQ-BE-05 | 停用/启用的数据维护操作方标识、数据访问权限、变更审批与审计访问未定；本期无管理接口 | 平台工程 / 安全负责人 | 数据维护操作规程、权限矩阵与审计样例（核心认知 §12.9） |
 | OQ-BE-06 | 销毁交易解析、root 归属与签名、与轮换/重组的链序、reorg、销毁是否可逆及索引支持均未核实 | BAP 验证器 / Indexer | 真实交易向量、乱序/重组样例（核心认知 §12.10） |
+| OQ-BE-07 | 全链归属的协议覆盖（BAP ATTEST/REVOKE/DATA、Follow/Friend、Artifact/Binding）、主网历史与 checkpoint、地址歧义及第三方数据规则未核实 | Backend Identity / 验证器 / Indexer | 各协议真实交易向量、轮换/重组、歧义地址 fixtures（核心认知 §12.11） |
 
 ## 10. 依据
 

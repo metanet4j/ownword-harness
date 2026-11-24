@@ -156,6 +156,7 @@ designRemediation:
     - profile-type-identity-type-change-contract
     - strict-openapi-validation-and-java-typescript-fixtures
     - identity-destruction-proof-and-chain-order
+    - all-chain-data-attribution-and-history
     - availability-data-maintenance-audit
   runtimeTestsExecuted: false
   supportingAcceptance: _task/system-design/spec/contracts/acceptance/supporting.feature
@@ -183,6 +184,9 @@ releaseGates:
     status: open
     source: _task/system-design/spec/核心认知.md
   - id: identity-destruction-proof-and-chain-order
+    status: open
+    source: _task/system-design/spec/核心认知.md
+  - id: all-chain-data-attribution-and-history
     status: open
     source: _task/system-design/spec/核心认知.md
   - id: availability-data-maintenance-audit

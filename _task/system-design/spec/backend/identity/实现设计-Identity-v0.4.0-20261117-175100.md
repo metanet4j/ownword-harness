@@ -28,6 +28,7 @@
 | `ResolvePublicIdentity` | 公共 BAP 来源 + 链上观测 + 覆盖，派生 published/not-published/unknown | 覆盖不足不能声称不存在 |
 | `QueryTransaction / OrdinalEvidence` | 通过链与 Ordinal 查询支撑读取原交易、Proof、主链、输出及花费证据 | 钱包资产列表不是公共历史；字段缺失保持未知 |
 | `SyncSignedTransaction` | 校验原交易、重新计算 TxID、精确幂等、逐笔身份签名与 BAP 归属 | 前端传入 `bapId` 只是期望值，不是作者证据 |
+| `AttributeChainData` | 对任意链上业务数据定位签名位置与载荷 → 验签 → 按签名时路径归属 → 生成 V-ID-06 | 一条数据最多一个 BapId；无证据不填作者 |
 | `BuildIdentityProjection` | 从已验证 ID/ALIAS/图片与密钥历史派生当前 Identity/Profile | 本地存储不是公共链真相 |
 | `VerifyKeyRotation` | 依据签名发生时有效路径核验并保留历史 | BAP ID 稳定，不能只按当前地址判旧交易 |
 | `ResolveCurrentBinding` | 通过 Artifact 公开证据查询 Current Binding | Identity 不维护第二套 Binding 写模型 |
@@ -50,7 +51,7 @@ Domain（BapIdentity、身份归属、不可变规则、事件）
 Ports ← Infrastructure (BAP/Bitcoin Verifier, Mongo, Indexer)
 ~~~
 
-建议端口以[Backend Identity 领域设计 §5](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)为准：`TransactionEvidenceReader`、`ChainObservationReader`、`IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`RotationHistoryResolver`、`IdentityProjectionRepository`、`BindingQueryPort`、`DomainEventPublisher`、`IdentityAvailabilityRepository`、`IdentityAvailabilityReader`、`IdentityDestructionResolver`、`IdentityDestructionReader`。`TransactionSyncRepository` 属 Backend Transaction，不放在本上下文。端口是**目标架构**，不表示已存在同名 Java 接口。
+建议端口以[Backend Identity 领域设计 §5](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)为准：`TransactionEvidenceReader`、`ChainObservationReader`、`IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`RotationHistoryResolver`、`IdentityProjectionRepository`、`BindingQueryPort`、`DomainEventPublisher`、`IdentityAvailabilityRepository`、`IdentityAvailabilityReader`、`IdentityDestructionResolver`、`IdentityDestructionReader`、`IdentityAttributionReader`。`TransactionSyncRepository` 属 Backend Transaction，不放在本上下文。端口是**目标架构**，不表示已存在同名 Java 接口。
 
 `BapId / TransactionId / IdentitySignatureProof / ChainObservation` 采用不可混淆的值对象；格式检查不等于验证签名、所有权或公共存在性。私钥、Seed Phrase、WIF 永不进入后端。
 
@@ -102,6 +103,32 @@ VerifiedBapAttribution | PendingProof | Rejected
 - 重组后重放受影响历史，从原始 `rawTx`/可靠 Indexer 事实重新派生签名归属。原证明证据保留供审计。
 - 当前 `IdentityApi.currentAddress()` 与 `IdentityProtocol.verify(..., currentAddress)` 并未独立实现上述历史时点查询；这属于新增验证能力的开发事项。
 - 关闭需要旧签名、Rotation、新签名、不同到达顺序、冲突路径和 reorg 的真实交易向量。
+
+### 3.4 全链业务数据归属（ID-15）
+
+已核实源码现状（只读审阅，不等同生产验证）：
+
+- `metanet4j-base` 的 `AipHelper.verifySign` 提供 AIP 签名验签原语，已由 ownword 模块复用。
+- `IdentityProtocol.verify` 校验 BAP `ID`/`ALIAS` 输出的字段结构、AIP 签名、ID 签名链与 BAP ID 派生；目前只覆盖 `ID`/`ALIAS`，其他 BAP 类型会拒绝。
+- `PostProtocol.decode` 校验 Post 的 BAP + MAP + AIP 签名覆盖并返回签名地址，但不判定 BapId。
+- `ContentAuthors` 从 ID 输出重建 root→轮换地址→BapId 映射，按签名地址解析作者；同一地址歧义时返回 `null`，且明确不信任投影中的 `valid`/`currentAddress`。
+- `ContentApi.bindAuthor` 仅在 simulated 模式把解析结果标为已验证；live 模式标为 `history-coverage-unknown`，`authorBapId` 为空。这说明作者归属能力已有原型，但主网历史覆盖未关闭。
+- `metanet4j-component-bap.DefaultBapValidator.verifySig` 只按 root 地址验签，`findIdentityKey` 依赖签名地址已注册；它不是按签名时有效路径的通用验证，不能直接作为全链归属能力。
+- ownword 模块没有 Follow/Friend、Artifact/Binding 的归属实现；`metanet4j-component-bsocial` 存在但未接入该 API。
+
+目标能力：
+
+~~~text
+任意链上业务数据
+→ 协议适配器定位业务载荷与 AIP 签名位置（不判定身份）
+→ Identity 验签 + 签名时有效路径 + 唯一 BapId
+→ V-ID-06（ATTRIBUTED / UNATTRIBUTED / UNKNOWN / CONFLICT）
+→ Content / Relationship / Artifact / Explorer / Reading 只消费
+~~~
+
+- 归属矩阵至少覆盖：BAP `ID`/`ALIAS`/`ATTEST`/`REVOKE`/`DATA`、Post/Revision、Follow/Unfollow/Friend、Artifact/Binding 及后续协议；每类都需要真实交易向量。
+- 主网历史、checkpoint 与重组覆盖未满足前，live 模式保持 `history-coverage-unknown`；simulated 的归属不能提升为主网证明。
+- 未归属、未知和冲突必须分别保留原因与证据；不得用付款地址、owner、creator、Binding 或自报 `bapId` 回填作者。
 
 ## 4. HTTP 合同与原交易处理
 
@@ -198,6 +225,7 @@ Mongo 在此阶段承担已同步原交易、日志与可重建读投影；仓�
 | 提交与链上观测 | network/scope/txid + source + observedAt + 可选块锚 | 接收/接受/入块独立；重组或冲突时重新派生当前结论，保留旧观测 |
 | Current Binding 查询 | Artifact 公开关联和 Origin | 不在 Identity 再保存第二份当前关系 |
 | 身份可用性记录 | `network/scope/bapId` + 服务端序号 | 只追加；当前状态取最后一条；不与身份投影同文档；重建投影不得清除；无管理界面，由受控数据维护写入 |
+| 身份归属证据 | `network/scope/txid/vout/protocol` | 保存签名位置、覆盖、签名时路径、验证结果与来源；可重放，不存默认作者 |
 | 销毁证据 | `network/scope/bapId` + 销毁 TxID | 只读、可重放；保存 root、链序、覆盖与验证结果；不得由停用或索引缺失生成 |
 
 对现有 Mongo 实际键、部分唯一索引、scope 实现有任何修改前先写迁移与回放测试；本表是**目标逻辑约束**而不是声明已经部署了同名集合或复合键。
@@ -228,6 +256,7 @@ Ordinal 交易详情需结合原交易逐输出解析、getByTxid、getSpend 和
 4. 在 Artifact 的公开 Binding 与编号契约经过实测后接入只读 `BindingQueryPort`。
 5. 建可用性记录、状态门禁与公开组合；本期只通过受控数据维护写入，不实现后台管理功能或管理端路由。
 6. 实现销毁交易解析、root 签名校验与链序裁决；在核心认知 §12.10 关闭前保持待验证，不依赖现有 Indexer 字段。
-7. 真实钱包扩展、公共历史和主网资金/广播门禁单独验收，不用模拟或本地测试结果代替。
+7. 把现有 AIP/ID/ALIAS/Post 归属实现收敛为统一 `AttributeChainData`，补齐 Follow/Friend、Artifact/Binding 与主网历史/checkpoint；在覆盖矩阵关闭前保持未归属/UNKNOWN。
+8. 真实钱包扩展、公共历史和主网资金/广播门禁单独验收，不用模拟或本地测试结果代替。
 
-**待确认**：Binding 公开协议、Ordinals 编号 API、普通 Transfer 身份签名、签名历史验证、公共 BAP 覆盖度、销毁证明与链序、可用性数据维护规程、现有部署运行态。详细清单见[核心认知 §12](../../核心认知.md#12-待确认)。
+**待确认**：Binding 公开协议、Ordinals 编号 API、普通 Transfer 身份签名、全链归属的协议覆盖与历史证明、公共 BAP 覆盖度、销毁证明与链序、可用性数据维护规程、现有部署运行态。详细清单见[核心认知 §12](../../核心认知.md#12-待确认)。
