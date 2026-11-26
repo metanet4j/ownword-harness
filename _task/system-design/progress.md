@@ -47,6 +47,17 @@
 
 同时修复原文档两处内部不一致：事件表补 `EV-ID-10`（端口已声明发布但事件表缺失）；`IdentityAvailabilityView` 补 `D-BE-14`。验收映射 32 条均引用 `identity.feature` 真实场景名。
 
+## 子域清单
+
+`subdomain-registry-v040`：新增[子域与上下文清单](spec/domain/子域清单.md)，作为 `SD-01~12` 的稳定索引。
+
+- 子域索引：12 个子域各自的类型引用、承载上下文与设计承载；`SD-05` 无独立后端上下文，`SD-09~12` 不建 OwnWord 上下文，都写明理由。
+- 上下文落点：12 个上下文逐行列出领域设计、实现设计与契约/BDD；Content、Artifact、Relationship、Reading 的前后端缺口显式登记。
+- 跨域约束落点：身份签名、全链归属、可用性、销毁、编号与 Binding、模拟隔离、私钥边界、未知与不存在，只标执行与判定位置。
+- 缺口：3 项待确认（`OQ-SD-01~03`）与 5 项文档缺口，均写拥有方与关闭证据。
+
+入口同步：`spec/domain/README.md`、`spec/README.md`、上下文映射 §4 已加链接。
+
 ## 实施限制与下一步
 
 已在 simulated 模式验证的作者归属不能提升为主网证明；主网归属在历史/checkpoint 覆盖关闭前保持 `history-coverage-unknown`。未归属数据不得进入个人主页、关系人数或身份时间线。

@@ -14,4 +14,6 @@
 
 后端 Identity 领域设计已按七维模版重写（事项 `backend-identity-domain-restructure`）：节序为七维，新增聚合清单说明、编号缺口、稳定内核、20 条迁移责任、事件分类与 32 条验收映射；补 `EV-ID-10` 与 `D-BE-14`。前端领域设计与跨端契约仍是旧节序。
 
+新增 [子域与上下文清单](spec/domain/子域清单.md)（`subdomain-registry-v040`）：SD-01~12 索引、12 个上下文落点、5 项文档缺口与 OQ-SD-01~03；Content/Artifact/Relationship/Reading 尚无独立领域设计与实现设计。
+
 唯一下一步：人工复核全链归属规则与 Identity 能力边界，再以各协议真实交易向量关闭 §12.11（`all-chain-data-attribution-and-history` 门禁）。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。

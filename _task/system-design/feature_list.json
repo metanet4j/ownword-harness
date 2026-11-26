@@ -1255,6 +1255,41 @@
       ],
       "nextStep": "用户复核七维结构与内容归属；确认后同步前端领域设计与跨端契约的章节组织，或保持现状。",
       "pendingDecisions": []
+    },
+    {
+      "id": "subdomain-registry-v040",
+      "name": "新增子域与上下文清单",
+      "status": "needs-review",
+      "goal": "在 spec/domain 建立子域与上下文清单，把核心认知 SD-01~12 串到承载上下文、设计/实现/契约文档与缺口，作为稳定索引与覆盖自检入口。",
+      "scope": "只新增 spec/domain/子域清单.md，并更新 Domain 入口、spec 总入口、上下文映射导航、feature_list、progress、session-handoff；不改核心认知、上下文边界、契约或代码。",
+      "dependencies": [
+        "用户要求：在 spec/domain 下放一个子域清单",
+        "核心认知 §5.1.1 子域类型、§5.1.2 限界上下文、§5.2 接口边界",
+        "versions/v0.4.0.yaml modules 与各上下文入口 README"
+      ],
+      "doneCriteria": [
+        "SD-01~12 每行列出承载上下文或写明不建上下文的理由，不重新判定类型",
+        "12 个限界上下文各有领域设计、实现设计或明确缺口，缺口写拥有方与关闭证据",
+        "跨域约束只标执行与判定落点，不复制核心认知规则",
+        "相对链接与锚点可解析，feature_list.json 可解析；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/子域清单.md",
+      "implementationStatus": "documentation-written",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增 spec/domain/子域清单.md：用途与判据、SD-01~12 索引、12 个上下文落点、5 项文档缺口、8 条跨域约束落点、模块状态、3 项待确认、自检。",
+        "类型与边界一律引用核心认知 §5.1.1/§5.1.2，状态引用 versions/v0.4.0.yaml 与各入口，不把原型或文档整理写成已验收。",
+        "更新 spec/domain/README.md、spec/README.md、上下文映射 §4 的导航；新增 OQ-SD-01~03 暴露 Content/Artifact/Relationship 领域设计缺口、SD-05 后端承载与 SD-09~12 落点登记。",
+        "验证：相对链接与锚点可解析，Markdown 表格列数一致，feature_list.json 可解析且 id 唯一。"
+      ],
+      "nextStep": "用户复核子域/上下文对照与缺口登记；确认后按 OQ-SD-01 排期三份领域设计。",
+      "pendingDecisions": [
+        "OQ-SD-01 Content/Artifact/Relationship 独立领域设计排期",
+        "OQ-SD-02 SD-05 后端承载方式",
+        "OQ-SD-03 SD-09~12 是否补入核心认知 §5.1.2"
+      ]
     }
   ]
 }
