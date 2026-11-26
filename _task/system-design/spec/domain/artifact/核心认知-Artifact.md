@@ -1,6 +1,6 @@
 # Ownword 核心认知 · Artifact
 
-> 拆分说明：本文件由[核心认知](../../核心认知.md)按领域拆出，只保留 Artifact 子域章节（原 §6.1、§7.6、§7.7、§9.4、§10.4、§11、§12）；章节编号与原文一致，正文未改写。跨领域通用部分见[共有核心认知](../核心认知-共有.md)。
+> 拆分说明：本文件由[核心认知](../../核心认知.md)按领域拆出，只保留 Artifact 子域章节（原 §6.1、§7.6、§7.7、§8、§9.4、§10.4、§11、§12）；章节编号与原文一致，正文未改写。跨领域通用部分见[共有核心认知](../核心认知-共有.md)。
 
 ## 6. 功能
 
@@ -38,6 +38,16 @@
 使用 `bapId + ordinalOrigin` 关联 Identity 与 Artifact。状态为 `ACTIVE / HISTORICAL / INVALID`；同一 `bapId` 的 `ACTIVE` Binding 必须不超过一个。
 
 同一 `ordinalOrigin` 同时最多关联一个有效当前 BAP ID，确保数字 ID 精确查找没有歧义。切换 Current 保留旧关联历史，只有有效 ACTIVE Binding 可用于当前 Identity 解析。Binding 的授权证据、公开记录和撤销验证由后续实现契约明确，不得仅以数据库写入、创建者或签名者推导有效绑定。
+
+## 8. 关系
+
+| 编号 | 主体 | 关系 | 客体 | 基数及唯一定位 |
+| --- | --- | --- | --- | --- |
+| REL-06 | BAP Identity | binds | BapNFT | 1 : N 历史关联，通过 IdentityNFTBinding 表达 |
+| REL-07 | BAP Identity | current artifact | BapNFT | 1 : 0..1；同一 BAP ID 的有效 ACTIVE Binding 唯一 |
+| REL-08 | BapNFT | current associated identity | BAP Identity | 1 : 0..1；同一 Origin 的有效当前 BAP ID 唯一 |
+
+Identity 与 Artifact 的关联必须经过 Binding 表达，禁止仅靠 Artifact 元数据、owner 或 signer 推断。关系基数描述业务约束，不自动等同数据库外键或复合唯一索引。
 
 ## 9. 状态
 
