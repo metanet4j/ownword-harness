@@ -9,8 +9,43 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-attribution-v040",
+  "activeItem": "domain-merge-frontend-backend-v040",
   "features": [
+    {
+      "id": "domain-merge-frontend-backend-v040",
+      "name": "领域设计合并前后端并按领域重划上下文",
+      "status": "needs-review",
+      "goal": "把 Identity 的跨端契约、前端领域设计、后端领域设计合并为一份领域设计，一个领域一个上下文；职责结构说明不同领域由各自代码仓库实现。",
+      "scope": "核心认知共有分册 §5.1.2/§5.2、Identity 领域设计、上下文映射、子域清单、Domain/spec 入口、职责结构、支撑域设计、实现设计入口、版本清单及任务状态；不改业务代码、原型或 Contracts 业务语义。",
+      "dependencies": [
+        "用户要求领域设计合并前后端，不再区分",
+        "已拆分并提交的共有/领域核心认知",
+        "现有 Identity 三份领域设计与 Contracts/版本清单"
+      ],
+      "doneCriteria": [
+        "Identity 仅保留一份领域设计，按七维组织，三份输入的编号与端口无缺失",
+        "核心认知、上下文映射、子域清单、入口与职责结构统一为 8 个领域上下文",
+        "职责结构说明领域与代码仓库关系，现有前后端仓库标为当前基线",
+        "链接/锚点/表格/YAML 校验通过，人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md",
+      "implementationStatus": "documentation-consolidated-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "Identity 合并文档 916 行，三份输入 76 个编号与 21 个端口 0 缺失；本地对象 D-ID-01~21、待确认 OQ-ID-01~13 附迁移表；验收 A1–A46。",
+        "核心认知 §5.1.2 改为 8 个领域上下文，§5.2 能力表按领域重写；上下文映射、子域清单、Domain/spec 入口同步。",
+        "职责结构新增“领域与代码仓库”，现有 frontend/backend 仓库标为当前基线，领域仓库拆分待确认。",
+        "原三份 Identity 设计标注 superseded；原核心认知.md 标注已拆分，入口改指共有与领域核心认知。",
+        "502 条相对链接与锚点可解析；表格列数、围栏、YAML 与 JSON 校验通过。"
+      ],
+      "nextStep": "人工评审合并后的 Identity 领域设计与 8 上下文模型；确认领域仓库命名与拆分方案。",
+      "pendingDecisions": [
+        "领域仓库的命名、拆分顺序与迁移方案待确认。",
+        "Explorer 只读组合是否建立独立读模型契约待定。"
+      ]
+    },
     {
       "id": "identity-core-convergence-v040",
       "name": "将 Identity 稳定领域事实收敛至核心认知",

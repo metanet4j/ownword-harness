@@ -1,6 +1,6 @@
 # Backend / Identity 实现设计（OwnWord v0.4.0 目标）
 
-> **状态：needs-review。** 对应[Backend Identity 领域设计](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)和[Identity 跨端契约](../../domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)。本文件从已核实 Java 实现提取后端职责，不以本次文档整理宣称 Java 重构已经完成。
+> **状态：needs-review。** 对应[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)。本文件从已核实 Java 实现提取后端职责，不以本次文档整理宣称 Java 重构已经完成。
 >
 > 边界：`TransactionSyncApi`、原交易接收、形状/TxID 校验、幂等和原始证据归 **Backend Transaction**；Backend Identity 只消费已同步证据和回执，完成签名归属、历史路径与投影。
 
@@ -51,7 +51,7 @@ Domain（BapIdentity、身份归属、不可变规则、事件）
 Ports ← Infrastructure (BAP/Bitcoin Verifier, Mongo, Indexer)
 ~~~
 
-建议端口以[Backend Identity 领域设计 §5](../../domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)为准：`TransactionEvidenceReader`、`ChainObservationReader`、`IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`RotationHistoryResolver`、`IdentityProjectionRepository`、`BindingQueryPort`、`DomainEventPublisher`、`IdentityAvailabilityRepository`、`IdentityAvailabilityReader`、`IdentityDestructionResolver`、`IdentityDestructionReader`、`IdentityAttributionReader`。`TransactionSyncRepository` 属 Backend Transaction，不放在本上下文。端口是**目标架构**，不表示已存在同名 Java 接口。
+建议端口以[Identity 领域设计 §4.3](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)为准：`TransactionEvidenceReader`、`ChainObservationReader`、`IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`RotationHistoryResolver`、`IdentityProjectionRepository`、`BindingQueryPort`、`DomainEventPublisher`、`IdentityAvailabilityRepository`、`IdentityAvailabilityReader`、`IdentityDestructionResolver`、`IdentityDestructionReader`、`IdentityAttributionReader`。`TransactionSyncRepository` 属 Backend Transaction，不放在本上下文。端口是**目标架构**，不表示已存在同名 Java 接口。
 
 `BapId / TransactionId / IdentitySignatureProof / ChainObservation` 采用不可混淆的值对象；格式检查不等于验证签名、所有权或公共存在性。私钥、Seed Phrase、WIF 永不进入后端。
 

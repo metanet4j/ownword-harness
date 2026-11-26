@@ -16,9 +16,7 @@ specification:
   supportingUpstream: _task/system-design/spec/contracts/upstream/接入依据-Yours与1sat-20261118-164032.md
   supportingFrontend: _task/system-design/spec/frontend/supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md
   supportingBackend: _task/system-design/spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md
-  identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md
-  identityDomainFrontend: _task/system-design/spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md
-  identityDomainBackend: _task/system-design/spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md
+  identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md
   identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md
   identityBackend: _task/system-design/spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md
   contract: _task/system-design/spec/contracts/openapi/ownword.yaml
@@ -142,9 +140,7 @@ modules:
 designRemediation:
   status: wallet-boundary-integrated-awaiting-user-and-integration-review
   reviewSource: _task/system-design/spec/domain/identity/评审报告-Identity-v0.4.0-20261118-103500.md
-  identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md
-  identityDomainFrontend: _task/system-design/spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md
-  identityDomainBackend: _task/system-design/spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md
+  identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md
   contract: _task/system-design/spec/contracts/openapi/ownword.yaml
   acceptance: _task/system-design/spec/contracts/acceptance/identity.feature
   knownBlockers:

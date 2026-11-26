@@ -1,6 +1,10 @@
 # 当前进展
 
-当前事项为 `identity-attribution-v040`，状态 needs-review。已把“所有进入 OwnWord 业务模型的链上数据必须具备 identityKey 身份属性（协议显式字段或身份签名），并归属到唯一 BAP ID”写入核心认知，并明确 Identity 域是唯一的归属能力提供方；Content、Relationship、Artifact、Explorer、Reading 只消费归属结果。任务范围和证据见[feature_list.json](feature_list.json)。
+当前事项为 `domain-merge-frontend-backend-v040`，状态 needs-review：Identity 三份领域设计已合并为一份，核心认知与上下文模型改为“一个领域一个上下文”，职责结构补充领域到代码仓库的说明。范围与证据见[feature_list.json](feature_list.json)。
+
+历史事项 `identity-attribution-v040` 的证据保留如下。
+
+历史事项为 `identity-attribution-v040`，状态 needs-review。已把“所有进入 OwnWord 业务模型的链上数据必须具备 identityKey 身份属性（协议显式字段或身份签名），并归属到唯一 BAP ID”写入核心认知，并明确 Identity 域是唯一的归属能力提供方；Content、Relationship、Artifact、Explorer 只消费归属结果。任务范围和证据见[feature_list.json](feature_list.json)。
 
 ## 当前产出
 
@@ -63,3 +67,15 @@
 已在 simulated 模式验证的作者归属不能提升为主网证明；主网归属在历史/checkpoint 覆盖关闭前保持 `history-coverage-unknown`。未归属数据不得进入个人主页、关系人数或身份时间线。
 
 唯一下一步：人工复核全链归属规则与 Identity 能力边界，再以各协议真实交易向量关闭 §12.11。
+
+## Identity 领域设计合并前后端
+
+`domain-merge-frontend-backend-v040`：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)由原跨端契约、前端领域设计、后端领域设计合并而成，按七维组织，一个领域一个上下文。
+
+- 合并覆盖三份输入的全部 76 个编号与 21 个端口；本地对象统一为 `D-ID-01~21`、待确认统一为 `OQ-ID-01~13`，文末附迁移表；验收映射 A1–A46；运行位置用 `Wallet` / `OwnWord` / `Indexer` 表达，不再分前后端。
+- [核心认知-共有](spec/domain/核心认知-共有.md) §5.1.2 改为 8 个领域上下文（Wallet、Identity、Content、Artifact、Relationship、Explorer、Transaction、Chain Query），§5.2 能力表按领域重写；[上下文映射](spec/domain/上下文映射-v0.4.0-20261117-175100.md)、[子域清单](spec/domain/子域清单.md)、[Domain 入口](spec/domain/README.md)、[spec 入口](spec/README.md)同步。
+- [职责结构](spec/职责结构.md) 新增“领域与代码仓库”：8 个领域由各自代码仓库实现；现有 `frontend/`、`backend/` 子仓库标为当前基线，领域仓库命名与拆分待确认。
+- 原三份 Identity 设计保留原位并标注 superseded，避免断链并保留追溯；原 `核心认知.md` 标注已拆分，入口改指共有与领域核心认知。
+- 验证：502 条相对链接与锚点可解析；合并文档 46 张表列数一致、6 个围栏成对；三份输入编号 0 缺失；`versions/v0.4.0.yaml` 可解析并移除前后端分册键。
+
+唯一下一步：人工评审合并后的 Identity 领域设计与 8 上下文模型，确认领域仓库命名与拆分方案。

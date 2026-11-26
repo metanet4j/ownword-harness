@@ -1,6 +1,6 @@
 # Frontend / Identity 实现设计（OwnWord v0.4.0 目标）
 
-> 状态：needs-review。业务语义遵循[核心认知](../../核心认知.md)、[Frontend Identity 领域设计](../../domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)、[Identity 跨端契约](../../domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)和[支撑域](../../domain/supporting/README.md)。本文为实施指南，未修改前端代码或验收真实扩展。
+> 状态：needs-review。业务语义遵循[核心认知](../../核心认知.md)、[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)和[支撑域](../../domain/supporting/README.md)。本文为实施指南，未修改前端代码或验收真实扩展。
 
 ## 1. 实现基线
 
@@ -21,7 +21,7 @@
 
 `WalletIdentityPort` 封装本人 BapId、钱包发布记录、Profile、发布/更新/轮换能力。会话、解锁、站点权限和逐笔授权由钱包管理，OwnWord 保存所需会话引用，不复制钱包权限系统或密钥历史写模型。
 
-身份状态引用[核心认知 §9.2](../../核心认知.md#92-identity)；本人操作分流与意图状态见[Frontend Identity 领域设计 §6.3/§7](../../domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)。本 Adapter 将钱包原始返回映射为 Q-ID-02，Application 调用相应用例；已知状态、未知及会话切换的规则不在前端文档重列。
+身份状态引用[核心认知 §9.2](../../核心认知.md#92-identity)；本人操作分流与意图状态见[Identity 领域设计 §六](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)。本 Adapter 将钱包原始返回映射为 Q-ID-02，Application 调用相应用例；已知状态、未知及会话切换的规则不在前端文档重列。
 
 ### 2.1 资料映射
 

@@ -79,7 +79,7 @@ E-ID-01 是身份稳定标识、已验证声明与历史约束的产品实体。
 | ID-A09 | `availability: ENABLED \| DISABLED` | 无停用记录时为 `ENABLED`；读取失败时表达未知，不默认启用 | 只由平台停用/启用记录派生，不代表链上状态，不进入 `IdentityStatus` 或 `IdentityResolution`；取值与门禁见第 9.2.5 节 |
 | ID-A10 | `destroyedTxid?: string` | 仅在已验证销毁事实后存在 | 销毁 ID 交易的完整 TxID，不可变；无验证证据时不得填写、猜测或以本地停用记录替代 |
 
-钱包签名路径（`rootPath/currentPath/previousPath`）属于 Identity 的签名归属证据，字段结构由 Backend Identity 领域设计维护；前端只消费钱包返回值。本文只保留 Rotation 不改变 BapId、历史签名按签名时有效路径验证的约束（§6.4、§10.2 ID-04）。原 ID-A02~A04 已迁出，编号保留不复用。
+钱包签名路径（`rootPath/currentPath/previousPath`）属于 Identity 的签名归属证据，字段结构由 Identity 领域设计维护；Wallet 返回值作为输入。本文只保留 Rotation 不改变 BapId、历史签名按签名时有效路径验证的约束（§6.4、§10.2 ID-04）。原 ID-A02~A04 已迁出，编号保留不复用。
 
 E-ID-01 不持有可变的 Current Binding；Identity 只读 E-ID-02 和 Artifact 的有效关联摘要。
 
@@ -117,7 +117,7 @@ V-ID-02 依赖实际交易的有效链序。首次声明按初始身份规则核
 
 ### 7.11 Identity 相关集成事件
 
-事件分领域事件与集成事件。本文只定义跨上下文集成事件 EV-ID-04~10；EV-ID-01~03 由 Identity 前端领域设计定义并在 Identity 领域入口登记，不在本文展开。
+事件分领域事件与集成事件。本文只定义跨上下文集成事件 EV-ID-04~10；EV-ID-01~03 由 Identity 领域设计定义并在 Identity 领域入口登记，不在本文展开。
 
 事件携带网络/scope、来源、观测时点及实际交易/Proof；交易尚未产生时不制造 TxID。消费方按原事件和交易引用幂等重放。
 
@@ -148,7 +148,7 @@ V-ID-02 依赖实际交易的有效链序。首次声明按初始身份规则核
 
 #### 9.2.1 业务生命周期
 
-IdentityStatus 保留 `NOT_PUBLISHED / PUBLISHING / ACTIVE / ROTATING / DESTROYED`。`DESTROYED` 只由已验证 BAP 销毁交易派生，是终态；BAP `REVOKE` 关键字只撤销 attestation，不属于身份生命周期。初始化阶段须有钱包明确记录；不知道钱包状态时不能默认 NOT_PUBLISHED。PUBLISHING/ROTATING 由持有当前操作的执行端派生并展示；后端只依据已核实公共事实判定 ACTIVE 与投影，不凭未同步操作推断。进入 ACTIVE 需要相应已核实事实。平台停用或启用属于第 9.2.5 节的本地可用性，不进入本生命周期。
+IdentityStatus 保留 `NOT_PUBLISHED / PUBLISHING / ACTIVE / ROTATING / DESTROYED`。`DESTROYED` 只由已验证 BAP 销毁交易派生，是终态；BAP `REVOKE` 关键字只撤销 attestation，不属于身份生命周期。初始化阶段须有钱包明确记录；不知道钱包状态时不能默认 NOT_PUBLISHED。PUBLISHING/ROTATING 由持有当前操作的一方派生并展示；公共投影只依据已核实公共事实判定 ACTIVE 与投影，不凭未同步操作推断。进入 ACTIVE 需要相应已核实事实。平台停用或启用属于第 9.2.5 节的本地可用性，不进入本生命周期。
 
 ```plantuml
 @startuml
@@ -267,7 +267,7 @@ ENABLED --> ENABLED : 重复启用，幂等
 
 #### 9.2.6 身份销毁
 
-BAP 协议允许用 root 密钥销毁身份：在 `ID` 记录中把地址设为 `0`，并由首次 ID 交易的 root 地址签名（见 [BAP PROTOCOL 的身份创建与销毁示例](../../../reference/bap-master/bap-master/PROTOCOL.md)）。它是链上事实，不是 OwnWord 本地状态，也不等同于 BAP 的 `REVOKE` 交易——后者只撤销 attestation，不销毁身份。
+BAP 协议允许用 root 密钥销毁身份：在 `ID` 记录中把地址设为 `0`，并由首次 ID 交易的 root 地址签名（见 [BAP PROTOCOL 的身份创建与销毁示例](../../../../../reference/bap-master/bap-master/PROTOCOL.md)）。它是链上事实，不是 OwnWord 本地状态，也不等同于 BAP 的 `REVOKE` 交易——后者只撤销 attestation，不销毁身份。
 
 | 维度 | `DESTROYED`（销毁） | `DISABLED`（停用） |
 | --- | --- | --- |
@@ -343,4 +343,4 @@ BAP 协议允许用 root 密钥销毁身份：在 `ID` 记录中把地址设为 
 | 8 | **公共 Identity 与历史验签覆盖**：由 Identity/Indexer/验证器实施任务确定 NOT_PUBLISHED 所需历史覆盖及可信来源、Rotation 生效链序、同块顺序、未确认交易和 reorg 的核验规则，以原始交易向量及不同到达顺序验证。未关闭时沿 §9.2 保持 UNKNOWN/冲突原因，不新增 OwnWord 初始化许可协议。 |
 | 9 | **平台维护入口与审计**：本期不实现后台管理功能，停用/启用通过受控数据维护追加记录生效。维护操作方标识、数据访问权限、变更审批、记录校验、审计访问以及未来管理端的鉴权方案均未确定；由平台工程负责人与安全负责人确认，以数据维护操作规程、权限矩阵与审计样例关闭。维护凭据不得进入用户端或浏览器，也不得用停用替代协议层销毁。 |
 | 10 | **身份销毁证明与终态**：BAP 协议规定了 root 签名的 `ID ... 0` 销毁交易，但本地参考实现未提供对应能力——`bsv-bap` 0.3.4 源码无销毁实现，1sat-stack 的 BAP lookup 按地址解析 `0` 失败并忽略该记录，Yours Wallet 与 `@1sat/actions` 也没有销毁 Action。销毁交易解析、root 归属与签名校验、与轮换/重组的链序及同块顺序、reorg、销毁是否可被后续事实覆盖，以及公共索引支持均未核实。由 BAP 验证器与 Indexer 实施任务以真实交易向量和重组样例关闭；关闭前保持 `ACTIVE`/`UNKNOWN`，不显示已销毁，不新增 OwnWord 销毁协议或伪造记录。 |
-| 11 | **全链业务数据归属的协议覆盖与历史证明**：现有后端已有 AIP 验签、BAP ID 派生、ID/ALIAS 与 Post/Avatar 的部分归属实现，以及按 ID 输出回溯 root/轮换地址的作者解析；但尚未形成统一的归属能力。协议覆盖（BAP `ATTEST`/`REVOKE`/`DATA`、Follow/Friend、Artifact/Binding 等）、各协议是否携带 identityKey 显式字段、字段与签名不一致的判定、主网历史与 checkpoint 覆盖、签名地址歧义、第三方数据和非 AIP 协议的归属规则均未核实。由 Identity/验证器/Indexer 实施任务以各协议真实交易向量、轮换/重组、歧义地址和跨协议 fixtures 关闭；关闭前保持未归属或 UNKNOWN，不以 owner/creator/付款地址推断，也不得自造私有 identityKey 字段。 |
+| 11 | **全链业务数据归属的协议覆盖与历史证明**：现有服务实现已有 AIP 验签、BAP ID 派生、ID/ALIAS 与 Post/Avatar 的部分归属实现，以及按 ID 输出回溯 root/轮换地址的作者解析；但尚未形成统一的归属能力。协议覆盖（BAP `ATTEST`/`REVOKE`/`DATA`、Follow/Friend、Artifact/Binding 等）、各协议是否携带 identityKey 显式字段、字段与签名不一致的判定、主网历史与 checkpoint 覆盖、签名地址歧义、第三方数据和非 AIP 协议的归属规则均未核实。由 Identity/验证器/Indexer 实施任务以各协议真实交易向量、轮换/重组、歧义地址和跨协议 fixtures 关闭；关闭前保持未归属或 UNKNOWN，不以 owner/creator/付款地址推断，也不得自造私有 identityKey 字段。 |
