@@ -12,7 +12,6 @@
 - **后端实现入口**：[Backend / Identity](../../backend/identity/README.md)。
 - **共享契约**：[Contracts](../../contracts/README.md)。
 - **支撑边界**：[Frontend Wallet、Backend Transaction、Backend Chain Query](../supporting/README.md)。本人身份管理委托钱包，公共身份核验与业务验收由 OwnWord 组合完成。
-- **历史草案**：[后端 Identity DDD 草案 v0.1.0](../../backend/领域设计-Identity-v0.1.0-20261117-165000.md)，保留供评审追溯；当前模型以前后端领域设计为准，历史草案中的 Artifact/Content/Explorer 边界不进入 Identity 领域。
 
 ## 编号登记
 

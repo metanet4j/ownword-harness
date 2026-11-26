@@ -8,6 +8,8 @@
 
 代码现状：`AipHelper.verifySign`、`IdentityProtocol`（ID/ALIAS）、`PostProtocol`（Post AIP）、`ContentAuthors`（按 ID 链解析作者、歧义返回 null）已存在；Follow/Friend 的 MAP `bapID` 尚未与签名比对，Post 无显式字段；`ContentApi` 仅在 simulated 模式标 verified，live 为 `history-coverage-unknown`；Follow/Friend 与 Artifact/Binding 未接入；`metanet4j-component-bap.verifySig` 只按 root 地址验签。统一能力与主网历史覆盖待 §12.11 关闭。
 
-已通过：文档相对链接/锚点可解析；OpenAPI YAML 可解析；feature_list.json 可解析且 30 个 id 唯一；表格列数检查通过。未运行真实交易向量、主网历史、浏览器或 Java/TS 运行时验证。
+已通过：文档相对链接/锚点可解析；OpenAPI YAML 可解析；feature_list.json 可解析且 31 个 id 唯一；表格列数检查通过。未运行真实交易向量、主网历史、浏览器或 Java/TS 运行时验证。
+
+后端 Identity 领域设计已收敛为一份：删除 `spec/backend/领域设计-Identity-v0.1.0-20261117-165000.md`（`backend-identity-ddd-design-v010` 归档），只保留[后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)；独有内容经核对已由核心认知、BDD、支撑域设计与实现设计覆盖，原文在 Git 历史。事项见 `spec-identity-backend-doc-dedup`。
 
 唯一下一步：人工复核全链归属规则与 Identity 能力边界，再以各协议真实交易向量关闭 §12.11（`all-chain-data-attribution-and-history` 门禁）。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。

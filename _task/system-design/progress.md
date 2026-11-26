@@ -27,6 +27,12 @@
 - 修改文档相对链接与锚点可解析；OpenAPI YAML 可解析；`feature_list.json` 可解析且 30 个事项 id 唯一；Markdown 表格列数检查通过。
 - 未运行真实交易向量、主网历史/checkpoint、Follow/Friend 与 Artifact 归属、浏览器或 Java/TS 运行时验证；本次仅文档。
 
+## 文档收敛
+
+`spec-identity-backend-doc-dedup`：删除 `spec/backend/领域设计-Identity-v0.1.0-20261117-165000.md`，后端 Identity 领域设计只保留[后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)。旧草案把 TransactionSync、原交易持久化与 Profile 投影留在 Identity，与 v0.4.0 划给 Backend Transaction 的边界冲突，且缺 F-ID-06 可用性、ID-14 销毁、ID-15 全链归属，属并行结论而非历史记录。
+
+旧草案独有内容核对后未另存：B01–B15 → [Identity BDD](spec/contracts/acceptance/identity.feature) 38 场景；INV-01~12 → 核心认知 §4/§6.6；R01–R06 → OQ-BE-01~07 与实现设计 §7；HTTP 表 → Contracts 与实现设计 §4；持久化 → 实现设计 §5；事件风暴与发布时序 → 支撑域设计 §4.2–4.4、§5、§6.1 与前端真实集成设计。原文保留于 Git 历史，`backend-identity-ddd-design-v010` 归档并指向取代文档。
+
 ## 实施限制与下一步
 
 已在 simulated 模式验证的作者归属不能提升为主网证明；主网归属在历史/checkpoint 覆盖关闭前保持 `history-coverage-unknown`。未归属数据不得进入个人主页、关系人数或身份时间线。

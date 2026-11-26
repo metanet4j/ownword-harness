@@ -1,6 +1,6 @@
 # Identity 后端领域设计（OwnWord v0.4.0）
 
-> 状态：needs-review。本文是 **Backend Identity** 限界上下文的领域设计，负责已验证交易的签名归属、历史路径和公共身份投影，验证 BAP 销毁交易并维护 `DESTROYED` 终态边界，以及平台维护挂起/启用身份所需的本地可用性记录与门禁；原交易接收、形状/TxID 校验、幂等和原始证据由 Backend Transaction 负责。产品事实引用[核心认知](../../核心认知.md)，跨端契约见[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)，实现映射见[后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)。旧版后端草案[Identity v0.1.0 领域设计](../../backend/领域设计-Identity-v0.1.0-20261117-165000.md)仅作迁移输入，不作为当前模型。
+> 状态：needs-review。本文是 **Backend Identity** 限界上下文的领域设计，负责已验证交易的签名归属、历史路径和公共身份投影，验证 BAP 销毁交易并维护 `DESTROYED` 终态边界，以及平台维护挂起/启用身份所需的本地可用性记录与门禁；原交易接收、形状/TxID 校验、幂等和原始证据由 Backend Transaction 负责。产品事实引用[核心认知](../../核心认知.md)，跨端契约见[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)，实现映射见[后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)。
 
 ## 1. 目的与边界
 
@@ -358,4 +358,3 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[Artifact](../..
 - [上下文映射](../上下文映射-v0.4.0-20261117-175100.md)
 - [支撑域](../supporting/README.md)
 - [后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)
-- [旧版后端领域草案](../../backend/领域设计-Identity-v0.1.0-20261117-165000.md)
