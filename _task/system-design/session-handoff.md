@@ -12,4 +12,6 @@
 
 后端 Identity 领域设计已收敛为一份：删除 `spec/backend/领域设计-Identity-v0.1.0-20261117-165000.md`（`backend-identity-ddd-design-v010` 归档），只保留[后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)；独有内容经核对已由核心认知、BDD、支撑域设计与实现设计覆盖，原文在 Git 历史。事项见 `spec-identity-backend-doc-dedup`。
 
+后端 Identity 领域设计已按七维模版重写（事项 `backend-identity-domain-restructure`）：节序为七维，新增聚合清单说明、编号缺口、稳定内核、20 条迁移责任、事件分类与 32 条验收映射；补 `EV-ID-10` 与 `D-BE-14`。前端领域设计与跨端契约仍是旧节序。
+
 唯一下一步：人工复核全链归属规则与 Identity 能力边界，再以各协议真实交易向量关闭 §12.11（`all-chain-data-attribution-and-history` 门禁）。人工复核前维持 needs-review，`approvedForRelease=false`、`specSnapshot=null` 保持原值。

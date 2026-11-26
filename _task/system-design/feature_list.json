@@ -1129,7 +1129,7 @@
       "evidence": [
         "核心认知新增 §9.2.5 可用性与 §9.2.6 销毁：停用可逆、仅 OwnWord；销毁由 root 签名 `ID ... 0` 交易证明、当前视为终态；不变量 16~19、验收 21~24、§12.9 数据维护与 §12.10 销毁证明待确认。",
         "停用/启用改为只保留状态与记录入口，通过受控数据维护追加记录，无后台管理功能/管理接口；数据维护仍受 only-append、原因/操作方与已销毁拒绝约束。",
-        "后端领域设计新增 VerifyIdentityDestruction、D-BE-11/12、§7.5 终态、销毁与可用性分开的读取端口及 OQ-BE-06；销毁不写入本地控制记录，重建投影不能清除停用。",
+        "后端领域设计新增 VerifyIdentityDestruction、D-BE-11/12、六、状态中的销毁终态、销毁与可用性分开的读取端口及 OQ-BE-06；销毁不写入本地控制记录，重建投影不能清除停用。",
         "前端领域设计新增 DestructionView、销毁快照、GateIdentityOperation 同时读取生命周期与可用性；销毁优先且不提供恢复/发布入口。",
         "跨端契约、支撑域与上下文映射明确 Transaction 在读新 operationId 前先查销毁再查可用性；DESTROYED 拒绝码与终态优先。",
         "OpenAPI 移除三条管理端路由与管理鉴权，保留 5 条已核实路由；新增 `kind=destroyed`、`destroyedTxid`、DESTROYED 403 与状态未知 503 语义。",
@@ -1177,7 +1177,7 @@
       "evidence": [
         "核心认知新增 §6.6：每条进入业务模型的链上记录必须具备 identityKey 身份属性（协议显式 bapID/identityKey 字段或覆盖载荷的身份签名），并归属到唯一 BapId；两种形式必须一致，不一致为 CONFLICT。",
         "核心认知新增 IdentityAttribution、V-ID-06（含 identityAttribute 形式）、ID-15、目标 10、不变量 20/21、§6.4 一致性要求、验收 25/26 与 §12.11；模块和上下文职责明确 Identity 提供归属，其他上下文只消费。",
-        "后端领域设计新增 AttributeChainData、D-BE-13、§7.6 归属结果（含显式字段与签名一致性规则）与 OQ-BE-07；归属不填默认身份。",
+        "后端领域设计新增 AttributeChainData、D-BE-13、六、状态中的归属结果（含显式字段与签名一致性规则）与 OQ-BE-07；归属不填默认身份。",
         "后端实现设计记录已核实源码：AipHelper.verifySign；IdentityProtocol 仅 ID/ALIAS；PostProtocol 校验 Post AIP 但无显式 bapID；ContentAuthors 按 ID 链解析作者且歧义返回 null；ContentApi 仅在 simulated 标 verified，live 为 history-coverage-unknown。",
         "同时记录缺口：Follow/Friend 的 MAP bapID 未与签名归属比对；Post/Artifact 无显式身份字段；metanet4j-component-bap 按 root 地址验签，不能作为签名时路径的通用验证。",
         "支撑域与上下文映射要求 Content/Relationship/Artifact/Reading 消费 IdentityAttributionReader，不按付款地址、owner、creator 或自报 bapId 推断。",
@@ -1221,6 +1221,39 @@
         "已更新 spec/domain/identity/README.md、spec/backend/identity/README.md、后端实现设计 §1 与 v0.4.0 后端领域设计正文/依据中的旧草案引用。"
       ],
       "nextStep": "用户确认只保留 v0.4.0 后端领域设计后，一并关闭本事项与 backend-identity-ddd-design-v010。",
+      "pendingDecisions": []
+    },
+    {
+      "id": "backend-identity-domain-restructure",
+      "name": "Backend Identity 领域设计按七维模版重写",
+      "status": "needs-review",
+      "goal": "把 domain/identity 的 Backend Identity 领域设计重写为七维模版结构（目的、结构、功能、关系、属性、状态、边界），补齐聚合清单、编号缺口、稳定内核与可变策略、迁移责任、事件分类、模块归属与验收映射，保持既有产品事实与端口不变。",
+      "scope": "只重写 _task/system-design/spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md，并同步其入口说明、任务状态与进度记录；不改核心认知、契约、实现设计、代码或原型。",
+      "dependencies": [
+        "用户要求按 long-term-care-insurance-design 的 S01 领域设计结构重写",
+        "domain-design 技能的七维结构与模版",
+        "核心认知 §5.1.1/§5.1.2、§4、§6.4/§6.6、§7、§9.2、§10.2"
+      ],
+      "doneCriteria": [
+        "七维齐全，每维回答对应认知问题，定义一律引用核心认知，不出现第二份事实",
+        "结构写明本上下文无可写聚合，只有证据引用、可重建投影与只追加可用性记录；补齐编号缺口与稳定内核",
+        "功能区分命令与查询，含成功结果与失败分支（拒绝/取消/结果未知）；关系写清聚合内、跨上下文与分层依赖",
+        "状态区分业务、本地控制、链上终态与技术状态，每条迁移有驱动动作、保护的不变量、事件与拒绝位置",
+        "验收映射逐条指向 identity.feature 场景，状态列区分应有验证与已通过",
+        "相对链接与锚点可解析，feature_list.json 可解析；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md",
+      "implementationStatus": "documentation-rewritten",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "按七维重排：目的（SD-01 职责依据、支撑目标、与 Frontend Identity 分工、不追求）；结构（结构清单、D-BE-01~14 含新增 IdentityAvailabilityView、稳定内核与可变策略、编号缺口）；功能（9 个命令、4 个查询、4 个策略）；关系（聚合内依附、聚合间引用、上下文映射、13 个端口、分层依赖）；属性（识别方式、术语唯一性、唯一约束、本地对象字段约束）；状态（8 层状态、证据状态图、20 条迁移责任、事件分类含新增 EV-ID-10、操作状态与未知、归属结果）；边界（上下文边界、聚合边界与事务、模块归属、边界变化）。",
+        "保留既有事实：无写聚合、投影可重建、可用性只追加与 fail-closed、销毁 V-ID-05 与终态优先、V-ID-06 四种归属结果、模拟与主网隔离。",
+        "修复原文档内部不一致：事件表补 EV-ID-10（原端口声明发布但事件表缺失）；IdentityAvailabilityView 补 D-BE-14；内部引用统一为七维中文节序。",
+        "验收映射 32 条，均引用 identity.feature 真实场景名；未引用的 5 个场景属于前端意图或 Transaction 职责。"
+      ],
+      "nextStep": "用户复核七维结构与内容归属；确认后同步前端领域设计与跨端契约的章节组织，或保持现状。",
       "pendingDecisions": []
     }
   ]
