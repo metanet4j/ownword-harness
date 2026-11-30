@@ -3,7 +3,7 @@
 ## 1. 适用范围
 
 - 适用于 OwnWord 后端新增或调整的 HTTP 业务接口设计。
-- 现有契约以 `_task/system-design/spec/contracts/openapi/ownword.yaml` 为准；本文定义方法、报文格式、契约与路径基线。
+- 现有契约以代码注解生成的 OpenAPI 快照（`_task/system-design/spec/contracts/openapi/ownword-generated-*.yaml`）为准；本文定义方法、报文格式、契约与路径基线。
 - 不适用于纯 SDK/库接口、MQ 或事件入口；这些按对应模块的设计文档处理。
 
 ## 2. 请求方法
@@ -55,6 +55,6 @@
 
 ## 7. OpenAPI 契约
 
-- 唯一契约文件为 `_task/system-design/spec/contracts/openapi/ownword.yaml`（OpenAPI 3.1.0）；不另建 `api.yaml`，也不在共享契约里塞设计字段。
-- 新增或修改接口时，先核对现有 Java、TypeScript 类型和测试样本，再更新契约；字段、错误和状态变化同步更新。
-- 设计文档只保留 API 全景清单，完整 schema 以契约为准，避免双份维护。
+- 契约由接口代码注解生成（springdoc），快照落在 `_task/system-design/spec/contracts/openapi/ownword-generated-<版本>-<时间>.yaml`；不手写 OpenAPI，不另建 `api.yaml`，也不在共享契约里塞设计字段。
+- 新增或修改接口时，先核对现有 Java、TypeScript 类型和测试样本，再补 `@Operation`／`@OwnWordApi` 注解并重新生成；字段、错误和状态变化同步更新生成物。
+- 设计文档只保留 API 全景清单，完整 schema 以生成物为准，避免双份维护。

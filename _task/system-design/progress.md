@@ -1,14 +1,33 @@
 # 当前进展
 
-当前事项为 `domain-merge-frontend-backend-v040`，状态 needs-review：Identity 三份领域设计已合并为一份，核心认知与上下文模型改为“一个领域一个上下文”，职责结构补充领域到代码仓库的说明。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-storage-routing-design-v040`，状态 needs-review：Identity 存储统一与分流实现设计已写入 `spec/domain/identity/`，采用 V2 装配与 ES/MySQL 最小解耦。上一事项 `core-cognition-protocol-interop-v040` 与 `domain-merge-frontend-backend-v040` 仍为 needs-review。范围与证据见[feature_list.json](feature_list.json)。
+
+## Identity 存储统一与分流实现设计
+
+[实现设计-Identity-存储统一与分流](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md)（16 章）：按设计文档模板组织，覆盖目的与代码取证、口径与 6 处计划差异、总体分流、模块拆分、开发规范、功能清单、集合/字段/索引/迁移、核心流程、接口全景、一致性/幂等/事务、9 条决策、影响面与 P0、验收映射、10 项待确认与阶段门槛。
+
+- 装配：用户 2026-11-27 选择 V2（复用 `MongoStoreBapDtoHandler` 与 `MongoBsocialService`）；ES/MySQL 只做最小解耦——删 `BapDtoHandlerAbstract` 未使用的 ES 注入、`@Transactional` 移回 MySQL Handler、OwnWord POM 排除 `store-sql`/`store-search`，运行期只依赖 Mongo。
+- 数据面：身份写 `bap_id`（根地址/签名者/ALIAS 资料），内容与头像写 `bsocial`（头像含 `asset` 子文档 + 本地文件 + `publicUrl`）；控制面回执、`chain_events`、操作记录保留。
+- 幂等：所有数据面写入用字段级 upsert，禁止整文档 replace；根 ID 三步幂等、signer 单次 pipeline 去重、ALIAS upsert；`projectionStatus` 作为内部字段并加入 `INTERNAL_FIELDS`。
+- 计划差异已登记：混合路线改 V2、`proof` 不落库、模式隔离改库级、`bap_record` 本期不写、内容只写已归属记录、去掉冗余唯一索引；每项写明理由与确认入口。
+- 范围收敛：用户 2026-11-27 裁决“读只查本地，未命中也不查 live；live 只用于和链上数据交互，作为支撑域”；`OQ-S-03/04/05/06/08` 关闭（本地唯一数据源与写入方、live 不参与读路径、无 live 内容空窗、域名/TLS 延后）。保留待确认 `OQ-S-01`（依赖排除）、`OQ-S-02`（`bap_record`）、`OQ-S-07`（头像归口）、`OQ-S-09/10`。
+- 验证：表格列数 0 不一致、围栏成对、相对链接 0 缺失、跨文档锚点 0 失效、`feature_list.json` 可解析；未运行代码、组件构建、契约快照、E2E 或主网验证。
+- 唯一下一步：复核 `OQ-S-01/02/07`，同时开始 P1a 协议解析与分流实现（本地数据）。
 
 历史事项 `identity-attribution-v040` 的证据保留如下。
 
 历史事项为 `identity-attribution-v040`，状态 needs-review。已把“所有进入 OwnWord 业务模型的链上数据必须具备 identityKey 身份属性（协议显式字段或身份签名），并归属到唯一 BAP ID”写入核心认知，并明确 Identity 域是唯一的归属能力提供方；Content、Relationship、Artifact、Explorer 只消费归属结果。任务范围和证据见[feature_list.json](feature_list.json)。
 
+## 设计文档四路评审（2026-11-27）
+
+- 对照核心认知/领域设计/契约、代码与 MongoDB 规则、模板与写作规范、迁移与红队四路只读评审，共 40+ 条，去重后 P0 8 条、P1 10 条、P2 8 条。
+- 已修：读只查本地与上游回退矛盾；未归属内容保留本地回执并 202；BAP 写入改单次 pipeline upsert（ALIAS 原始 JSON、identityEventTime、销毁序列 `"0"` 拒绝、轮换先到收敛）；`signers.address` 改非唯一索引；删除 `uk_identityKey`/`uk_asset`；live 17/18 基线；A27/A32 映射；L1–L6 图例；OQ 状态与分隔符。
+- 新开：OQ-S-11~16（归属四值/签名时路径、isCurrent 一致性、sync 鉴权、契约重定基线、回滚 RPO、BAP 0.3.0 rootAddress 差异）。
+- 用户 2026-11-30 裁决：读彻底不查 live；live 内容必须产出作者（OQ-S-11 成为阻塞项）；旧业务集合当作不存在。设计删除迁移、双写、影子读、回填与数据回滚，只保留单一本地集合，上线从空库开始，回滚只回代码。仍需拍板：`bap_record`、头像归口、live 作者与读本地化的契约重定基线。
+
 ## 当前产出
 
-- [核心认知](spec/核心认知.md)：新增 `IdentityAttribution` 术语、目标 10、不变量 20/21、§5.2 归属能力、§6.4 身份属性一致性、§6.6 全链归属与 identityKey 身份属性、V-ID-06、ID-15、§10.6 责任、验收 25/26 与 §12.11。
+- [共有核心认知](spec/domain/核心认知-共有.md)与 [Identity 核心认知](spec/domain/identity/核心认知-Identity.md)：新增 `IdentityAttribution` 术语、目标 10、不变量 20/21、§5.2 归属能力、§6.4 身份属性一致性、§6.6 全链归属与 identityKey 身份属性、V-ID-06、ID-15、§10.6 责任、验收 25/26 与 §12.11。
 - [Identity 跨端契约](spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)：ID-15 端责任、归属验收与 §12.11 映射。
 - [Identity 后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)：`AttributeChainData`、D-BE-13、§7.6 归属结果、`IdentityAttributionReader` 与 OQ-BE-07。
 - [后端实现设计](spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)：记录现有 AIP/ID/ALIAS/Post/ContentAuthors 能力与主网 `history-coverage-unknown`、协议覆盖缺口。
@@ -66,7 +85,7 @@
 
 已在 simulated 模式验证的作者归属不能提升为主网证明；主网归属在历史/checkpoint 覆盖关闭前保持 `history-coverage-unknown`。未归属数据不得进入个人主页、关系人数或身份时间线。
 
-唯一下一步：人工复核全链归属规则与 Identity 能力边界，再以各协议真实交易向量关闭 §12.11。
+历史下一步：人工复核全链归属规则与 Identity 能力边界，再以各协议真实交易向量关闭 §12.11。
 
 ## Identity 领域设计合并前后端
 
@@ -78,4 +97,39 @@
 - 原三份 Identity 设计保留原位并标注 superseded，避免断链并保留追溯；原 `核心认知.md` 标注已拆分，入口改指共有与领域核心认知。
 - 验证：502 条相对链接与锚点可解析；合并文档 46 张表列数一致、6 个围栏成对；三份输入编号 0 缺失；`versions/v0.4.0.yaml` 可解析并移除前后端分册键。
 
-唯一下一步：人工评审合并后的 Identity 领域设计与 8 上下文模型，确认领域仓库命名与拆分方案。
+历史下一步：人工评审合并后的 Identity 领域设计与 8 上下文模型，确认领域仓库命名与拆分方案。
+
+## 文档收敛：旧 Identity 实现设计与手写 OpenAPI
+
+`spec-remove-legacy-identity-impl-and-openapi`：按用户要求删除 `spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md` 与 `spec/contracts/openapi/ownword.yaml`，原文保留于 Git 历史 `cf7253f`。
+
+- 活跃引用切到现行来源：`spec/backend/identity/README.md`、`spec/contracts/README.md`、`spec/contracts/openapi/README.md`、`spec/domain/子域清单.md`、Identity 领域设计、代码结构设计、`versions/v0.4.0.yaml`、`standard/engineering/api-design.md` 与 `standard/engineering/README.md`；契约唯一来源改为代码注解生成的 OpenAPI。
+- 历史文档（Identity 20261117/20261120 领域设计、评审报告）与 `feature_list.json`、`progress.md` 及 backend-worktree 任务记录保留原文，未改写的悬空链接只存在于这些历史与过程记录中。
+- 独有内容核对：可用性记录字段名 `operatorRef`、同步准入伪代码只在被删实现设计出现；概念由领域设计 `IdentityAvailabilityRecord` 与核心认知 §9.2.5/§9.2.6 覆盖，实现级细节需从 Git 历史取回。
+- 验证：被改文档相对链接 0 处悬空，`versions/v0.4.0.yaml` 可解析，子域清单表格列数一致。
+
+## 归档统一核心认知并明确协议互通性
+
+`core-cognition-protocol-interop-v040`：原 `spec/核心认知.md` 已移入 `Archive/product/核心认知.md`，权限设为 0444，文首标记 2026-11-27 归档、过期只读；当前事实来源为共有与各领域核心认知。
+
+- [共有核心认知](spec/domain/核心认知-共有.md)：新增 §5.5 链上协议与互通性、不变量 22、验收 27；§6.5 改为必须使用公开协议；§10.8、§13.2、§14 同步；§0 改为共有与领域分册共同构成 SSOT。Identity 核心认知 §6.4/§6.6 增加引用。
+- 协议权威限定为 `reference/schema-master`、`reference/bap-master`、`reference/1sat-ordinals-master` 的文档、代码和测试数据；禁止私有前缀、MAP 字段、BAP keyword、inscription 字段；实现和测试须与上游一致，差异按缺陷处理。
+- 活跃入口与引用切到新分册：AGENTS、CLAUDE、spec README、Domain 入口、上下文映射、子域清单、Contracts、Decisions、前后端 Identity 入口、v0.4.0 清单、reference README、设计总指南。
+- 历史文档、评审报告、旧 PRD 与 prototype worktree 仍保留指向原路径的旧链接，未改写。
+
+验证：被改文档新增的相对链接与锚点 0 个悬空（progress 仍保留 2 条指向已删除历史文档的旧链接）；表格列数与围栏一致；`feature_list.json` 与 `versions/v0.4.0.yaml` 可解析，事项 id 唯一。未运行代码、集成或链上验证；本次只改文档。
+
+## 独立评审与整改
+
+两路子代理评审：内容评审发现 1 个 P0；完整性评审未发现 P0，提出 4 个 P1。已修正：
+
+- §5.5 补充 AIP、Sigma、BEEF、BRC-100 的适用边界；公开规范改为可核验的上游登记/定义，OwnWord 单方说明不构成公开规范；来源锁定状态改为“未登记或未重核不能称为已锁定版本”。
+- 验收 27 改为可执行的独立解析器/test vector 验证；BDD Sources 改为按共有、Identity、Artifact、支撑域分册标注，并登记验收 27 尚无 BDD 场景。
+- Contracts Binding 门禁改指 Artifact §12 第 4 条；交易构造边界改为“使用、委托或实现的协议相关代码”；不变量 22 去除与 §5.5 的重复；§13.2 的 Friend 引用改指 Relationship 分册。
+- V6 旧链接改指核心认知分册；版本清单补 6 个领域分册；progress 当前事项与“唯一下一步”去重；技能模板旧路径同步。
+
+Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 标记 legacy，不再扩展，不得作为新实现依据；§5.5、Content §7.5/§10.3/§12 写明迁移要求，v0.2.0 两份实现文档加 legacy 提示，ADR-002 同步标注。
+
+Git index 仍含上一事项 staged 删除，3 份替代文档未跟踪，未做混合提交。
+
+唯一下一步：复核 legacy 标记与迁移要求，再确定提交边界。

@@ -12,7 +12,7 @@
 
 ## 目录与预览
 
-- 核心认知：`_task/system-design/spec/核心认知.md`，事实来源与 DRY 遵循根 AGENTS.md。
+- 核心认知：`_task/system-design/spec/domain/核心认知-共有.md` 与各领域核心认知 `domain/<领域>/核心认知-*.md`；原 `spec/核心认知.md` 已移入 `Archive/product/` 并只读保留，不再作为事实来源。事实来源与 DRY 遵循根 AGENTS.md。
 - PRD：`_task/system-design/spec/prd`，描述原型无法可靠表达的产品事实。
 - 文档总入口：`_task/system-design/spec/README.md`；统一产品目标版本：`_task/system-design/spec/versions/`，当前目标的状态由 Manifest 和 `feature_list.json` 表达。
 - 领域设计：`_task/system-design/spec/domain/`；跨端契约与 BDD：`_task/system-design/spec/contracts/`；架构决策：`_task/system-design/spec/decisions/`。

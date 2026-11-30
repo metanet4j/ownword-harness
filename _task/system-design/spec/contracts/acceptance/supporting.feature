@@ -1,4 +1,4 @@
-# Sources: 核心认知.md §5.4/§6.4/§9.4/§10.8; Domain/Supporting SUP-01..10
+# Sources: 核心认知-共有.md §5.4/§10.8; 核心认知-Identity.md §6.4; 核心认知-Artifact.md §9.4; Domain/Supporting SUP-01..10
 # Design assertions only. No step definitions or runtime pass evidence.
 @supporting @v0_4_0 @draft
 Feature: Wallet execution and public transaction evidence have explicit support boundaries

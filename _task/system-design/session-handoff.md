@@ -1,18 +1,22 @@
 # 当前交接
 
-当前事项 `domain-merge-frontend-backend-v040` 已交付，状态 needs-review，无其他 in-progress 项。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
+当前事项 `core-cognition-protocol-interop-v040` 已交付，状态 needs-review，无其他 in-progress 项。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。上一事项 `domain-merge-frontend-backend-v040` 仍为 needs-review。
 
-用户要求：领域设计把前端、后端合并，不再区分；职责结构说明不同领域由各自代码仓库实现。
+用户要求：把原 `spec/核心认知.md` 移入归档目录并标为过期只读；在共有核心认知说明所有链上协议必须考虑互通性，链上数据任何服务商都可读取，按类似 HTTP 的公开协议构建，不得自定义协议，以 `reference/schema-master`、`reference/bap-master`、`reference/1sat-ordinals-master` 的文档和代码为准，后续实现与测试保持一致。
 
 已落地：
 
-- [Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)：原跨端契约、前端领域设计、后端领域设计合并为一份，按七维组织；三份输入 76 个编号与 21 个端口 0 缺失；本地对象 `D-ID-01~21`、待确认 `OQ-ID-01~13` 附迁移表；验收 A1–A46。
-- [核心认知-共有](spec/domain/核心认知-共有.md)：§5.1.2 改为 8 个领域上下文（Wallet、Identity、Content、Artifact、Relationship、Explorer、Transaction、Chain Query）；§5.2 能力表按领域重写；共有分册与 Identity 分册去除前后端指代。
-- 上下文映射、子域清单、[Domain 入口](spec/domain/README.md)、[spec 入口](spec/README.md)同步为 8 上下文；[职责结构](spec/职责结构.md)新增“领域与代码仓库”，现有 `frontend/`、`backend/` 子仓库标为当前基线，领域仓库命名与拆分待确认。
-- 原三份 Identity 设计保留原位并标注 superseded，避免断链并保留追溯；原[核心认知](spec/核心认知.md)标注已拆分，入口改指共有与领域核心认知。
+- 原统一核心认知移至 `Archive/product/核心认知.md`，权限 0444，文首标记归档只读；原路径不再作为事实来源。
+- [共有核心认知](spec/domain/核心认知-共有.md)：新增 §5.5 链上协议与互通性、不变量 22、验收 27；§6.5、§10.8、§13.2、§14 同步；§0 改为共有与领域分册共同构成 SSOT。[Identity 核心认知](spec/domain/identity/核心认知-Identity.md) §6.4/§6.6 引用该要求。
+- 活跃入口与引用切到共有/领域核心认知：AGENTS、CLAUDE、spec README、Domain 入口、上下文映射、子域清单、Contracts、Decisions、前后端 Identity 入口、v0.4.0 清单、reference README、设计总指南。
+- 历史文档、评审报告、旧 PRD 与 prototype worktree 保留指向原路径的旧链接，未改写。
 
-验证：502 条相对链接与锚点可解析；合并文档 46 张表列数一致、围栏成对；YAML/JSON 可解析；源核心认知未改业务内容（仅增加拆分状态说明）。
+验证：被改文档新增的相对链接与锚点 0 个悬空（progress 仍保留 2 条指向已删除历史文档的旧链接）；表格列数与围栏一致；`feature_list.json` 与 `versions/v0.4.0.yaml` 可解析，事项 id 唯一。未运行代码、集成或链上验证。
 
-未验证：合并文档的业务完整性只做了编号与格式覆盖，未逐条评审语义；领域仓库命名与拆分方案未定；真实钱包、主网与历史验签门禁未变。
+独立评审与整改：两路子代理评审已完成。已修正来源锁定状态、Sigma/BEEF/BRC-100 边界、公开规范判定、验收 27 可执行性、Contracts Binding 门禁、交易构造边界、不变量 22 重复、§13.2 跨分册引用、V6 旧链接、清单 domainCores、BDD Sources 与技能模板旧路径。
 
-唯一下一步：人工评审合并后的 Identity 领域设计与 8 上下文模型，确认领域仓库命名与拆分方案。
+Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.*` 标记 legacy，不再扩展，不得作为新实现依据；§5.5、Content §7.5/§10.3/§12 写明迁移要求，v0.2.0 两份实现文档加 legacy 提示，ADR-002 同步标注。
+
+Git index 仍含上一事项 staged 删除，3 份替代文档未跟踪，未做混合提交。
+
+唯一下一步：复核 legacy 标记与迁移要求，再确定提交边界。

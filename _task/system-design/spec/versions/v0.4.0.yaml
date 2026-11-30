@@ -4,12 +4,19 @@ status: needs-review
 approvedForRelease: false
 observedOn: "2026-11-18"
 
-# Product facts remain sourced only from 核心认知.md.
+# Product facts remain sourced only from the shared and per-domain core cognition files.
 specification:
   repository: metanet4j/ownword-harness
   workingBranch: dev
   specSnapshot: null # Lock an immutable approved commit/tag only after review.
-  core: _task/system-design/spec/核心认知.md
+  core: _task/system-design/spec/domain/核心认知-共有.md
+  domainCores:
+    - _task/system-design/spec/domain/identity/核心认知-Identity.md
+    - _task/system-design/spec/domain/content/核心认知-Content.md
+    - _task/system-design/spec/domain/artifact/核心认知-Artifact.md
+    - _task/system-design/spec/domain/relationship/核心认知-Relationship.md
+    - _task/system-design/spec/domain/explorer/核心认知-Explorer.md
+    - _task/system-design/spec/domain/supporting/核心认知-支撑域.md
   prd: _task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md
   contextMap: _task/system-design/spec/domain/上下文映射-v0.4.0-20261117-175100.md
   supportingDomain: _task/system-design/spec/domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md
@@ -18,8 +25,8 @@ specification:
   supportingBackend: _task/system-design/spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md
   identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md
   identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md
-  identityBackend: _task/system-design/spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md
-  contract: _task/system-design/spec/contracts/openapi/ownword.yaml
+  identityBackend: _task/system-design/spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md
+  contract: _task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml
   acceptance: _task/system-design/spec/contracts/acceptance/
 
 artifacts:
@@ -141,7 +148,7 @@ designRemediation:
   status: wallet-boundary-integrated-awaiting-user-and-integration-review
   reviewSource: _task/system-design/spec/domain/identity/评审报告-Identity-v0.4.0-20261118-103500.md
   identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md
-  contract: _task/system-design/spec/contracts/openapi/ownword.yaml
+  contract: _task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml
   acceptance: _task/system-design/spec/contracts/acceptance/identity.feature
   knownBlockers:
     - locked-wallet-identity-execution-materials-and-lost-response-recovery
@@ -178,16 +185,19 @@ releaseGates:
     source: 知识库/前端/ownword-v0.2.0/README.md
   - id: public-binding-and-ordinal-number-contract
     status: open
-    source: _task/system-design/spec/核心认知.md
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md
   - id: identity-destruction-proof-and-chain-order
     status: open
-    source: _task/system-design/spec/核心认知.md
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
   - id: all-chain-data-attribution-and-history
     status: open
-    source: _task/system-design/spec/核心认知.md
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
   - id: availability-data-maintenance-audit
     status: open
-    source: _task/system-design/spec/核心认知.md
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+  - id: content-revision-public-protocol
+    status: open
+    source: _task/system-design/spec/domain/content/核心认知-Content.md
 
 notes:
   - Product version labels a planned deliverable; package and Maven versions are independent.

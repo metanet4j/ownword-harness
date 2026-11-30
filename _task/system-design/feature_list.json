@@ -9,8 +9,45 @@
     "done",
     "archived"
   ],
-  "activeItem": "domain-merge-frontend-backend-v040",
+  "activeItem": "core-cognition-protocol-interop-v040",
   "features": [
+    {
+      "id": "core-cognition-protocol-interop-v040",
+      "name": "归档统一核心认知并明确链上协议互通性",
+      "status": "needs-review",
+      "goal": "把拆分前的统一核心认知移入 Archive 并标为过期只读；在共有核心认知中明确所有链上协议必须按公开协议构建、任何服务商都可读取，协议事实以 schema-master、bap-master、1sat-ordinals-master 的文档和代码为准，后续实现与测试结果保持一致。",
+      "scope": "spec/核心认知.md 归档；共有核心认知 §0/§4/§5.5/§6.5/§10.8/§11/§13.2/§14；活跃入口与引用（AGENTS、CLAUDE、spec README、versions 清单、reference README、设计与设计系统、domain/contracts/frontend/backend 的现行文档）；不改业务代码、原型或 reference 内容。",
+      "dependencies": [
+        "用户要求把核心认知.md 移入归档目录并标为过期只读",
+        "用户要求所有链上协议考虑互通性，不得自定义协议，以三处 reference 的文档和代码为准",
+        "已拆分并提交的共有与领域核心认知",
+        "reference 中 BitcoinSchema、BAP、1Sat Ordinals 的文档、代码与测试向量"
+      ],
+      "doneCriteria": [
+        "统一核心认知移入 Archive，标注过期只读，原路径不再作为事实来源",
+        "共有核心认知写明链上协议互通性、禁止自定义协议、三处 reference 权威与实现/测试一致性要求",
+        "活跃文档不再把 spec/核心认知.md 作为事实来源；被改文档链接与锚点可解析",
+        "Markdown 表格、围栏、JSON 与 YAML 校验通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/核心认知-共有.md",
+      "implementationStatus": "documentation-updated-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "统一核心认知由 spec/核心认知.md 移至 Archive/product/核心认知.md，权限设为 0444；文首标记 2026-11-27 归档、过期只读，原路径已不存在。",
+        "共有核心认知新增 §5.5 链上协议与互通性、不变量 22、验收 27，并同步 §0 定位、§6.5、§10.8、§13.2、§14；Identity 核心认知 §6.4/§6.6 引用同一要求。",
+        "文档明确 BitcoinSchema、BAP、1Sat Ordinals 三处 reference 的文档、代码和测试数据为协议权威；禁止私有协议、私有字段和私有 action；实现与测试须与上游一致，差异按缺陷处理。",
+        "活跃入口与引用切到共有/领域核心认知：AGENTS、CLAUDE、spec README、Domain 入口、上下文映射、子域清单、Contracts、Decisions、前后端 Identity 入口、v0.4.0 清单、reference README 与设计总指南。",
+        "校验：被改文档新增的相对链接与锚点 0 个悬空（progress 仍保留 2 条指向已删除历史文档的旧链接）；Markdown 表格列数与围栏一致；feature_list.json 与 v0.4.0.yaml 可解析，事项 id 唯一。历史文档与 prototype worktree 的旧链接未改写。",
+        "独立子代理评审完成（内容/完整性两路）。已修正：reference 锁定状态说明、AIP/Sigma/BEEF/BRC-100 覆盖、公开规范判定、验收 27 可执行性、Contracts Binding 门禁指向、交易构造边界、不变量 22 重复、§13.2 跨分册引用、V6 旧链接、清单 domainCores、BDD Sources 与技能模板旧路径。",
+        "Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.*` 标记 legacy，不再扩展，不得作为新实现依据；§5.5 与 Content §7.5/§10.3/§12 写明迁移要求，v0.2.0 实现文档加 legacy 提示。Git index 仍含上一事项的 staged 删除，3 份替代文档未跟踪，未做混合提交。"
+      ],
+      "nextStep": "复核 legacy 标记与迁移要求，再确定本任务与上一事项的提交边界。",
+      "pendingDecisions": [
+        "历史文档与原型 worktree 中对原核心认知的旧链接是否统一重定向，待确认。"
+      ]
+    },
     {
       "id": "domain-merge-frontend-backend-v040",
       "name": "领域设计合并前后端并按领域重划上下文",
@@ -1324,6 +1361,83 @@
         "OQ-SD-01 Content/Artifact/Relationship 独立领域设计排期",
         "OQ-SD-02 SD-05 后端承载方式",
         "OQ-SD-03 SD-09~12 是否补入核心认知 §5.1.2"
+      ]
+    },
+    {
+      "id": "spec-remove-legacy-identity-impl-and-openapi",
+      "name": "删除旧 Identity 实现设计与手写 OpenAPI，契约改为生成态",
+      "status": "needs-review",
+      "goal": "按唯一权威表述原则，删除已被代码结构设计与生成态 OpenAPI 取代的两份文档，并把入口、清单、版本清单与工程规范的引用切到现行来源。",
+      "scope": "删除 spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md 与 spec/contracts/openapi/ownword.yaml；更新 spec 入口 README、contracts README、子域清单、Identity 领域设计、代码结构设计、versions/v0.4.0.yaml、standard/engineering 的契约来源表述。历史文档与任务记录保留原文。",
+      "dependencies": [
+        "用户要求：删除这两份文档并清理活跃引用",
+        "代码注解生成的 OpenAPI 已覆盖当前 10 条路由，代码注解为契约事实源"
+      ],
+      "doneCriteria": [
+        "两份文件删除，原文可从 Git 历史 cf7253f 取回",
+        "活跃文档不再引用已删文件；相对链接可解析；versions/v0.4.0.yaml 可解析",
+        "工程规范以代码注解生成物为唯一契约来源；历史文档与任务记录不改写"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml",
+      "implementationStatus": "documents-deleted-active-references-updated",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "删除 spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md 与 spec/contracts/openapi/ownword.yaml（git rm 已暂存，未提交）。",
+        "独有内容核对：可用性记录字段名 operatorRef 与同步准入伪代码只在被删实现设计出现；概念由 Identity 领域设计 IdentityAvailabilityRecord 与核心认知 §9.2.5/§9.2.6 覆盖，实现级顺序与字段名需从 Git 历史取回。",
+        "更新 spec/backend/identity/README.md、spec/contracts/README.md、spec/contracts/openapi/README.md、spec/domain/子域清单.md、spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md、spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md、spec/contracts/openapi/ownword-generated-v0.4.0-README.md、spec/versions/v0.4.0.yaml、standard/engineering/README.md、standard/engineering/api-design.md。",
+        "校验：被改文档相对链接 0 处悬空；v0.4.0.yaml 可解析；子域清单表格列数一致。历史文档（Identity 20261117/20261120 领域设计、评审报告）、progress.md、feature_list.json 与 backend-worktree 任务记录按决定保留。"
+      ],
+      "nextStep": "用户复核后提交；代码结构设计文档与生成态 OpenAPI 仍为未跟踪文件，提交时需一并 git add。",
+      "pendingDecisions": []
+    },
+    {
+      "id": "identity-storage-routing-design-v040",
+      "name": "Identity 存储统一与分流实现设计",
+      "status": "needs-review",
+      "goal": "把 2026-11-27 的存储统一与分流决策落为可评审的实现设计：业务数据写入 bap_id/bsocial、按链上协议做交易级分流、定义写入幂等与单一数据源，并给出影响面与验收。",
+      "scope": "新增 Identity 存储统一与分流实现设计；登记 Identity 领域入口与任务状态。不改核心认知、领域设计、契约、代码或原型。",
+      "dependencies": [
+        "用户 2026-11-27 决策：存储统一到 component-bap/component-bsocial、按交易类型分流、文件本地+配置域名、解析器下沉 SDK",
+        "用户 2026-11-27 裁决：装配路线 V2；ES/MySQL 采用最小解耦（删未使用 ES 注入、POM 排除 SQL/ES、事务归 MySQL Handler）",
+        "核心认知 Identity/共有 §5.5/§6.6/§9.2、Identity 领域设计 D-ID/EV-ID、代码结构设计 §7/§8"
+      ],
+      "doneCriteria": [
+        "文档按设计文档模板组织：目的、口径、总体设计、模块拆分、开发规范、功能清单、数据库设计、核心流程、接口全景、一致性/幂等/事务、决策、影响面、验收、待确认",
+        "装配路线与 ES/MySQL 处理与用户裁决一致，且给出可执行的依赖/启动方案",
+        "集合、字段、索引与写入语义可执行；每个数据面写入给出幂等机制",
+        "HTTP 契约不变性有检查清单与 P0 风险；验收映射到既有 BDD 场景与缺口验证层",
+        "待确认项写明拥有方、关闭证据与未关闭影响；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md",
+      "implementationStatus": "documentation-written-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增 spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md（16 章）：目的与代码取证、口径与 6 处计划差异、总体分流、模块拆分、开发规范、功能清单、集合/字段/索引/迁移、核心流程、接口全景、一致性/幂等/事务、9 条决策、影响面与 P0、验收覆盖与场景、10 项待确认、阶段门槛。",
+        "装配路线按用户 2026-11-27 选择 V2；ES/MySQL 采用最小解耦：删除 BapDtoHandlerAbstract 未使用的 BapSearchService 注入、@Transactional 移回 MysqlStoreBapDtoHandler、OwnWord POM 排除 store-sql/store-search；运行期只依赖 Mongo。",
+        "关键设计：字段级 upsert 禁止整文档 replace；bap_id 根/轮换/ALIAS 三步幂等；bsocial 只写归属成立记录；proof 读时由回执组合；projectionStatus 作为内部字段并加入 INTERNAL_FIELDS；模式隔离用独立数据库；不加冗余的 (network,scope,txId) 唯一索引。",
+        "计划差异登记：混合路线改 V2、proof 不落库、模式隔离改库级、bap_record 本期不写、内容数据面只写已归属、去掉冗余唯一索引；每项写明理由与确认入口。",
+        "验收映射到 identity.feature 38 场景中的 11 条（幂等、归属、模拟隔离、rawTx 等）与 supporting.feature；路由/回填/影子读等缺口按 L1~L6 验证层登记，不另建第二份验收文档。",
+        "验证：Markdown 表格列数 0 不一致、代码围栏成对、相对链接 0 缺失、跨文档锚点 0 失效；feature_list.json 可解析。",
+        "未执行：未运行代码、组件构建、契约快照、E2E、回填或主网验证；代码事实来自 worktree feature/ownword-identity-code-structure@a247367 的只读核对。",
+        "用户 2026-11-27 裁决：读只查本地，未命中不查 live；live 属支撑域，只用于链上交互（同步、交易真实性校验），不写本地、不参与读路径。据此关闭 OQ-S-03/04/05/06/08，读适配只依赖本地端口。",
+        "2026-11-27 17:05：四路只读评审（事实一致性、技术正确性、文档结构、迁移风险）。已修：读只查本地与 §8.5/§9.1 上游回退矛盾、未归属内容 202 回退、BAP 写入改为单次 pipeline upsert、ALIAS 原始 JSON 与 identityEventTime、销毁序列 \"0\" 拒绝、signers.address 改非唯一索引、删除冗余 uk_identityKey/uk_asset、live 17/18 基线、A27/A32 映射、L1–L6 图例、OQ 表分隔符与状态矛盾。",
+        "评审新增待确认：OQ-S-11 归属四值与签名时路径、OQ-S-12 isCurrent 与回执 currentAddress 一致性、OQ-S-13 sync 鉴权、OQ-S-14 读本地化后的契约重定基线、OQ-S-15 切读回滚 RPO、OQ-S-16 BAP 0.3.0 前后 rootAddress 派生差异。",
+        "用户 2026-11-30 裁决：读路径彻底不查 live；live 内容必须产出作者；切读期间保留 dual 写（D12），旧集合退役前不做反向回灌，回滚不丢切读期间数据。设计文档已同步：live 作者列为 P0-8/OQ-S-11 阻塞项，OQ-S-15 关闭。",
+        "用户 2026-11-30 追加裁决：旧业务集合当作不存在。设计删除迁移、双写、影子读、回填与数据回滚方案；只有一套本地集合，上线从空库开始，回滚只回代码。OQ-S-03/04/05/09/15/16 关闭，OQ-S-14 保留（契约重采）。",
+        "2026-11-30：按用户指示删除 2026-11-27 计划稿；设计文档移除对它的 16 处引用（首部关系表、§1.4、§2.3、§13、§15 等），计划中的方案差异改写为“早期方案”追溯，不再依赖外部文件。"
+      ],
+      "nextStep": "人工复核 OQ-S-01~07（依赖排除清单、bap_record、identity_projection 写入方、写权归属、模式隔离、live 内容空窗、头像归口）；确认后进入 P1a 解析器下沉与 P1b 组件补齐。",
+      "pendingDecisions": [
+        "OQ-S-02 bap_record 是否纳入本期",
+        "OQ-S-07 头像归属 bsocial 还是 bap",
+        "OQ-S-11 归属四值与签名时路径未实现（阻塞 live 内容作者）",
+        "OQ-S-12 isCurrent 与回执 currentAddress 一致性",
+        "OQ-S-13 sync 写入口鉴权",
+        "OQ-S-14 读本地化与 live 作者导致的契约重定基线"
       ]
     }
   ]

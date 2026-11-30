@@ -6,7 +6,7 @@
 
 职责边界：
 
-- `_task/system-design/spec/核心认知.md` 定义跨模块、跨版本稳定的产品事实与设计约束；
+- `_task/system-design/spec/domain/核心认知-共有.md` 与各领域核心认知 `domain/<领域>/核心认知-*.md` 定义跨模块、跨版本稳定的产品事实与设计约束；
 - 当前版本设计文档定义该版本的页面、流程、信息架构、状态、视觉方向和验收；
 - 本文负责把上述约束组织成可执行的设计方法；
 - Spectrum S2 提供组件、Token、交互和 Accessibility 基线；

@@ -36,7 +36,7 @@ python -m http.server 4311 --bind 127.0.0.1 --directory ownword\designs
 
 ## 产出目录
 
-- 核心认知 定义系统的核心认知，是原型，prd，后端设计的核心知识来源  `system-design\spec\核心认知.md`
+- 核心认知 定义系统的核心认知，是原型，prd，后端设计的核心知识来源  `system-design\spec\domain\核心认知-共有.md` 与各领域核心认知 `system-design\spec\domain\<领域>\核心认知-*.md`；原 `spec\核心认知.md` 已归档只读
 - 可交互高保真原型 替代大部分PRD描述 目录 `designs\own-word-prototype`
 - prd 描述无法可靠表达的产品事实 目录 `_task\system-design\spec\prd`
 - 后端设计文档 后端架构设计与详细实现设计 `_task\system-design\spec\backend` 

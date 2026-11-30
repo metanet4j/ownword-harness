@@ -1,0 +1,653 @@
+openapi: 3.1.0
+info:
+  title: OwnWord Identity and Transaction Sync API
+  description: "本契约由代码注解在运行期生成（springdoc），代码注解是唯一事实源，不维护手写契约。接口语义以操作级 x-* 扩展和 x-api-panorama\
+    \ 为准；响应信封为 {data, meta{requestId, network, respondedAt, source, observedAt}}，错\
+    误信封为 {error{code, retryable, field}, meta}。10 条 GET/POST 路由均带 x-* 操作级元数据；响应 schema\
+    \ 目前为 object/string 级，逐字段模型由后续类型化 DTO 注解驱动，不手写契约。"
+  version: 0.4.0
+servers:
+- url: /
+  description: 服务根路径
+tags:
+- name: Content
+  description: 内容读侧
+- name: Identity
+  description: 身份读侧：公共身份、操作回执与头像资产
+- name: Health
+  description: 健康检查
+- name: Transaction
+  description: 交易读侧：交易证据与同步写
+paths:
+  /api/v1/transactions/sync:
+    post:
+      tags:
+      - Transaction
+      summary: 同步钱包已广播的签名交易
+      description: 接收已由钱包准备并广播的原交易，按 operationId + txid 双键幂等并返回同步回执；身份验签/资料/头像/当前地址由
+        identity.app 用例完成，交易编排分支顺序不变。
+      operationId: syncSignedTransaction
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        description: 幂等键，必须等于请求体 txid
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+        required: true
+      responses:
+        "200":
+          description: 已存在回执且状态非 sync-pending
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "201":
+          description: 新建回执（模拟模式或主网已受理）
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "202":
+          description: 回执 sync-pending，等待主网观测
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_REQUEST/INVALID_TRANSACTION/INVALID_IDENTIFIER
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "409":
+          description: OPERATION_CONFLICT
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "422":
+          description: INVALID_TRANSACTION/TXID_MISMATCH/INVALID_PROTOCOL
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "429":
+          description: ASSET_QUOTA_EXCEEDED
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "502":
+          description: UPSTREAM_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE/ASSET_STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-ID-02
+      x-module: transaction 交易写侧
+      x-side-effect: 写同步回执、chain_events、头像资产
+      x-idempotency: operationId + txid 双键
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /health:
+    get:
+      tags:
+      - Health
+      summary: 读取健康状态
+      description: 返回 ready/mongo/chain/broadcastMode；存储不可用时返回 503 STORAGE_UNAVAILABLE。
+      operationId: getHealth
+      responses:
+        "200":
+          description: 健康视图
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-05
+      x-module: common 健康检查
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；字段只增不删
+  /api/v1/transactions/{txid}:
+    get:
+      tags:
+      - Transaction
+      summary: 读取已存回执或链上交易观测
+      description: 存储优先、链上回读；交易未广播时保留 operationId 与 rawTx 供恢复。
+      operationId: getTransactionEvidence
+      parameters:
+      - name: txid
+        in: path
+        description: 64 位十六进制交易 ID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 交易证据或已存回执的公开投影
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: TRANSACTION_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "502":
+          description: UPSTREAM_UNAVAILABLE/TXID_MISMATCH
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-04
+      x-module: transaction 交易读侧
+      x-side-effect: 无，链上只读
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/operations/{id}:
+    get:
+      tags:
+      - Identity
+      summary: 读取白名单操作字段
+      description: 只返回白名单字段；未命中回执与操作时返回 OPERATION_NOT_FOUND。
+      operationId: getPublicOperation
+      parameters:
+      - name: id
+        in: path
+        description: 操作 ID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 白名单操作视图
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: OPERATION_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-02
+      x-module: identity 身份读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/identity-operations/{id}:
+    get:
+      tags:
+      - Identity
+      summary: 读取操作回执（历史兼容路径）
+      description: "回执优先、操作兜底；客户端迁移到 /api/v1/operations/{id} 前不可删除。"
+      operationId: getLegacyIdentityOperation
+      parameters:
+      - name: id
+        in: path
+        description: 操作 ID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 操作或回执信封
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: OPERATION_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-01
+      x-module: identity 身份读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/identities/{bapId}:
+    get:
+      tags:
+      - Identity
+      summary: 读取公共身份解析结果与来源覆盖
+      description: 按完整 BAP ID 读取 Identity/Profile/Proof 投影，含模拟存储与上游未知分支；无记录时返回 kind=unknown，不用
+        404 冒充不存在。
+      operationId: getPublicIdentity
+      parameters:
+      - name: bapId
+        in: path
+        description: 完整 BAP ID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 身份解析结果；source/observedAt 表达证据来源
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER/INVALID_REQUEST
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "502":
+          description: UPSTREAM_UNAVAILABLE 上游不可用
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-ID-05
+      x-module: identity 身份读侧
+      x-side-effect: 无写库；向上游 1sat 发 GET
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/contents:
+    get:
+      tags:
+      - Content
+      summary: 按作者分页读取内容列表
+      description: 按作者 BAP ID 过滤有效修订并分页；作者标识、分页大小或游标非法时返回 400。
+      operationId: listContents
+      parameters:
+      - name: authorBapId
+        in: query
+        description: 作者完整 BAP ID
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: 分页大小，取值 1..50
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: cursor
+        in: query
+        description: 上一页返回的 nextCursor，可不传
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 内容分页视图
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-07
+      x-module: content 内容读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/contents/{txid}:
+    get:
+      tags:
+      - Content
+      summary: 按交易 ID 读取内容投影
+      description: 从交易重建内容投影；live 模式缺失时回读链上观测并缓存来源。存在失败记录、修订关系非法或作者未归属时以 422/202 显式表达。
+      operationId: readContent
+      parameters:
+      - name: txid
+        in: path
+        description: 64 位十六进制内容交易 ID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 内容投影
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "202":
+          description: 作者未归属或关系不完整，投影待补全
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: 内容不存在（status=not-found）
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "422":
+          description: 内容协议、验签或修订关系不合法
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "502":
+          description: UPSTREAM_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-06
+      x-module: content 内容读侧
+      x-side-effect: live 模式回读链上观测并 upsert chain_content_sources 缓存
+      x-idempotency: 是；安全方法（回读缓存为幂等 upsert）
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/contents/{txid}/versions:
+    get:
+      tags:
+      - Content
+      summary: 读取指定内容的修订版本列表
+      description: 按 rootTxid 聚合同一作品的修订并分页；内容不存在时返回 404。
+      operationId: readContentVersions
+      parameters:
+      - name: txid
+        in: path
+        description: 64 位十六进制内容交易 ID
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: 分页大小，取值 1..50
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: cursor
+        in: query
+        description: 上一页返回的 nextCursor，可不传
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 修订分页视图
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: 内容不存在（status=not-found）
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-08
+      x-module: content 内容读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/assets/{id}:
+    get:
+      tags:
+      - Identity
+      summary: 读取头像资产字节
+      description: 按 64 位十六进制资产 ID 读取图片字节；成功时返回 ETag、Cache-Control、X-Content-Type-Options
+        契约响应头。
+      operationId: getIdentityAsset
+      parameters:
+      - name: id
+        in: path
+        description: 64 位十六进制资产 ID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 图片字节与三个契约响应头
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "400":
+          description: INVALID_IDENTIFIER
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "404":
+          description: ASSET_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "503":
+          description: ASSET_STORAGE_UNAVAILABLE/STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+      x-fid: F-API-03
+      x-module: identity 身份读侧
+      x-side-effect: 缺文件时按回执回写本地缓存
+      x-idempotency: 是；安全方法
+      x-compatibility: 既有接口，v1；状态码、响应头与错误码冻结
+components: {}
+x-api-panorama:
+- tag: Identity
+  module: identity 身份读侧
+  function: F-API-01
+  method: GET
+  path: "/api/v1/identity-operations/{id}"
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Identity
+  module: identity 身份读侧
+  function: F-API-02
+  method: GET
+  path: "/api/v1/operations/{id}"
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Identity
+  module: identity 身份读侧
+  function: F-API-03
+  method: GET
+  path: "/api/v1/assets/{id}"
+  response: string
+  sideEffect: 缺文件时按回执回写本地缓存
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、响应头与错误码冻结
+- tag: Transaction
+  module: transaction 交易读侧
+  function: F-API-04
+  method: GET
+  path: "/api/v1/transactions/{txid}"
+  response: object
+  sideEffect: 无，链上只读
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Health
+  module: common 健康检查
+  function: F-API-05
+  method: GET
+  path: /health
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；字段只增不删
+- tag: Content
+  module: content 内容读侧
+  function: F-API-06
+  method: GET
+  path: "/api/v1/contents/{txid}"
+  response: object
+  sideEffect: live 模式回读链上观测并 upsert chain_content_sources 缓存
+  idempotency: 是；安全方法（回读缓存为幂等 upsert）
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Content
+  module: content 内容读侧
+  function: F-API-07
+  method: GET
+  path: /api/v1/contents
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Content
+  module: content 内容读侧
+  function: F-API-08
+  method: GET
+  path: "/api/v1/contents/{txid}/versions"
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Transaction
+  module: transaction 交易写侧
+  function: F-ID-02
+  method: POST
+  path: /api/v1/transactions/sync
+  request: object
+  response: object
+  sideEffect: 写同步回执、chain_events、头像资产
+  idempotency: operationId + txid 双键
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+- tag: Identity
+  module: identity 身份读侧
+  function: F-ID-05
+  method: GET
+  path: "/api/v1/identities/{bapId}"
+  response: object
+  sideEffect: 无写库；向上游 1sat 发 GET
+  idempotency: 是；安全方法
+  compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删

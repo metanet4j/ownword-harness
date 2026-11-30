@@ -1,4 +1,4 @@
-# Sources: 核心认知.md F-ID-01~06; §4.20-21/§6.4/§6.6/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§10.8/§11.10/§11.17/§11.21-26/§12.7-12.11
+# Sources: 核心认知-共有.md §4.20-21/§10.8; 核心认知-Identity.md F-ID-01~06/§6.4/§6.6/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§11.17/§11.21-26/§12.7-12.11; 核心认知-Artifact.md §9.4; 核心认知-支撑域.md §11.10
 # Review: R-01~R-09. All scenarios are design assertions; not executable tests.
 # @requires-indexer and @requires-mainnet are pending external evidence, not pass status.
 @identity @v0_4_0 @draft

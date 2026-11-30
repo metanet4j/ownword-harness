@@ -1,7 +1,7 @@
 # Frontend / Identity
 
 - **统一 v0.4.0 目标的实现指南（needs-review）**：[Identity 前端实现设计](实现设计-Identity-v0.4.0-20261117-175100.md)。
-- **核心模型与状态**：[核心认知](../../核心认知.md)；[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)提供会话、意图、Review、Journal、状态与端口；[Domain / Identity 入口](../../domain/identity/README.md)汇总领域设计入口。
+- **核心模型与状态**：[共有核心认知](../../domain/核心认知-共有.md)与 [Identity 核心认知](../../domain/identity/核心认知-Identity.md)；[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)提供会话、意图、Review、Journal、状态与端口；[Domain / Identity 入口](../../domain/identity/README.md)汇总领域设计入口。
 - **共享支撑能力**：[钱包身份、交易执行及链/Ordinal 查询](../../domain/supporting/README.md)。
 - **钱包接入实施**：[钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md)。
 - **API / BDD**：[Contracts](../../contracts/README.md)。

@@ -21,7 +21,7 @@
 
 - 写代码、改代码、修复或重构前，读 `behavioral-guide.md`、`code-rules.md`、`logging.md`；涉及测试时补 `testing.md`。
 - 评审代码结构、事务、并发、日志或数据库访问时，按 `code-review-structure` 技能的维度清单取证，定级用 `behavioral-guide.md`。
-- 设计或评审 HTTP 接口时，用 `api-design.md`；契约以 `spec/contracts/openapi/ownword.yaml` 为准。
+- 设计或评审 HTTP 接口时，用 `api-design.md`；契约以代码注解生成的 OpenAPI 快照（`spec/contracts/openapi/ownword-generated-*.yaml`）为准。
 - 编写或评审时序图时，用 `sequence-diagram.md`。
 - 新增、调整或审查日志时，用 `logging.md`。
 - 暂存、提交、推送前，用上一级 [git-commit.md](../git-commit.md)。
