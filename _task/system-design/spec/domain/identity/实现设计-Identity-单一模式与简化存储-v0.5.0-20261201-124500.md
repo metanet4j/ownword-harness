@@ -13,8 +13,9 @@
 | 运行模式 | 只有 `live` 一种。删除 `simulated` 模式、模拟库、模拟资产目录、`broadcast-mock` scope 与相关配置分支 |
 | 同步记录 | 删除本地同步记录及 `chain_sync_receipts`/`simulated_sync_receipts`；不以任何等价中间记录保存 `operationId`、`projectionStatus`、PENDING 或原始交易的同步状态 |
 | 幂等 | 只按 `txid`。同一 `txid` 重复同步时检查业务数据是否已存在，已存在返回 200；不按 `operationId` 做幂等映射 |
-| 操作查询/刷新恢复 | 删除 `/identity-operations/{id}`、`/operations/{id}` 的后端查询与恢复能力；不要求刷新页面后由后端恢复同步 |
-| 待完成状态 | 删除 `projectionStatus`、`PENDING`、`SKIPPED` 回执状态与 202“待完成”语义；失败直接返回错误，用户按 `txid` 重试 |
+| 操作查询/刷新恢复 | 删除 `operationId` 字段及 `/identity-operations/{id}`、`/operations/{id}`；不要求刷新页面后由后端恢复同步 |
+| 交易证据接口 | 删除 `/transactions/{txid}`；live proof 由内容读路径内部实时查链，不对外暴露独立证据接口 |
+| 待完成状态 | 删除 `projectionStatus`、`PENDING`、`SKIPPED` 回执状态；未归属内容保留同步 202，但不保存记录，之后读 404；失败直接返回错误，用户按 `txid` 重试 |
 | proof/观测 | 不落库；`/contents` 读取时实时查 live 链上证据；不再保存 `networkAccepted`/`confirmations`/`blockTime`/`observation` |
 | identityTxids | 删除；内容响应和 proof 都不再返回该字段 |
 | 作者归属 | 按内容签名地址查 `bap_id.signers.address`；一个地址全局只属于一个 BAP ID；作者取该文档的 `identityKey` |
@@ -127,10 +128,10 @@ db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 
 ### 3.1 幂等与失败
 
-- 只按 `txid` 幂等；`operationId` 仅回显，不持久化、不作为幂等键；同一 `operationId` 换 txid 不再返回 409。
+- 只按 `txid` 幂等；不保存 `operationId`，请求/响应不再携带该字段；同一 txid 不区分来源操作。
 - 同一 `txid` 重复请求可能重跑验签和写入；写入使用 `_id` upsert、签名地址去重、文件 `CREATE_NEW` + 哈希校验保证不重复。
 - 失败返回 4xx/5xx。已部分写入的数据保留，客户端按 `txid` 重试；不提供 PENDING/202 恢复，也不做自动对账。
-- 未归属内容不写 `bsocial`。同步响应如何表达未归属、以及之后是否可读，见 §6 待确认。
+- 未归属内容不写 `bsocial`；同步返回 202，之后 `GET /contents/{txid}` 返回 404。该行为已由用户确认接受。
 
 ## 4. 读路径
 
@@ -181,22 +182,21 @@ db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 
 | 接口 | 处理 |
 | --- | --- |
-| `POST /transactions/sync` | 保留；按 `txid` 幂等；不再返回 202/PENDING；`operationId` 仅回显 |
+| `POST /transactions/sync` | 保留；请求仅 `bapId`/`txid`/`rawTx`，`Idempotency-Key: txid`；按 `txid` 幂等；未归属返回 202 但不保存；不再返回 PENDING |
 | `GET /identities/{bapId}` | 保留；只读 `bap_id` |
 | `GET /contents/{txid}`、列表、versions | 保留；只读 `bsocial`；不再回退同步记录 |
 | `GET /assets/{id}` | 保留；文件缺失 404，不回填 |
-| `GET /transactions/{txid}` | 保留 live 实时查链；没有本地记录，查询失败返回 404/502 |
+| `GET /transactions/{txid}` | 删除 |
 | `GET /identity-operations/{id}` | 删除 |
 | `GET /operations/{id}` | 删除 |
 
 ## 6. 待确认
 
-1. **未归属内容的同步响应**：不落库后，首次同步返回 202 但之后读 404 是否可接受；还是直接返回 422/失败。需产品确认。
-2. **`operationId` 请求字段**：保留仅回显，还是从请求/响应中删除。
-3. **`/transactions/{txid}`**：是否保留 live 实时查询；保留时前端“交易证据”链接可用，simulated 测试不再覆盖。
-4. **proof 对象形状**：`identityEvidenceStatus` 用 `verified`/`missing`，还是沿用旧枚举值；需要契约确认。
-5. **`signers.address` 唯一索引迁移**：存量重复地址的清理方案；无重复才能建唯一索引。
-6. **旧集合清理**：旧 `identity_projection`、内容/头像/回执集合删除或保留只读的历史边界。
+1. **`proof.identityEvidenceStatus` 取值**：推荐 `verified`（签名地址唯一命中 BAP）和 `missing`（未命中）；不再使用 `isolated-verified`/`history-coverage-unknown`。
+2. **`signers.address` 唯一索引迁移**：上线前对 `bap_id` 展开 `signers.address` 查重；无重复才建唯一索引；有重复则停止发布并人工清理，不能运行时任选一个 BAP。
+3. **旧集合清理**：推荐删除旧集合及索引，不保留回退；如确需留存，先导出备份。新部署从空库开始，旧数据不迁移。
+4. **`scope` 字段**：单一 live 下固定写 `mainnet`；是否从存储/响应删除，待契约确认。
+5. **`operationId` 前端状态**：后端删除后，前端不能再按 operationId 查询；发布页改为本地状态或丢弃刷新恢复，需前端同步改造。
 
 ## 7. 验收影响
 
