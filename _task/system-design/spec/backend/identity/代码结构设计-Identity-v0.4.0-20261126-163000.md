@@ -1,6 +1,6 @@
 # Identity 代码结构设计（OwnWord v0.4.0）
 
-> 状态：本次重构目标结构；代码按阶段迁移，完成情况见 §10。本文不宣称重构已完成。
+> 状态：部分结构已被[简化设计 v0.5.0](../../domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)取代；回执、模拟模式与 operation 查询相关结构以新设计为准。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内 Identity 域整体重构（模块与包改名、`web/app/domain/port/adapter/persist` 分层）；外部 HTTP/JSON/Mongo 契约零变化。
 > 依据：[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)（结构、端口、状态）、[核心认知 · Identity](../../domain/identity/核心认知-Identity.md) 与[共有核心认知](../../domain/核心认知-共有.md) §5~§9（术语与边界）、[重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Identity代码结构重构-20261126-160500.md)（已定决策与阶段）。
 > 存储与分流：集合、字段、索引、写入语义与分流见[实现设计-Identity-存储统一与分流](../../domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md)；本文只管分层、包与 HTTP 契约，旧集合读写由该设计的 P4 清理。

@@ -1,8 +1,10 @@
 # 当前交接
 
-当前事项 `core-cognition-protocol-interop-v040` 已交付，状态 needs-review，无其他 in-progress 项。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。上一事项 `domain-merge-frontend-backend-v040` 仍为 needs-review。
+当前事项 `identity-single-mode-storage-simplification-v050` 已完成设计文档更新，状态 needs-review；无 in-progress 项。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。上一事项 `domain-merge-frontend-backend-v040` 仍为 needs-review。
 
-用户要求：把原 `spec/核心认知.md` 移入归档目录并标为过期只读；在共有核心认知说明所有链上协议必须考虑互通性，链上数据任何服务商都可读取，按类似 HTTP 的公开协议构建，不得自定义协议，以 `reference/schema-master`、`reference/bap-master`、`reference/1sat-ordinals-master` 的文档和代码为准，后续实现与测试保持一致。
+用户 2026-12-01 要求简化 Identity：单一 live、删除同步记录/operation 查询、txid 幂等、实时 proof/观测、地址唯一归属、BAP ID 用 identityKey、删除 identityTxids。
+
+历史用户要求：把原 `spec/核心认知.md` 移入归档目录并标为过期只读；在共有核心认知说明所有链上协议必须考虑互通性，链上数据任何服务商都可读取，按类似 HTTP 的公开协议构建，不得自定义协议，以 `reference/schema-master`、`reference/bap-master`、`reference/1sat-ordinals-master` 的文档和代码为准，后续实现与测试保持一致。
 
 已落地：
 

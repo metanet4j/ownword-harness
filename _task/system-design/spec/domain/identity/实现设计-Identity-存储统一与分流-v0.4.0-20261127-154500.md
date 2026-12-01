@@ -1,6 +1,6 @@
 # Identity 存储统一与分流实现设计（OwnWord v0.4.0）
 
-> 状态：needs-review（设计稿，未动工）。
+> 状态：superseded；与[简化设计 v0.5.0](实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)冲突的条款以新设计为准。
 > 角色：`SD-01` Identity 的存储与分流实现设计；只定义集合、字段、索引、分流、写入语义与验收。
 > 代码基线：实施 `metanet4j-component@feature/ownword-identity-code-structure`（分流提交 `47078c5`）；主线 `dev@6bdeaaf`。
 

@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "core-cognition-protocol-interop-v040",
+  "activeItem": "identity-single-mode-storage-simplification-v050",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1438,6 +1438,34 @@
         "OQ-S-12 isCurrent 与回执 currentAddress 一致性",
         "OQ-S-13 sync 写入口鉴权",
         "OQ-S-14 读本地化与 live 作者导致的契约重定基线"
+      ]
+    },
+    {
+      "id": "identity-single-mode-storage-simplification-v050",
+      "name": "Identity 单一模式与简化存储设计",
+      "status": "needs-review",
+      "goal": "按 2026-12-01 用户确认收敛 Identity 设计与实现边界：删除 simulated 模式与本地同步记录，只按 txid 幂等；删除 operationId 查询/刷新恢复；proof/观测实时查链；作者归属按签名地址唯一命中 bap_id.signers，BAP ID 用 identityKey；删除 identityTxids。",
+      "scope": "Identity 核心认知、领域设计、实现设计 v0.5.0、代码结构设计与 E2E 文档的现行口径；不修改业务代码、契约快照与测试用例。",
+      "dependencies": [
+        "用户 2026-12-01 确认单一 live 模式、删除同步记录、txid 幂等、删除刷新恢复、地址唯一归属、BAP ID 用 identityKey、删除 identityTxids",
+        "v0.4.0 实现设计、代码结构设计与 E2E 设计"
+      ],
+      "doneCriteria": [
+        "核心认知更新地址唯一归属与 BAP ID identityKey 规则",
+        "新简化设计覆盖单一模式、无同步记录、txid 幂等、实时 proof/观测、归一路径与删除 identityTxids",
+        "旧实现设计/代码结构/E2E 文档标记冲突条款失效",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md",
+      "implementationStatus": "documentation-updated-code-not-changed",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "核心认知-Identity §6.6/§9.2/§11 已加：BAP ID 用 identityKey、签名地址唯一归属、删除地址歧义。",
+        "新增简化设计 v0.5.0：单一 live 模式、删除同步记录/operationId 查询/刷新恢复、txid 幂等、实时 proof/观测、signers 命中归属、删除 identityTxids。",
+        "旧 v0.4.0 实现设计、代码结构设计与核心范围 E2E 文档已标记冲突条款失效；历史验收报告标记为历史。",
+        "待确认：未归属内容同步响应、operationId 请求字段、/transactions 是否保留、proof 对象取值、signers.address 唯一索引迁移、旧集合清理。"
       ]
     }
   ]

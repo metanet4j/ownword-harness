@@ -1,6 +1,19 @@
 # 当前进展
 
-当前事项为 `identity-storage-routing-design-v040`，状态 needs-review：Identity 存储统一与分流实现设计已写入 `spec/domain/identity/`，采用 V2 装配与 ES/MySQL 最小解耦。上一事项 `core-cognition-protocol-interop-v040` 与 `domain-merge-frontend-backend-v040` 仍为 needs-review。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-single-mode-storage-simplification-v050`，状态 needs-review：按 2026-12-01 用户确认完成 Identity 单一模式与简化存储设计文档更新。上一事项 `identity-storage-routing-design-v040`、`core-cognition-protocol-interop-v040` 与 `domain-merge-frontend-backend-v040` 仍为 needs-review。范围与证据见[feature_list.json](feature_list.json)。
+
+## Identity 单一模式与简化存储（2026-12-01）
+
+用户确认：只保留 live 一种模式；删除本地同步记录与操作查询/刷新恢复；只按 txid 幂等；删除 `projectionStatus/PENDING/202`；proof/观测实时查链；作者按 `bap_id.signers.address` 唯一命中；BAP ID 用 `identityKey`；删除 `identityTxids`；头像缺文件不回填；失败直接报错。
+
+已更新文档：
+
+- [核心认知-Identity](spec/domain/identity/核心认知-Identity.md) §6.6：BAP ID 以 `identityKey` 确定，签名地址全局唯一，删除地址歧义分支；§9.2 同步改为按 TxID 幂等。
+- [简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)：单一 live、无同步记录、txid 幂等、实时 proof/观测、signers 归属、删除 identityTxids。
+- [领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md) 删除地址歧义归属；旧 [实现设计 v0.4.0](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md) 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)标记冲突条款失效。
+- [E2E 设计](../../iteration-tests-python/tasks/identity_storage_routing/docs/E2E-Identity-存储统一与分流-核心范围-v0.4.0-20261130-213550.md) 与验收报告标记失效/历史；用例待重写。
+
+待确认：未归属内容同步响应、`operationId` 请求字段、`/transactions/{txid}` 是否保留、proof 取值、`signers.address` 唯一索引迁移、旧集合清理。
 
 ## Identity 存储统一与分流实现设计
 

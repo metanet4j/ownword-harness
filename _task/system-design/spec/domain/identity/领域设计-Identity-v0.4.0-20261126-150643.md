@@ -1,5 +1,7 @@
 # Identity 领域设计（OwnWord v0.4.0）
 
+> 口径变更：后端本地同步记录已按 2026-12-01 决策删除；本文的“回执/操作结构”只描述领域与前端恢复语义，不再要求后端保存同步记录。实现以[简化设计](实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)为准。
+
 > 状态：needs-review。本文是 `SD-01` Identity 的唯一领域设计，合并原跨端契约、客户端领域设计与服务侧领域设计；一个子域一个模型，运行位置用「承载方」表达，不按执行端分节。
 > 定位：术语、产品实体/属性、关系、业务状态、事件契约与不变量由[核心认知 · Identity](核心认知-Identity.md)和[核心认知 · 共有](../核心认知-共有.md)定义，两文件保留原 `§a.b` 编号；本文只回答为什么这样、谁来编排、失败怎么办、范围到哪，不复制定义表。
 > 合并说明：`F-ID`、`E-ID`、`V-ID`、`Q-ID`、`ID-nn`、`EV-ID`、`REL-ID` 与端口名沿用既有编号；本地对象统一为 `D-ID-NN`，待确认统一为 `OQ-ID-NN`，原编号在文末「编号迁移」逐条对应，无条目丢失。三份文档重复处只保留一处；冲突处以核心认知为准并注明依据，`§5.1.2` 已按领域登记单一 Identity 上下文，本文与其一致。
@@ -44,7 +46,7 @@
 - 不发起销毁，不判定维护决策是否合理，不对外宣称协议级撤销或链上事实变化。
 - 不用停用删除已存证据、改写 `IdentityStatus` 或 `IdentityResolution`，也不伪造 404、未发布与空列表。
 - 不因索引器缺少销毁支持、地址 `0` 解析失败、`REVOKE` 交易或本地停用记录推断 `DESTROYED`。
-- 不为无身份签名、验签失败、历史不足或地址歧义的数据伪造作者，也不用付款地址、owner、creator、Binding 或自报 `bapId` 推断归属。
+- 不为无身份签名、验签失败或历史不足的数据伪造作者，也不用付款地址、owner、creator、Binding 或自报 `bapId` 推断归属。
 - 不把 HTTP 成功、钱包回执或本地 Journal 写入当作公开身份已发布；公共结果必须回读。
 - 不写页面结构、组件、Token 与文案细节（PRD、原型、实现设计）；不定义接口形状、错误码与传输字段（Contracts）。
 
@@ -171,7 +173,7 @@
 | `ID-10`、`ID-11` | `SwitchAccount` | Wallet 账户事件（`OwnWord` 响应） | 提升 `sessionEpoch` → 作废未提交意图 → 重读身份 | `WalletIdentityPort`、`OperationJournalPort` | 新账户视图 | 旧授权失效；已提交交易保留原归属；未知执行保留原账户材料 |
 | `ID-11` | `ResumeOperation` | 启动、重试或账户恢复（`OwnWord`） | 读取 Journal → 按原 reference 或 TxID 恢复 → 必要时回读 | `OperationJournalPort`、`SignedTransactionSyncPort`、`BackendIdentityReadPort` | 原操作结果已知或保持未知 | 无恢复材料时不得重建交易；不得改用新账户继续 |
 | — | `ConsumeVerifiedEvidence` | Transaction 证据就绪（`OwnWord`） | 读取证据引用 → 校验引用一致性 → 登记归属证据 → 标记可重放 | `TransactionEvidenceReader`、`ChainObservationReader`、`IdentityProjectionRepository` | 证据可验证、可重放 | 拒绝：引用缺失或不一致（`EVIDENCE_INCOMPLETE`）；未知：来源不可用，保留原引用 |
-| `ID-15` | `AttributeChainData` | Content、Artifact、Relationship、Explorer 的数据进入业务模型时（`OwnWord`） | 取签名覆盖 → 取签名时有效路径 → 核对 identityKey 身份属性与签名一致 → 生成 `V-ID-06` | `IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`IdentityAttributionReader` | `ATTRIBUTED`、`UNATTRIBUTED`、`UNKNOWN`、`CONFLICT` 之一，附证据 | 拒绝：签名缺失或无效、覆盖不符；未决：历史或来源不足；冲突：显式字段与签名不一致、地址歧义 |
+| `ID-15` | `AttributeChainData` | Content、Artifact、Relationship、Explorer 的数据进入业务模型时（`OwnWord`） | 取签名覆盖 → 取签名时有效路径 → 核对 identityKey 身份属性与签名一致 → 生成 `V-ID-06` | `IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`IdentityAttributionReader` | `ATTRIBUTED`、`UNATTRIBUTED`、`UNKNOWN`、`CONFLICT` 之一，附证据 | 拒绝：签名缺失或无效、覆盖不符；未决：历史或来源不足；冲突：显式字段与签名不一致 |
 | `F-ID-04` | `VerifyKeyRotation` | 已同步的轮换交易（`OwnWord`） | 校验旧/新路径授权 → 稳定 BAP ID → 生效链序 → 保留历史引用 | `RotationHistoryResolver`、`IdentityKeyHistoryProjection` | 轮换有效，历史保留 | 拒绝：旧路径无效；未决：链序不明；冲突：多来源互斥 |
 | `F-ID-03` | `VerifyProfileDeclaration` | 已同步的资料交易（`OwnWord`） | 读取已验证证据 → 派生 Profile 更新 | `ProfileProjection`、`ChainObservationReader` | Profile 投影更新 | 未决：资料声明缺失或来源冲突；拒绝：签名无效 |
 | `F-ID-01`、`F-ID-05` | `ProjectPublicIdentity` | 证据验证成功后（`OwnWord`） | 读取证据与观测 → 派生 Identity、Profile 与 Proof 投影 → 记录覆盖率与时点 | `IdentityProjectionRepository`、`ChainObservationReader` | 可查询投影 | 未决：证据不足；冲突：来源互斥；失败：写入失败保留原投影 |
@@ -240,7 +242,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 验签（`IdentitySignatureVerifier`） | — | `V-ID-03` 材料、被签载荷与关键目标 | 签名覆盖是否有效、签名者与操作 BAP ID 是否一致 | 有效、无效、材料不足 | 只读；材料不足给 `UNKNOWN`，不折叠为无效 |
 | 签名时路径归属（`SigningPathAt`） | `D-ID-13` | `V-ID-02` 与有效链序 | 签名发生时有效的密钥路径 | 路径，或 `UNKNOWN`/`CONFLICT` | 只读；历史不足不改判历史交易 |
-| 归属与覆盖判定（`IdentityAttributionPolicy`） | `D-ID-15` | 身份属性形式（显式字段或身份签名）、签名覆盖、签名时路径、地址歧义 | 四值归属结论与原因 | `V-ID-06` | 只读；一条数据最多一个 `ATTRIBUTED` |
+| 归属与覆盖判定（`IdentityAttributionPolicy`） | `D-ID-15` | 身份属性形式（显式字段或身份签名）、签名覆盖、签名时路径 | 四值归属结论与原因 | `V-ID-06` | 只读；一条数据最多一个 `ATTRIBUTED` |
 | 可用性判定（`IdentityAvailabilityPolicy`） | `D-ID-17` | 可用性记录序列、销毁结论 | 最后一条已生效记录、重复变更幂等、已销毁拒绝 | `ENABLED`、`DISABLED`、未知，附原因码 | 只追加；写失败不得宣称生效 |
 | 销毁验证（`IdentityDestructionPolicy`） | `D-ID-18` | 销毁交易、root 归属、签名、与轮换或重组的链序、覆盖 | 证据是否足以得出 `DESTROYED` | `DESTROYED` 或未决 | 证据引用写入为单事务；不足保持 `ACTIVE`/`UNKNOWN` |
 
@@ -612,7 +614,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 归属 | → `ATTRIBUTED` | 身份属性与签名一致、路径可核验 | `ID-15`、§4 不变量 20、21 | 无：查询派生，不发事件 | `IdentityAttributionPolicy` |
 | 归属 | → `UNATTRIBUTED` | 缺身份属性、签名缺失或覆盖不符 | `ID-15`、§4 不变量 20 | 无 | `IdentityAttributionPolicy` |
 | 归属 | → `UNKNOWN` | 历史、来源或验证器版本不足 | `ID-09`、`ID-15` | 无 | `IdentityAttributionPolicy` |
-| 归属 | → `CONFLICT` | 显式字段与签名不一致、地址歧义、多来源互斥 | `ID-15`、§4 不变量 20 | 无 | `IdentityAttributionPolicy` |
+| 归属 | → `CONFLICT` | 显式字段与签名不一致、多来源互斥 | `ID-15`、§4 不变量 20 | 无 | `IdentityAttributionPolicy` |
 | 操作 | `EDITING` → `REVIEWED` | 用户确认冻结 | `ID-11`、§6.3 | `EV-ID-02`（领域） | `IdentityIntent` |
 | 操作 | `EDITING` → `REJECTED` | 可用性或规则不允许 | `ID-13`、[§9.2.4](核心认知-Identity.md#924-本人操作与结果边界) | 无 | `GateIdentityOperation` |
 | 操作 | `REVIEWED` → `REJECTED` | 可用性停用或未知 | `ID-13` | 无 | `GateIdentityOperation` |
@@ -673,7 +675,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | `ATTRIBUTED` | 存在 identityKey 身份属性（协议显式字段或身份签名）、签名覆盖有效、签名时路径可核验，且唯一指向一个 BAP ID | 可作为该身份的内容、关系或资产展示 | 现实身份、当前密钥所有权 |
 | `UNATTRIBUTED` | 缺身份属性、签名缺失、覆盖不符，或协议未定义身份字段且无身份签名 | 不进入个人主页、关系人数或身份时间线 | 该数据没有作者或属于其他身份 |
 | `UNKNOWN` | 历史、checkpoint、来源或验证器版本不足 | 保留原因并允许重查 | 未归属 |
-| `CONFLICT` | 显式字段与签名不一致、同一地址对应多个 BAP ID、多来源互斥或链序冲突 | 保留各证据，展示待核实 | 可以选其一作为作者 |
+| `CONFLICT` | 显式字段与签名不一致、多来源互斥或链序冲突 | 保留各证据，展示待核实 | 可以选其一作为作者 |
 
 归属按原交易与签名时密钥历史重建；reorg、轮换补齐或验证器升级后重放，不把投影中的 `bapId` 或 `valid` 当作证据。
 
@@ -842,7 +844,7 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 | `OQ-ID-09` | 真实 Indexer 与节点响应、reorg 观测未核实 | Chain Query | 固定版本响应与重组样例 | 观测与重建按待核实处理 |
 | `OQ-ID-10` | 停用与启用的操作方标识、数据访问权限、变更审批与审计访问未定；本期无管理接口 | 平台工程与安全负责人 | 数据维护操作规程、权限矩阵与审计样例（[§12.9](核心认知-Identity.md#12-待确认)） | 只保留记录结构，不暴露入口 |
 | `OQ-ID-11` | 销毁交易解析、root 归属与签名、与轮换或重组的链序、reorg、销毁是否可逆及索引支持均未核实 | BAP 验证器与 Indexer | 真实交易向量、乱序与重组样例（[§12.10](核心认知-Identity.md#12-待确认)） | 保持 `ACTIVE`/`UNKNOWN`，不显示已销毁 |
-| `OQ-ID-12` | 全链归属的协议覆盖、主网历史与 checkpoint、地址歧义及第三方数据规则未核实 | Identity 与验证器、Indexer | 各协议真实交易向量、轮换与重组、歧义地址 fixtures（[§12.11](核心认知-Identity.md#12-待确认)） | 未覆盖数据保持未归属或 `UNKNOWN` |
+| `OQ-ID-12` | 全链归属的协议覆盖、主网历史与 checkpoint、第三方数据规则未核实 | Identity 与验证器、Indexer | 各协议真实交易向量、轮换与重组 fixtures（[§12.11](核心认知-Identity.md#12-待确认)） | 未覆盖数据保持未归属或 `UNKNOWN` |
 | `OQ-ID-13` | 集成事件 schema 与版本策略未定义 | Identity 与 Contracts | 事件 schema 与兼容性样例 | 消费方按交易或记录引用幂等重放 |
 
 ## 编号迁移（D-FE/D-BE → D-ID、OQ-BE → OQ-ID）
