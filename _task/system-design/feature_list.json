@@ -1465,7 +1465,8 @@
         "核心认知-Identity §6.6/§9.2/§11 已加：BAP ID 用 identityKey、签名地址唯一归属、删除地址歧义。",
         "新增简化设计 v0.5.0：单一 live 模式、删除同步记录/operationId 查询/刷新恢复、txid 幂等、实时 proof/观测、signers 命中归属、删除 identityTxids。",
         "旧 v0.4.0 实现设计、代码结构设计与核心范围 E2E 文档已标记冲突条款失效；历史验收报告标记为历史。",
-        "待确认：未归属内容同步响应、operationId 请求字段、/transactions 是否保留、proof 对象取值、signers.address 唯一索引迁移、旧集合清理。"
+        "待确认：未归属内容同步响应、operationId 请求字段、/transactions 是否保留、proof 对象取值、signers.address 唯一索引迁移、旧集合清理。",
+        "提交：根仓库 d9f6dae（核心认知/简化设计/文档失效标记）；Python 测试工程 7735054；Java 测试工程 d8bd749。"
       ]
     }
   ]
