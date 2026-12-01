@@ -1445,7 +1445,7 @@
       "prdVersion": "v0.4.0",
       "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
       "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md",
-      "implementationStatus": "documentation-updated-code-not-changed",
+      "implementationStatus": "implemented-single-live-e2e-green",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "核心认知-Identity §6.6/§9.2/§11 已加：BAP ID 用 identityKey、签名地址唯一归属、删除地址歧义。",
@@ -1453,7 +1453,8 @@
         "旧 v0.4.0 实现设计、代码结构设计与核心范围 E2E 文档已标记冲突条款失效；历史验收报告标记为历史。",
         "提交：根仓库 d9f6dae（核心认知/简化设计/文档失效标记）；Python 测试工程 7735054；Java 测试工程 d8bd749。",
         "补充决策：operationId 删除；/transactions/{txid} 删除；未归属同步 202、之后读 404 可接受（提交 a928499）。",
-        "用户 2026-12-01 确认：项目未上线、无历史数据；signers.address 建唯一索引，空库启动直接创建；旧集合直接删除，不做迁移/备份。"
+        "用户 2026-12-01 确认：项目未上线、无历史数据；signers.address 建唯一索引，空库启动直接创建；旧集合直接删除，不做迁移/备份。",
+        "代码已按 v0.5.0 实现：component 0c7dc59、02a95cd；ownword 107/107、Checkstyle 0；Python 29+2、Java 22 全绿；测试提交 4dcfe07、e2b72b0；证据 FINAL-HEAD-20261201-150045。"
       ]
     }
   ]
