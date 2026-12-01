@@ -23,6 +23,7 @@ volumes:
   kafka-data:
   redis-data:
   mysql-data:
+  postgres-data:
 
 services:
   mongo:
@@ -115,3 +116,23 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+
+  postgres:
+    # 平台默认库（v0.6.0 起 MySQL/Mongo 仅为兼容保留）
+    image: docker.m.daocloud.io/library/postgres:18.7
+    container_name: infra-postgres
+    restart: "no"
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: ownword
+      POSTGRES_PASSWORD: ownword123
+      POSTGRES_DB: bap_user
+    volumes:
+      # PG 18 官方镜像 PGDATA=/var/lib/postgresql/18/docker；
+      # 挂 /var/lib/postgresql（不是旧版的 /var/lib/postgresql/data），否则数据不持久化
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ownword", "-d", "bap_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

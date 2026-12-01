@@ -13,7 +13,7 @@ docker compose -f "${COMPOSE}" up -d
 echo "[$(date '+%F %T')] 等待就绪（最多 180s）"
 for _ in $(seq 1 36); do
   healthy="$(docker ps --filter label=com.docker.compose.project=ownword-infra --format '{{.Status}}' | grep -c healthy || true)"
-  if [ "${healthy}" -ge 5 ]; then
+  if [ "${healthy}" -ge 6 ]; then
     echo "[$(date '+%F %T')] 全部 healthy"
     docker compose -f "${COMPOSE}" ps --format 'table {{.Name}}\t{{.Status}}'
     exit 0

@@ -15,11 +15,12 @@
 | Kafka（KRaft） | `docker.m.daocloud.io/apache/kafka:4.2.1` | `infra-kafka` | 9092 | `kafka-data` |
 | Redis | `docker.m.daocloud.io/library/redis:7.4.11` | `infra-redis` | 6379 | `redis-data` |
 | MySQL | `docker.m.daocloud.io/library/mysql:8.4.11` | `infra-mysql` | 3306 | `mysql-data` |
+| PostgreSQL（平台默认库） | `docker.m.daocloud.io/library/postgres:18.7` | `infra-postgres` | 5432 | `postgres-data` |
 
 - compose 项目名：`ownword-infra`；`restart: "no"` —— **不随 WSL/机器启动**，按需用 `./up.sh`（或 `devstack up infra`）拉起、`./down.sh`（或 `devstack down infra`）停止。docker.service 本身仍随系统启动（`systemctl is-enabled docker` = enabled）。
-- 五个服务均带 healthcheck，`up.sh` 会等到全部 healthy 才返回。
-- 磁盘：镜像约 13.6GB（其中 6.9GB 可 `docker image prune` 回收）+ 数据卷约 2.5GB。
-- 运行内存实测约 **3.7GB**（ES 1.37GB、Kafka 1.19GB、Mongo 0.63GB、MySQL 0.48GB、Redis 0.02GB；含 cgroup 记账的页缓存）。**不跑时占用为 0**。
+- 六个服务均带 healthcheck；`./up.sh` 按 healthy 容器数轮询等待，脚本内阈值仍为 5（新增 PostgreSQL 后需同步改为 6，否则可能提前返回）。
+- 磁盘：六个服务镜像合计约 14.3GB（部分可 `docker image prune` 回收）+ 数据卷约 2.6GB。
+- 运行内存实测约 **3.7GB**（原五个服务：ES 1.37GB、Kafka 1.19GB、Mongo 0.63GB、MySQL 0.48GB、Redis 0.02GB；含 cgroup 记账的页缓存）；PostgreSQL 单跑实测约 **78MB**。**不跑时占用为 0**。
 
 ---
 
@@ -37,6 +38,18 @@ cd /home/haodev/ownword/infra
 ---
 
 ## 3. 连接信息（唯一事实来源）
+
+**PostgreSQL（平台默认库，v0.6.0 起）**
+
+```
+postgresql://ownword:ownword123@localhost:5432/bap_user
+# JDBC：jdbc:postgresql://localhost:5432/bap_user
+user=ownword  password=ownword123  database=bap_user
+```
+
+> 服务端 PostgreSQL 18.7；库 `bap_user` 由 `POSTGRES_DB` 首次启动时自动创建，平台 DDL 由运维/开发手工执行，应用不自动建表。
+> **数据卷挂 `/var/lib/postgresql`，不是旧版的 `/var/lib/postgresql/data`**：PG 18 官方镜像 `PGDATA=/var/lib/postgresql/18/docker`，挂旧路径不会持久化。
+> 平台自 v0.6.0 起默认持久化切到 PostgreSQL；MySQL/Mongo 服务继续保留（其他任务仍在用），但不再是平台默认库。
 
 **MongoDB**
 
@@ -99,6 +112,7 @@ bootstrap.servers=localhost:9092
 | 使用方 | 需要的服务 | 对应关系 |
 |---|---|---|
 | metanet4j 升级（Boot 4.1.1 / Java 25）B 档验证 | 五个全部 | 版本矩阵与之一致：Mongo 8.0 / ES 9.4.5 / Kafka 4.2.1 / Redis 7.4 / MySQL 8.4。任务文档见[升级计划](../知识库/后端/boot4-java25-upgrade/升级计划-Boot4-Java25.md) |
+| 平台 PostgreSQL 切换（v0.6.0） | PostgreSQL | 共享 `infra-postgres:5432`，库 `bap_user`；MySQL/Mongo 保留但不再是平台默认库。DDL 手工执行，应用不自动建表 |
 | 后续 ownword 研发任务 | 按需 | 直接连上表端口，不要各自再起一套同端口的中间件 |
 
 > 新增使用方时，在本表补一行，写明任务名与所需服务，避免重复编排同类中间件（DRY）。
