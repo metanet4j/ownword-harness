@@ -1,6 +1,6 @@
 # 当前进展
 
-当前事项为 `identity-single-mode-storage-simplification-v050`，状态 needs-review：按 2026-12-01 用户确认完成 Identity 单一模式与简化存储设计文档更新。上一事项 `identity-storage-routing-design-v040`、`core-cognition-protocol-interop-v040` 与 `domain-merge-frontend-backend-v040` 仍为 needs-review。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-single-mode-storage-simplification-v050`，状态 needs-review：按 2026-12-01 用户确认完成 Identity 单一模式与简化存储设计文档更新。`identity-storage-routing-design-v040` 已归档（由本次 v0.5.0 取代）；`core-cognition-protocol-interop-v040` 与 `domain-merge-frontend-backend-v040` 仍为 needs-review。范围与证据见[feature_list.json](feature_list.json)。
 
 ## Identity 单一模式与简化存储（2026-12-01）
 
