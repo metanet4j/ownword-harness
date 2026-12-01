@@ -23,9 +23,9 @@ description: 执行已授权的集成测试、E2E 测试或接口联调；测试
 | 工程 | 定位与职责 | 执行边界 |
 | --- | --- | --- |
 | `_task/iteration-tests-python` | 接口与业务流程测试。通过 HTTP 驱动真实业务入口，组织多步调用、变量捕获、文件上传，以及异步终态、导出下载和文件内容的验证 | 业务写入只走已授权接口；不直接连接数据库 |
-| `_task/iteration-tests-java` | 数据库一致性核验。对 MySQL 执行单条只读 `SELECT`，断言落库字段、数量、父子映射、关联关系、下游状态与副作用 | 数据库入口只读，不调用业务接口、不执行 DDL/DML |
+| `_task/iteration-tests-java` | E2E 造数、接口驱动与数据库核验。用 SDK 构造 fixture，驱动已授权接口，并对 MySQL/Mongo 执行查询断言 | 业务写入只走已授权接口；数据库用例按查询执行，不直接 DDL/DML |
 
-- **任务目录**：同一任务在两个工程中使用相同的 `tasks/<任务包>/` 标识。Python 任务包中的 `docs/` 维护计划和需求场景，`cases/` 维护 HTTP 用例，`fixtures/` 维护请求 JSON、Excel 等原始输入；Java 同名任务包的 `cases/` 维护 SQL 核对用例及其断言，通过共同的需求/场景编号关联，不另维护一套业务规则。
+- **任务目录**：同一任务在两个工程中使用相同的 `tasks/<任务包>/` 标识。Python 任务包中的 `docs/` 维护计划和需求场景，`cases/` 维护 HTTP 用例，`fixtures/` 维护请求 JSON、Excel 等原始输入；Java 同名任务包的 `cases/` 维护数据库核对与接口用例，`fixtures/` 维护 SDK 造数结果，通过共同的需求/场景编号关联，不另维护一套业务规则。
 - **公共能力**：Python 公共代码、配置、文档、自测与脚本归 `common/`；Java 公共代码归 `com.ownword.tests.common.db`，任务代码归 `com.ownword.tests.tasks.<任务>`，公共资料归 `common/`。各任务的专用脚本、配置模板、测试与说明按同名任务归档，公共实现不依赖任务。任务包目录使用下划线，任务标识与用例 ID 保持稳定。
 - **联合判定**：同一场景需要 HTTP 与 SQL 两类证据时，分别执行并在报告中合并。SQL 用例可加 `-DB01` 等后缀；动态 ID 取本轮业务返回值并显式绑定。所有必需断言通过才算场景通过，接口成功不能代替最终落库或异步结果。
 - **业务仓库测试**：单元测试和 `@SpringBootTest` 业务查询保留在对应业务仓库；两个通用工程负责跨服务回归和外部结果核验，不能替代这些门禁。
@@ -112,7 +112,7 @@ description: 执行已授权的集成测试、E2E 测试或接口联调；测试
 ├── report.md        # 人工：唯一结论文件
 ├── gate/            # 门禁：SpringBootTest 输出、启动日志、链路试跑产出
 ├── python/          # 正式接口与 E2E：contracts/ data/ logs/ results.json manifest.fragment.json
-└── java/            # 正式只读库核对：data/ logs/ results.json manifest.fragment.json
+└── java/            # 正式库核对与 Java 侧 E2E：data/ logs/ results.json manifest.fragment.json
 ```
 
 - 证据根目录用 `<yyyyMMdd-HHmmss>-<任务>`，建前确认不存在。runner 另生成自己的 runId，写在 `results.json` 和日志文件名里；两个 ID 都记进 `manifest.md`。三个子目录互不覆盖。
