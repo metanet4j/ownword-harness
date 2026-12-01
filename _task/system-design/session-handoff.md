@@ -19,6 +19,6 @@
 
 Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.*` 标记 legacy，不再扩展，不得作为新实现依据；§5.5、Content §7.5/§10.3/§12 写明迁移要求，v0.2.0 两份实现文档加 legacy 提示，ADR-002 同步标注。
 
-Git index 仍含上一事项 staged 删除，3 份替代文档未跟踪，未做混合提交。
+当前无 in-progress 项；简化设计文档已提交（d9f6dae、56e3123），待人工复核。
 
-唯一下一步：复核 legacy 标记与迁移要求，再确定提交边界。
+唯一下一步：人工复核[简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)与[核心认知-Identity](spec/domain/identity/核心认知-Identity.md)改动，确认“待确认”后重写实现与 E2E。
