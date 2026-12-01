@@ -22,6 +22,10 @@
 | BAP ID 确定 | 只用 `identityKey`/`bapId`；profile 的 `name`、显示名、请求自报 `bapId` 都不能替代 |
 | 当前地址 | `bap_id.signers` 中 `isCurrent=1` 的地址；不再从投影、操作或同步记录兜底 |
 | 头像文件缺失 | 不回填；文件不存在返回 404 |
+| identityEvidenceStatus | 只保留 `verified`（签名地址唯一命中 BAP）和 `missing`（未命中） |
+| 旧集合 | 删除旧集合与索引，不保留回退；需要历史数据时先导出备份 |
+| scope | 单一 live 下固定 `mainnet`，删除所有模式分支 |
+| proof | 保留证明对象，不含 `identityTxids`；live 观测实时查链，不落库 |
 | 部分失败 | 不做自动重试、对账或恢复；失败返回对应错误，客户端按 `txid` 重试 |
 
 ## 2. 存储模型
@@ -109,7 +113,7 @@ db.bsocial.createIndex({ rootTxid: 1 }, { name: "idx_root_txid" })
 db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 ```
 
-`signers.address` 唯一索引用于保证“一个签名地址只属于一个 BAP ID”。上线前必须检查存量重复地址；有重复时先清理，不能带病建索引。
+`signers.address` 唯一索引用于保证“一个签名地址只属于一个 BAP ID”。是否建唯一索引待确认；若建，上线前必须检查存量重复地址，有重复时先清理，不能带病建索引。
 
 删除同步记录的 `operationId`、`txid` 唯一索引及旧集合索引。
 
@@ -192,11 +196,8 @@ db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 
 ## 6. 待确认
 
-1. **`proof.identityEvidenceStatus` 取值**：推荐 `verified`（签名地址唯一命中 BAP）和 `missing`（未命中）；不再使用 `isolated-verified`/`history-coverage-unknown`。
-2. **`signers.address` 唯一索引迁移**：上线前对 `bap_id` 展开 `signers.address` 查重；无重复才建唯一索引；有重复则停止发布并人工清理，不能运行时任选一个 BAP。
-3. **旧集合清理**：推荐删除旧集合及索引，不保留回退；如确需留存，先导出备份。新部署从空库开始，旧数据不迁移。
-4. **`scope` 字段**：单一 live 下固定写 `mainnet`；是否从存储/响应删除，待契约确认。
-5. **`operationId` 前端状态**：后端删除后，前端不能再按 operationId 查询；发布页改为本地状态或丢弃刷新恢复，需前端同步改造。
+1. **`signers.address` 是否建唯一索引**：建索引可让“一个地址只属于一个 BAP”成为数据库约束；不建则只能靠写入逻辑假设地址唯一，重复地址出现时归属无法确定。推荐建。存量重复地址需先清理。
+2. **旧集合删除时点**：删除前是否需要导出备份；新部署从空库开始，旧数据不迁移。
 
 ## 7. 验收影响
 
