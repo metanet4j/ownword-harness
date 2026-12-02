@@ -1,6 +1,17 @@
 # 当前进展
 
-当前事项为 `move-content-docs-to-frontend-content`，状态 needs-review：2026-12-02 把 v0.2.0 Content 两份前端设计移入 frontend/content。`rename-identity-design-docs-v010`、`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `frontend-tailwind-first-migration-plan`，状态 needs-review：2026-12-02 输出 Frontend Tailwind-first 迁移计划，目标是 OwnWord 自写 UI 样式全部使用 Tailwind utility，S2 控件保留官方实现。`move-content-docs-to-frontend-content`、`rename-identity-design-docs-v010`、`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+
+## Frontend Tailwind-first 迁移计划（2026-12-02）
+
+用户确认目标：OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现。
+
+- 新增 [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md)，覆盖目标与边界、现状、Token/变体、复杂视觉配方、内容页与编辑器例外、分阶段实施、验收、风险和待 review 决策。
+- 基线：`feature/ownword-v0.2.0` @ `6f9bcca`；新 worktree `_task/fronted-worktree/ownword-v0.2.0-custom-ui`，分支 `feature/ownword-v0.2.0-custom-ui`，未安装依赖、未改代码。
+- 现状统计：706 个 class token，209 个自定义类 token，497 个 utility token；`globals.css` 804 行，`content.css` 1447 行。
+- 层叠取证：构建产物 utilities 从约 4716 字节开始，`.hint` 在 13230、`.dome` 在 17362，自定义规则未分层；S2 运行时 CSS 在 `@layer _.a` 到 `_.i`。
+- Tailwind 4.3.3 PostCSS 探针验证 3D、mask、after、dark/zh/short 变体、Token 桥与 `@utility`；未验证 typography 插件与 v0.2 完整构建。
+- 校验：feature_list.json 可解析且 id 唯一、activeItem 存在；计划文档相对链接 0 悬空、表格列数一致、代码围栏成对。未运行代码、构建或 E2E。
 
 ## Content 前端设计归入 frontend/content（2026-12-02）
 

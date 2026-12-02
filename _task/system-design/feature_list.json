@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "move-content-docs-to-frontend-content",
+  "activeItem": "frontend-tailwind-first-migration-plan",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1706,6 +1706,39 @@
         "git mv 两份文档到 spec/frontend/content/，新增该目录 README 作为稳定入口。",
         "更新 spec 入口、Content 领域入口、子域清单、上下文映射、前端 Identity 入口与 feature_list 的 output/cognition 路径。",
         "校验：feature_list.json 46 个事项 id 唯一、activeItem 存在；被改文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。"
+      ]
+    },
+    {
+      "id": "frontend-tailwind-first-migration-plan",
+      "name": "Frontend Tailwind-first 迁移计划",
+      "status": "needs-review",
+      "goal": "把 OwnWord 自写 UI 样式迁移为 Tailwind utility，保留 S2 控件官方实现，形成可 review 的计划，明确边界、阶段、验收和例外。",
+      "scope": "新增 spec/frontend/Tailwind 迁移计划；更新 feature_list、progress、session-handoff 与 spec 入口；不改业务代码、原型或后端。",
+      "dependencies": [
+        "用户 2026-12-02 确认目标为自写代码使用 Tailwind CSS",
+        "前端 feature/ownword-v0.2.0 @6f9bcca",
+        "Tailwind CSS 4.3.3",
+        "@react-spectrum/s2 1.6.0"
+      ],
+      "doneCriteria": [
+        "明确纳入/排除边界、完成标准与自定义 CSS 判定",
+        "覆盖现状、Token/变体、复杂视觉配方、内容页与编辑器例外、分阶段实施、验收和风险",
+        "记录已验证的 Tailwind 4.3.3 能力、未验证项和待 review 决策",
+        "用户 review 通过前保持 needs-review",
+        "JSON、链接与表格校验通过"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/frontend/Tailwind迁移计划-20261202-180433.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 明确目标：OwnWord 自写代码使用 Tailwind CSS；S2 控件保留官方实现。",
+        "基线 feature/ownword-v0.2.0 @6f9bcca；新 worktree ownword-v0.2.0-custom-ui，分支 feature/ownword-v0.2.0-custom-ui，未安装依赖、未改代码。",
+        "现状统计：706 个 class token，209 个自定义类 token，497 个 utility token；globals.css 804 行，content.css 1447 行。",
+        "层叠取证：构建产物 utilities 从约 4716 字节开始，.hint 在 13230、.dome 在 17362，自定义规则未分层；S2 运行时 CSS 在 @layer _.a 到 _.i。",
+        "Tailwind 4.3.3 PostCSS 探针验证 perspective、transform-3d、rotate、backface、mask、after、dark/zh/short 变体、@theme Token 桥与 @utility；未验证 typography 插件与 v0.2 完整构建。",
+        "计划待用户 review；未改业务代码。"
       ]
     }
   ]

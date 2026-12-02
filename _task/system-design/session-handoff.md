@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `move-content-docs-to-frontend-content`，状态 needs-review，无 in-progress。v0.1.0 是唯一产品目标（Identity-only）；v0.4.0 目标与清单已于 2026-12-02 移除，四份当前 Identity 设计已改为 v0.1.0 命名，v0.2.0 Content 两份前端设计已移入 `spec/frontend/content`。前端设计文档与 worktree 已完成，范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
+当前事项 `frontend-tailwind-first-migration-plan`，状态 needs-review，无 in-progress。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现。v0.1.0 是唯一产品目标（Identity-only）；v0.4.0 目标与清单已于 2026-12-02 移除，四份当前 Identity 设计已改为 v0.1.0 命名，v0.2.0 Content 两份前端设计已移入 `spec/frontend/content`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
 
 ## 已完成
 
@@ -15,10 +15,13 @@
 - 契约按后端 identity-refactor worktree 实际代码校准：`GET identities` 命中响应不含 `kind`，未命中返回 `kind=unknown`；`POST transactions/sync` 只接受 `bapId`/`txid`/`rawTx`，幂等键必须等于 txid，200/201 已应用、202 未归属、409 冲突；proof 接口尚未实现。
 - 删除 4 份过时前端文档：v0.1.0 真实集成设计、v0.1.0 实现核心认知、v0.1.0 实现计划、v0.4.0 前端 Identity 实现设计；引用已同步，原文见 Git 历史。v0.2.0 Content 设计与钱包实现设计保留。
 - 用户 2026-12-02 决定：可用性/销毁门禁本期延期；Key Rotation 按 PRD v0.1 下放 v0.1.1。
+- 新增 [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md)：目标与边界、现状统计、Token/变体、复杂视觉配方、内容页与编辑器例外、分阶段实施、验收和风险。
+- 新 worktree `_task/fronted-worktree/ownword-v0.2.0-custom-ui`，分支 `feature/ownword-v0.2.0-custom-ui`，基线 `feature/ownword-v0.2.0` @ `6f9bcca`；未安装依赖、未改代码。
 
 ## 未决
 
-- 分支基线：当前 worktree 使用 `feature/ownword-v0.1.0`，是否直接推进或另建本期分支待用户确认。
+- Tailwind 迁移计划待 review：Markdown 用 `@tailwindcss/typography` 还是 `@utility`；编辑器内部覆盖是否作为唯一例外；`@utility` 是否计入“自写代码全 Tailwind”。
+- 分支基线：v0.2 迁移使用 `feature/ownword-v0.2.0-custom-ui`，是否直接推进或另建本期分支待用户确认。
 - `GET /transactions/{txid}/proof` 落地前，缺广播回执的恢复只能保持 `UNKNOWN`。
 - 可用性/销毁字段需后端补充后才能设计门禁与展示。
 
@@ -26,4 +29,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：人工复核 v0.4.0 移除与 Frontend Identity v0.1.0 设计；确认分支基线后按设计 §11 开始契约对齐与创建流程实施。
+唯一下一步：review [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md) 的目标、边界、阶段和例外；通过后再派子代理按 Phase 2 试点实施。
