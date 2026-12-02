@@ -1552,7 +1552,8 @@
         "git mv 简化设计 v0.5.0 → v0.1.0；标题改为 v0.1.0，范围写明只交付身份与头像、内容同步不纳入本目标验收，并加版本口径说明；proof、PostgreSQL、内容章节保留。",
         "13 个引用文件的旧路径与 v0.5.0 指代改为 v0.1.0；historical superseded-by-v050 改为 superseded-by-simplified-design；v0.4.0 历史事实未改。",
         "校验：feature_list.json 可解析，41 个事项 id 唯一，activeItem 存在，状态值均在 allowedStatuses 内，无 in-progress；v0.1.0.yaml 可解析且 15 条文档路径存在；13 个被改 md/feature 相对链接 0 悬空（progress.md 保留 3 条历史链接）、114 个锚点 0 失效；表格列数与围栏一致；git diff --check 无输出。",
-        "未运行代码、接口、E2E 或链上验证；未修改业务代码、生成态 OpenAPI 快照与前端代码。"
+        "未运行代码、接口、E2E 或链上验证；未修改业务代码、生成态 OpenAPI 快照与前端代码。",
+        "2026-12-02 用户要求：产品由设计文档与原型共同组成，两者冲突时停止实施并向用户报告；v0.1.0.yaml 新增 productBasis.sources 与 conflictPolicy: report-to-user。"
       ]
     },
     {

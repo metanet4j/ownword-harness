@@ -7,6 +7,14 @@ observedOn: "2026-12-02"
 # Identity-only target. Content, Artifact, Relationship, Explorer are out of scope.
 # Theme/i18n in prd/v0.1 are UI baseline, not Identity business scope.
 # v0.4.0 target was removed on 2026-12-02; v0.1.0 is the only maintained target.
+
+# 产品由设计文档与原型共同组成；两者冲突时停止实施并向用户报告，不静默择一。
+productBasis:
+  sources:
+    - design-documents
+    - prototype
+  conflictPolicy: report-to-user
+
 specification:
   repository: metanet4j/ownword-harness
   workingBranch: dev
@@ -151,4 +159,5 @@ notes:
   - A prototype implementation is not evidence of live BAP/BSV publication.
   - An observed Git SHA is not automatically an approved or tested release commit.
   - specSnapshot stays null until an approved release baseline is explicitly locked.
-  - The v0.4.0 manifest remains as the historical design target.
+  - Design documents and the prototype together define the product; a conflict between them must be reported to the user before implementation.
+  - The v0.4.0 target and manifest were removed on 2026-12-02.

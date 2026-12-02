@@ -1,6 +1,14 @@
 # 当前进展
 
-当前事项为 `rename-identity-design-docs-v010`，状态 needs-review：2026-12-02 把四份当前 Identity 设计更新为 v0.1.0 命名。`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `rename-identity-design-docs-v010`，状态 needs-review：2026-12-02 把四份当前 Identity 设计更新为 v0.1.0 命名，并在版本清单写明产品构成与冲突处理。`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+
+## v0.1.0 产品构成与冲突处理（2026-12-02）
+
+用户要求：产品由设计文档与原型共同组成，两者冲突时向用户报告。
+
+- [v0.1.0 清单](spec/versions/v0.1.0.yaml)新增 `productBasis`：`sources` 为 `design-documents` 与 `prototype`，`conflictPolicy` 为 `report-to-user`。
+- `notes` 写明设计文档与原型共同定义产品，冲突必须在实施前报告用户；删除“v0.4.0 清单保留”的旧说明。
+- 未改设计正文、原型或代码；冲突处理仍以用户裁决为准。
 
 ## Identity 当前设计文档更新为 v0.1.0（2026-12-02）
 

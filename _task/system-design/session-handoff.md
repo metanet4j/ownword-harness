@@ -5,6 +5,7 @@
 ## 已完成
 
 - 删除 `spec/versions/v0.4.0.yaml`；[版本入口](spec/versions/README.md)改为只维护 v0.1.0。
+- [v0.1.0 清单](spec/versions/v0.1.0.yaml)新增 `productBasis`：设计文档与原型共同组成产品，冲突时报告用户（`conflictPolicy: report-to-user`）。
 - [spec 入口](spec/README.md)、[子域清单](spec/domain/子域清单.md)、Content/Artifact/Relationship/Identity 入口、contracts、上游接入依据、后端入口与 ADR-001 的 v0.4.0 目标表述和清单引用已改指 v0.1.0。
 - `git mv` 四份当前设计并同步标题：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)、[Identity 代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)、[钱包与交易执行实现设计](spec/frontend/supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)、[链与 Ordinal 查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)；20 份文档与 v0.1.0 清单引用同步。
 - v0.4.0 命名的历史文档与 PRD 保留，只去掉目标与清单引用，正文与路径之外的内容未改。
