@@ -487,7 +487,7 @@ PRD 共 31 条场景，减去下放 v0.1.1 的 Key Rotation 3 条，本期适用
 | proof 接口落地时间 | 设计已完成，代码未实现 | 落地前缺回执只保持 `UNKNOWN` |
 | 钱包 Action 无 reference | OQ-ID-01 | 跨会话恢复依赖 TxID 与本地 Journal |
 | Profile 类型一致性 | 核心认知 §12.7 | 本期只支持 Person / Organization，不改身份声明类型 |
-| 原型提交口径 | manifest 记录 `50673d0`，实际 worktree 为 `9723962` | 复核后更新版本清单 |
+| 原型提交口径 | 用户 2026-12-02 裁决以 `master` 为准；`dev` 的 v0.4.0-r1~r6 已合入 `master`（合并提交 `50d08e2`，树与 `9723962` 一致） | 版本清单已更新为 `master` @ `9723962` |
 | 分支基线 | 当前 worktree 使用 `feature/ownword-v0.1.0` | 用户确认后固定，或另建本期分支 |
 
 ## 13. 依据

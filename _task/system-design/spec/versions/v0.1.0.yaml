@@ -32,7 +32,8 @@ artifacts:
   prototype:
     repository: metanet4j/ownword-design-prototype
     branch: master
-    observedCommit: 50673d04842988b4c1105cd5b561894323f1baad
+    observedCommit: 9723962368f408be553628d5a38b15ad3f042035
+    # master 的合并提交 50d08e2 已合入 dev 的 v0.4.0-r6；master 树与 9723962 一致。
     productTarget: v0.1.0
     implementationEvidence: identity-only-prd-v0.1
     review: needs-review

@@ -9,6 +9,8 @@
 
 `own-word-prototype-pick/` 是四个原型任务 worktree 的主仓，任务到 worktree 的对应关系见 [_task/prototype-worktree/README.md](../_task/prototype-worktree/README.md)，链接关系以 `git worktree list` 为准。
 
+`master` 已合入 `dev` 的 v0.4.0-r6（合并提交 `50d08e2`，树与 `9723962` 一致），是原型与版本清单的基线；本地尚未推送远端。
+
 ## 被忽略的非仓库目录
 
 | 子目录 | 性质 | 处理 |

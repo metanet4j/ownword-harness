@@ -10,7 +10,7 @@
 - 新增 [Frontend Identity v0.1.0 实现设计](spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)，覆盖目标与范围、依据与冲突、路由与页面状态、端口与模块、HTTP 契约、本地对象与状态、创建/编辑/查询、账户切换与恢复、28 条 BDD 映射、现状差距和未决事项；入口 [Frontend / Identity](spec/frontend/identity/README.md) 已登记。
 - 按后端 identity-refactor worktree 实际代码校准契约：`GET identities` 命中响应不含 `kind`、未命中返回 `kind=unknown`；`POST transactions/sync` 只接受 `bapId`/`txid`/`rawTx`，`Idempotency-Key` 必须等于 txid，200/201 已应用、202 未归属、409 冲突；`GET transactions/{txid}/proof` 尚未实现。
 - 旧 v0.1.0 真实集成设计与生成态 OpenAPI 的 `broadcast-mock`、`operationId`、`identity-operations`、旧 `transactions/{txid}` 回执条款标记失效。当前前端 `04bb127` 的差距已列在文档 §10，包括首次创建被 `PUBLIC_IDENTITY_UNVERIFIED` 阻断。
-- 原型基线记录为 `codex/prototype-official-s2` @ `9723962`；与 [v0.1.0 清单](spec/versions/v0.1.0.yaml) 的 `50673d0` 不一致，登记待复核。
+- 原型基线按用户 2026-12-02 裁决以 `master` 为准：`dev` 的 12 个提交（v0.4.0-r1~r6）已合入 `master`（合并提交 `50d08e2`，树与 `9723962` 一致）；[v0.1.0 清单](spec/versions/v0.1.0.yaml) 的原型基线由 `50673d0` 更正为 `master` @ `9723962`。
 - 校验：`feature_list.json` 43 个事项 id 唯一、activeItem 存在；新文档 19 条相对链接 0 悬空，表格列数一致。未运行代码、接口或 E2E。
 
 ## v0.1.0 Identity-only 产品目标（2026-12-02）
