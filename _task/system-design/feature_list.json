@@ -1732,8 +1732,8 @@
       "prdVersion": "v0.2.0",
       "prdSource": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
       "output": "_task/system-design/spec/frontend/Tailwind迁移计划-20261202-180433.md",
-      "implementationStatus": "phase-0-1",
-      "reviewStatus": "approved-for-execution",
+      "implementationStatus": "phase-1-complete",
+      "reviewStatus": "phase-2-pending",
       "evidence": [
         "用户 2026-12-02 明确目标：OwnWord 自写代码使用 Tailwind CSS；S2 控件保留官方实现。",
         "用户 2026-12-02 按评审建议裁决：另立 v0.2.0 迁移事项，保留身份页与内容页范围；Markdown 采用 @utility markdown-body（方案 B）。",
@@ -1746,7 +1746,10 @@
         "2026-12-02 双路只读评审：技术轴 approve with changes，交付轴 reject；P0 包括 v0.1/v0.2 版本治理、S2 styles 与 w-full 冲突、删除内部规则与 44px 目标冲突、short 变体过宽、lib 注入 markdown-body/visual-surface、@utility 换壳、验收矩阵与执行前置、统计口径；计划需修订后复审。",
         "2026-12-02 按评审 P0/P1 修订计划：scope 改为 v0.2.0 工程迁移，Markdown 采用 @utility markdown-body，估算 20–26 人日，新增执行前置、验收矩阵、vendor-hooks/tailwind-utilities 登记与 AST 门禁；计划 1048 行，待复审。",
         "2026-12-02 复审：approve with changes。8 条 P0 已关闭；新增 8 条 P1 阻断 Phase 0/2：层序因果、Markdown 字号钳制、短屏操作栏配方、@layer base/editor-overrides 例外、客户端暗色同步、dome button 语义、content.css 统计口径、portrait 动态尺寸；2026-12-02 第二轮修订完成，P1-N1～N8 已修，计划 1138 行，待最终复审/签收。",
-        "Phase 0+1 执行中；环境为 8080 API、5048 钱包、5041 前端、5432 PostgreSQL；实现由子代理执行，lead 收口文档与验收。"
+        "Phase 0+1 执行中；环境为 8080 API、5048 钱包、5041 前端、5432 PostgreSQL；实现由子代理执行，lead 收口文档与验收。",
+        "2026-12-03 Phase 0 完成：preflight PASS；npm ci 683 包；class token 704（静态 659/模板 43/动态 2），自定义 208、utility 496；globals 819 行、content 1447 行；8 处 UNSAFE_className（7 唯一）+2 处 UNSAFE_style+2 个 lib 注入类；48 张基线截图（welcome/identity/preview/review）；axe 0；npm test 45/26 pass/19 既有 fail/0 skip。",
+        "2026-12-03 Phase 1 完成并提交 c01d275：@theme S2 Token 桥、dark/zh/short/short-narrow/coarse 变体、html data-color-scheme、setTheme 同步、4 个 check 脚本 + verify:tailwind + axe-core 4.13.0；typecheck/lint/build 通过；metrics 48/48 一致、截图 40/48 字节一致（8 张为 zh-CN CJK 栅格化差异）；verify:tailwind 134 warning。",
+        "Phase 1 后待办：Phase 2 试点（欢迎页+setup+3D 卡）；setup 需用钱包 account 1 进入；19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭。"
       ]
     }
   ]

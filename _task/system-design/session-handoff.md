@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `frontend-tailwind-first-migration-plan`，状态 in-progress：Phase 0+1 执行中。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；v0.2.0 + v0.1.0 Identity 重构基线为 `ebb9f6c`。v0.1.0 是唯一产品目标（Identity-only）；v0.4.0 目标与清单已于 2026-12-02 移除。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
+当前事项 `frontend-tailwind-first-migration-plan`，状态 in-progress：Phase 0+1 完成（Phase 1 commit `c01d275`），Phase 2 试点待执行。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
 
 ## 已完成
 
@@ -17,11 +17,12 @@
 - 用户 2026-12-02 决定：可用性/销毁门禁本期延期；Key Rotation 按 PRD v0.1 下放 v0.1.1。
 - 新增 [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md)：目标与边界、现状统计、Token/变体、复杂视觉配方、内容页与编辑器例外、分阶段实施、验收和风险。
 - 新 worktree `_task/fronted-worktree/ownword-v0.2.0-custom-ui`，分支 `feature/ownword-v0.2.0-custom-ui`；2026-12-02 从 `6f9bcca` 快进合并 `feature/identity-v0.1.0-on-v0.2.0` @ `ebb9f6c`（含 `96959ea`、`ebb9f6c`），无冲突，当前基线 `ebb9f6c`。
+- Phase 0+1 完成：Phase 0 基线/清单/截图/axe 证据在 `_task/evidence/tailwind-migration-20261202/phase-0/`；Phase 1 commit `c01d275`（`@theme`、变体、门禁 warning、html 暗色同步）；typecheck/lint/build 通过，metrics 48/48 一致，axe 0，`verify:tailwind` 134 warning。
 
 ## 未决
 
-- Tailwind 迁移 Phase 0+1 执行中：基线 `ebb9f6c`；环境 8080 API、5048 钱包、5041 前端、5432 PostgreSQL；44px 本期补齐、axe-core 批准、允许停/重启 5041。
-- Phase 0+1 完成后回报，未进入 Phase 2；最终签收人仍待用户指定。
+- Phase 2 试点待执行：欢迎页 + setup + 3D 身份卡；`setup` 需用钱包 account 1 进入，完成后恢复 account 0。
+- 19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭；`setup`/`result` 基线截图缺失原因已记录。
 - `GET /transactions/{txid}/proof` 落地前，缺广播回执的恢复只能保持 `UNKNOWN`。
 - 可用性/销毁字段需后端补充后才能设计门禁与展示。
 
@@ -29,4 +30,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：完成 Phase 0+1（preflight、清单、基线截图、@theme/@custom-variant、门禁 warning、html 暗色同步），回报后再决定 Phase 2。
+唯一下一步：执行 Phase 2 试点（欢迎页 + setup + 3D 身份卡），更新计划基线数字与 Phase 2 证据后再决定 Phase 3。

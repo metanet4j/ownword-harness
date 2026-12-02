@@ -82,6 +82,13 @@
 - 实现权限：`npm ci`、build、start/stop 5041、改 `app/**`/`scripts/**`/`package.json`（仅 axe-core 与 `verify:tailwind`）、按阶段 commit；不改后端/钱包/领域，不 push。
 - 待 Phase 0+1 结果。
 
+### Phase 0+1 完成（2026-12-03）
+
+- Phase 0：preflight 全 PASS；`npm ci` 683 包；class token 704（静态 659 / 模板 43 / 动态 2），自定义 208、utility 496；globals 819 行、content 1447 行；8 处 `UNSAFE_className`（7 唯一）+ 2 处 `UNSAFE_style` + 2 个 lib 注入类；48 张受控基线截图（welcome/identity/preview/review，setup/result 因钱包已有身份/禁止链上写入缺失）；axe 0；`npm test` 45/26 pass/19 既有 fail/0 skip。
+- Phase 1：提交 `c01d275`；`@theme` S2 Token 桥、dark/zh/short/short-narrow/coarse 变体、`<html data-color-scheme>`、`setTheme` 同步、4 个 `check-*` + `verify:tailwind` + `axe-core@4.13.0`；typecheck/lint/build 通过；`verify:tailwind` 134 warning；axe 0；metrics 48/48 一致、截图 40/48 字节一致（8 张为 zh-CN CJK 栅格化差异，重复采集同样出现）。
+- 5041 现运行本 worktree Phase 1 构建；未 push，未进入 Phase 2。
+- 风险：19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭；`setup` 需钱包 account 1 进入；嵌套 `@utility` 展平待 Phase 4 前验证。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
