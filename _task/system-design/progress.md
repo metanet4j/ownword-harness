@@ -89,6 +89,14 @@
 - 5041 现运行本 worktree Phase 1 构建；未 push，未进入 Phase 2。
 - 风险：19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭；`setup` 需钱包 account 1 进入；嵌套 `@utility` 展平待 Phase 4 前验证。
 
+### Phase 2 完成（2026-12-03）
+
+- 提交 `db7e600`：欢迎页、setup、3D 身份卡迁 utility；删除试点旧未分层规则；`Heading` 试点开关、`Portrait` 可选 className、`data-*` 采集锚点。
+- 验证：typecheck/lint/build 通过；`npm test` 45/26 pass/19 既有 fail/0 skip，无新增；`verify:tailwind` 134→115（check-tailwind 122→103、顶层声明 996→869、组件选择器 466→399、未分层 431→371、`!important` 6→5）；axe 16 次 0。
+- 视觉：metrics 48/48 一致、截图 40/48 字节一致（8 张 zh-CN CJK 噪声）；setup 前后 12/12 一致；3D 拖拽/翻面/键盘/reduced-motion 通过；650/651 边界通过；CSS gzip 33.0 KB（+4.57%）。
+- 5041 已重启为 Phase 2 构建（HTTP 200），钱包已恢复 account 0；未进入 Phase 3。
+- 未覆盖：`result` 需链上写入；`edit` 未单独截图；200% zoom 用 640×400 等效验证。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
