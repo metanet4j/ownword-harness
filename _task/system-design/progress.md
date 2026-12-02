@@ -121,6 +121,15 @@
 - 未覆盖：reader 真实长文/TOC/打印仍受后端 502；内容工作区真实链路受限；200% zoom/forced-colors/data-rac 留 Phase 6；19 个既有测试失败。
 - 未进入 Phase 6。
 
+### Phase 6 完成（2026-12-03，验收有条件）
+
+- 提交 `e024239`（11 文件，+2618/−108）：5 条未分层元素规则移入 `@layer base`；`verify:tailwind` 切 strict；新增完整矩阵/axe/data-rac/验收脚本；修复 inventory 在 content.css 删除后的崩溃。
+- strict 门禁：0 warning/0 error；未登记语义类名 0、自写顶层声明 0/200、组件选择器 0、未分层规则 0、@utility 96/160、editor-overrides 16/20 & 41/80、CSS gzip 32,097 B（+1.57%）。
+- 矩阵：348/348（13 状态 × 7 视口 × 明暗 × 中英，split 跳过 16）；边界 60/60；特殊 42/42；axe 48 次 0；data-rac 98 根/0 失败；200% zoom/forced-colors/reduced-motion/print 通过；Phase 5→6 受控对比 62/62 字节一致。
+- 测试：45/26 pass/**19 fail**/0 skip；失败集合与迁移前逐条一致；live 与旧 mock 后端契约互不兼容，无单一后端满足；隔离 mock 试跑 32/13，未关闭，待用户裁决。
+- reader：种子 tx 调 WhatsOnChain 404 → 502；失败态全矩阵验证，成功态外部阻塞；I-04 result 需真实链上写入。
+- 最终：迁移实现完成；验收**不能标记全部通过**，需用户裁决测试契约、reader 成功态与 I-04 豁免。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
