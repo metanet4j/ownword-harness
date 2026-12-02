@@ -113,6 +113,14 @@
 - 契约观察：前端 `lib/domain` sync 仍发送 `operationId`，后端只接受 `{bapId,txid,rawTx}`；记录，不在迁移内改契约。
 - 未进入 Phase 5。
 
+### Phase 5 完成（2026-12-03）
+
+- 提交 `90afb9a`（13 文件，+1856/−331）：删除 `app/content.css`（289 行/35 规则/101 声明）；编辑器外层全量 utility；`content-editor.jsx` 类名改 `data-editor-slot` 锚点；`editor-overrides.css` 保持 16/20、41/80 未新增。
+- 验证：typecheck/lint/build 通过；`npm test` 45/26/19/0，无新增；`verify:tailwind` 28→1（check-tailwind 17→0、css-budget 10→0、editor-boundary 0、layer 1）；axe 44 次 0。
+- 视觉/边界：编辑器四模式 + 内容页 + 身份页 111/111 对齐，结构差异 0、未归因差异 0；en 62/62 字节一致，19 张 zh-CN 字体态差异；960/959、1280/768/360、明暗、中英；查找替换/标题菜单/表格/任务列表/离开未保存通过；非编辑器 0/111 加载 overrides，编辑器 51/51 加载。
+- 未覆盖：reader 真实长文/TOC/打印仍受后端 502；内容工作区真实链路受限；200% zoom/forced-colors/data-rac 留 Phase 6；19 个既有测试失败。
+- 未进入 Phase 6。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。

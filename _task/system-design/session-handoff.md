@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `frontend-tailwind-first-migration-plan`，状态 in-progress：Phase 0–4 完成（Phase 1 `c01d275`、Phase 2 `db7e600`、Phase 3 `d36cfe0`、Phase 4 `b68f28c`），Phase 5 待执行。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
+当前事项 `frontend-tailwind-first-migration-plan`，状态 in-progress：Phase 0–5 完成（Phase 1 `c01d275`、Phase 2 `db7e600`、Phase 3 `d36cfe0`、Phase 4 `b68f28c`、Phase 5 `90afb9a`），Phase 6 待执行。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
 
 ## 已完成
 
@@ -21,7 +21,7 @@
 
 ## 未决
 
-- Phase 5 待执行：编辑器外层 35 规则/101 声明；删除 content.css；验证 visual/edit/split/preview、查找替换、表格/任务列表；reader 真实链路仍受后端 502 限制。
+- Phase 6 待执行：清 5 条未分层元素规则；门禁改 error；200% zoom/forced-colors/data-rac；19 个既有测试失败；最终验收报告；reader 真实链路仍受后端 502 限制。
 - 19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭；`setup`/`result` 基线截图缺失原因已记录。
 - `GET /transactions/{txid}/proof` 落地前，缺广播回执的恢复只能保持 `UNKNOWN`。
 - 可用性/销毁字段需后端补充后才能设计门禁与展示。
@@ -30,4 +30,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：执行 Phase 5（编辑器外层与 content.css 清理），完成后再进入 Phase 6 收尾与验收。
+唯一下一步：执行 Phase 6 收尾与验收；测试 19 fail 与 reader 502 若无法在迁移内关闭，必须登记为待用户裁决，不能宣称全绿。

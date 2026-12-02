@@ -1732,8 +1732,8 @@
       "prdVersion": "v0.2.0",
       "prdSource": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
       "output": "_task/system-design/spec/frontend/Tailwind迁移计划-20261202-180433.md",
-      "implementationStatus": "phase-4-complete",
-      "reviewStatus": "phase-5-pending",
+      "implementationStatus": "phase-5-complete",
+      "reviewStatus": "phase-6-pending",
       "evidence": [
         "用户 2026-12-02 明确目标：OwnWord 自写代码使用 Tailwind CSS；S2 控件保留官方实现。",
         "用户 2026-12-02 按评审建议裁决：另立 v0.2.0 迁移事项，保留身份页与内容页范围；Markdown 采用 @utility markdown-body（方案 B）。",
@@ -1752,7 +1752,8 @@
         "Phase 1 后待办：Phase 2 试点（欢迎页+setup+3D 卡）；setup 需用钱包 account 1 进入；19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭。",
         "2026-12-03 Phase 2 完成并提交 db7e600：欢迎页、setup、3D 卡迁 utility，删除试点旧规则；verify:tailwind 134→115；axe 16 次 0；metrics 48/48、截图 40/48（zh-CN CJK 噪声）；setup 前后 12/12 一致；CSS gzip 33.0 KB（+4.57%）；证据 phase-2/。",
         "2026-12-03 Phase 3 完成并提交 d36cfe0：identity/review/result/edit/preview 全量 utility；删除身份专属未分层规则；ownword-root 登记 @utility；verify:tailwind 115→91；axe 16 次 0；metrics 48/48、截图 40/48（zh-CN CJK 噪声）；CSS gzip 32.8 KB；证据 phase-3/。",
-        "2026-12-03 Phase 4 完成并提交 b68f28c：内容页迁 utility；@utility markdown-body 23/71、reader-toc-item 2/19、ownword-root 2/6；editor-overrides 16/41；verify:tailwind 91→28；axe 12 次 0；reader 种子因后端 live WhatsOnChain 502，真实长文/TOC 未验证；content.css 剩编辑器外层 35/101 留 Phase 5。"
+        "2026-12-03 Phase 4 完成并提交 b68f28c：内容页迁 utility；@utility markdown-body 23/71、reader-toc-item 2/19、ownword-root 2/6；editor-overrides 16/41；verify:tailwind 91→28；axe 12 次 0；reader 种子因后端 live WhatsOnChain 502，真实长文/TOC 未验证；content.css 剩编辑器外层 35/101 留 Phase 5。",
+        "2026-12-03 Phase 5 完成并提交 90afb9a：content.css 删除（289 行/35 规则/101 声明）；编辑器外层全量 utility；verify:tailwind 28→1（check-tailwind 17→0、css-budget 10→0、editor-boundary 0、layer 1）；axe 44 次 0；111/111 对齐、未归因差异 0；编辑器加载边界 0/111 非编辑器、51/51 编辑器；证据 phase-5/。"
       ]
     }
   ]
