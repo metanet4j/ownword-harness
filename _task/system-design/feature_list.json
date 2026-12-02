@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "shared-domain-docs-deversion",
+  "activeItem": "frontend-identity-v010-create-edit-query-design",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1583,6 +1583,41 @@
         "20 个引用文件、两个版本 manifest 与 feature_list 的旧路径全部更新；活动文档旧文件名 0 处。",
         "校验：feature_list.json 42 个事项 id 唯一、activeItem 存在、无 in-progress；v0.1.0.yaml 与 v0.4.0.yaml 可解析；被改文档相对链接、表格与围栏检查通过。未运行代码/E2E。",
         "第三个公用部分未确认，保持原样；候选为 Identity 领域设计或支撑域两份实现设计。"
+      ]
+    },
+    {
+      "id": "frontend-identity-v010-create-edit-query-design",
+      "name": "Frontend Identity v0.1.0 创建/编辑/查询实现设计",
+      "status": "needs-review",
+      "goal": "按 v0.1.0 Identity-only 目标整理前端 Identity 实现设计，覆盖身份创建、编辑、查询完整流程，并与当前后端契约、官方 S2 原型和领域规则对齐。",
+      "scope": "新增 spec/frontend/identity 下的 v0.1.0 实现设计与入口；更新 feature_list、progress、session-handoff；不改业务代码、原型、后端与生成态 OpenAPI。",
+      "dependencies": [
+        "identity-v010-target",
+        "identity-single-mode-storage-simplification-v050",
+        "prd/v0.1/设计文档v0.1.md",
+        "前端 feature/ownword-v0.1.0 @04bb127",
+        "原型 codex/prototype-official-s2 @9723962"
+      ],
+      "doneCriteria": [
+        "覆盖创建、编辑、查询的路由、页面状态、端口、HTTP 契约、恢复与验收映射",
+        "与单一 live、sync 三字段、按 txid 幂等和实际后端响应一致",
+        "旧 broadcast-mock、operationId、identity-operations 条款明确失效",
+        "可用性/销毁、proof、轮换登记为延期或依赖",
+        "链接、表格、JSON 校验通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 指定文档目录 spec/frontend/identity，并确认可用性/销毁门禁本期延期；Key Rotation 按 PRD v0.1 §9 下放 v0.1.1。",
+        "新增实现设计覆盖目标与范围、依据与冲突、路由与页面状态、端口与模块、HTTP 契约、本地对象与状态、创建/编辑/查询流程、账户切换与恢复、28 条 BDD 映射、现状差距、实施顺序与未决事项。",
+        "按后端 identity-refactor worktree 实际代码校准：GET identities 命中响应不含 kind、未命中为 kind=unknown；sync 只接受 bapId/txid/rawTx 且 Idempotency-Key 必须等于 txid，200/201 已应用、202 未归属、409 冲突；proof 接口尚未实现。",
+        "旧 v0.1.0 真实集成设计与生成态 OpenAPI 中 broadcast-mock、operationId、identity-operations、旧 transactions 回执条款标记失效，实施以本文为准。",
+        "记录当前前端 04bb127 的差距：模拟分支、sync 携带 operationId、调用 identity-operations、mainnet+unknown 阻断新建、头像 b:// 未走 assets、proof 未接入。",
+        "原型基线记录为 codex/prototype-official-s2 @9723962；与 versions/v0.1.0.yaml 的 50673d0 不一致，登记为待复核。",
+        "校验：feature_list.json 43 个事项 id 唯一、activeItem 存在；新文档 19 条相对链接 0 悬空；表格列数一致。未运行代码、接口或 E2E。"
       ]
     }
   ]
