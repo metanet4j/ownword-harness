@@ -71,6 +71,17 @@
 - 校验：文档相对链接 0 悬空、27 张表列数一致、28 个代码围栏成对；未运行代码/构建/E2E。
 - 待用户最终复审/签收；剩余阻塞为签收人、v0.2.0 环境、44px 是否本期补齐、axe 批准。
 
+### 执行启动（2026-12-02）
+
+用户批准按建议执行 Phase 0+1；先把 v0.1.0 Identity 重构合并到迁移分支。
+
+- `feature/ownword-v0.2.0-custom-ui` 从 `6f9bcca` 快进到 `ebb9f6c`（`feature/identity-v0.1.0-on-v0.2.0` tip；含 `96959ea`、`ebb9f6c`），无冲突，工作区干净。
+- 合并后基线变化：`globals.css` 819 行；`styles={fullWidth}` 636/648/667；`UNSAFE_className` 8 处（新增 `btn-soft` 两处）且新增 `UNSAFE_style`；`.eyebrow`/`.hint` 12px、`.flow-steps` 14px、边框 `gray-200`；计划的 706/497、6 hook、行号与映射示例需 Phase 0 重算。
+- 环境：8080 Java API、5048 官方核心钱包、5041 前端、5432 PostgreSQL 可用；`.tmp/e2e-env` 为当前配置；`.local-state/frontend/ownword-v0.2.0/services.json` 的 5073/5078 不适用。
+- 决议：44px 本期补齐；axe-core 批准；允许停/重启 5041；子代理执行 Phase 0+1，完成后回报，不进入 Phase 2。
+- 实现权限：`npm ci`、build、start/stop 5041、改 `app/**`/`scripts/**`/`package.json`（仅 axe-core 与 `verify:tailwind`）、按阶段 commit；不改后端/钱包/领域，不 push。
+- 待 Phase 0+1 结果。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
