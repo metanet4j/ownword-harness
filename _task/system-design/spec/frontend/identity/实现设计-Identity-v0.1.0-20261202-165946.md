@@ -61,7 +61,6 @@ Connect Wallet
 | [Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md) | 意图、Review、Journal、账户切换、结果分类、恢复约束 |
 | [简化设计 v0.1.0](../../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) | 单一 live、同步按 txid 幂等、读路径、proof 用途 |
 | [PRD v0.1](../../prd/v0.1/设计文档v0.1.md) | 页面、交互、28 条 BDD、待确认裁决 |
-| [前端实现设计 v0.4.0](实现设计-Identity-v0.4.0-20261117-175100.md) | 端口、资料映射、失败语义；作为跨版本参考 |
 | [钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md) | 执行路径、Atomic BEEF 取 rawTx、恢复边界 |
 | [后端 Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md) | 当前读侧字段、可用性 TODO |
 | [Identity BDD](../../contracts/acceptance/identity.feature) | 身份解析与发布的验收断言 |
@@ -69,7 +68,7 @@ Connect Wallet
 
 ### 2.2 冲突处置
 
-旧 [v0.1.0 真实集成设计](../设计文档v0.1.0-真实集成-20261013-183000.md) 与生成态 OpenAPI 中以下条款已失效，实施按本表执行：
+旧 v0.1.0 真实集成设计（已删除）与生成态 OpenAPI 中以下条款已失效，实施按本表执行：
 
 | 旧条款 | 现行口径 |
 | --- | --- |

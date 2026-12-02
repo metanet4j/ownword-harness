@@ -12,6 +12,7 @@
 - 旧 v0.1.0 真实集成设计与生成态 OpenAPI 的 `broadcast-mock`、`operationId`、`identity-operations`、旧 `transactions/{txid}` 回执条款标记失效。当前前端 `04bb127` 的差距已列在文档 §10，包括首次创建被 `PUBLIC_IDENTITY_UNVERIFIED` 阻断。
 - 原型基线按用户 2026-12-02 裁决以 `master` 为准：`dev` 的 12 个提交（v0.4.0-r1~r6）已合入 `master`（合并提交 `50d08e2`，树与 `9723962` 一致）；[v0.1.0 清单](spec/versions/v0.1.0.yaml) 的原型基线由 `50673d0` 更正为 `master` @ `9723962`。
 - 校验：`feature_list.json` 43 个事项 id 唯一、activeItem 存在；新文档 19 条相对链接 0 悬空，表格列数一致。未运行代码、接口或 E2E。
+- 按用户 2026-12-02 要求删除 4 份过时前端文档：v0.1.0 真实集成设计、v0.1.0 实现核心认知、v0.1.0 实现计划、v0.4.0 前端 Identity 实现设计。同步更新 `spec/README`、两个版本清单、子域清单、Identity 入口和两份 v0.2.0 文档中的引用；原文见 Git 历史。保留 v0.2.0 Content 设计与钱包实现设计。
 
 ## v0.1.0 Identity-only 产品目标（2026-12-02）
 

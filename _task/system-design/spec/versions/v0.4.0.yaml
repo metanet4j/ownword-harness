@@ -24,7 +24,7 @@ specification:
   supportingFrontend: _task/system-design/spec/frontend/supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md
   supportingBackend: _task/system-design/spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md
   identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md
-  identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md
+  identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md # v0.4.0 前端设计已于 2026-12-02 删除，指向现行实现设计
   identityBackend: _task/system-design/spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md
   contract: _task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml
   acceptance: _task/system-design/spec/contracts/acceptance/
@@ -130,7 +130,7 @@ modules:
   identity:
     design: needs-review
     implementation: existing-v0.1.0-scope
-    evidence: _task/system-design/spec/frontend/设计文档v0.1.0-真实集成-20261013-183000.md
+    evidence: 知识库/前端/ownword-v0.1.0/README.md # 旧前端真实集成设计已于 2026-12-02 删除
   content:
     design: approved-v0.2.0-integration
     implementation: locally-tested-v0.2.0
