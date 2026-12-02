@@ -57,7 +57,7 @@
 
 ### 第二轮修订（2026-12-02）
 
-按复审 P1-N1～N8 修订计划，计划 1137 行，状态 `needs-review`，待最终复审/签收。
+按复审 P1-N1～N8 修订计划，计划 1138 行，状态 `needs-review`，待最终复审/签收。
 
 - N1：层序因果改为“旧未分层 CSS 优先，旧规则未删时 utility 不生效”；Phase 2/3 同 commit 删除旧规则，未分层自写规则 = 0 作为 utility 生效前置。
 - N2：`@theme` 增加 `--text-ownword-body: min(var(--s2-font-size-200), 16px)`、`--text-ownword-heading: min(var(--s2-font-size-400), 20px)` 与 `--font-ownword-*`；Markdown 示例改用钳制变量，断言正文 16px、h1 24px、h2–h6 20px。
