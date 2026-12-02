@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-single-mode-storage-simplification-v050",
+  "activeItem": "identity-transaction-proof-v050",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1489,6 +1489,37 @@
         "SQL 收敛（component 8e5f1bb）：store-sql 新增 BapTxRecordStore/BsocialTxRecordStore 与 BapWriteRepository.markDestroyed；PostgresBapService/PostgresBsocialService 只调 store 接口；ownword JdbcHealthAdapter 改 Connection.isValid(1)，ArchitectureRulesTest 第 15 条禁止绕过 store 的 JDBC/MyBatis 依赖。",
         "2026-12-02 06:12 全 reactor 复验（HEAD 8e5f1bb）：mvn -o clean package -DexcludedGroups=integration,external → 23/23 模块 SUCCESS，耗时 04:38。",
         "文档增量：平台存储设计补两个 TxRecordStore/markDestroyed、SQL 边界条款、Connection.isValid、门禁数字与 8e5f1bb；v0.5 补“SQL 与表结构只在 store-sql”边界句。"
+      ]
+    },
+    {
+      "id": "identity-transaction-proof-v050",
+      "name": "按 TxID 读取交易 proof",
+      "status": "needs-review",
+      "goal": "新增只读 GET /api/v1/transactions/{txid}/proof，由 OwnWord 按 txid 实时返回 rawTx 与链上证据，覆盖前端 journal 缺少 accepted 回执、换设备/清缓存和身份交易状态查询；不恢复旧 /transactions/{txid} 回执接口。",
+      "scope": "v0.5.0 实现设计的 proof 章节与接口表、链查询实现设计、支撑域验收场景与计数、任务状态；不修改业务代码、生成态 OpenAPI 快照和前端代码。",
+      "dependencies": [
+        "用户 2026-12-02 确认方案 A",
+        "identity-single-mode-storage-simplification-v050",
+        "TransactionEvidenceReader / WhatsOnChainTransactionReader 现有能力"
+      ],
+      "doneCriteria": [
+        "v0.5.0 明确 proof 路由、响应字段、applied 派生、unknown/502 语义与前端使用边界",
+        "链查询实现设计与 v0.5.0 一致，不再把旧 /transactions/{txid} 当可用证据接口",
+        "supporting.feature 增加按 txid proof 的验收场景并更新计数",
+        "相对链接、表格、围栏与 feature_list.json 校验通过",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 确认采用方案 A：新增只读 GET /api/v1/transactions/{txid}/proof，保留前端 OperationJournal，不恢复旧 /transactions/{txid} 回执接口。",
+        "v0.5.0 §1/§4.5/§5/§6 已写入 proof 路由、响应字段、applied 派生、unknown/502 语义、实现边界与前端 journal 使用边界。",
+        "链查询实现设计改为三字段 sync + proof 读取；上游 404/无记录映射 unknown，不当未广播。",
+        "supporting.feature 新增 SUP-07 proof 场景 2 个，Scenario 总数 18；Acceptance README 与 Contracts README 计数同步。",
+        "校验：feature_list.json 可解析，40 个事项 id 唯一，activeItem 存在；被改文档相对链接 0 悬空（progress.md 仍保留 3 条历史链接）；表格列数与围栏一致；supporting.feature 18 个 Scenario。未运行代码、接口或 E2E。"
       ]
     }
   ]

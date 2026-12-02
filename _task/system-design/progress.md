@@ -1,6 +1,6 @@
 # 当前进展
 
-当前事项为 `identity-single-mode-storage-simplification-v050`，状态 needs-review：按 2026-12-01 用户确认完成 Identity 单一模式与简化存储设计文档更新。`identity-storage-routing-design-v040` 已归档（由本次 v0.5.0 取代）；`core-cognition-protocol-interop-v040` 与 `domain-merge-frontend-backend-v040` 仍为 needs-review。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-transaction-proof-v050`，状态 needs-review：2026-12-02 按用户确认方案 A，新增按 TxID 读取交易 proof 的设计。`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
 
 ## Identity 单一模式与简化存储（2026-12-01）
 
@@ -13,7 +13,7 @@
 - [领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md) 删除地址歧义归属；旧 [实现设计 v0.4.0](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md) 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)标记冲突条款失效。
 - [E2E 设计](../../iteration-tests-python/tasks/identity_storage_routing/docs/E2E-Identity-存储统一与分流-核心范围-v0.4.0-20261130-213550.md) 与验收报告标记失效/历史；用例待重写。
 
-待确认：未归属内容同步响应、`operationId` 请求字段、`/transactions/{txid}` 是否保留、proof 取值、`signers.address` 唯一索引迁移、旧集合清理。
+已确认：`/transactions/{txid}` 不恢复回执语义，改为只读 `/transactions/{txid}/proof`；proof 返回 rawTx 与链上证据，`status=unknown` 不表示未广播；前端 OperationJournal 保留。`operationId` 删除、未归属内容 202 不落库、`signers.address` 唯一、旧集合直接删除。
 
 ## 平台 PostgreSQL 存储（2026-12-02）
 
@@ -24,6 +24,15 @@
 - 实现与证据：ownword 141/141（1 skipped）+ Checkstyle 0；store-sql 单测 26/26 + PG 集成 23/23；component-bap 71/71；架构规则 15/15；全 reactor 23/23（`mvn -o clean package -DexcludedGroups=integration,external`，2026-12-02 06:12，04:38，HEAD `8e5f1bb`）；E2E Java HTTP 24/24、Python 18/18、Java DB 22/22；证据 `/home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/`；AIP 签名 Base64 修复 component `0e79644`。
 - SQL 边界：用户 2026-12-02 要求“SQL 统一在 store 层收敛”，component `8e5f1bb` 已把 Mapper/Repository 收进 `metanet4j-store-sql`，`Postgres*` 服务与 ownword 只调 store 窄接口；ownword 健康探测改 `Connection.isValid(1)`，`ArchitectureRulesTest` 第 15 条禁止绕过 store 的 JDBC/MyBatis 依赖。
 - 状态：两个设计文档均待人工复核（`needs-review`），事项见 `platform-postgresql-storage-design-v060` 与 `identity-single-mode-storage-simplification-v050`。
+
+## 按 TxID 读取交易 proof（2026-12-02）
+
+用户 2026-12-02 确认方案 A：保留前端 OperationJournal；交易证据不由前端查链，由 OwnWord 新增只读 `GET /api/v1/transactions/{txid}/proof`，按 txid 返回 rawTx、`applied` 与链上证据；不恢复旧 `/transactions/{txid}` 回执接口。
+
+- [简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md) §1/§4.5/§5/§6：新增 proof 路由、字段、`unknown`/502 语义、`applied` 派生与前端 journal 使用边界。
+- [链查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md)：同步改为三字段；证据读取改为 proof；上游 404/无记录映射 `unknown`，不当未广播。
+- [supporting.feature](spec/contracts/acceptance/supporting.feature)：新增 SUP-07 proof 场景 2 个；支撑域场景 16→18，[Acceptance README](spec/contracts/acceptance/README.md) 与 [Contracts README](spec/contracts/README.md) 同步。
+- 未修改业务代码与生成态 OpenAPI；路由需在代码注解落地后由 springdoc 重新生成。待人工复核。
 
 ## Identity 存储统一与分流实现设计
 

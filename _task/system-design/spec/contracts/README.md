@@ -5,7 +5,7 @@
 | 目录 | 当前入口 | 状态 |
 | --- | --- | --- |
 | OpenAPI | [ownword-generated-v0.4.0-20261126-1800.yaml](openapi/ownword-generated-v0.4.0-20261126-1800.yaml) | **needs-review**：代码注解生成的当前 HTTP 表面，10 条路由；schema 粒度、错误信封与过滤器级 403/413 仍为已知缺口，见[生成说明](openapi/ownword-generated-v0.4.0-README.md) |
-| Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 38 个场景（Outline 含 8 行映射）、支撑域 16 个、Artifact 2 个；均尚未接入执行框架 |
+| Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 38 个场景（Outline 含 8 行映射）、支撑域 18 个、Artifact 2 个；均尚未接入执行框架 |
 | Upstream | [Yours 与 1sat 接入依据](upstream/接入依据-Yours与1sat-20261118-164032.md) | **needs-review**：外部接口、鉴权与固定版本源码证据；不等同于 OwnWord 已批准 HTTP 契约 |
 
 开发规则：

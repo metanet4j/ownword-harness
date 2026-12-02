@@ -71,6 +71,24 @@ Feature: Wallet execution and public transaction evidence have explicit support 
     Then network acceptance and main-chain mining remain independent evidence conclusions
     And business publication waits for its own readback conditions
 
+  @SUP07 @proof
+  Scenario: Transaction proof by txid returns the original transaction or an explicit unknown
+    Given a transaction was submitted and its txid is known
+    And the local operation journal has no accepted broadcast receipt
+    When the application reads the transaction proof by txid
+    Then it returns the original rawTx when the upstream transaction is observable
+    And it recomputes the txid before using rawTx for synchronization
+    And an unobservable transaction returns status unknown without asserting that it was not broadcast
+    And the client does not synthesize rawTx from a storage receipt or a whole BEEF
+
+  @SUP07 @proof
+  Scenario: Transaction proof keeps broadcast acceptance and chain observation separate
+    Given the transaction proof returns rawTx with networkAccepted false or null
+    When the client derives transaction state
+    Then wallet broadcast acceptance remains a separate wallet receipt conclusion
+    And network acceptance and mining remain separate chain evidence
+    And the client does not mark the publication as failed from proof alone
+
   @SUP07 @requires-indexer
   Scenario: Reorganization can downgrade current chain conclusions
     Given a transaction was observed in a particular block

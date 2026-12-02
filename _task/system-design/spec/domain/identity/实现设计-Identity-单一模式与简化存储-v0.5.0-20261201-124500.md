@@ -1,12 +1,12 @@
 # 实现设计：Identity 单一模式与简化存储（v0.5.0）
 
 > 存储引擎：PostgreSQL 18.7（平台一套表），2026-12-02 按用户裁决切换；Mongo 不再默认。
-> 状态：已按 2026-12-01 用户确认收敛，取代 v0.4.0 中与本文冲突的条款；存储引擎按 2026-12-02 裁决改为平台 PostgreSQL，行为条款不变。
-> 日期：2026-12-01（存储引擎修订 2026-12-02）。
+> 状态：已按 2026-12-01 用户确认收敛，取代 v0.4.0 中与本文冲突的条款；存储引擎按 2026-12-02 裁决改为平台 PostgreSQL；2026-12-02 新增按 TxID 只读 proof，其余行为条款不变。
+> 日期：2026-12-01（存储引擎与 proof 修订 2026-12-02）。
 > 范围：Identity 同步、身份/内容/头像存储与读路径。
 > 依据：[核心认知-Identity](核心认知-Identity.md)、[领域设计-Identity v0.4.0](领域设计-Identity-v0.4.0-20261126-150643.md)、[代码结构设计-Identity v0.4.0](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)。
 > 存储实现：[存储-PostgreSQL平台-v0.6.0](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（库表布局、访问层、写语义与运维）；DDL：[DDL-平台PostgreSQL-v0.6.0](../../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)。
-> 冲突处理：核心认知优先；其次本文；v0.4.0 实现设计、代码结构设计和 E2E 中与本文冲突的内容按本文执行。
+> 冲突处理：核心认知优先；其次本文；v0.4.0 实现设计、代码结构设计、前端 v0.2.0 设计与 E2E 中与本文冲突的内容按本文执行。
 
 ## 1. 确认结论
 
@@ -16,7 +16,7 @@
 | 同步记录 | 删除本地同步记录；不以任何等价中间记录保存 `operationId`、`projectionStatus`、PENDING 或原始交易的同步状态 |
 | 幂等 | 只按 `txid`。同一 `txid` 重复同步时检查业务数据是否已存在，已存在返回 200；不按 `operationId` 做幂等映射 |
 | 操作查询/刷新恢复 | 删除 `operationId` 字段及 `/identity-operations/{id}`、`/operations/{id}`；不要求刷新页面后由后端恢复同步 |
-| 交易证据接口 | 删除 `/transactions/{txid}`；live proof 由内容读路径内部实时查链，不对外暴露独立证据接口 |
+| 交易证据接口 | 删除 `/transactions/{txid}` 的存储回执语义；新增只读 `GET /transactions/{txid}/proof`，按 txid 实时返回 rawTx 与链上证据，不要求交易已同步；`/contents` proof 复用同一证据 |
 | 待完成状态 | 删除 `projectionStatus`、`PENDING`、`SKIPPED` 回执状态；未归属内容保留同步 202，但不保存记录，之后读 404；失败直接返回错误，用户按 `txid` 重试 |
 | proof/观测 | 不落库；`/contents` 读取时实时查 live 链上证据；不再保存 `networkAccepted`/`confirmations`/`blockTime`/`observation` |
 | identityTxids | 删除；内容响应和 proof 都不再返回该字段 |
@@ -29,7 +29,7 @@
 | 头像文件缺失 | 不回填；文件不存在返回 404 |
 | identityEvidenceStatus | 只保留 `verified`（签名地址唯一命中 BAP）和 `missing`（未命中） |
 | scope | 单一 live 下固定 `mainnet`，删除所有模式分支 |
-| proof | 保留证明对象，不含 `identityTxids`；live 观测实时查链，不落库 |
+| proof | 保留证明对象，不含 `identityTxids`；`/contents/{txid}` 与 `/transactions/{txid}/proof` 实时查链，不落库；`rawTx` 缺失用 `status=unknown` 表达，不用空值或 storage receipt 伪造 |
 | 部分失败 | 不做自动重试、对账或恢复；失败返回对应错误，客户端按 `txid` 重试 |
 
 ## 2. 存储模型
@@ -211,7 +211,7 @@ Identity 依赖的 SQL DDL 索引（PostgreSQL 名称）：
 
 ### 4.5 proof 与链上观测
 
-`/contents` 返回的 `proof` 对象：
+`/contents/{txid}` 返回的 `proof` 对象：
 
 | 字段 | 来源 |
 | --- | --- |
@@ -223,6 +223,53 @@ Identity 依赖的 SQL DDL 索引（PostgreSQL 名称）：
 
 不保存这些字段，不提供离线 proof 缓存；删除 `identityTxids`。
 
+#### 4.5.1 按 TxID 读取交易 proof
+
+`GET /api/v1/transactions/{txid}/proof`
+
+契约注解：`operationId=getTransactionProof`，`x-fid=F-API-04`（沿用交易证据读取函数），`x-side-effect=无，链上只读`，`x-compatibility=新增 v1 子路径，旧 /transactions/{txid} 不恢复`。
+
+只读接口，按 txid 实时调用链上证据服务，不要求该交易已同步。用途限于前端 journal 缺少 accepted 回执、换设备或清缓存后只剩 txid、按 txid 查看身份交易链上状态；正常发布和 journal 完整恢复不调用。前端不直连链上客户端。`/contents/{txid}` 的 `proof.observation` 与本接口 `data` 同源；本接口把 `rawTx`、`status`、`applied` 提到顶层，便于恢复。
+
+响应 `data`：
+
+| 字段 | 规则 |
+| --- | --- |
+| `txid` | 请求的 64 位小写十六进制 |
+| `rawTx` | 上游实际交易 hex；取不到为 `null`；必须复算 TxID，不得把 BEEF 或 storage receipt 当 rawTx |
+| `applied` | 业务表是否已有该 txid：`bap_signer.tx_id`/`bap_id.identity_txid`/`bsocial_tx_record.tx_id`；不新增同步记录；查询失败返回 503 |
+| `networkAccepted` | 链上观测；`confirmations > 0` 为 `true`；未观测为 `null` |
+| `confirmations` | 上游确认数；未知为 `null` |
+| `blockTime` | 保留字段；当前证据模型未含，返回 `null` |
+| `identitySignature` | `valid`/`unverified`/`invalid`，按交易内 BAP 输出验签 |
+| `outputs` | 逐输出身份证据；可为空数组 |
+| `observedAt` | 本次链上观测时间 |
+| `status` | `observed`/`unknown`；`unknown` 只表示上游暂未取到，不表示未广播 |
+
+`meta` 沿用 `{requestId, network, respondedAt, source, observedAt}`。错误与状态：
+
+- `400 INVALID_IDENTIFIER`：txid 不是 64 位小写 hex；
+- `200 + status=unknown`：上游无记录或 404；不使用 404 表达，避免把“未观测”说成“未广播”；
+- `502 UPSTREAM_UNAVAILABLE` / `TXID_MISMATCH`：上游超时、5xx、坏响应或 rawTx 复算不符；
+- `503 STORAGE_UNAVAILABLE`：`applied` 查询失败；
+- 429 与请求大小沿用网关策略；不返回 PENDING、`operationId` 或 storage receipt。
+
+实现边界：
+
+- 复用 `TransactionEvidenceReader.read(txid)`；`/contents/{txid}` 与 `/transactions/{txid}/proof` 共用证据读取，不各写一套。
+- 上游 404 与 5xx 必须分开；当前 `WhatsOnChainTransactionReader` 把非 200 都映射为 502，需在适配器内区分。
+- `TransactionEvidence.rawTx` 允许缺失，或另设 proof 视图；不得用空串、全零或 BEEF 伪造。
+- `applied` 复用 `BapQueryRepository.existsAnyIdentityTxid`/`existsAnySignerTxid` 与 `BsocialQueryRepository.findIdentityKeyByTxId`，不新增表或同步记录。
+- 公开只读、无钱包鉴权；按部署限流，避免按 txid 放大上游查询。
+
+前端使用边界：
+
+- journal 有 `broadcastReceipt.status=accepted`：直接 `POST /transactions/sync`，不调用 proof。
+- journal 缺 accepted 回执（广播后崩溃窗口）：用 txid 调 proof；`rawTx` 存在且复算一致时记录 `chainObserved`，不伪造 `broadcastReceipt`，再 sync。
+- 换设备或清缓存只剩 txid：同上；txid 也没有时保持 UNKNOWN，不做猜测。
+- `networkAccepted`/`confirmations` 是链上观测；广播 accepted 仍以钱包回执为准，两者不能互相替代。
+- `status=unknown` 继续等待或重试查询，不判为未广播，不重新签名或新建交易。
+
 ## 5. 接口变化
 
 | 接口 | 处理 |
@@ -231,7 +278,8 @@ Identity 依赖的 SQL DDL 索引（PostgreSQL 名称）：
 | `GET /identities/{bapId}` | 保留；只读 `bap_id` + `bap_signer` |
 | `GET /contents/{txid}`、列表、versions | 保留；只读 `bsocial_tx_record`；不再回退同步记录 |
 | `GET /assets/{id}` | 保留；文件缺失 404，不回填 |
-| `GET /transactions/{txid}` | 删除 |
+| `GET /transactions/{txid}/proof` | 新增；只读交易 proof，返回 rawTx/链上证据/`applied`；不依赖已同步内容 |
+| `GET /transactions/{txid}` | 删除；不保留 storage receipt 语义 |
 | `GET /identity-operations/{id}` | 删除 |
 | `GET /operations/{id}` | 删除 |
 
@@ -244,6 +292,9 @@ Identity 依赖的 SQL DDL 索引（PostgreSQL 名称）：
 - 作者按 `bap_signer.address` 命中；
 - `currentAddress` 取 `is_current=1` 的签名者；
 - 内容/身份/头像读路径；
-- live proof 实时查询。
+- live proof 实时查询；
+- `GET /transactions/{txid}/proof`：rawTx 可取、`status=unknown`、上游 502、`applied` 派生，未知不等于未广播；前端 journal 缺回执时按 txid 补交。
+
+proof 的 BDD 场景见[supporting.feature](../../contracts/acceptance/supporting.feature) `SUP-07`。本设计新增的路由在代码注解落地后由 springdoc 重新生成 OpenAPI；当前 0.4.0 生成态 YAML 不含该路径，不手写契约。
 
 E2E 已按 PostgreSQL 执行（2026-12-02）：Java HTTP 24/24、Python 18/18、Java DB 22/22（库 `bap_user`）；DB 用例核对 `bap_id`/`bap_signer`/`bsocial_tx_record` 的字段、生成列与索引名。证据 `/home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/`，执行链见[跨工程测试计划](../../../../iteration-tests-java/tasks/identity_storage_routing/docs/测试计划-Identity-单一live与简化存储-20261201-1730.md)。
