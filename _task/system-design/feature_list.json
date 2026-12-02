@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "rename-identity-design-docs-v010",
+  "activeItem": "move-content-docs-to-frontend-content",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -657,8 +657,8 @@
       ],
       "prdVersion": "v0.2.0",
       "prdSource": "_task/system-design/spec/prd/v0.2.0/设计文档v0.2.0-20260917-210556.md",
-      "output": "_task/system-design/spec/frontend/设计文档v0.2.0-内容真实集成-20261014-215514.md",
-      "cognition": "_task/system-design/spec/frontend/集成核心认知v0.2.0-20261014-215514.md",
+      "output": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
+      "cognition": "_task/system-design/spec/frontend/content/集成核心认知v0.2.0-20261014-215514.md",
       "implementationAuthorized": true,
       "reviewStatus": "approved",
       "implementationStatus": "written-and-checked",
@@ -1678,6 +1678,34 @@
         "20 份 spec 文档与 progress.md 的引用替换为新文件名；feature_list 的 output 路径同步更新，历史证据文字保留原文。",
         "v0.1.0 清单的 identityDomain、identityBackend、supportingFrontend、supportingBackend 路径全部有效。",
         "校验：feature_list.json 45 个事项 id 唯一、activeItem 存在；v0.1.0.yaml 可解析；被改活跃文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。"
+      ]
+    },
+    {
+      "id": "move-content-docs-to-frontend-content",
+      "name": "Content 前端设计文档归入 frontend/content",
+      "status": "needs-review",
+      "goal": "把 v0.2.0 Content 的集成核心认知与真实集成设计从前端目录根下移入 frontend/content，保持入口与引用一致。",
+      "scope": "移动两份文档、新增 content 目录入口；更新 spec、domain、前端入口与任务记录中的路径；不改文档正文、原型或代码。",
+      "dependencies": [
+        "用户 2026-12-02 要求",
+        "shared-domain-docs-deversion"
+      ],
+      "doneCriteria": [
+        "两份文档位于 spec/frontend/content 下",
+        "活跃引用全部使用新路径",
+        "链接、JSON 与 YAML 校验通过",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。",
+        "git mv 两份文档到 spec/frontend/content/，新增该目录 README 作为稳定入口。",
+        "更新 spec 入口、Content 领域入口、子域清单、上下文映射、前端 Identity 入口与 feature_list 的 output/cognition 路径。",
+        "校验：feature_list.json 46 个事项 id 唯一、activeItem 存在；被改文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。"
       ]
     }
   ]

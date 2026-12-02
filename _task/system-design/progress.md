@@ -1,6 +1,15 @@
 # 当前进展
 
-当前事项为 `rename-identity-design-docs-v010`，状态 needs-review：2026-12-02 把四份当前 Identity 设计更新为 v0.1.0 命名，并在版本清单写明产品构成与冲突处理。`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `move-content-docs-to-frontend-content`，状态 needs-review：2026-12-02 把 v0.2.0 Content 两份前端设计移入 frontend/content。`rename-identity-design-docs-v010`、`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+
+## Content 前端设计归入 frontend/content（2026-12-02）
+
+用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
+
+- `git mv` 两份文档到 [spec/frontend/content](spec/frontend/content/README.md)，新增目录入口。
+- 更新 [spec 入口](spec/README.md)、[Content 入口](spec/domain/content/README.md)、[子域清单](spec/domain/子域清单.md)、[上下文映射](spec/domain/上下文映射-20261117-175100.md)、[前端 Identity 入口](spec/frontend/identity/README.md)与 feature_list 的 `output`/`cognition` 路径。
+- 文档正文未改；Content 仍不在 v0.1.0 交付范围。
+- 校验：`feature_list.json` 46 个事项 id 唯一、activeItem 存在；被改文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。
 
 ## v0.1.0 产品构成与冲突处理（2026-12-02）
 
