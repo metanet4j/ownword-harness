@@ -39,6 +39,22 @@
 - 计划文档相对链接 0 悬空、26 张表列数一致、28 个代码围栏成对；未运行代码/构建/E2E。
 - 待复审。
 
+### 复审（2026-12-02）
+
+复审 verdict：`approve with changes`。8 条 P0 已关闭；新增 8 条 P1 仍阻断 Phase 0/2。
+
+- P0 关闭：版本治理、`styles`/`w-full`、44px 条件、`short-narrow`、`lib` 注入、`@utility` 门禁、验收前置、统计口径。
+- P1-N1 层序因果写反：旧未分层 CSS 仍压过 utility，不能“先加 utility 后删”。
+- P1-N2 Markdown 字号丢 `min()` 钳制：源正文 16px，计划示例 19px。
+- P1-N3 短屏操作栏缺背景/内边距/负 margin，104px 未按 `form-footer` 条件化。
+- P1-N4 `@layer base` 与 `editor-overrides` 例外未在门禁中锁死。
+- P1-N5 客户端 `setTheme` 未同步 `<html data-color-scheme>`，portal 暗色不跟随。
+- P1-N6 `.dome` 配方丢失 `button` 语义、点击和焦点。
+- P1-N7 `content.css` 统计口径不可复现，`.visual-surface` 漏算。
+- P1-N8 `.portrait` 固定 76px，丢动态尺寸。
+- 另：`verify:tailwind` 范围、数字/行数、axe 降级、`[data-rac]` owner、Token 示例、`@keyframes`/字体变量、progress 旧结论、§15 历史表需收口。
+- 结论：不能进入 Phase 0/2；先修 P1-N1～N8，再关闭用户/环境项。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
