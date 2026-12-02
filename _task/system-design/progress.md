@@ -13,6 +13,22 @@
 - Tailwind 4.3.3 PostCSS 探针验证 3D、mask、after、dark/zh/short 变体、Token 桥与 `@utility`；未验证 typography 插件与 v0.2 完整构建。
 - 校验：feature_list.json 可解析且 id 唯一、activeItem 存在；计划文档相对链接 0 悬空、表格列数一致、代码围栏成对。未运行代码、构建或 E2E。
 
+### 评审结果（2026-12-02）
+
+双路子代理只读评审：技术轴 `approve with changes`，交付轴 `reject`。当前版本不能进入 Phase 0/2，需修订后复审。
+
+- 版本治理：计划以 v0.2.0 `6f9bcca` 为基线，事项登记 `prdVersion: v0.1.0`；需拆 v0.1 Identity 与 v0.2 Content，或另立 v0.2 事项。
+- S2 尺寸：`styles={fullWidth}` 不能改 `w-full`（S2 Button/TextField 排除 `className`）；需保留 `styles`、`UNSAFE_className` 或 wrapper，并逐处登记。
+- 删除 `.identifier-value button`、`.editor-tools button`、`.cm-panel button` 与 44px 触控目标冲突，需先给替代方案。
+- `short:fixed` 比源规则宽；源 CSS 只在 `max-height:640` 且 `max-width:650` 时固定，需改为组合变体。
+- `lib/content/visual-editor.js` 注入 `markdown-body visual-surface`，不在 `app/**` 扫描范围。
+- 完成标准可被“把选择器搬进 `@utility`”绕过；需登记表、数量上限和 AST 门禁。
+- 验收矩阵缺 320/960/1440；Phase 0 缺 API/Mongo/钱包/env 前置；`npm test` 在缺少 API 时 skip 仍 exit 0。
+- 统计口径不一致：706/497 对 720/511；S2 147 对 188+21；需 Phase 0 脚本定稿。
+- 其他：`max-[650px]` 的 1px 边界、`dark` 变体不含属性持有者/portal、`[data-rac]` 断言不存在、Markdown 建议改 `@utility markdown-body`（方案 B）。
+
+已核实：Tailwind 4.3.3 能力、层序（`_.*` 先于 `utilities`）、字节偏移、209 自定义 token、2251 行 CSS。计划修订后再复审。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。

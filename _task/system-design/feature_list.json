@@ -1738,6 +1738,7 @@
         "现状统计：706 个 class token，209 个自定义类 token，497 个 utility token；globals.css 804 行，content.css 1447 行。",
         "层叠取证：构建产物 utilities 从约 4716 字节开始，.hint 在 13230、.dome 在 17362，自定义规则未分层；S2 运行时 CSS 在 @layer _.a 到 _.i。",
         "Tailwind 4.3.3 PostCSS 探针验证 perspective、transform-3d、rotate、backface、mask、after、dark/zh/short 变体、@theme Token 桥与 @utility；未验证 typography 插件与 v0.2 完整构建。",
+        "2026-12-02 双路只读评审：技术轴 approve with changes，交付轴 reject；P0 包括 v0.1/v0.2 版本治理、S2 styles 与 w-full 冲突、删除内部规则与 44px 目标冲突、short 变体过宽、lib 注入 markdown-body/visual-surface、@utility 换壳、验收矩阵与执行前置、统计口径；计划需修订后复审。",
         "计划待用户 review；未改业务代码。"
       ]
     }

@@ -20,8 +20,9 @@
 
 ## 未决
 
-- Tailwind 迁移计划待 review：Markdown 用 `@tailwindcss/typography` 还是 `@utility`；编辑器内部覆盖是否作为唯一例外；`@utility` 是否计入“自写代码全 Tailwind”。
-- 分支基线：v0.2 迁移使用 `feature/ownword-v0.2.0-custom-ui`，是否直接推进或另建本期分支待用户确认。
+- Tailwind 迁移计划评审未通过：技术轴 approve with changes，交付轴 reject；需先裁决 v0.1 Identity 与 v0.2 Content 的 scope，再修订版本治理、S2 尺寸/44px、`short` 变体、`lib` 注入类、`@utility` 门禁、验收矩阵与执行前置。
+- Markdown 方案待裁决：`@tailwindcss/typography` 与 `@utility markdown-body`；两路评审均建议先用后者。
+- 编辑器内部覆盖是否作为唯一例外；`@utility` 是否计入“自写代码全 Tailwind”，需登记表与数量上限。
 - `GET /transactions/{txid}/proof` 落地前，缺广播回执的恢复只能保持 `UNKNOWN`。
 - 可用性/销毁字段需后端补充后才能设计门禁与展示。
 
@@ -29,4 +30,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：review [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md) 的目标、边界、阶段和例外；通过后再派子代理按 Phase 2 试点实施。
+唯一下一步：用户先裁决迁移 scope（只做 v0.1.0 Identity，或另立 v0.2.0 Content 迁移事项）；再按评审 P0 修订 [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md)，完成后复审。
