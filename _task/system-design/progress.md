@@ -105,6 +105,14 @@
 - 未覆盖：`result` 需链上写入；内容列表/阅读页无已发布内容（Phase 4 补种子）；200% zoom 未单独截图。
 - 未进入 Phase 4。
 
+### Phase 4 完成（2026-12-03）
+
+- 提交 `b68f28c`（17 文件，+1948/−1528）：内容页迁 utility；`@utility markdown-body` 23/71、`reader-toc-item` 2/19、`ownword-root` 2/6（合计 96/160）；新增 `editor-overrides.css` 16 规则/41 声明；`content.css` 仅剩编辑器外层 35 规则/101 声明留 Phase 5。
+- 验证：typecheck/lint/build 通过；`npm test` 45/26/19/0，无新增；`verify:tailwind` 91→28（check-tailwind 79→17、css-budget 10、layer 1、editor-boundary 0）；axe 12 次 0；非编辑器首屏 0/48 加载 editor-overrides，编辑器 28/28 加载；身份页回归 47/48 metrics（1 条 CJK 字体宽度 flake）。
+- 种子：`seed-content.mjs` 固定测试密钥，authorBapId `sBuM85q3nuSd55ES5CgWDVHHjS2`；identity/post/revision 已写入；list 200/3 条；reader 因后端 live 调用 WhatsOnChain 返回 502，真实长文/TOC/打印未验证。
+- 契约观察：前端 `lib/domain` sync 仍发送 `operationId`，后端只接受 `{bapId,txid,rawTx}`；记录，不在迁移内改契约。
+- 未进入 Phase 5。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
