@@ -12,8 +12,8 @@
 | --- | --- | --- |
 | 能力、模型、端口与状态 | [领域设计](领域设计-支撑域-20261118-141904.md) | Frontend Wallet、Backend Transaction、Backend Chain Query；SUP-01~10、恢复与验收 |
 | Yours / 1sat 接口与源码依据 | [上游接入依据](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md) | 固定依赖证据、HTTP 路径、鉴权/密钥、线上只读观测；不作为 OwnWord 已批准 API |
-| 前端钱包与交易执行 | [钱包接入实现设计](../../frontend/supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md) | 固定版本 Action 调用链、签名/提交、Atomic BEEF 与 rawTx、丢回执恢复 |
-| Java 查询与同步接入 | [后端实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md) | JDK HttpClient、binary/JSON/SSE、现有查询与同步改造点 |
+| 前端钱包与交易执行 | [钱包接入实现设计](../../frontend/supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md) | 固定版本 Action 调用链、签名/提交、Atomic BEEF 与 rawTx、丢回执恢复 |
+| Java 查询与同步接入 | [后端实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md) | JDK HttpClient、binary/JSON/SSE、现有查询与同步改造点 |
 | 实际目标与发布门禁 | [当前版本清单](../../versions/README.md) | 文档与工程基线、依赖哈希、各能力实施状态和开放门禁 |
 | 可验证行为 | [supporting.feature](../../contracts/acceptance/supporting.feature) | 18 个设计场景，尚未接入运行器 |
 

@@ -1,12 +1,22 @@
 # 当前进展
 
-当前事项为 `remove-v040-target`，状态 needs-review：2026-12-02 删除 v0.4.0 版本清单，当前目标统一到 v0.1.0。`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `rename-identity-design-docs-v010`，状态 needs-review：2026-12-02 把四份当前 Identity 设计更新为 v0.1.0 命名。`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+
+## Identity 当前设计文档更新为 v0.1.0（2026-12-02）
+
+用户要求把四份当前 Identity 设计从 v0.4.0 更新为 v0.1.0。
+
+- `git mv` 四份文档并同步标题：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)、[Identity 代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)、[钱包与交易执行实现设计](spec/frontend/supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)、[链与 Ordinal 查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)。
+- 20 份 spec 文档与 progress 的引用替换为新文件名；feature_list 的 `output` 路径同步，历史证据文字保留原文。
+- [v0.1.0 清单](spec/versions/v0.1.0.yaml)的 `identityDomain`、`identityBackend`、`supportingFrontend`、`supportingBackend` 路径全部有效。
+- 历史 v0.4.0 文档（前端/后端领域设计、评审报告、存储分流设计）正文保留，仅路径随改名更新。
+- 校验：`feature_list.json` 45 个事项 id 唯一、activeItem 存在；`versions/v0.1.0.yaml` 可解析；被改活跃文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。
 
 ## 移除 v0.4.0 版本目标（2026-12-02）
 
 用户要求删除 `spec/versions/v0.4.0.yaml`，不再保留 v0.4.0 版本目标，当前专注 v0.1.0。
 
-- 删除 v0.4.0 清单；[版本入口](spec/versions/README.md)改为只维护 v0.1.0，并说明 v0.4.0 命名的 Identity 领域与后端设计继续作为 v0.1.0 实现依据。
+- 删除 v0.4.0 清单；[版本入口](spec/versions/README.md)改为只维护 v0.1.0。
 - [spec 入口](spec/README.md)、[子域清单](spec/domain/子域清单.md)去掉 v0.4.0 目标与清单链接；子域状态表改为 v0.1.0 范围加历史模块。
 - Content、Artifact、Relationship、Identity 入口改为“不属于当前 v0.1.0 目标”或去版本表述；contracts、上游接入依据、后端入口、ADR-001 的清单引用改指 v0.1.0。
 - v0.4.0 命名的历史文档与 PRD 保留，只去掉目标与清单引用；评审报告中的清单链接改为“已删除”文字。
@@ -51,7 +61,7 @@
 
 - [核心认知-Identity](spec/domain/identity/核心认知-Identity.md) §6.6：BAP ID 以 `identityKey` 确定，签名地址全局唯一，删除地址歧义分支；§9.2 同步改为按 TxID 幂等。
 - [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)：单一 live、无同步记录、txid 幂等、实时 proof/观测、`bap_signer` 归属、删除 identityTxids。
-- [领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md) 删除地址歧义归属；旧 [实现设计 v0.4.0](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md) 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)标记冲突条款失效。
+- [领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md) 删除地址歧义归属；旧 [实现设计 v0.4.0](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md) 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)标记冲突条款失效。
 - [E2E 设计](../../iteration-tests-python/tasks/identity_storage_routing/docs/E2E-Identity-存储统一与分流-核心范围-v0.4.0-20261130-213550.md) 与验收报告标记失效/历史；用例待重写。
 
 已确认：`/transactions/{txid}` 不恢复回执语义，改为只读 `/transactions/{txid}/proof`；proof 返回 rawTx 与链上证据，`status=unknown` 不表示未广播；前端 OperationJournal 保留。`operationId` 删除、未归属内容 202 不落库、`bap_signer.address` 唯一、旧集合直接删除。
@@ -71,7 +81,7 @@
 用户 2026-12-02 确认方案 A：保留前端 OperationJournal；交易证据不由前端查链，由 OwnWord 新增只读 `GET /api/v1/transactions/{txid}/proof`，按 txid 返回 rawTx、`applied` 与链上证据；不恢复旧 `/transactions/{txid}` 回执接口。
 
 - [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) §1/§4.5/§5/§6：新增 proof 路由、字段、`unknown`/502 语义、`applied` 派生与前端 journal 使用边界。
-- [链查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md)：同步改为三字段；证据读取改为 proof；上游 404/无记录映射 `unknown`，不当未广播。
+- [链查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)：同步改为三字段；证据读取改为 proof；上游 404/无记录映射 `unknown`，不当未广播。
 - [supporting.feature](spec/contracts/acceptance/supporting.feature)：新增 SUP-07 proof 场景 2 个；支撑域场景 16→18，[Acceptance README](spec/contracts/acceptance/README.md) 与 [Contracts README](spec/contracts/README.md) 同步。
 - 未修改业务代码与生成态 OpenAPI；路由需在代码注解落地后由 springdoc 重新生成。待人工复核。
 
@@ -162,7 +172,7 @@
 
 ## Identity 领域设计合并前后端
 
-`domain-merge-frontend-backend-v040`：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)由原跨端契约、前端领域设计、后端领域设计合并而成，按七维组织，一个领域一个上下文。
+`domain-merge-frontend-backend-v040`：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)由原跨端契约、前端领域设计、后端领域设计合并而成，按七维组织，一个领域一个上下文。
 
 - 合并覆盖三份输入的全部 76 个编号与 21 个端口；本地对象统一为 `D-ID-01~21`、待确认统一为 `OQ-ID-01~13`，文末附迁移表；验收映射 A1–A46；运行位置用 `Wallet` / `OwnWord` / `Indexer` 表达，不再分前后端。
 - [核心认知-共有](spec/domain/核心认知-共有.md) §5.1.2 改为 8 个领域上下文（Wallet、Identity、Content、Artifact、Relationship、Explorer、Transaction、Chain Query），§5.2 能力表按领域重写；[上下文映射](spec/domain/上下文映射-20261117-175100.md)、[子域清单](spec/domain/子域清单.md)、[Domain 入口](spec/domain/README.md)、[spec 入口](spec/README.md)同步。

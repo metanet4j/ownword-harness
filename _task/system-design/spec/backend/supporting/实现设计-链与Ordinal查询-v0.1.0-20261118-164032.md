@@ -1,4 +1,4 @@
-# 链与 Ordinal 查询实现设计（OwnWord v0.4.0 目标）
+# 链与 Ordinal 查询实现设计（OwnWord v0.1.0 目标）
 
 > 状态：needs-review。领域端口、状态与验收以[支撑域](../../domain/supporting/领域设计-支撑域-20261118-141904.md)为准；外部请求和鉴权以[上游接入依据](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md)为准。OneSatStackClient 是待实施的 Java 适配器，本文不宣称已经修改或运行后端代码。
 

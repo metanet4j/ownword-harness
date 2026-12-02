@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "remove-v040-target",
+  "activeItem": "rename-identity-design-docs-v010",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -67,7 +67,7 @@
       ],
       "prdVersion": "v0.4.0",
       "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
-      "output": "_task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md",
+      "output": "_task/system-design/spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md",
       "implementationStatus": "documentation-consolidated-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
@@ -1648,6 +1648,35 @@
         "更新 spec 入口、子域清单、Content/Artifact/Relationship/Identity 入口、contracts、上游接入依据、后端入口与 ADR-001 的目标表述和清单引用；子域状态表改为 v0.1.0 范围加历史模块。",
         "v0.4.0 命名的历史文档与 PRD 不删除，只去掉目标与清单引用；评审报告中的清单链接改为“已删除”文字。",
         "校验：feature_list.json 44 个事项 id 唯一、activeItem 存在；v0.1.0.yaml 可解析；被改活跃文档相对链接 0 悬空、表格列数一致；历史评审报告保留既有 7 条失效链接。未运行代码或 E2E。"
+      ]
+    },
+    {
+      "id": "rename-identity-design-docs-v010",
+      "name": "Identity 当前设计文档更新为 v0.1.0",
+      "status": "needs-review",
+      "goal": "把 Identity 领域设计、代码结构设计、钱包与交易执行、链与 Ordinal 查询四份当前设计从 v0.4.0 命名为 v0.1.0，并更新标题与引用。",
+      "scope": "重命名四份文档；更新标题、v0.1.0 清单、入口、领域与契约引用、任务记录；不改正文设计事实、历史 v0.4.0 文档与业务代码。",
+      "dependencies": [
+        "remove-v040-target",
+        "identity-v010-target"
+      ],
+      "doneCriteria": [
+        "四份文件与标题使用 v0.1.0",
+        "活跃文档不再引用旧 v0.4.0 文件名",
+        "v0.1.0 清单路径有效，链接与表格校验通过",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 要求把四份当前 Identity 设计更新为 v0.1.0。",
+        "git mv 四份文档：Identity 领域设计、Identity 代码结构设计、钱包与交易执行实现设计、链与 Ordinal 查询实现设计，文件名与标题由 v0.4.0 改为 v0.1.0。",
+        "20 份 spec 文档与 progress.md 的引用替换为新文件名；feature_list 的 output 路径同步更新，历史证据文字保留原文。",
+        "v0.1.0 清单的 identityDomain、identityBackend、supportingFrontend、supportingBackend 路径全部有效。",
+        "校验：feature_list.json 45 个事项 id 唯一、activeItem 存在；v0.1.0.yaml 可解析；被改活跃文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。"
       ]
     }
   ]

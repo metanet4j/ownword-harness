@@ -58,11 +58,11 @@ Connect Wallet
 | 来源 | 本文使用部分 |
 | --- | --- |
 | [核心认知 · Identity](../../domain/identity/核心认知-Identity.md) | F-ID-01/02/03/05、§7.2 资料字段、§7.10 查询模型、§9.2 状态 |
-| [Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md) | 意图、Review、Journal、账户切换、结果分类、恢复约束 |
+| [Identity 领域设计](../../domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md) | 意图、Review、Journal、账户切换、结果分类、恢复约束 |
 | [简化设计 v0.1.0](../../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) | 单一 live、同步按 txid 幂等、读路径、proof 用途 |
 | [PRD v0.1](../../prd/v0.1/设计文档v0.1.md) | 页面、交互、28 条 BDD、待确认裁决 |
-| [钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md) | 执行路径、Atomic BEEF 取 rawTx、恢复边界 |
-| [后端 Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md) | 当前读侧字段、可用性 TODO |
+| [钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md) | 执行路径、Atomic BEEF 取 rawTx、恢复边界 |
+| [后端 Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md) | 当前读侧字段、可用性 TODO |
 | [Identity BDD](../../contracts/acceptance/identity.feature) | 身份解析与发布的验收断言 |
 | 官方 S2 原型 `9723962` | 页面结构、状态、文案和视觉依据 |
 
@@ -159,7 +159,7 @@ Connect Wallet
 
 ### 4.3 执行路径
 
-本期采用两阶段执行：应用构造 BAP ID、ALIAS 与 B 图片输出，经钱包 `prepareTransaction` 取得已签 `rawTx` 和 `txid`，先在 IndexedDB 保存，再 `broadcastTransaction` 提交同一份原交易。该路径属于[钱包设计 §3.2](../supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md)的定制协议路径，需要由适配器保证签名覆盖和原交易不被替换。
+本期采用两阶段执行：应用构造 BAP ID、ALIAS 与 B 图片输出，经钱包 `prepareTransaction` 取得已签 `rawTx` 和 `txid`，先在 IndexedDB 保存，再 `broadcastTransaction` 提交同一份原交易。该路径属于[钱包设计 §3.2](../supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)的定制协议路径，需要由适配器保证签名覆盖和原交易不被替换。
 
 高层身份 Action 不暴露 actionId/reference，也不能在广播前取得最终 rawTx，本期不作为主路径；若后续改用高层 Action，恢复语义与本文一致。
 
@@ -492,10 +492,10 @@ PRD 共 31 条场景，减去下放 v0.1.1 的 Key Rotation 3 条，本期适用
 ## 13. 依据
 
 - [核心认知 · Identity](../../domain/identity/核心认知-Identity.md)
-- [Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)
+- [Identity 领域设计](../../domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)
 - [Identity 简化设计 v0.1.0](../../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)
 - [PRD v0.1](../../prd/v0.1/设计文档v0.1.md)
 - [v0.1.0 版本清单](../../versions/v0.1.0.yaml)
 - [Identity BDD](../../contracts/acceptance/identity.feature)
-- [钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md)
-- [后端 Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)
+- [钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)
+- [后端 Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)

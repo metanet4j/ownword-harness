@@ -1,8 +1,8 @@
-# Identity 代码结构设计（OwnWord v0.4.0）
+# Identity 代码结构设计（OwnWord v0.1.0）
 
 > 状态：部分结构已被[简化设计 v0.1.0](../../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)取代；回执、模拟模式与 operation 查询相关结构以新设计为准。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内 Identity 域整体重构（模块与包改名、`web/app/domain/port/adapter/persist` 分层）；外部 HTTP/JSON/Mongo 契约零变化。
-> 依据：[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)（结构、端口、状态）、[核心认知 · Identity](../../domain/identity/核心认知-Identity.md) 与[共有核心认知](../../domain/核心认知-共有.md) §5~§9（术语与边界）、[重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Identity代码结构重构-20261126-160500.md)（已定决策与阶段）。
+> 依据：[Identity 领域设计](../../domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)（结构、端口、状态）、[核心认知 · Identity](../../domain/identity/核心认知-Identity.md) 与[共有核心认知](../../domain/核心认知-共有.md) §5~§9（术语与边界）、[重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Identity代码结构重构-20261126-160500.md)（已定决策与阶段）。
 > 存储与分流：集合、字段、索引、写入语义与分流见[实现设计-Identity-存储统一与分流](../../domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md)；本文只管分层、包与 HTTP 契约，旧集合读写由该设计的 P4 清理。
 > 格式参照 [S01 代码结构](../../../../../../worksapces/_tasks/long-term-care-insurance-design/docs/代码设计/S01-服务履约与过程留痕/reference/code-structure.md)；模块定位见[职责结构](../../职责结构.md)，上下文协作见[上下文映射](../../domain/上下文映射-20261117-175100.md)。本文只写落类、落包、依赖方向与验证 seam。
 
@@ -107,7 +107,7 @@ com.metanet4j.ownword
 
 ## 4. 领域结构
 
-本域没有可写聚合：链上事实的写侧权威在 Wallet、Transaction 与 Chain Query，本域只有证据引用、可重建投影与只追加可用性记录（[领域设计 §2.1](../../domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)）。下表只映射当前代码实际落地的子集；编号引用领域设计，不复制定义表。
+本域没有可写聚合：链上事实的写侧权威在 Wallet、Transaction 与 Chain Query，本域只有证据引用、可重建投影与只追加可用性记录（[领域设计 §2.1](../../domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)）。下表只映射当前代码实际落地的子集；编号引用领域设计，不复制定义表。
 
 | 结构 | 领域编号 | 当前代码落点 | 本轮处理 |
 | --- | --- | --- | --- |

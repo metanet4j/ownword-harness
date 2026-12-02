@@ -1,4 +1,4 @@
-# Identity 领域设计（OwnWord v0.4.0）
+# Identity 领域设计（OwnWord v0.1.0）
 
 > 口径变更：后端本地同步记录已按 2026-12-01 决策删除；本文的“回执/操作结构”只描述领域与前端恢复语义，不再要求后端保存同步记录。实现以[简化设计](实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)为准。
 
@@ -347,7 +347,7 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 - 依赖方向：Adapter → Application → Domain；领域不依赖框架、数据库驱动或 HTTP 客户端。
 - 跨上下文只允许依赖公开端口、投影与事件；禁止直接读取其他域的集合或表作为领域证据。
 - `OwnWord` 客户端不拼装待签交易；`OwnWord` 服务不构造、签名或广播交易，不接收私钥。
-- 实现落点见[客户端实现设计](../../frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)与[服务侧代码结构设计](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)，本文不写代码调用与存储结构。
+- 实现落点见[客户端实现设计](../../frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)与[服务侧代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)，本文不写代码调用与存储结构。
 
 ## 五、属性
 
@@ -913,6 +913,6 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 - 协作方向：[上下文映射](../上下文映射-20261117-175100.md)、[子域与上下文清单](../子域清单.md)。
 - 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md)（Wallet 端口与执行状态）。
 - 契约与验收：[Contracts](../../contracts/README.md)、[OpenAPI](../../contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml)、[Identity BDD](../../contracts/acceptance/identity.feature)、[Artifact BDD](../../contracts/acceptance/artifact.feature)、[支撑域 BDD](../../contracts/acceptance/supporting.feature)。
-- 实现映射：[Identity 实现设计（`OwnWord` 客户端）](../../frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)、[Identity 代码结构设计（`OwnWord` 服务）](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)。
+- 实现映射：[Identity 实现设计（`OwnWord` 客户端）](../../frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)、[Identity 代码结构设计（`OwnWord` 服务）](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)。
 - 产品范围：[PRD v0.4.0](../../prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[Identity v0.1 PRD](../../prd/v0.1/设计文档v0.1.md)。
 - 协议取证：[reference 说明](../../../../../reference/README.md)与[来源锁定清单](../../../../../reference/sources.lock.json)；BAP 身份创建与销毁示例见 [BAP PROTOCOL](../../../../../reference/bap-master/bap-master/PROTOCOL.md)。

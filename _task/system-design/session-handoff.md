@@ -1,12 +1,13 @@
 # 当前交接
 
-当前事项 `remove-v040-target`，状态 needs-review，无 in-progress。v0.1.0 是唯一产品目标（Identity-only）；v0.4.0 目标与清单已于 2026-12-02 移除。前端设计文档与 worktree 已完成，范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
+当前事项 `rename-identity-design-docs-v010`，状态 needs-review，无 in-progress。v0.1.0 是唯一产品目标（Identity-only）；v0.4.0 目标与清单已于 2026-12-02 移除，四份当前 Identity 设计已改为 v0.1.0 命名。前端设计文档与 worktree 已完成，范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
 
 ## 已完成
 
 - 删除 `spec/versions/v0.4.0.yaml`；[版本入口](spec/versions/README.md)改为只维护 v0.1.0。
 - [spec 入口](spec/README.md)、[子域清单](spec/domain/子域清单.md)、Content/Artifact/Relationship/Identity 入口、contracts、上游接入依据、后端入口与 ADR-001 的 v0.4.0 目标表述和清单引用已改指 v0.1.0。
-- v0.4.0 命名的历史文档与 PRD 保留，只去掉目标与清单引用；Identity 领域设计与后端代码结构设计继续作为 v0.1.0 实现依据。
+- `git mv` 四份当前设计并同步标题：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)、[Identity 代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)、[钱包与交易执行实现设计](spec/frontend/supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)、[链与 Ordinal 查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)；20 份文档与 v0.1.0 清单引用同步。
+- v0.4.0 命名的历史文档与 PRD 保留，只去掉目标与清单引用，正文与路径之外的内容未改。
 - 前端 worktree：`_task/fronted-worktree/identity-v0.1.0`，分支 `feature/ownword-v0.1.0` @ `04bb127`，与 origin 同步。`npm ci`、`npm run build`、`npm run typecheck` 通过，`npm test` 10 通过 / 21 跳过 / 0 失败。
 - 新增 [Frontend Identity v0.1.0 实现设计](spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)：范围、依据与冲突、路由与解析分流、端口、HTTP 契约、本地状态、创建/编辑/查询、账户切换与恢复、28 条 BDD 映射、现状差距。
 - 契约按后端 identity-refactor worktree 实际代码校准：`GET identities` 命中响应不含 `kind`，未命中返回 `kind=unknown`；`POST transactions/sync` 只接受 `bapId`/`txid`/`rawTx`，幂等键必须等于 txid，200/201 已应用、202 未归属、409 冲突；proof 接口尚未实现。

@@ -1,6 +1,6 @@
 # 后端 Identity 领域设计（OwnWord 统一目标 v0.4.0）
 
-> **状态：已被取代（superseded）。** 2026-11-26 起，Identity 领域设计合并为[Identity 领域设计](领域设计-Identity-v0.4.0-20261126-150643.md)；本文仅作历史追溯，不再维护，不作为当前设计依据。本文按七维组织：目的、结构、功能、关系、属性、状态、边界。
+> **状态：已被取代（superseded）。** 2026-11-26 起，Identity 领域设计合并为[Identity 领域设计](领域设计-Identity-v0.1.0-20261126-150643.md)；本文仅作历史追溯，不再维护，不作为当前设计依据。本文按七维组织：目的、结构、功能、关系、属性、状态、边界。
 > 术语、实体/属性、关系、业务状态、集成事件和不变量由[核心认知](../../核心认知.md)定义；本文只写为什么、谁来编排、失败怎么办、范围到哪。
 > 接口形状见 [Contracts](../../contracts/README.md)，实现映射见[后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)，跨端分工见[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)。
 > 本文不作为第二份产品事实来源。
@@ -514,6 +514,6 @@ UNKNOWN --> SIGNATURE_VERIFIED : 重新观测
 - 跨端契约：[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)、[上下文映射](../上下文映射-20261117-175100.md)。
 - 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md)。
 - 契约与验收：[Contracts](../../contracts/README.md)、[OpenAPI](../../contracts/openapi/ownword.yaml)、[Identity BDD](../../contracts/acceptance/identity.feature)。
-- 实现映射：[后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Java 链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md)。
+- 实现映射：[后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Java 链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)。
 - PRD 范围：[PRD v0.4.0](../../prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[Identity v0.1 PRD](../../prd/v0.1/设计文档v0.1.md)。
 - 协议依据：[BAP PROTOCOL](../../../../../reference/bap-master/bap-master/PROTOCOL.md)、[Yours Wallet Provider](../../../../../reference/yours-wallet-main/yours-wallet-main/docs/provider-api.md)、[BitcoinSchema Social Schema](../../../../../reference/schema-master/schema-master/docs/social_schema.md)、[1Sat Ordinals](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/README.md)。

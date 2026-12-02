@@ -10,8 +10,8 @@
 | --- | --- | --- | --- |
 | 上位（产品事实） | [核心认知 · 共有](../核心认知-共有.md) | 术语、不变量、§5.5 协议互通、§5.4 支撑边界 | 变更时同步本文相关字段与验收 |
 | 上位（领域事实） | [核心认知 · Identity](核心认知-Identity.md) | `E-ID`/`V-ID`/`Q-ID`/`ID-nn`、§6.4/§6.6、§7、§9.2 | 同上 |
-| 上位（领域模型） | [Identity 领域设计](领域设计-Identity-v0.4.0-20261126-150643.md) | `D-ID`、端口、状态迁移、事件、事务边界 | needs-review；变更时本文同步 |
-| 实施依据（分层/契约） | [Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md) | 包、DTO、HTTP 契约、错误码 | 本文不重复；冲突时该文为准 |
+| 上位（领域模型） | [Identity 领域设计](领域设计-Identity-v0.1.0-20261126-150643.md) | `D-ID`、端口、状态迁移、事件、事务边界 | needs-review；变更时本文同步 |
+| 实施依据（分层/契约） | [Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md) | 包、DTO、HTTP 契约、错误码 | 本文不重复；冲突时该文为准 |
 | 契约与验收 | [生成态 OpenAPI](../../contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml)、[identity.feature](../../contracts/acceptance/identity.feature)、[supporting.feature](../../contracts/acceptance/supporting.feature) | API 形状、BDD 场景 | 契约以代码注解生成物为准 |
 | 下游入口 | [Identity 领域入口](README.md) | 稳定入口与编号登记 | 本文登记于此 |
 | 代码基线 | `metanet4j-component` worktree / 主线 | 现状取证与实施落点 | 见 §1.1 |
@@ -73,8 +73,8 @@
 | 主题 | 权威文档 | 本文的处理 |
 | --- | --- | --- |
 | 术语、产品实体/属性、不变量、业务状态、验收编号 | [核心认知 · Identity](核心认知-Identity.md)、[核心认知 · 共有](../核心认知-共有.md) | 只按 `§` 编号引用，不复述定义 |
-| 聚合归属、端口、状态迁移、领域事件 | [Identity 领域设计](领域设计-Identity-v0.4.0-20261126-150643.md) | 引用 `D-ID-*`/`EV-ID-*`/`§`；本文只落存储实现 |
-| 分层、包、类命名、DTO、JSON 契约与错误码 | [Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md) | 引用；本文 §9 只列 API 全景 |
+| 聚合归属、端口、状态迁移、领域事件 | [Identity 领域设计](领域设计-Identity-v0.1.0-20261126-150643.md) | 引用 `D-ID-*`/`EV-ID-*`/`§`；本文只落存储实现 |
+| 分层、包、类命名、DTO、JSON 契约与错误码 | [Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md) | 引用；本文 §9 只列 API 全景 |
 | 集合、字段、索引、分流规则、写入语义与验收 | 本文 | 与代码结构设计 §7 的集合清单冲突时以本文为准，其余仍以该文为准 |
 | 阶段与端到端用例 | 本文 §13、§15 | 自包含，不引用外部计划 |
 
@@ -92,7 +92,7 @@
 | 身份读适配 | [Identity §9.2.1](核心认知-Identity.md#921-业务生命周期)、[§9.2.2](核心认知-Identity.md#922-公共身份查询)、`Q-ID-01`、`ID-A06` | 领域设计 §3.2（查询）、§6.1、§6.2 | §8.5 |
 | 幂等、重放与事务 | [共有 §4 不变量 14](../核心认知-共有.md#4-全局不变量)；[Identity §9.2.4](核心认知-Identity.md#924-本人操作与结果边界) | 领域设计 §7.2 | §10 |
 | 不新增状态与事件 | [Identity §9.2](核心认知-Identity.md#92-identity)、[§7.11](核心认知-Identity.md#711-identity-相关集成事件)（`EV-ID-09`/`EV-ID-10`） | 领域设计 §6.8 | §11-D4 |
-| live 支撑域与防腐层 | [共有 §5.4](../核心认知-共有.md#54-支撑能力与产品领域的责任)、[§10.8](../核心认知-共有.md#108-生产集成与测试事实)、[§5.5](../核心认知-共有.md#55-链上协议与互通性) | [支撑域领域设计](../../domain/supporting/领域设计-支撑域-20261118-141904.md) §8、[链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md) | §4.8 |
+| live 支撑域与防腐层 | [共有 §5.4](../核心认知-共有.md#54-支撑能力与产品领域的责任)、[§10.8](../核心认知-共有.md#108-生产集成与测试事实)、[§5.5](../核心认知-共有.md#55-链上协议与互通性) | [支撑域领域设计](../../domain/supporting/领域设计-支撑域-20261118-141904.md) §8、[链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md) | §4.8 |
 
 与上述文档冲突时，以核心认知和领域设计为准；本文只补存储、字段、索引、分流与验收。
 
@@ -347,7 +347,7 @@ live 代码仍在，只是端口与 ACL 没有按支撑域归位；本节同时�
 | ACL 纯度 | WhatsOnChain 适配器内调用 `IdentityProtocolVerifier.verify` 做 BAP 验签 | 领域判定进入防腐层，adapter 反向依赖 Identity domain | `WhatsOnChainTransactionReader.java:60-64` |
 | 错误与覆盖 | `details()` 吞 `ApiError` 返回空 `Document`；`networkAccepted` 由 `confirmations > 0` 推断 | 上游失败与“无确认数”不可区分；缺来源、覆盖、原始证据分离 | `WhatsOnChainTransactionReader.java:97-105` |
 | 模型 | `TransactionEvidence`、`ChainObservation` 只有状态与确认数 | 缺 `source`/`coverage`/提交观测与主链证据分离 | `identity/port/model/*.java` |
-| 上游实施 | 支撑域实现设计的 `OneSatStackClient`、覆盖与重组尚未实施 | 代码停在 WhatsOnChain + 1sat 状态码探测 | [链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md) §1–§3 |
+| 上游实施 | 支撑域实现设计的 `OneSatStackClient`、覆盖与重组尚未实施 | 代码停在 WhatsOnChain + 1sat 状态码探测 | [链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md) §1–§3 |
 
 **目标结构**
 
