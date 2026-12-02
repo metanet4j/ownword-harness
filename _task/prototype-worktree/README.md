@@ -8,4 +8,4 @@
 
 基线、分支、启动方法与任务进展在任务容器内维护。
 
-原型仓库为 `https://github.com/metanet4j/ownword-design-prototype.git`，`master` 是原型与版本清单的基线；本目录当前只保留 v0.1.0 一个 worktree，目标为保留 master 全部页面，仅身份相关页面按 v0.1.0 对齐。
+原型仓库为 `https://github.com/metanet4j/ownword-design-prototype.git`，`master` 是原型与版本清单的基线。本目录当前只保留 v0.1.0 一个 worktree：以 `master` 最新代码为基线，`v0.1.0` 只表示产品功能范围（身份闭环），保留全部页面，仅身份相关页面调整和修改，不重新实现。
