@@ -55,6 +55,22 @@
 - 另：`verify:tailwind` 范围、数字/行数、axe 降级、`[data-rac]` owner、Token 示例、`@keyframes`/字体变量、progress 旧结论、§15 历史表需收口。
 - 结论：不能进入 Phase 0/2；先修 P1-N1～N8，再关闭用户/环境项。
 
+### 第二轮修订（2026-12-02）
+
+按复审 P1-N1～N8 修订计划，计划 1137 行，状态 `needs-review`，待最终复审/签收。
+
+- N1：层序因果改为“旧未分层 CSS 优先，旧规则未删时 utility 不生效”；Phase 2/3 同 commit 删除旧规则，未分层自写规则 = 0 作为 utility 生效前置。
+- N2：`@theme` 增加 `--text-ownword-body: min(var(--s2-font-size-200), 16px)`、`--text-ownword-heading: min(var(--s2-font-size-400), 20px)` 与 `--font-ownword-*`；Markdown 示例改用钳制变量，断言正文 16px、h1 24px、h2–h6 20px。
+- N3：短屏操作栏补 `short:bg-*`、`short:py-3`、`short:-mb-4`、`short-narrow:px-8`、`short-narrow:py-3`、`short-narrow:mb-0`；104px 改为 `has-[.form-footer]` / `group-has` 条件；补 650×640 有/无 form-footer 断言。
+- N4：`@layer base` 只允许元素选择器/`:root`/白名单伪类；`editor-overrides.css` 文件级例外，只由 `check-editor-boundary` 计数。
+- N5：`setTheme` 同步 `document.documentElement.dataset.colorScheme`；补“打开 Popover 后切换主题”用例。
+- N6：`.dome` 保留 `<button type="button">`、`aria-label`、`data-lit`、`focus-visible`、点击脉冲；禁止改 `div` 或 `pointer-events-none`。
+- N7：`content.css` 固定三种统计口径；写入 273/793、219/695、13 media、markdown 27/71、editor 56/133、visual 20/45、并集 70/168、visual-surface 14/35、print 3；`.visual-surface` 归 overrides，20 条上限先维持。
+- N8：`.portrait` 改 `size-[var(--portrait-size,76px)]`，保留 36/40/48/64/76 与短屏 56/52/42。
+- P2：`verify:tailwind` 只串 4 个 `scripts/verify/check-*`；数字改 290/985、1047 行；axe 批准列为 Phase 0 前决策；`[data-rac]` 给 owner/退出条件；Token 示例改 `text-s2-*`；`@keyframes`/字体变量进 `@theme`。
+- 校验：文档相对链接 0 悬空、27 张表列数一致、28 个代码围栏成对；未运行代码/构建/E2E。
+- 待用户最终复审/签收；剩余阻塞为签收人、v0.2.0 环境、44px 是否本期补齐、axe 批准。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。

@@ -20,8 +20,8 @@
 
 ## 未决
 
-- Tailwind 迁移计划复审 `approve with changes`：8 条 P0 已关闭，8 条 P1（N1–N8）待修，暂不能进入 Phase 0/2。
-- 复审通过后仍需关闭：计划签收人/最终验收人、v0.2.0 环境 owner/端口/库前缀、44px 既存缺口是否本期补齐、axe 依赖批准。
+- Tailwind 迁移计划第二轮修订完成：P1-N1～N8 已修，计划 1137 行，状态 `needs-review`，待最终复审/签收。
+- 最终签收前仍需关闭：计划签收人/最终验收人、v0.2.0 环境 owner/端口/库前缀、44px 既存缺口是否本期补齐、axe 依赖批准。
 - `GET /transactions/{txid}/proof` 落地前，缺广播回执的恢复只能保持 `UNKNOWN`。
 - 可用性/销毁字段需后端补充后才能设计门禁与展示。
 
@@ -29,4 +29,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：按复审 P1-N1～N8 修订 [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md)，随后由用户关闭签收人、环境、44px 与 axe 决策。
+唯一下一步：用户最终复审/签收修订后的 [Tailwind 迁移计划](spec/frontend/Tailwind迁移计划-20261202-180433.md)；关闭 v0.2.0 环境、44px 和 axe 决策后启动 Phase 0。

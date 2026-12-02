@@ -1743,8 +1743,8 @@
         "Tailwind 4.3.3 PostCSS 探针验证 perspective、transform-3d、rotate、backface、mask、after、dark/zh/short 变体、@theme Token 桥与 @utility；未验证 typography 插件与 v0.2 完整构建。",
         "2026-12-02 双路只读评审：技术轴 approve with changes，交付轴 reject；P0 包括 v0.1/v0.2 版本治理、S2 styles 与 w-full 冲突、删除内部规则与 44px 目标冲突、short 变体过宽、lib 注入 markdown-body/visual-surface、@utility 换壳、验收矩阵与执行前置、统计口径；计划需修订后复审。",
         "2026-12-02 按评审 P0/P1 修订计划：scope 改为 v0.2.0 工程迁移，Markdown 采用 @utility markdown-body，估算 20–26 人日，新增执行前置、验收矩阵、vendor-hooks/tailwind-utilities 登记与 AST 门禁；计划 1048 行，待复审。",
-        "2026-12-02 复审：approve with changes。8 条 P0 已关闭；新增 8 条 P1 阻断 Phase 0/2：层序因果、Markdown 字号钳制、短屏操作栏配方、@layer base/editor-overrides 例外、客户端暗色同步、dome button 语义、content.css 统计口径、portrait 动态尺寸。计划需再修订。",
-        "计划按评审修订中；未改业务代码。"
+        "2026-12-02 复审：approve with changes。8 条 P0 已关闭；新增 8 条 P1 阻断 Phase 0/2：层序因果、Markdown 字号钳制、短屏操作栏配方、@layer base/editor-overrides 例外、客户端暗色同步、dome button 语义、content.css 统计口径、portrait 动态尺寸；2026-12-02 第二轮修订完成，P1-N1～N8 已修，计划 1137 行，待最终复审/签收。",
+        "计划第二轮修订完成，未改业务代码；待用户最终复审/签收。"
       ]
     }
   ]
