@@ -1732,8 +1732,8 @@
       "prdVersion": "v0.2.0",
       "prdSource": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
       "output": "_task/system-design/spec/frontend/Tailwind迁移计划-20261202-180433.md",
-      "implementationStatus": "phase-2-complete",
-      "reviewStatus": "phase-3-pending",
+      "implementationStatus": "phase-3-complete",
+      "reviewStatus": "phase-4-pending",
       "evidence": [
         "用户 2026-12-02 明确目标：OwnWord 自写代码使用 Tailwind CSS；S2 控件保留官方实现。",
         "用户 2026-12-02 按评审建议裁决：另立 v0.2.0 迁移事项，保留身份页与内容页范围；Markdown 采用 @utility markdown-body（方案 B）。",
@@ -1750,7 +1750,8 @@
         "2026-12-03 Phase 0 完成：preflight PASS；npm ci 683 包；class token 704（静态 659/模板 43/动态 2），自定义 208、utility 496；globals 819 行、content 1447 行；8 处 UNSAFE_className（7 唯一）+2 处 UNSAFE_style+2 个 lib 注入类；48 张基线截图（welcome/identity/preview/review）；axe 0；npm test 45/26 pass/19 既有 fail/0 skip。",
         "2026-12-03 Phase 1 完成并提交 c01d275：@theme S2 Token 桥、dark/zh/short/short-narrow/coarse 变体、html data-color-scheme、setTheme 同步、4 个 check 脚本 + verify:tailwind + axe-core 4.13.0；typecheck/lint/build 通过；metrics 48/48 一致、截图 40/48 字节一致（8 张为 zh-CN CJK 栅格化差异）；verify:tailwind 134 warning。",
         "Phase 1 后待办：Phase 2 试点（欢迎页+setup+3D 卡）；setup 需用钱包 account 1 进入；19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭。",
-        "2026-12-03 Phase 2 完成并提交 db7e600：欢迎页、setup、3D 卡迁 utility，删除试点旧规则；verify:tailwind 134→115；axe 16 次 0；metrics 48/48、截图 40/48（zh-CN CJK 噪声）；setup 前后 12/12 一致；CSS gzip 33.0 KB（+4.57%）；证据 phase-2/。"
+        "2026-12-03 Phase 2 完成并提交 db7e600：欢迎页、setup、3D 卡迁 utility，删除试点旧规则；verify:tailwind 134→115；axe 16 次 0；metrics 48/48、截图 40/48（zh-CN CJK 噪声）；setup 前后 12/12 一致；CSS gzip 33.0 KB（+4.57%）；证据 phase-2/。",
+        "2026-12-03 Phase 3 完成并提交 d36cfe0：identity/review/result/edit/preview 全量 utility；删除身份专属未分层规则；ownword-root 登记 @utility；verify:tailwind 115→91；axe 16 次 0；metrics 48/48、截图 40/48（zh-CN CJK 噪声）；CSS gzip 32.8 KB；证据 phase-3/。"
       ]
     }
   ]

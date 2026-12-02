@@ -97,6 +97,14 @@
 - 5041 已重启为 Phase 2 构建（HTTP 200），钱包已恢复 account 0；未进入 Phase 3。
 - 未覆盖：`result` 需链上写入；`edit` 未单独截图；200% zoom 用 640×400 等效验证。
 
+### Phase 3 完成（2026-12-03）
+
+- 提交 `d36cfe0`：identity/review/result/edit/preview 全量 utility；`Heading` utility 开关移除；`ownword-root` 登记 `@utility`；`UNSAFE_className` 8→4、`UNSAFE_style` 2→0；删除身份专属未分层规则。
+- 验证：typecheck/lint/build 通过；`npm test` 45/26/19/0，与基线逐条一致；`verify:tailwind` 115→91（check-tailwind 103→79、声明 869→724、组件选择器 399→316、未分层 371→293、`!important` 5→1）；axe 16 次 0。
+- 视觉：Phase 0 基线 metrics 48/48、截图 40/48（zh-CN CJK 噪声）；legacy 直采 60/60 metrics；28 场景计算样式 100 条差异全部归因，unexplained 0；650/651 边界、44px、复制/3D/内容门页与共享组件探针通过；CSS gzip 32.8 KB。
+- 未覆盖：`result` 需链上写入；内容列表/阅读页无已发布内容（Phase 4 补种子）；200% zoom 未单独截图。
+- 未进入 Phase 4。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。

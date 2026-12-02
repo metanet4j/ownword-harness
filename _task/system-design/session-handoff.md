@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `frontend-tailwind-first-migration-plan`，状态 in-progress：Phase 0–2 完成（Phase 1 `c01d275`、Phase 2 `db7e600`），Phase 3 待执行。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
+当前事项 `frontend-tailwind-first-migration-plan`，状态 in-progress：Phase 0–3 完成（Phase 1 `c01d275`、Phase 2 `db7e600`、Phase 3 `d36cfe0`），Phase 4 待执行。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
 
 ## 已完成
 
@@ -21,7 +21,7 @@
 
 ## 未决
 
-- Phase 3 待执行：identity/review/result/edit/preview 其余身份屏幕；`result` 需链上写入，`edit` 需补截图。
+- Phase 4 待执行：内容页与编辑器边界；需先 seed 已发布内容，再迁移 content.css、建立 editor-overrides.css、Markdown @utility。
 - 19 个既有测试失败需在最终验收前用隔离环境或测试修正关闭；`setup`/`result` 基线截图缺失原因已记录。
 - `GET /transactions/{txid}/proof` 落地前，缺广播回执的恢复只能保持 `UNKNOWN`。
 - 可用性/销毁字段需后端补充后才能设计门禁与展示。
@@ -30,4 +30,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：执行 Phase 3（其余身份屏幕），保持共享类给内容页，更新计划与证据后再决定 Phase 4。
+唯一下一步：执行 Phase 4（内容页 + editor-overrides + markdown-body），seed 内容并完成内容页验证后再决定 Phase 5。
