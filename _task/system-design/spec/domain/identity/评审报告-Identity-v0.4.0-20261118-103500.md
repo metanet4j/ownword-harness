@@ -4,7 +4,7 @@
 >
 > 评审性质：**代码与文档静态审查**，不是主网或运行时安全审计；未启动服务、未调用真实 Wallet、未执行测试、未关闭公共索引/Binding 协议门禁。
 >
-> 审阅目标：[Identity 跨端领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)、[Context Map](../上下文映射-20261117-175100.md)、[Frontend 指南](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Backend 指南](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[OpenAPI 草案](../../contracts/openapi/ownword.yaml)、[BDD 草案](../../contracts/acceptance/identity.feature)、[v0.4.0 版本清单](../../versions/v0.4.0.yaml)。
+> 审阅目标：[Identity 跨端领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)、[Context Map](../上下文映射-20261117-175100.md)、Frontend 指南与 Backend 指南（已删除）、OpenAPI 草案（已删除）、[BDD 草案](../../contracts/acceptance/identity.feature)、v0.4.0 版本清单（已删除）。
 >
 > **事实权威**：[核心认知](../../核心认知.md)。优先级：P0 阻断真实主网闭环；P1 阻断领域/契约评审通过；P2 影响后续可维护性或发布完备性。
 >
@@ -107,7 +107,7 @@
 
 ### R-09 [P2 / 发布门禁] v0.4.0 Manifest 有意不锁定全部依赖和文档快照
 
-**证据**：[v0.4.0.yaml](../../versions/v0.4.0.yaml)保留 `approvedForRelease=false`、`specSnapshot=null`、`otherBackendDependencies.releaseLock=pending`，且原型为模拟、前端 v0.2.0 仍有实际扩展/主网门禁。
+**证据**：v0.4.0.yaml（已删除）保留 `approvedForRelease=false`、`specSnapshot=null`、`otherBackendDependencies.releaseLock=pending`，且原型为模拟、前端 v0.2.0 仍有实际扩展/主网门禁。
 
 **评估**：这些状态**正确反映目前未发布的事实**，不是文档缺陷。它们意味着 v0.4.0 可作为研发目标，却尚不能创建“已验收发布”的 Tag。
 

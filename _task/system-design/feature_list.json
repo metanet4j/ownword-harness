@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "frontend-identity-v010-create-edit-query-design",
+  "activeItem": "remove-v040-target",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1619,6 +1619,35 @@
         "原型基线记录为 codex/prototype-official-s2 @9723962；与 versions/v0.1.0.yaml 的 50673d0 不一致，登记为待复核。",
         "按用户 2026-12-02 要求删除 4 份过时前端文档：v0.1.0 真实集成设计、v0.1.0 实现核心认知、v0.1.0 实现计划、v0.4.0 前端 Identity 实现设计；原文见 Git 历史，保留 v0.2.0 Content 设计与钱包实现设计。",
         "校验：feature_list.json 43 个事项 id 唯一、activeItem 存在；新文档 19 条相对链接 0 悬空；表格列数一致。未运行代码、接口或 E2E。"
+      ]
+    },
+    {
+      "id": "remove-v040-target",
+      "name": "移除 v0.4.0 版本目标",
+      "status": "needs-review",
+      "goal": "删除 v0.4.0 版本清单，移除活跃文档中的 v0.4.0 目标与清单引用，把当前产品目标统一到 v0.1.0。",
+      "scope": "删除 spec/versions/v0.4.0.yaml；更新 versions、spec、domain、contracts、backend、decisions 的活跃引用与目标表述；更新任务记录；不改业务代码、v0.4.0 历史文档正文与原型。",
+      "dependencies": [
+        "identity-v010-target",
+        "用户 2026-12-02 决策"
+      ],
+      "doneCriteria": [
+        "v0.4.0.yaml 从版本目录删除",
+        "活跃文档不再链接或声明 v0.4.0 为目标版本",
+        "v0.1.0 仍是唯一当前目标，版本入口与清单一致",
+        "链接、JSON 与 YAML 校验通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/versions/README.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 要求删除 spec/versions/v0.4.0.yaml，不再保留 v0.4.0 目标，当前专注 v0.1.0。",
+        "删除 v0.4.0 清单；versions/README 改为只维护 v0.1.0，并说明 v0.4.0 命名的 Identity 领域与后端设计继续作为 v0.1.0 实现依据。",
+        "更新 spec 入口、子域清单、Content/Artifact/Relationship/Identity 入口、contracts、上游接入依据、后端入口与 ADR-001 的目标表述和清单引用；子域状态表改为 v0.1.0 范围加历史模块。",
+        "v0.4.0 命名的历史文档与 PRD 不删除，只去掉目标与清单引用；评审报告中的清单链接改为“已删除”文字。",
+        "校验：feature_list.json 44 个事项 id 唯一、activeItem 存在；v0.1.0.yaml 可解析；被改活跃文档相对链接 0 悬空、表格列数一致；历史评审报告保留既有 7 条失效链接。未运行代码或 E2E。"
       ]
     }
   ]

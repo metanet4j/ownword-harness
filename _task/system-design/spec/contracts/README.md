@@ -19,4 +19,4 @@
 7. 公开身份、内容与关系读取必须应用[Identity 核心认知 §9.2.5](../domain/identity/核心认知-Identity.md#925-身份可用性)的可用性与[§9.2.6](../domain/identity/核心认知-Identity.md#926-身份销毁)的销毁结论：停用或未知时返回显式不可用，销毁时返回已验证销毁结果，均不得返回 404、空列表或未发布；本期可用性通过受控数据维护生效，不定义管理端路由，用户端不得持有维护凭据。
 8. 所有进入业务模型的链上数据必须按[Identity 核心认知 §6.6](../domain/identity/核心认知-Identity.md#66-全部链上业务数据的身份归属)归属到唯一 BAP ID；契约只返回归属结果与证据，不以付款地址、owner、creator、Binding 或自报 `bapId` 代替身份签名。
 
-业务约束统一引用[核心认知分册](../domain/README.md)；用例与责任映射见 [Identity 领域设计](../domain/identity/README.md)、[支撑域设计](../domain/supporting/README.md)，目标状态见[统一版本基线](../versions/v0.4.0.yaml)。链/Ordinal 逻辑端口需经实际 fixtures 确认后再定义 HTTP 契约。
+业务约束统一引用[核心认知分册](../domain/README.md)；用例与责任映射见 [Identity 领域设计](../domain/identity/README.md)、[支撑域设计](../domain/supporting/README.md)，目标状态见[当前版本基线](../versions/v0.1.0.yaml)。链/Ordinal 逻辑端口需经实际 fixtures 确认后再定义 HTTP 契约。

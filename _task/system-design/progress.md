@@ -1,6 +1,16 @@
 # 当前进展
 
-当前事项为 `frontend-identity-v010-create-edit-query-design`，状态 needs-review：2026-12-02 新增 Frontend Identity v0.1.0 创建/编辑/查询实现设计，按单一 live、同步三字段和实际后端响应校准。`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `remove-v040-target`，状态 needs-review：2026-12-02 删除 v0.4.0 版本清单，当前目标统一到 v0.1.0。`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+
+## 移除 v0.4.0 版本目标（2026-12-02）
+
+用户要求删除 `spec/versions/v0.4.0.yaml`，不再保留 v0.4.0 版本目标，当前专注 v0.1.0。
+
+- 删除 v0.4.0 清单；[版本入口](spec/versions/README.md)改为只维护 v0.1.0，并说明 v0.4.0 命名的 Identity 领域与后端设计继续作为 v0.1.0 实现依据。
+- [spec 入口](spec/README.md)、[子域清单](spec/domain/子域清单.md)去掉 v0.4.0 目标与清单链接；子域状态表改为 v0.1.0 范围加历史模块。
+- Content、Artifact、Relationship、Identity 入口改为“不属于当前 v0.1.0 目标”或去版本表述；contracts、上游接入依据、后端入口、ADR-001 的清单引用改指 v0.1.0。
+- v0.4.0 命名的历史文档与 PRD 保留，只去掉目标与清单引用；评审报告中的清单链接改为“已删除”文字。
+- 校验：`feature_list.json` 44 个事项 id 唯一、activeItem 存在；`versions/v0.1.0.yaml` 可解析；被改活跃文档相对链接 0 悬空、表格列数一致；历史评审报告保留既有 7 条失效链接。未运行代码或 E2E。
 
 ## Frontend Identity v0.1.0 创建/编辑/查询实现设计（2026-12-02）
 

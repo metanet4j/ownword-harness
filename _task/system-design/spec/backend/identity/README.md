@@ -8,4 +8,4 @@
 - **契约与验收**：[Contracts](../../contracts/README.md)。
 - **现有代码**：[metanet4j-component / metanet4j-api-ownword](https://github.com/metanet4j/metanet4j-component/tree/dev/metanet4j-api-ownword)。
 
-Maven 组件版本独立于 OwnWord 产品目标版本。实际构建、验证和主网状态见[统一版本清单](../../versions/v0.4.0.yaml)。
+Maven 组件版本独立于 OwnWord 产品目标版本。实际构建、验证和主网状态见[当前版本清单](../../versions/v0.1.0.yaml)。

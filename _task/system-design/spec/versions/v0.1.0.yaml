@@ -6,7 +6,7 @@ observedOn: "2026-12-02"
 
 # Identity-only target. Content, Artifact, Relationship, Explorer are out of scope.
 # Theme/i18n in prd/v0.1 are UI baseline, not Identity business scope.
-# v0.4.0 remains the historical design target; its manifest is kept unchanged.
+# v0.4.0 target was removed on 2026-12-02; v0.1.0 is the only maintained target.
 specification:
   repository: metanet4j/ownword-harness
   workingBranch: dev
@@ -124,8 +124,8 @@ referenceEvidence:
     staticOperatorKeyScope: node-management-not-public-dapp-credential
   productionDependencyLock: pending
 
-# Identity and supporting gates inherited from the v0.4.0 target and still open.
-# Content and Artifact gates stay with the historical v0.4.0 manifest.
+# Identity and supporting gates inherited from earlier targets and still open.
+# Content and Artifact gates are outside this Identity-only target.
 releaseGates:
   - id: production-wallet-sdk-lock-and-execution-recovery
     status: open
