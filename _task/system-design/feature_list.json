@@ -1710,36 +1710,40 @@
     },
     {
       "id": "frontend-tailwind-first-migration-plan",
-      "name": "Frontend Tailwind-first 迁移计划",
+      "name": "Frontend Tailwind-first 迁移计划（v0.2.0 基线）",
       "status": "needs-review",
-      "goal": "把 OwnWord 自写 UI 样式迁移为 Tailwind utility，保留 S2 控件官方实现，形成可 review 的计划，明确边界、阶段、验收和例外。",
-      "scope": "新增 spec/frontend/Tailwind 迁移计划；更新 feature_list、progress、session-handoff 与 spec 入口；不改业务代码、原型或后端。",
+      "goal": "把 v0.2.0 基线的 OwnWord 自写 UI 样式迁移为 Tailwind utility，保留 S2 控件官方实现，形成可 review 的计划，明确边界、阶段、验收和例外。",
+      "scope": "新增并修订 spec/frontend/Tailwind 迁移计划；覆盖 v0.2.0 身份页与内容页；更新 feature_list、progress、session-handoff 与 spec 入口；不改业务代码、原型或后端。",
       "dependencies": [
         "用户 2026-12-02 确认目标为自写代码使用 Tailwind CSS",
         "前端 feature/ownword-v0.2.0 @6f9bcca",
+        "v0.2.0 Content 集成设计：spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
         "Tailwind CSS 4.3.3",
         "@react-spectrum/s2 1.6.0"
       ],
       "doneCriteria": [
         "明确纳入/排除边界、完成标准与自定义 CSS 判定",
         "覆盖现状、Token/变体、复杂视觉配方、内容页与编辑器例外、分阶段实施、验收和风险",
+        "按 2026-12-02 双路评审 P0 修订并复审",
         "记录已验证的 Tailwind 4.3.3 能力、未验证项和待 review 决策",
         "用户 review 通过前保持 needs-review",
         "JSON、链接与表格校验通过"
       ],
-      "prdVersion": "v0.1.0",
-      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "prdVersion": "v0.2.0",
+      "prdSource": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
       "output": "_task/system-design/spec/frontend/Tailwind迁移计划-20261202-180433.md",
       "implementationStatus": "design-only",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "用户 2026-12-02 明确目标：OwnWord 自写代码使用 Tailwind CSS；S2 控件保留官方实现。",
+        "用户 2026-12-02 按评审建议裁决：另立 v0.2.0 迁移事项，保留身份页与内容页范围；Markdown 采用 @utility markdown-body（方案 B）。",
         "基线 feature/ownword-v0.2.0 @6f9bcca；新 worktree ownword-v0.2.0-custom-ui，分支 feature/ownword-v0.2.0-custom-ui，未安装依赖、未改代码。",
         "现状统计：706 个 class token，209 个自定义类 token，497 个 utility token；globals.css 804 行，content.css 1447 行。",
         "层叠取证：构建产物 utilities 从约 4716 字节开始，.hint 在 13230、.dome 在 17362，自定义规则未分层；S2 运行时 CSS 在 @layer _.a 到 _.i。",
         "Tailwind 4.3.3 PostCSS 探针验证 perspective、transform-3d、rotate、backface、mask、after、dark/zh/short 变体、@theme Token 桥与 @utility；未验证 typography 插件与 v0.2 完整构建。",
         "2026-12-02 双路只读评审：技术轴 approve with changes，交付轴 reject；P0 包括 v0.1/v0.2 版本治理、S2 styles 与 w-full 冲突、删除内部规则与 44px 目标冲突、short 变体过宽、lib 注入 markdown-body/visual-surface、@utility 换壳、验收矩阵与执行前置、统计口径；计划需修订后复审。",
-        "计划待用户 review；未改业务代码。"
+        "2026-12-02 按评审 P0/P1 修订计划：scope 改为 v0.2.0 工程迁移，Markdown 采用 @utility markdown-body，估算 20–26 人日，新增执行前置、验收矩阵、vendor-hooks/tailwind-utilities 登记与 AST 门禁；计划 1048 行，待复审。",
+        "计划按评审修订中；未改业务代码。"
       ]
     }
   ]

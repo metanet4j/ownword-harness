@@ -29,6 +29,16 @@
 
 已核实：Tailwind 4.3.3 能力、层序（`_.*` 先于 `utilities`）、字节偏移、209 自定义 token、2251 行 CSS。计划修订后再复审。
 
+### 修订（2026-12-02）
+
+按两路评审 P0/P1 修订计划，计划 1048 行；scope 改为 v0.2.0 工程迁移（不并入 v0.1.0 Identity 目标），Markdown 采用 `@utility markdown-body`，估算 20–26 人日。
+
+- P0：版本治理、`styles` 与 `w-full`、44px 替代、`short-narrow`、`lib/content` 注入边界、可度量门禁、执行前置、验收矩阵、统计口径均已改写。
+- P1：`styles` 白名单、层序、1px 边界、dark/portal、6 处 hook 与 schema、`content.css` 比例、Phase 4/5 顺序、`[data-rac]`、风险、决策记录均已补齐。
+- 新增 §10.1 preflight/种子/截图/axe/0 skip 前置，§11.2 屏幕与状态清单，§15 评审修订对照。
+- 计划文档相对链接 0 悬空、26 张表列数一致、28 个代码围栏成对；未运行代码/构建/E2E。
+- 待复审。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
