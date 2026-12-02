@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-v010-target",
+  "activeItem": "shared-domain-docs-deversion",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -140,7 +140,7 @@
       ],
       "prdVersion": "v0.4.0",
       "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
-      "output": "_task/system-design/spec/domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md",
+      "output": "_task/system-design/spec/domain/supporting/领域设计-支撑域-20261118-141904.md",
       "implementationStatus": "documentation-layered-and-source-evidence-preserved",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
@@ -778,7 +778,7 @@
         "_task/system-design/spec/README.md",
         "_task/system-design/spec/versions/v0.4.0.yaml",
         "_task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md",
-        "_task/system-design/spec/domain/上下文映射-v0.4.0-20261117-175100.md",
+        "_task/system-design/spec/domain/上下文映射-20261117-175100.md",
         "_task/system-design/spec/frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md",
         "_task/system-design/spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md",
         "_task/system-design/spec/contracts/openapi/ownword.yaml",
@@ -1553,6 +1553,36 @@
         "13 个引用文件的旧路径与 v0.5.0 指代改为 v0.1.0；historical superseded-by-v050 改为 superseded-by-simplified-design；v0.4.0 历史事实未改。",
         "校验：feature_list.json 可解析，41 个事项 id 唯一，activeItem 存在，状态值均在 allowedStatuses 内，无 in-progress；v0.1.0.yaml 可解析且 15 条文档路径存在；13 个被改 md/feature 相对链接 0 悬空（progress.md 保留 3 条历史链接）、114 个锚点 0 失效；表格列数与围栏一致；git diff --check 无输出。",
         "未运行代码、接口、E2E 或链上验证；未修改业务代码、生成态 OpenAPI 快照与前端代码。"
+      ]
+    },
+    {
+      "id": "shared-domain-docs-deversion",
+      "name": "去掉公用领域文档的版本号",
+      "status": "needs-review",
+      "goal": "把跨版本公用的上下文映射与支撑域领域设计改为不带产品版本号的文件名与标题；产品版本只用于切分功能迭代，引用与清单同步更新。",
+      "scope": "spec/domain/上下文映射、spec/domain/supporting/领域设计-支撑域、两个版本 manifest、全部引用与任务状态；不改业务代码与生成态契约。",
+      "dependencies": [
+        "用户 2026-12-02 决策",
+        "identity-v010-target"
+      ],
+      "doneCriteria": [
+        "两个公用文档文件名与标题去掉 v0.4.0",
+        "引用、manifest、feature_list 路径全部更新",
+        "链接/表格/YAML/JSON 校验通过",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/上下文映射-20261117-175100.md",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02：上下文映射与支撑域领域设计属于跨版本公用部分，去掉文件名中的产品版本号；版本用于切分功能迭代。",
+        "git mv 上下文映射-v0.4.0-20261117-175100.md → 上下文映射-20261117-175100.md；领域设计-支撑域-v0.4.0-20261118-141904.md → 领域设计-支撑域-20261118-141904.md。",
+        "两个文档标题去掉产品版本；支撑域 §2/§9/§11 改为跨版本公用表述，版本清单链接改为 versions/README.md；支撑域 README 同步并修正场景数 16→18。",
+        "20 个引用文件、两个版本 manifest 与 feature_list 的旧路径全部更新；活动文档旧文件名 0 处。",
+        "校验：feature_list.json 42 个事项 id 唯一、activeItem 存在、无 in-progress；v0.1.0.yaml 与 v0.4.0.yaml 可解析；被改文档相对链接、表格与围栏检查通过。未运行代码/E2E。",
+        "第三个公用部分未确认，保持原样；候选为 Identity 领域设计或支撑域两份实现设计。"
       ]
     }
   ]

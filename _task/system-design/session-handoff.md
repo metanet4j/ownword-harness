@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `identity-v010-target`，状态 needs-review；无 in-progress 项。v0.1.0 是当前 Identity-only 产品目标（只覆盖 Wallet 与 Identity），[v0.1.0 版本清单](spec/versions/v0.1.0.yaml)已建立；v0.4.0 作为历史目标保留，其 manifest 与文档不删除。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
+当前事项 `shared-domain-docs-deversion`，状态 needs-review；无 in-progress 项。[上下文映射](spec/domain/上下文映射-20261117-175100.md)与[领域设计-支撑域](spec/domain/supporting/领域设计-支撑域-20261118-141904.md)已去掉文件名版本号；v0.1.0 仍是当前 Identity-only 产品目标，v0.4.0 作为历史目标保留。范围和证据见[feature_list.json](feature_list.json)及[progress.md](progress.md)。
 
 2026-12-02 用户决策：新建 v0.1.0 产品目标，只实现 Identity；复用 `prd/v0.1` 作为该目标的 PRD；简化设计文档版本固定为 v0.1.0；`identity-single-mode-storage-simplification-v050` 与 `identity-transaction-proof-v050` 保留 `-v050` 作为稳定标识。`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0 目标；旧 `identity-storage-routing-design-v040` 已归档。
 
@@ -17,4 +17,4 @@
 
 Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.*` 标记 legacy，不再扩展，不得作为新实现依据；§5.5、Content §7.5/§10.3/§12 写明迁移要求，v0.2.0 两份实现文档加 legacy 提示，ADR-002 同步标注。
 
-唯一下一步：人工复核 v0.1.0 manifest、重命名后的简化设计文档，以及 [supporting.feature](spec/contracts/acceptance/supporting.feature) 的 SUP-07 proof 场景，确认“待确认”项。
+唯一下一步：人工复核去版本号后的上下文映射与支撑域领域设计及全部引用，并点名第三个公用部分（候选：Identity 领域设计、支撑域两份实现设计）；随后复核 v0.1.0 manifest、简化设计文档与 SUP-07 proof 场景。

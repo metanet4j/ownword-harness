@@ -1,6 +1,6 @@
 # 链与 Ordinal 查询实现设计（OwnWord v0.4.0 目标）
 
-> 状态：needs-review。领域端口、状态与验收以[支撑域](../../domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)为准；外部请求和鉴权以[上游接入依据](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md)为准。OneSatStackClient 是待实施的 Java 适配器，本文不宣称已经修改或运行后端代码。
+> 状态：needs-review。领域端口、状态与验收以[支撑域](../../domain/supporting/领域设计-支撑域-20261118-141904.md)为准；外部请求和鉴权以[上游接入依据](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md)为准。OneSatStackClient 是待实施的 Java 适配器，本文不宣称已经修改或运行后端代码。
 
 ## 1. Java HTTP 接入
 
@@ -13,7 +13,7 @@
 | 原交易、BEEF、Proof | `BodyHandlers.ofByteArray()`；三种格式分别解析 | `getRawTx/getBeef/getProof`；原交易字节转 hex 后交 metanet4j 校验，不将 BEEF 当 rawTx |
 | 交易状态、链头、TXO、Ord 元数据、BAP | 读取 UTF-8 JSON，按对象或数组转换 DTO | `getStatus/searchTxos/getTxosByTxid/getSpend/getMetadata` 等按需加入同一客户端；保留缺失字段、来源和观测时点 |
 | Owner 同步与 TXO 流 | SSE，以流式 handler 读取并处理事件/断流 | 使用时按 [上游 API 路径](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md#2-公共-api-与客户端入口) 的刷新路径处理，不能用普通 JSON 数组解析器，也不能把未刷新索引的空数组当作地址没有资产 |
-| 已签材料提交 | `BodyPublishers.ofByteArray(bytes)`，Content-Type 为 application/octet-stream | 按 [上游 API 路径](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md#2-公共-api-与客户端入口) 的固定版本入口提交；解析 200/202/400 的原始业务状态，超时走 [领域状态与恢复](../../domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md#6-状态恢复与链上观测) 的原交易恢复 |
+| 已签材料提交 | `BodyPublishers.ofByteArray(bytes)`，Content-Type 为 application/octet-stream | 按 [上游 API 路径](../../contracts/upstream/接入依据-Yours与1sat-20261118-164032.md#2-公共-api-与客户端入口) 的固定版本入口提交；解析 200/202/400 的原始业务状态，超时走 [领域状态与恢复](../../domain/supporting/领域设计-支撑域-20261118-141904.md#6-状态恢复与链上观测) 的原交易恢复 |
 
 最小原交易读取示意，放在上述客户端内部；HttpClient 和主机基址由构造时注入，Transaction 使用现有 `com.metanet4j.bsv.transaction.Transaction`：
 
@@ -39,11 +39,11 @@ String getRawTx(String txid) throws IOException, InterruptedException {
 }
 ```
 
-这是请求和字节处理示意，尚未在 Java 模块编译或运行；生产 Adapter 再按 [领域状态与恢复](../../domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md#6-状态恢复与链上观测) 映射超时、404、429、上游错误与坏响应。404/缺索引保持来源相关的未观测状态，不能证明交易未广播；InterruptedException 向上传递或恢复中断标记。JSON 对象可沿用现有 Document.parse 转换，TXO 搜索为数组，须使用项目现有 JSON Mapper 的数组/DTO 解析，不能直接套对象解析。响应体需按部署策略设置大小上限；错误状态不能作为交易字节送入解析器。
+这是请求和字节处理示意，尚未在 Java 模块编译或运行；生产 Adapter 再按 [领域状态与恢复](../../domain/supporting/领域设计-支撑域-20261118-141904.md#6-状态恢复与链上观测) 映射超时、404、429、上游错误与坏响应。404/缺索引保持来源相关的未观测状态，不能证明交易未广播；InterruptedException 向上传递或恢复中断标记。JSON 对象可沿用现有 Document.parse 转换，TXO 搜索为数组，须使用项目现有 JSON Mapper 的数组/DTO 解析，不能直接套对象解析。响应体需按部署策略设置大小上限；错误状态不能作为交易字节送入解析器。
 
 **现有代码的实际调整点**：IdentityApi.transaction(txid) 当前从 WhatsOnChain 分别取 hex 和交易详情，再把 confirmations>0 映射为 networkAccepted。应将原交易读取替换为 OneSatStackClient，并分别保存 Stack 提交观测与 Chaintracks/Proof 主链证据，不仅替换 URL。IdentityApi.identity(bapId) 当前丢弃 BAP 正文，需改为解析并验证公共事件/资料，再重建投影。[TransactionSyncApi](../../../../../backend/metanet4j-component/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/TransactionSyncApi.java) 的首次同步与重放都调用该 transaction 方法；两条路径共用新的查询适配，避免只改 HTTP 回读而遗留旧观测逻辑。
 
-钱包签名、身份发布和高层 Action 继续由前端调用 Yours。高层 Action 已内部提交时，前端取得 rawTx/TxID 后仍使用 `POST /api/v1/transactions/sync`（v0.1.0 起请求仅 `bapId`/`txid`/`rawTx`），后端校验、写入业务表并按需查询链上证据，不触发第二次创建或自动广播。确需后端转发独立已签材料时才使用提交方法，执行前验证原交易和 TxID；当前 Sync 接口语义不因此变成广播接口。完整 Ordinal 历史、主链重组与业务验证仍按 [领域查询与验收](../../domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md#7-ordinal-交易查询) 补齐，HTTP Client 本身不提供这些领域结论。
+钱包签名、身份发布和高层 Action 继续由前端调用 Yours。高层 Action 已内部提交时，前端取得 rawTx/TxID 后仍使用 `POST /api/v1/transactions/sync`（v0.1.0 起请求仅 `bapId`/`txid`/`rawTx`），后端校验、写入业务表并按需查询链上证据，不触发第二次创建或自动广播。确需后端转发独立已签材料时才使用提交方法，执行前验证原交易和 TxID；当前 Sync 接口语义不因此变成广播接口。完整 Ordinal 历史、主链重组与业务验证仍按 [领域查询与验收](../../domain/supporting/领域设计-支撑域-20261118-141904.md#7-ordinal-交易查询) 补齐，HTTP Client 本身不提供这些领域结论。
 
 ## 2. 现有 API 与公共投影
 

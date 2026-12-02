@@ -34,7 +34,7 @@ Frontend Identity 把用户的身份操作意图转成 Wallet 可授权的动作
 | 交易归属是否有效 | 只消费结果 | 验签、BAP 历史归属、覆盖 |
 | 公共身份是否可信 | 只消费查询结果 | 投影、Proof、来源与覆盖 |
 
-同一子域两端是两个上下文、两套模型和两个权威来源，见[核心认知 §5.1.2](../../核心认知.md#512-限界上下文)与[上下文映射](../上下文映射-v0.4.0-20261117-175100.md)。
+同一子域两端是两个上下文、两套模型和两个权威来源，见[核心认知 §5.1.2](../../核心认知.md#512-限界上下文)与[上下文映射](../上下文映射-20261117-175100.md)。
 
 ## 2. 通用语言
 
@@ -131,8 +131,8 @@ Frontend Identity
 
 | 端口 | 来源 | 用途与失败语义 |
 | --- | --- | --- |
-| `WalletIdentityPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 读取本人 BapId、钱包发布记录、Profile 与轮换能力；不持有私钥 |
-| `WalletExecutionPort` | [支撑域 §8](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 委托 Wallet Action 或两阶段执行；`execute/recover/abort`，结果未知不重建 |
+| `WalletIdentityPort` | [支撑域 §8](../supporting/领域设计-支撑域-20261118-141904.md) | 读取本人 BapId、钱包发布记录、Profile 与轮换能力；不持有私钥 |
+| `WalletExecutionPort` | [支撑域 §8](../supporting/领域设计-支撑域-20261118-141904.md) | 委托 Wallet Action 或两阶段执行；`execute/recover/abort`，结果未知不重建 |
 | `BackendIdentityReadPort` | 本文 | 查询公共身份、Profile、Proof、覆盖与可用性；404/超时不等于未发布 |
 | `IdentityAvailabilityReadPort` | 本文 | 在意图、Review 与同步前读取 `IdentityAvailability`；停用或未知时拒绝，不缓存为权威 |
 | `IdentityDestructionReadPort` | 本文 | 读取已验证的销毁结论与证据；未验证或冲突时按未知处理，不据缺失推断销毁 |
@@ -286,6 +286,6 @@ BDD：[Identity](../../contracts/acceptance/identity.feature)、[支撑域](../.
 
 - [核心认知](../../核心认知.md)
 - [Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)
-- [上下文映射](../上下文映射-v0.4.0-20261117-175100.md)
+- [上下文映射](../上下文映射-20261117-175100.md)
 - [支撑域](../supporting/README.md)
 - [前端实现设计](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)

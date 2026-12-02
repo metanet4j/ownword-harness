@@ -4,7 +4,7 @@
 >
 > 评审性质：**代码与文档静态审查**，不是主网或运行时安全审计；未启动服务、未调用真实 Wallet、未执行测试、未关闭公共索引/Binding 协议门禁。
 >
-> 审阅目标：[Identity 跨端领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)、[Context Map](../上下文映射-v0.4.0-20261117-175100.md)、[Frontend 指南](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Backend 指南](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[OpenAPI 草案](../../contracts/openapi/ownword.yaml)、[BDD 草案](../../contracts/acceptance/identity.feature)、[v0.4.0 版本清单](../../versions/v0.4.0.yaml)。
+> 审阅目标：[Identity 跨端领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)、[Context Map](../上下文映射-20261117-175100.md)、[Frontend 指南](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Backend 指南](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[OpenAPI 草案](../../contracts/openapi/ownword.yaml)、[BDD 草案](../../contracts/acceptance/identity.feature)、[v0.4.0 版本清单](../../versions/v0.4.0.yaml)。
 >
 > **事实权威**：[核心认知](../../核心认知.md)。优先级：P0 阻断真实主网闭环；P1 阻断领域/契约评审通过；P2 影响后续可维护性或发布完备性。
 >
@@ -91,7 +91,7 @@
 
 ### R-07 [P2] `ResolveIdentityByNumber` 的用例归属与限界上下文图不一致
 
-**证据**：[Identity 领域设计 §3](领域设计-Identity-v0.4.0-20261117-175100.md#3-功能编号与端归属)把 `ResolveIdentityByNumber` 放在 Identity Use Case；[Context Map](../上下文映射-v0.4.0-20261117-175100.md)将编号/Origin/Current Binding 归 Artifact，把公开 ID 查找归 Explorer；[核心认知 §6.1](../../核心认知.md#61-mvp)也将精确查找归 Explorer。
+**证据**：[Identity 领域设计 §3](领域设计-Identity-v0.4.0-20261117-175100.md#3-功能编号与端归属)把 `ResolveIdentityByNumber` 放在 Identity Use Case；[Context Map](../上下文映射-20261117-175100.md)将编号/Origin/Current Binding 归 Artifact，把公开 ID 查找归 Explorer；[核心认知 §6.1](../../核心认知.md#61-mvp)也将精确查找归 Explorer。
 
 **影响**：后续开发可能在 Identity 模块内直接访问 Artifact 数据，造成聚合边界穿透。
 

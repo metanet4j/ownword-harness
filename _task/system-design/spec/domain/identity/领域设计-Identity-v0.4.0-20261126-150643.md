@@ -339,7 +339,7 @@
 | `IdentityDestructionReader` | 本域 | 出 | 供写入口与公开读取查询销毁结论 | 失败返回未知，写入口 fail-closed，不按启用放行 |
 | `IdentityAttributionReader` | 本域 | 出 | 供 Content、Relationship、Artifact、Explorer 查询 `V-ID-06` | 无证据返回 `UNATTRIBUTED` 或 `UNKNOWN`，不返回默认身份 |
 
-Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)，本文只声明 Identity 使用哪些操作；跨上下文 API 形状见 [Contracts](../../contracts/README.md)。端口名沿用合并前登记的契约标识，`BackendIdentityReadPort` 等名称中的执行端字样是历史命名，不表示本域存在两个上下文模型。
+Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md)，本文只声明 Identity 使用哪些操作；跨上下文 API 形状见 [Contracts](../../contracts/README.md)。端口名沿用合并前登记的契约标识，`BackendIdentityReadPort` 等名称中的执行端字样是历史命名，不表示本域存在两个上下文模型。
 
 ### 4.4 分层依赖
 
@@ -515,7 +515,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 @enduml
 ```
 
-| 意图状态 | Wallet 操作状态（[支撑域 §6.1](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)） | 说明 |
+| 意图状态 | Wallet 操作状态（[支撑域 §6.1](../supporting/领域设计-支撑域-20261118-141904.md)） | 说明 |
 | --- | --- | --- |
 | `EDITING` | `DRAFT` | 本地编辑，未冻结 |
 | `REVIEWED` | `REVIEWED` | 已冻结，未调用 Wallet |
@@ -910,8 +910,8 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 
 - 核心认知：[核心认知 · Identity](核心认知-Identity.md)（§6.1、§6.4、§6.6、§7、§8、§9.2、§10.2、§11、§12）与[核心认知 · 共有](../核心认知-共有.md)（§2、§3、§4、§5.1、§5.2、§5.3、§5.4、§6.3、§10.1、§10.6、§10.8）。
 - 合并来源：[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)、[Identity 客户端领域设计](领域设计-Identity-前端-v0.4.0-20261120-114539.md)、[Identity 服务侧领域设计](领域设计-Identity-后端-v0.4.0-20261120-114539.md)；三份保留原文，本文取代其作为 SD-01 的领域模型。
-- 协作方向：[上下文映射](../上下文映射-v0.4.0-20261117-175100.md)、[子域与上下文清单](../子域清单.md)。
-- 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)（Wallet 端口与执行状态）。
+- 协作方向：[上下文映射](../上下文映射-20261117-175100.md)、[子域与上下文清单](../子域清单.md)。
+- 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md)（Wallet 端口与执行状态）。
 - 契约与验收：[Contracts](../../contracts/README.md)、[OpenAPI](../../contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml)、[Identity BDD](../../contracts/acceptance/identity.feature)、[Artifact BDD](../../contracts/acceptance/artifact.feature)、[支撑域 BDD](../../contracts/acceptance/supporting.feature)。
 - 实现映射：[Identity 实现设计（`OwnWord` 客户端）](../../frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Identity 代码结构设计（`OwnWord` 服务）](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)。
 - 产品范围：[PRD v0.4.0](../../prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[Identity v0.1 PRD](../../prd/v0.1/设计文档v0.1.md)。

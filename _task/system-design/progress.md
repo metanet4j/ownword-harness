@@ -1,6 +1,6 @@
 # 当前进展
 
-当前事项为 `identity-v010-target`，状态 needs-review：2026-12-02 建立 v0.1.0 Identity-only 产品目标，复用 prd/v0.1，简化设计文档改为 v0.1.0，v0.4.0 保留为历史目标。`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `shared-domain-docs-deversion`，状态 needs-review：2026-12-02 去掉上下文映射与支撑域领域设计的文件名版本号，产品版本只用于切分功能迭代。`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
 
 ## v0.1.0 Identity-only 产品目标（2026-12-02）
 
@@ -10,6 +10,16 @@
 - [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) 由 v0.5.0 重命名：标题、范围与版本口径同步，proof、PostgreSQL 与内容章节保留，内容同步不纳入本目标验收。
 - 13 个引用文件的旧 `v0.5.0` 文档路径与指代改为 v0.1.0；`superseded-by-v050` 改为 `superseded-by-simplified-design`；`v0.4.0` 历史事实不改。
 - [版本入口](spec/versions/README.md)与[设计入口](spec/README.md)的当前目标切到 v0.1.0，并保留 v0.4.0 历史入口；v0.4.0 manifest 与历史文档不删除。
+
+## 公用领域文档去版本号（2026-12-02）
+
+用户决定：`上下文映射` 与 `领域设计-支撑域` 属于跨版本公用部分，文件名去掉产品版本号；第三个公用部分尚未点名，保持原样。
+
+- `上下文映射-v0.4.0-20261117-175100.md` → [上下文映射-20261117-175100.md](spec/domain/上下文映射-20261117-175100.md)；标题去掉 v0.4.0。
+- `领域设计-支撑域-v0.4.0-20261118-141904.md` → [领域设计-支撑域-20261118-141904.md](spec/domain/supporting/领域设计-支撑域-20261118-141904.md)；标题、§2/§9/§11 改为跨版本公用表述，版本链接改到 `versions/README.md`。
+- [支撑域入口](spec/domain/supporting/README.md) 同步去版本表述，并把 supporting.feature 场景数 16 修正为 18。
+- 20 个引用文件、`versions/v0.1.0.yaml`、`versions/v0.4.0.yaml` 与 feature_list 的旧路径全部更新；活动文档旧文件名 0 处。
+- 未改：Identity 领域设计、支撑域两份实现设计仍带 v0.4.0；第三个公用部分待用户点名。
 
 ## Identity 单一模式与简化存储（2026-12-01）
 
@@ -72,7 +82,7 @@
 - [Identity 跨端契约](spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)：ID-15 端责任、归属验收与 §12.11 映射。
 - [Identity 后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)：`AttributeChainData`、D-BE-13、§7.6 归属结果、`IdentityAttributionReader` 与 OQ-BE-07。
 - [后端实现设计](spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)：记录现有 AIP/ID/ALIAS/Post/ContentAuthors 能力与主网 `history-coverage-unknown`、协议覆盖缺口。
-- [支撑域](spec/domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)、[上下文映射](spec/domain/上下文映射-v0.4.0-20261117-175100.md)：其他上下文只消费归属，不按地址/owner/creator 推断。
+- [支撑域](spec/domain/supporting/领域设计-支撑域-20261118-141904.md)、[上下文映射](spec/domain/上下文映射-20261117-175100.md)：其他上下文只消费归属，不按地址/owner/creator 推断。
 - [OpenAPI](spec/contracts/openapi/ownword.yaml)、[Identity BDD](spec/contracts/acceptance/identity.feature)：`attributionStatus`/`attributionBapId` 与 9 个归属场景（38 个），含显式字段一致、冲突与仅签名形式。
 - [PRD v0.4.0](spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[前端领域设计](spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)：作者/端点只在归属通过后显示，未归属显示待核实。
 
@@ -133,7 +143,7 @@
 `domain-merge-frontend-backend-v040`：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md)由原跨端契约、前端领域设计、后端领域设计合并而成，按七维组织，一个领域一个上下文。
 
 - 合并覆盖三份输入的全部 76 个编号与 21 个端口；本地对象统一为 `D-ID-01~21`、待确认统一为 `OQ-ID-01~13`，文末附迁移表；验收映射 A1–A46；运行位置用 `Wallet` / `OwnWord` / `Indexer` 表达，不再分前后端。
-- [核心认知-共有](spec/domain/核心认知-共有.md) §5.1.2 改为 8 个领域上下文（Wallet、Identity、Content、Artifact、Relationship、Explorer、Transaction、Chain Query），§5.2 能力表按领域重写；[上下文映射](spec/domain/上下文映射-v0.4.0-20261117-175100.md)、[子域清单](spec/domain/子域清单.md)、[Domain 入口](spec/domain/README.md)、[spec 入口](spec/README.md)同步。
+- [核心认知-共有](spec/domain/核心认知-共有.md) §5.1.2 改为 8 个领域上下文（Wallet、Identity、Content、Artifact、Relationship、Explorer、Transaction、Chain Query），§5.2 能力表按领域重写；[上下文映射](spec/domain/上下文映射-20261117-175100.md)、[子域清单](spec/domain/子域清单.md)、[Domain 入口](spec/domain/README.md)、[spec 入口](spec/README.md)同步。
 - [职责结构](spec/职责结构.md) 新增“领域与代码仓库”：8 个领域由各自代码仓库实现；现有 `frontend/`、`backend/` 子仓库标为当前基线，领域仓库命名与拆分待确认。
 - 原三份 Identity 设计保留原位并标注 superseded，避免断链并保留追溯；原 `核心认知.md` 标注已拆分，入口改指共有与领域核心认知。
 - 验证：502 条相对链接与锚点可解析；合并文档 46 张表列数一致、6 个围栏成对；三份输入编号 0 缺失；`versions/v0.4.0.yaml` 可解析并移除前后端分册键。

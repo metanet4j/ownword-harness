@@ -33,7 +33,7 @@
 | 生命周期、公共查询、资料完整度 | [§9.2](../../核心认知.md#92-identity) | 业务状态引用 |
 | 身份可用性（停用/启用） | [§9.2.5](../../核心认知.md#925-身份可用性)、[§10.2 `ID-13`](../../核心认知.md#102-identity) | 本地控制记录与门禁 |
 | 身份销毁、`DESTROYED` | [§9.2.6](../../核心认知.md#926-身份销毁)、[§10.2 `ID-14`](../../核心认知.md#102-identity) | 销毁验证与终态 |
-| 事务与链上观测 | [§7.9](../../核心认知.md#79-blockchaintransaction)、[支撑域](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md) | 上游证据与观测来源 |
+| 事务与链上观测 | [§7.9](../../核心认知.md#79-blockchaintransaction)、[支撑域](../supporting/领域设计-支撑域-20261118-141904.md) | 上游证据与观测来源 |
 | `AttributionEvidence`、`SignatureAttribution`、`IdentityProjection`、`IdentitySigningPath`、`IdentityAvailabilityView` | 本文 二、结构，属于后端上下文本地对象 | 结构、识别与约束 |
 
 ## 一、目的
@@ -511,8 +511,8 @@ UNKNOWN --> SIGNATURE_VERIFIED : 重新观测
 ## 依据
 
 - 核心认知：[核心认知](../../核心认知.md)，§5.1.1/§5.1.2 上下文、§4 不变量、§6.4/§6.6、§7.2/§7.3、§7.9/§7.10/§7.11、§9.2、§10.2。
-- 跨端契约：[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)、[上下文映射](../上下文映射-v0.4.0-20261117-175100.md)。
-- 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-v0.4.0-20261118-141904.md)。
+- 跨端契约：[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)、[上下文映射](../上下文映射-20261117-175100.md)。
+- 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md)。
 - 契约与验收：[Contracts](../../contracts/README.md)、[OpenAPI](../../contracts/openapi/ownword.yaml)、[Identity BDD](../../contracts/acceptance/identity.feature)。
 - 实现映射：[后端实现设计](../../backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)、[Java 链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md)。
 - PRD 范围：[PRD v0.4.0](../../prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[Identity v0.1 PRD](../../prd/v0.1/设计文档v0.1.md)。
