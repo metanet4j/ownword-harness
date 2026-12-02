@@ -3,8 +3,8 @@
 > 状态：已按用户 2026-12-01 裁决实施完成（2026-12-02 文档收口）；设计待人工复核。
 > 日期：2026-12-02 00:55。
 > 范围：`metanet4j-component` 聚合内平台的默认持久化（PostgreSQL 18.7，一个库 `bap_user`、8 张表），以及 ownword 数据面在这套表上的落位。
-> 依据：[实现设计-Identity-单一模式与简化存储-v0.5.0](../domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)（Identity 行为语义与字段规则）；可执行 DDL：[DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql](../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)。
-> 不重复：单一 live、txid 幂等、作者归属、current 地址、proof 不落库等行为条款只在 v0.5 定义，本文只写存储实现与运维。
+> 依据：[实现设计-Identity-单一模式与简化存储-v0.1.0](../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)（Identity 行为语义与字段规则）；可执行 DDL：[DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql](../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)。
+> 不重复：单一 live、txid 幂等、作者归属、current 地址、proof 不落库等行为条款只在 v0.1.0 定义，本文只写存储实现与运维。
 
 ## 1. 目的与范围
 
@@ -62,7 +62,7 @@ SQL 归属：所有 SQL、MyBatis Mapper 与表结构只在 `metanet4j-store-sql
 
 ### 3.3 Identity 三表的列与生成列
 
-字段规则、JSON 内位置与索引作用见 [v0.5 §2.2~§2.4](../domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)。实现侧固定事实：
+字段规则、JSON 内位置与索引作用见 [v0.1.0 §2.2~§2.4](../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)。实现侧固定事实：
 
 | 表 | 主键 | 关键约束 | 时间列 |
 | --- | --- | --- | --- |
@@ -82,12 +82,12 @@ Identity 相关索引：`idx_signer_address`（`bap_signer.address` 主键）、
 
 ## 4. ownword 概念到表的映射
 
-| v0.5 概念 | PostgreSQL 落位 |
+| v0.1.0 概念 | PostgreSQL 落位 |
 | --- | --- |
 | `identityKey` / `bapId` | `bap_id.identity_key`（PK） |
 | `rootAddress` / `txId` / `block` / `isDestroy` / `eventTime` | `bap_id.root_address` / `tx_id` / `block` / `is_destroy` / `timestamp`（首次观测，`COALESCE` 补齐） |
 | `identity` / `identityTxId` / `identityEventTime` | `bap_id.identity`（JSON 文本）/ `identity_txid` / `identity_event_time` |
-| `signers`（v0.5 概念的签名者集合；Mongo 时期内嵌数组，PG 中拆表） | `bap_signer` 行；`address` 主键、`is_current` + `uq_bap_signer_current` 维护唯一 current |
+| `signers`（v0.1.0 概念的签名者集合；Mongo 时期内嵌数组，PG 中拆表） | `bap_signer` 行；`address` 主键、`is_current` + `uq_bap_signer_current` 维护唯一 current |
 | `bsocial` 的 `txId` / `identityKey` / `eventTime` | `bsocial_tx_record.tx_id` / `identity_key` / `timestamp` |
 | `bList` / `mapList` / `aipList` / `asset` / `network` / `scope` / `rootTxid` / `previousTxid` / `contentDigest` / `byteLength` / `title` / `summary` | `bsocial_tx_record.data` JSON 内的同名字段 |
 | 内容 vs 头像 | 同表；`is_asset` 生成列判别，`asset_owner_bap_id` 取 `data.asset.ownerBapId` |
@@ -242,7 +242,7 @@ E2E 证据：`/home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final
 
 ## 10. 引用
 
-- [实现设计-Identity-单一模式与简化存储-v0.5.0](../domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)：Identity 行为条款、字段规则、读路径与索引语义。
+- [实现设计-Identity-单一模式与简化存储-v0.1.0](../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)：Identity 行为条款、字段规则、读路径与索引语义。
 - [DDL-平台PostgreSQL-v0.6.0](../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)：可执行建表脚本。
 - [计划-平台PostgreSQL切换](../../../backend-worktree/ownword-identity-refactor/doc/计划-平台PostgreSQL切换-20261201-1810.md)：切换范围、阶段、门禁、风险与回滚。
 - [跨工程 E2E 测试计划](../../../iteration-tests-java/tasks/identity_storage_routing/docs/测试计划-Identity-单一live与简化存储-20261201-1730.md)：分层、数据、执行顺序与退出准则。

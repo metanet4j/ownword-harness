@@ -1,25 +1,34 @@
 # 当前进展
 
-当前事项为 `identity-transaction-proof-v050`，状态 needs-review：2026-12-02 按用户确认方案 A，新增按 TxID 读取交易 proof 的设计。`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+当前事项为 `identity-v010-target`，状态 needs-review：2026-12-02 建立 v0.1.0 Identity-only 产品目标，复用 prd/v0.1，简化设计文档改为 v0.1.0，v0.4.0 保留为历史目标。`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
+
+## v0.1.0 Identity-only 产品目标（2026-12-02）
+
+用户决定新建 v0.1.0 产品目标，只实现 Identity：复用 [PRD v0.1](spec/prd/v0.1/设计文档v0.1.md)，v0.4.0 保留为历史目标；简化设计文档版本固定为 v0.1.0；两个事项 id 保留 `-v050` 作为稳定标识。
+
+- 新增 [v0.1.0 版本清单](spec/versions/v0.1.0.yaml)：`specification` 只列共有/Identity/支撑域核心认知与 Identity 设计；`artifacts` 记录原型 `50673d0`、前端 `04bb127`、后端 `2fb0f46` 的观察基线与本地验证状态；`referenceEvidence` 沿用 v0.4.0 的 Yours/SDK 锁定证据；开放门禁只保留 Identity/支撑域与用户复核。
+- [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) 由 v0.5.0 重命名：标题、范围与版本口径同步，proof、PostgreSQL 与内容章节保留，内容同步不纳入本目标验收。
+- 13 个引用文件的旧 `v0.5.0` 文档路径与指代改为 v0.1.0；`superseded-by-v050` 改为 `superseded-by-simplified-design`；`v0.4.0` 历史事实不改。
+- [版本入口](spec/versions/README.md)与[设计入口](spec/README.md)的当前目标切到 v0.1.0，并保留 v0.4.0 历史入口；v0.4.0 manifest 与历史文档不删除。
 
 ## Identity 单一模式与简化存储（2026-12-01）
 
-用户确认：只保留 live 一种模式；删除本地同步记录与操作查询/刷新恢复；只按 txid 幂等；删除 `projectionStatus/PENDING/202`；proof/观测实时查链；作者按 `bap_id.signers.address` 唯一命中；BAP ID 用 `identityKey`；删除 `identityTxids`；头像缺文件不回填；失败直接报错。
+用户确认：只保留 live 一种模式；删除本地同步记录与操作查询/刷新恢复；只按 txid 幂等；删除 `projectionStatus/PENDING/202`；proof/观测实时查链；作者按 `bap_signer.address` 唯一命中；BAP ID 用 `identityKey`；删除 `identityTxids`；头像缺文件不回填；失败直接报错。
 
 已更新文档：
 
 - [核心认知-Identity](spec/domain/identity/核心认知-Identity.md) §6.6：BAP ID 以 `identityKey` 确定，签名地址全局唯一，删除地址歧义分支；§9.2 同步改为按 TxID 幂等。
-- [简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)：单一 live、无同步记录、txid 幂等、实时 proof/观测、signers 归属、删除 identityTxids。
+- [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)：单一 live、无同步记录、txid 幂等、实时 proof/观测、`bap_signer` 归属、删除 identityTxids。
 - [领域设计](spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md) 删除地址歧义归属；旧 [实现设计 v0.4.0](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md) 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)标记冲突条款失效。
 - [E2E 设计](../../iteration-tests-python/tasks/identity_storage_routing/docs/E2E-Identity-存储统一与分流-核心范围-v0.4.0-20261130-213550.md) 与验收报告标记失效/历史；用例待重写。
 
-已确认：`/transactions/{txid}` 不恢复回执语义，改为只读 `/transactions/{txid}/proof`；proof 返回 rawTx 与链上证据，`status=unknown` 不表示未广播；前端 OperationJournal 保留。`operationId` 删除、未归属内容 202 不落库、`signers.address` 唯一、旧集合直接删除。
+已确认：`/transactions/{txid}` 不恢复回执语义，改为只读 `/transactions/{txid}/proof`；proof 返回 rawTx 与链上证据，`status=unknown` 不表示未广播；前端 OperationJournal 保留。`operationId` 删除、未归属内容 202 不落库、`bap_signer.address` 唯一、旧集合直接删除。
 
 ## 平台 PostgreSQL 存储（2026-12-02）
 
 按用户 2026-12-01 裁决把平台默认持久化切到 PostgreSQL 18.7：一个库 `bap_user`、8 张表，ownword 复用 `bap_id`/`bap_signer`/`bsocial_tx_record`；PG-only、不迁移数据、DDL 手工执行；Mongo 实现保留可选、不再默认。
 
-- [实现设计-单一模式与简化存储 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)：头部标注存储引擎与 Mongo 不再默认；§2 集合/字段/索引改写为表/列/生成列/索引（`bap_id`、`bap_signer`、`bsocial_tx_record`，12 个生成列）；§2.2 作者归属与 current 地址改指 `bap_signer`；§3/§4 的集合与查询描述改为表与生成列；§6 补 E2E 已切 PG。单一 live、txid 幂等、作者归属、current 地址等行为条款不变。
+- [实现设计-单一模式与简化存储 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)：头部标注存储引擎与 Mongo 不再默认；§2 集合/字段/索引改写为表/列/生成列/索引（`bap_id`、`bap_signer`、`bsocial_tx_record`，12 个生成列）；§2.2 作者归属与 current 地址改指 `bap_signer`；§3/§4 的集合与查询描述改为表与生成列；§6 补 E2E 已切 PG。单一 live、txid 幂等、作者归属、current 地址等行为条款不变。
 - 新增[平台 PostgreSQL 存储实现设计](spec/backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)：库表布局、ownword 映射、store-sql 窄仓储、`Postgres*` 服务与 `@Primary`、ownword 适配器、写语义（根/轮换/ALIAS、data JSON、AIP Base64）、运维（手工 DDL、无 Flyway、PG 18 `PGDATA`、库名）、兼容差异与验证证据。
 - 实现与证据：ownword 141/141（1 skipped）+ Checkstyle 0；store-sql 单测 26/26 + PG 集成 23/23；component-bap 71/71；架构规则 15/15；全 reactor 23/23（`mvn -o clean package -DexcludedGroups=integration,external`，2026-12-02 06:12，04:38，HEAD `8e5f1bb`）；E2E Java HTTP 24/24、Python 18/18、Java DB 22/22；证据 `/home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/`；AIP 签名 Base64 修复 component `0e79644`。
 - SQL 边界：用户 2026-12-02 要求“SQL 统一在 store 层收敛”，component `8e5f1bb` 已把 Mapper/Repository 收进 `metanet4j-store-sql`，`Postgres*` 服务与 ownword 只调 store 窄接口；ownword 健康探测改 `Connection.isValid(1)`，`ArchitectureRulesTest` 第 15 条禁止绕过 store 的 JDBC/MyBatis 依赖。
@@ -29,7 +38,7 @@
 
 用户 2026-12-02 确认方案 A：保留前端 OperationJournal；交易证据不由前端查链，由 OwnWord 新增只读 `GET /api/v1/transactions/{txid}/proof`，按 txid 返回 rawTx、`applied` 与链上证据；不恢复旧 `/transactions/{txid}` 回执接口。
 
-- [简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md) §1/§4.5/§5/§6：新增 proof 路由、字段、`unknown`/502 语义、`applied` 派生与前端 journal 使用边界。
+- [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) §1/§4.5/§5/§6：新增 proof 路由、字段、`unknown`/502 语义、`applied` 派生与前端 journal 使用边界。
 - [链查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md)：同步改为三字段；证据读取改为 proof；上游 404/无记录映射 `unknown`，不当未广播。
 - [supporting.feature](spec/contracts/acceptance/supporting.feature)：新增 SUP-07 proof 场景 2 个；支撑域场景 16→18，[Acceptance README](spec/contracts/acceptance/README.md) 与 [Contracts README](spec/contracts/README.md) 同步。
 - 未修改业务代码与生成态 OpenAPI；路由需在代码注解落地后由 springdoc 重新生成。待人工复核。

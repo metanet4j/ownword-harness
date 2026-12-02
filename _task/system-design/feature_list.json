@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "identity-transaction-proof-v050",
+  "activeItem": "identity-v010-target",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1413,7 +1413,7 @@
       "prdVersion": "v0.4.0",
       "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
       "output": "_task/system-design/spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md",
-      "implementationStatus": "superseded-by-v050",
+      "implementationStatus": "superseded-by-simplified-design",
       "reviewStatus": "superseded",
       "evidence": "[\"新增 spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md（16 章）：目的与代码取证、口径与 6 处计划差异、总体分流、模块拆分、开发规范、功能清单、集合/字段/索引/迁移、核心流程、接口全景、一致性/幂等/事务、9 条决策、影响面与 P0、验收覆盖与场景、10 项待确认、阶段门槛。\", \"装配路线按用户 2026-11-27 选择 V2；ES/MySQL 采用最小解耦：删除 BapDtoHandlerAbstract 未使用的 BapSearchService 注入、@Transactional 移回 MysqlStoreBapDtoHandler、OwnWord POM 排除 store-sql/store-search；运行期只依赖 Mongo。\", \"关键设计：字段级 upsert 禁止整文档 replace；bap_id 根/轮换/ALIAS 三步幂等；bsocial 只写归属成立记录；proof 读时由回执组合；projectionStatus 作为内部字段并加入 INTERNAL_FIELDS；模式隔离用独立数据库；不加冗余的 (network,scope,txId) 唯一索引。\", \"计划差异登记：混合路线改 V2、proof 不落库、模式隔离改库级、bap_record 本期不写、内容数据面只写已归属、去掉冗余唯一索引；每项写明理由与确认入口。\", \"验收映射到 identity.feature 38 场景中的 11 条（幂等、归属、模拟隔离、rawTx 等）与 supporting.feature；路由/回填/影子读等缺口按 L1~L6 验证层登记，不另建第二份验收文档。\", \"验证：Markdown 表格列数 0 不一致、代码围栏成对、相对链接 0 缺失、跨文档锚点 0 失效；feature_list.json 可解析。\", \"未执行：未运行代码、组件构建、契约快照、E2E、回填或主网验证；代码事实来自 worktree feature/ownword-identity-code-structure@a247367 的只读核对。\", \"用户 2026-11-27 裁决：读只查本地，未命中不查 live；live 属支撑域，只用于链上交互（同步、交易真实性校验），不写本地、不参与读路径。据此关闭 OQ-S-03/04/05/06/08，读适配只依赖本地端口。\", \"2026-11-27 17:05：四路只读评审（事实一致性、技术正确性、文档结构、迁移风险）。已修：读只查本地与 §8.5/§9.1 上游回退矛盾、未归属内容 202 回退、BAP 写入改为单次 pipeline upsert、ALIAS 原始 JSON 与 identityEventTime、销毁序列 \\\"0\\\" 拒绝、signers.address 改非唯一索引、删除冗余 uk_identityKey/uk_asset、live 17/18 基线、A27/A32 映射、L1–L6 图例、OQ 表分隔符与状态矛盾。\", \"评审新增待确认：OQ-S-11 归属四值与签名时路径、OQ-S-12 isCurrent 与回执 currentAddress 一致性、OQ-S-13 sync 鉴权、OQ-S-14 读本地化后的契约重定基线、OQ-S-15 切读回滚 RPO、OQ-S-16 BAP 0.3.0 前后 rootAddress 派生差异。\", \"用户 2026-11-30 裁决：读路径彻底不查 live；live 内容必须产出作者；切读期间保留 dual 写（D12），旧集合退役前不做反向回灌，回滚不丢切读期间数据。设计文档已同步：live 作者列为 P0-8/OQ-S-11 阻塞项，OQ-S-15 关闭。\", \"用户 2026-11-30 追加裁决：旧业务集合当作不存在。设计删除迁移、双写、影子读、回填与数据回滚方案；只有一套本地集合，上线从空库开始，回滚只回代码。OQ-S-03/04/05/09/15/16 关闭，OQ-S-14 保留（契约重采）。\", \"2026-11-30：按用户指示删除 2026-11-27 计划稿；设计文档移除对它的 16 处引用（首部关系表、§1.4、§2.3、§13、§15 等），计划中的方案差异改写为“早期方案”追溯，不再依赖外部文件。\"]\n2026-12-01：由 identity-single-mode-storage-simplification-v050 取代，旧设计仅保留追溯。",
       "nextStep": "人工复核 OQ-S-01~07（依赖排除清单、bap_record、identity_projection 写入方、写权归属、模式隔离、live 内容空窗、头像归口）；确认后进入 P1a 解析器下沉与 P1b 组件补齐。",
@@ -1430,8 +1430,8 @@
       "id": "identity-single-mode-storage-simplification-v050",
       "name": "Identity 单一模式与简化存储设计",
       "status": "needs-review",
-      "goal": "按 2026-12-01 用户确认收敛 Identity 设计与实现边界：删除 simulated 模式与本地同步记录，只按 txid 幂等；删除 operationId 查询/刷新恢复；proof/观测实时查链；作者归属按签名地址唯一命中 bap_id.signers，BAP ID 用 identityKey；删除 identityTxids。",
-      "scope": "Identity 核心认知、领域设计、实现设计 v0.5.0、代码结构设计与 E2E 文档的现行口径；不修改业务代码、契约快照与测试用例。",
+      "goal": "按 2026-12-01 用户确认收敛 Identity 设计与实现边界：删除 simulated 模式与本地同步记录，只按 txid 幂等；删除 operationId 查询/刷新恢复；proof/观测实时查链；作者归属按签名地址唯一命中 `bap_signer.address`，BAP ID 用 identityKey；删除 identityTxids。",
+      "scope": "Identity 核心认知、领域设计、实现设计 v0.1.0、代码结构设计与 E2E 文档的现行口径；不修改业务代码、契约快照与测试用例。",
       "dependencies": [
         "用户 2026-12-01 确认单一 live 模式、删除同步记录、txid 幂等、删除刷新恢复、地址唯一归属、BAP ID 用 identityKey、删除 identityTxids",
         "v0.4.0 实现设计、代码结构设计与 E2E 设计"
@@ -1442,20 +1442,20 @@
         "旧实现设计/代码结构/E2E 文档标记冲突条款失效",
         "人工复核前保持 needs-review"
       ],
-      "prdVersion": "v0.4.0",
-      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
-      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md",
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md",
       "implementationStatus": "implemented-single-live-e2e-green",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "核心认知-Identity §6.6/§9.2/§11 已加：BAP ID 用 identityKey、签名地址唯一归属、删除地址歧义。",
-        "新增简化设计 v0.5.0：单一 live 模式、删除同步记录/operationId 查询/刷新恢复、txid 幂等、实时 proof/观测、signers 命中归属、删除 identityTxids。",
+        "新增简化设计 v0.1.0：单一 live 模式、删除同步记录/operationId 查询/刷新恢复、txid 幂等、实时 proof/观测、`bap_signer` 命中归属、删除 identityTxids。",
         "旧 v0.4.0 实现设计、代码结构设计与核心范围 E2E 文档已标记冲突条款失效；历史验收报告标记为历史。",
         "提交：根仓库 d9f6dae（核心认知/简化设计/文档失效标记）；Python 测试工程 7735054；Java 测试工程 d8bd749。",
         "补充决策：operationId 删除；/transactions/{txid} 删除；未归属同步 202、之后读 404 可接受（提交 a928499）。",
-        "用户 2026-12-01 确认：项目未上线、无历史数据；signers.address 建唯一索引，空库启动直接创建；旧集合直接删除，不做迁移/备份。",
-        "代码已按 v0.5.0 实现：component 0c7dc59、02a95cd；ownword 107/107、Checkstyle 0；Python 29+2、Java 22 全绿；测试提交 4dcfe07、e2b72b0；证据 FINAL-HEAD-20261201-150045。",
-        "2026-12-02：按用户裁决把存储引擎改为 PostgreSQL 18.7（平台一套表，库 bap_user）；v0.5 §2 集合/字段/索引改写为表/列/生成列/索引，作者归属与 current 地址改指 bap_signer，Mongo 不再默认；实现细节另记 platform-postgresql-storage-design-v060。"
+        "用户 2026-12-01 确认：项目未上线、无历史数据；bap_signer.address 建唯一索引，空库启动直接创建；旧集合直接删除，不做迁移/备份。",
+        "代码已按 v0.1.0 实现：component 0c7dc59、02a95cd；ownword 107/107、Checkstyle 0；Python 29+2、Java 22 全绿；测试提交 4dcfe07、e2b72b0；证据 FINAL-HEAD-20261201-150045。",
+        "2026-12-02：按用户裁决把存储引擎改为 PostgreSQL 18.7（平台一套表，库 bap_user）；v0.1.0 §2 集合/字段/索引改写为表/列/生成列/索引，作者归属与 current 地址改指 bap_signer，Mongo 不再默认；实现细节另记 platform-postgresql-storage-design-v060。"
       ]
     },
     {
@@ -1463,7 +1463,7 @@
       "name": "平台 PostgreSQL 存储实现设计（v0.6.0，一套表）",
       "status": "needs-review",
       "goal": "把平台默认持久化切到 PostgreSQL 18.7（一个库 bap_user、8 张表），ownword 数据面复用同一套表：PG-only、不迁移数据、DDL 手工执行；Mongo 保留可选、不再默认。",
-      "scope": "库表布局、ownword 映射、store-sql 窄仓储与 Postgres* 服务、@Primary 与 ownword 适配器、写语义、运维、兼容差异与验证证据；不重复 v0.5 的 Identity 行为条款，不改业务代码。",
+      "scope": "库表布局、ownword 映射、store-sql 窄仓储与 Postgres* 服务、@Primary 与 ownword 适配器、写语义、运维、兼容差异与验证证据；不重复 v0.1.0 的 Identity 行为条款，不改业务代码。",
       "dependencies": [
         "identity-single-mode-storage-simplification-v050"
       ],
@@ -1474,21 +1474,21 @@
         "记录兼容与已知差异，并列出验证证据与提交",
         "人工复核前保持 needs-review"
       ],
-      "prdVersion": "v0.4.0",
-      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
       "output": "_task/system-design/spec/backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md",
       "implementationStatus": "implemented-pg-e2e-green",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "新增平台 PostgreSQL 存储实现设计：库表布局（8 表）、ownword 映射、store-sql 窄仓储、Postgres* 服务与 @Primary、写语义、运维、兼容与验证。",
-        "v0.5 实现设计 §2 存储模型改写为 PostgreSQL 表/列/生成列/索引，头部标注存储引擎 PostgreSQL 18.7 与“Mongo 不再默认”，行为条款不变。",
+        "v0.1.0 实现设计 §2 存储模型改写为 PostgreSQL 表/列/生成列/索引，头部标注存储引擎 PostgreSQL 18.7 与“Mongo 不再默认”，行为条款不变。",
         "2026-12-02 最终门禁（HEAD 8e5f1bb）：store-sql 单测 26/26、PG 集成 23/23；component-bap 71/71；component-bsocial 76/76 + PG 链上 4/4 + Mongo 链上 6/6；ownword 141/141（1 skipped）+ Checkstyle 0；架构规则 15/15。",
         "E2E：证据 /home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/；Java HTTP 24/24、Python 18/18、Java DB 22/22；bap_id=3、bap_signer=4、bsocial_tx_record=4；应用连 PG /health 200。",
         "提交：component e96dc58、4ed0bc4、ded6276、1090eaf、effde45、a4c88b2、0e79644；E2E iteration-tests-java e3ce32c；infra 1787529。",
         "已知差异：bap_id 根地址索引实际名 idx_bap_id_root_address；bsocial_tx_record.data 为完整 JSON、生成列作查询投影；不迁移数据；Mongo 实现可选；ownword 仅保留 bson 内存 DTO。",
         "SQL 收敛（component 8e5f1bb）：store-sql 新增 BapTxRecordStore/BsocialTxRecordStore 与 BapWriteRepository.markDestroyed；PostgresBapService/PostgresBsocialService 只调 store 接口；ownword JdbcHealthAdapter 改 Connection.isValid(1)，ArchitectureRulesTest 第 15 条禁止绕过 store 的 JDBC/MyBatis 依赖。",
         "2026-12-02 06:12 全 reactor 复验（HEAD 8e5f1bb）：mvn -o clean package -DexcludedGroups=integration,external → 23/23 模块 SUCCESS，耗时 04:38。",
-        "文档增量：平台存储设计补两个 TxRecordStore/markDestroyed、SQL 边界条款、Connection.isValid、门禁数字与 8e5f1bb；v0.5 补“SQL 与表结构只在 store-sql”边界句。"
+        "文档增量：平台存储设计补两个 TxRecordStore/markDestroyed、SQL 边界条款、Connection.isValid、门禁数字与 8e5f1bb；v0.1.0 补“SQL 与表结构只在 store-sql”边界句。"
       ]
     },
     {
@@ -1496,30 +1496,63 @@
       "name": "按 TxID 读取交易 proof",
       "status": "needs-review",
       "goal": "新增只读 GET /api/v1/transactions/{txid}/proof，由 OwnWord 按 txid 实时返回 rawTx 与链上证据，覆盖前端 journal 缺少 accepted 回执、换设备/清缓存和身份交易状态查询；不恢复旧 /transactions/{txid} 回执接口。",
-      "scope": "v0.5.0 实现设计的 proof 章节与接口表、链查询实现设计、支撑域验收场景与计数、任务状态；不修改业务代码、生成态 OpenAPI 快照和前端代码。",
+      "scope": "v0.1.0 实现设计的 proof 章节与接口表、链查询实现设计、支撑域验收场景与计数、任务状态；不修改业务代码、生成态 OpenAPI 快照和前端代码。",
       "dependencies": [
         "用户 2026-12-02 确认方案 A",
         "identity-single-mode-storage-simplification-v050",
         "TransactionEvidenceReader / WhatsOnChainTransactionReader 现有能力"
       ],
       "doneCriteria": [
-        "v0.5.0 明确 proof 路由、响应字段、applied 派生、unknown/502 语义与前端使用边界",
-        "链查询实现设计与 v0.5.0 一致，不再把旧 /transactions/{txid} 当可用证据接口",
+        "v0.1.0 明确 proof 路由、响应字段、applied 派生、unknown/502 语义与前端使用边界",
+        "链查询实现设计与 v0.1.0 一致，不再把旧 /transactions/{txid} 当可用证据接口",
         "supporting.feature 增加按 txid proof 的验收场景并更新计数",
         "相对链接、表格、围栏与 feature_list.json 校验通过",
         "人工复核前保持 needs-review"
       ],
-      "prdVersion": "v0.4.0",
-      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
-      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md",
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md",
       "implementationStatus": "design-only",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "用户 2026-12-02 确认采用方案 A：新增只读 GET /api/v1/transactions/{txid}/proof，保留前端 OperationJournal，不恢复旧 /transactions/{txid} 回执接口。",
-        "v0.5.0 §1/§4.5/§5/§6 已写入 proof 路由、响应字段、applied 派生、unknown/502 语义、实现边界与前端 journal 使用边界。",
+        "v0.1.0 §1/§4.5/§5/§6 已写入 proof 路由、响应字段、applied 派生、unknown/502 语义、实现边界与前端 journal 使用边界。",
         "链查询实现设计改为三字段 sync + proof 读取；上游 404/无记录映射 unknown，不当未广播。",
         "supporting.feature 新增 SUP-07 proof 场景 2 个，Scenario 总数 18；Acceptance README 与 Contracts README 计数同步。",
-        "校验：feature_list.json 可解析，40 个事项 id 唯一，activeItem 存在；被改文档相对链接 0 悬空（progress.md 仍保留 3 条历史链接）；表格列数与围栏一致；supporting.feature 18 个 Scenario。未运行代码、接口或 E2E。"
+        "校验：feature_list.json 可解析，当时 40 个事项 id 唯一，activeItem 存在；被改文档相对链接 0 悬空（progress.md 仍保留 3 条历史链接）；表格列数与围栏一致；supporting.feature 18 个 Scenario。未运行代码、接口或 E2E。"
+      ]
+    },
+    {
+      "id": "identity-v010-target",
+      "name": "建立 v0.1.0 Identity-only 产品目标",
+      "status": "needs-review",
+      "goal": "新建 v0.1.0 产品目标，只覆盖 Wallet 与 Identity；复用 prd/v0.1，作为当前目标；v0.4.0 保留为历史目标。",
+      "scope": "versions/v0.1.0.yaml、versions/spec 入口、简化设计文档重命名与引用、feature_list/progress/session-handoff；不改业务代码、生成态 OpenAPI 快照和前端代码。",
+      "dependencies": [
+        "用户 2026-12-02 决策",
+        "identity-single-mode-storage-simplification-v050",
+        "identity-transaction-proof-v050",
+        "prd/v0.1/设计文档v0.1.md"
+      ],
+      "doneCriteria": [
+        "manifest 可解析且只覆盖 Identity",
+        "文档重命名为 v0.1.0 且标题/范围一致",
+        "13 个引用文件的旧 v0.5.0 文档路径清零",
+        "feature_list.json 可解析、41 个事项 id 唯一、无 in-progress",
+        "表格/围栏/相对链接校验通过；人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/versions/v0.1.0.yaml",
+      "implementationStatus": "design-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "用户 2026-12-02 决策：新建 v0.1.0 产品目标，只实现 Identity；复用 prd/v0.1 作为该目标的 PRD；v0.4.0 保留为历史目标；简化设计版本固定为 v0.1.0；事项 id 保留 -v050 作为稳定标识。",
+        "新增 spec/versions/v0.1.0.yaml：productVersion v0.1.0、status needs-review、approvedForRelease false、specSnapshot null；specification 只列共有/Identity/支撑域核心认知与 Identity/支撑域设计；artifacts 记录原型 50673d0、前端 04bb127（packageVersion 0.1.0）、后端 2fb0f46；referenceEvidence 沿用 v0.4.0 的 Yours/SDK 锁定证据；releaseGates 只保留 Identity/支撑域与用户复核。",
+        "git mv 简化设计 v0.5.0 → v0.1.0；标题改为 v0.1.0，范围写明只交付身份与头像、内容同步不纳入本目标验收，并加版本口径说明；proof、PostgreSQL、内容章节保留。",
+        "13 个引用文件的旧路径与 v0.5.0 指代改为 v0.1.0；historical superseded-by-v050 改为 superseded-by-simplified-design；v0.4.0 历史事实未改。",
+        "校验：feature_list.json 可解析，41 个事项 id 唯一，activeItem 存在，状态值均在 allowedStatuses 内，无 in-progress；v0.1.0.yaml 可解析且 15 条文档路径存在；13 个被改 md/feature 相对链接 0 悬空（progress.md 保留 3 条历史链接）、114 个锚点 0 失效；表格列数与围栏一致；git diff --check 无输出。",
+        "未运行代码、接口、E2E 或链上验证；未修改业务代码、生成态 OpenAPI 快照与前端代码。"
       ]
     }
   ]

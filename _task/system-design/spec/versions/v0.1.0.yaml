@@ -1,0 +1,153 @@
+productVersion: v0.1.0
+kind: design-target
+status: needs-review
+approvedForRelease: false
+observedOn: "2026-12-02"
+
+# Identity-only target. Content, Artifact, Relationship, Explorer are out of scope.
+# Theme/i18n in prd/v0.1 are UI baseline, not Identity business scope.
+# v0.4.0 remains the historical design target; its manifest is kept unchanged.
+specification:
+  repository: metanet4j/ownword-harness
+  workingBranch: dev
+  specSnapshot: null # Lock an immutable approved commit/tag only after review.
+  core: _task/system-design/spec/domain/核心认知-共有.md
+  domainCores:
+    - _task/system-design/spec/domain/identity/核心认知-Identity.md
+    - _task/system-design/spec/domain/supporting/核心认知-支撑域.md
+  prd: _task/system-design/spec/prd/v0.1/设计文档v0.1.md # v0.1 Identity-only PRD; target label v0.1.0
+  contextMap: _task/system-design/spec/domain/上下文映射-v0.4.0-20261117-175100.md
+  supportingDomain: _task/system-design/spec/domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md
+  supportingUpstream: _task/system-design/spec/contracts/upstream/接入依据-Yours与1sat-20261118-164032.md
+  supportingFrontend: _task/system-design/spec/frontend/supporting/实现设计-钱包与交易执行-v0.4.0-20261118-164032.md
+  supportingBackend: _task/system-design/spec/backend/supporting/实现设计-链与Ordinal查询-v0.4.0-20261118-164032.md
+  identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.4.0-20261126-150643.md
+  identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.4.0-20261117-175100.md
+  identityBackend: _task/system-design/spec/backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md
+  identityImplementation: _task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md
+  contract: _task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml
+  acceptance: _task/system-design/spec/contracts/acceptance/
+
+artifacts:
+  prototype:
+    repository: metanet4j/ownword-design-prototype
+    branch: master
+    observedCommit: 50673d04842988b4c1105cd5b561894323f1baad
+    productTarget: v0.1.0
+    implementationEvidence: identity-only-prd-v0.1
+    review: needs-review
+    productionVerified: false
+  frontend:
+    repository: metanet4j/ownword-web
+    branch: feature/ownword-v0.1.0
+    observedCommit: 04bb12766f4f565fd39d042e3d37b20e979bee10
+    packageVersion: 0.1.0
+    observationStatus: previously-recorded-SHA-current-checkout-not-present
+    implementationEvidence: v0.1.0-locally-tested
+    review: needs-review
+    productionVerified: false
+  backendOwnwordApi:
+    repository: metanet4j/metanet4j-component
+    branch: feature/ownword-identity-code-structure
+    observedCommit: 2fb0f467b2bdd3570b9958022dd014b5192f2dcd
+    module: metanet4j-ownword
+    mavenParentVersion: 0.2.0
+    implementationEvidence: identity-only-v0.1.0-design-implemented
+    review: needs-review
+    productionVerified: false
+  otherBackendDependencies:
+    inventory: backend/README.md
+    releaseLock: pending # Verify each actually deployed dependency SHA before release.
+
+# Dependency evidence inherited from the v0.4.0 target: the same Yours/SDK lock,
+# upstream snapshot and anonymous public reads apply to the Identity scope.
+referenceEvidence:
+  yours:
+    path: reference/yours-wallet-main/yours-wallet-main
+    observedPackageVersion: 5.1.0
+    lockedActionsVersion: 0.0.212
+    lock: bun.lock
+    sourceLockMismatch: true
+  actionsPublishedPackage:
+    version: 0.0.212
+    source: https://registry.npmjs.org/@1sat/actions/-/actions-0.0.212.tgz
+    integrity: sha512-wQecqjmz95ckxuqqVKdu29Ufzog5T7tDCXfSB25v/b4uYgr/uWUERi4lWahRYmrKbWw9zZszDx565NyqQ0lPPg==
+    matchesYoursLock: true
+    inspectedOnly: true
+  walletToolboxPublishedPackage:
+    version: 2.12.0
+    source: https://registry.npmjs.org/@bsv/wallet-toolbox-client/-/wallet-toolbox-client-2.12.0.tgz
+    integrity: sha512-nw7t5/m56B55fgbOTA/GUGd9jk9/FQl778y8y/3UV4+Gv6mSz4hJ6vl3taqa3s8LdJl1g2B1JKeK9OOWWJZg5Q==
+    matchesYoursLock: true
+    inspectedOnly: true
+  lockedSupportPackages:
+    source: reference/yours-wallet-main/yours-wallet-main/bun.lock
+    inspectedOnly: true
+    matchesYoursLock: true
+    packages:
+      - name: "@1sat/client"
+        version: 0.0.51
+        source: https://registry.npmjs.org/@1sat/client/-/client-0.0.51.tgz
+        integrity: sha512-VRf0VxETwmyGPdsAHZfV6xCdd9m0BDo61bvO9rEtpScZBqXVa+ZXECsyen+eVSSuAAnf6DexuKrurjBx5QRXOQ==
+      - name: "@1sat/types"
+        version: 0.0.43
+        source: https://registry.npmjs.org/@1sat/types/-/types-0.0.43.tgz
+        integrity: sha512-VDU28M6UKTjEfP6XQn4Sa3AagyX5CiRKOa6F5M6yDmHYJSdBA6pOL4/eNGwH+SI0NjMsPWrIBFpvn5xo7bF7UA==
+      - name: "@1sat/wallet"
+        version: 0.0.106
+        source: https://registry.npmjs.org/@1sat/wallet/-/wallet-0.0.106.tgz
+        integrity: sha512-G1H+BxcPCz2KKvw16nCuKWa6BChNfkktayfs+ZgcCeZnEpIBZWnnVtNl5yAiO4BpkwNV/+sxG39i76rofCv0HA==
+      - name: "@1sat/wallet-browser"
+        version: 0.0.92
+        source: https://registry.npmjs.org/@1sat/wallet-browser/-/wallet-browser-0.0.92.tgz
+        integrity: sha512-ZkNOW3P0IXvB3JQN9AV0WUygh/tDsfvRaCzsijR2chVuQ9+d8qWkIWKdqUVaXdD+5E1DJLhkvtGkKBcso10X4Q==
+  independentSdk:
+    path: reference/1sat-sdk
+    observedActionsVersion: 0.0.221
+    equivalentToYoursRuntime: false
+  oneSatPublicApiAccess:
+    host: https://api.1sat.app
+    observedOn: "2026-11-18"
+    serverSource: reference/1sat-stack
+    serverSourceCommit: 3d4062a1fffef1b10af5c9e97d5d22c1996c42fb
+    hostedDeploymentCommit: unknown
+    anonymousReadsVerified: true
+    verifiedReadRoutes: [capabilities, health, arcade-policy, chaintracks-tip, txo-search]
+    swaggerPaths: 133
+    swaggerParsed: true
+    browserCorsVerified: response-headers-only
+    anonymousBroadcast: source-route-only-not-executed
+    publicKeyApplication: no-public-self-service-process-found
+    hostedRateLimitsAndSla: operator-confirmation-required
+    staticOperatorKeyHeader: X-Api-Key
+    staticOperatorKeyScope: node-management-not-public-dapp-credential
+  productionDependencyLock: pending
+
+# Identity and supporting gates inherited from the v0.4.0 target and still open.
+# Content and Artifact gates stay with the historical v0.4.0 manifest.
+releaseGates:
+  - id: production-wallet-sdk-lock-and-execution-recovery
+    status: open
+    source: _task/system-design/spec/domain/supporting/README.md
+  - id: transaction-and-ordinal-query-main-chain-reorg
+    status: open
+    source: _task/system-design/spec/domain/supporting/README.md
+  - id: user-review
+    status: open
+    source: _task/system-design/feature_list.json
+  - id: identity-destruction-proof-and-chain-order
+    status: open
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+  - id: all-chain-data-attribution-and-history
+    status: open
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+  - id: availability-data-maintenance-audit
+    status: open
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+
+notes:
+  - Product version labels a planned deliverable; package and Maven versions are independent.
+  - A prototype implementation is not evidence of live BAP/BSV publication.
+  - An observed Git SHA is not automatically an approved or tested release commit.
+  - specSnapshot stays null until an approved release baseline is explicitly locked.
+  - The v0.4.0 manifest remains as the historical design target.

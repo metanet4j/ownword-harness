@@ -43,13 +43,13 @@ String getRawTx(String txid) throws IOException, InterruptedException {
 
 **现有代码的实际调整点**：IdentityApi.transaction(txid) 当前从 WhatsOnChain 分别取 hex 和交易详情，再把 confirmations>0 映射为 networkAccepted。应将原交易读取替换为 OneSatStackClient，并分别保存 Stack 提交观测与 Chaintracks/Proof 主链证据，不仅替换 URL。IdentityApi.identity(bapId) 当前丢弃 BAP 正文，需改为解析并验证公共事件/资料，再重建投影。[TransactionSyncApi](../../../../../backend/metanet4j-component/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/TransactionSyncApi.java) 的首次同步与重放都调用该 transaction 方法；两条路径共用新的查询适配，避免只改 HTTP 回读而遗留旧观测逻辑。
 
-钱包签名、身份发布和高层 Action 继续由前端调用 Yours。高层 Action 已内部提交时，前端取得 rawTx/TxID 后仍使用 `POST /api/v1/transactions/sync`（v0.5.0 起请求仅 `bapId`/`txid`/`rawTx`），后端校验、写入业务表并按需查询链上证据，不触发第二次创建或自动广播。确需后端转发独立已签材料时才使用提交方法，执行前验证原交易和 TxID；当前 Sync 接口语义不因此变成广播接口。完整 Ordinal 历史、主链重组与业务验证仍按 [领域查询与验收](../../domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md#7-ordinal-交易查询) 补齐，HTTP Client 本身不提供这些领域结论。
+钱包签名、身份发布和高层 Action 继续由前端调用 Yours。高层 Action 已内部提交时，前端取得 rawTx/TxID 后仍使用 `POST /api/v1/transactions/sync`（v0.1.0 起请求仅 `bapId`/`txid`/`rawTx`），后端校验、写入业务表并按需查询链上证据，不触发第二次创建或自动广播。确需后端转发独立已签材料时才使用提交方法，执行前验证原交易和 TxID；当前 Sync 接口语义不因此变成广播接口。完整 Ordinal 历史、主链重组与业务验证仍按 [领域查询与验收](../../domain/supporting/领域设计-支撑域-v0.4.0-20261118-141904.md#7-ordinal-交易查询) 补齐，HTTP Client 本身不提供这些领域结论。
 
 ## 2. 现有 API 与公共投影
 
-v0.5.0 起，`POST /api/v1/transactions/sync` 只接收 `bapId`/`txid`/`rawTx`；交易证据读取改为只读 `GET /api/v1/transactions/{txid}/proof`，返回 rawTx 与链上证据，不返回 storage receipt，也不恢复旧 `/api/v1/transactions/{txid}`。proof 复用 `TransactionEvidenceReader` 实时读取；上游 404/无记录映射为 `status=unknown`，不能当成未广播；上游超时/5xx 仍返回 502。尚无已核实的 OwnWord Ordinal 历史/编号 HTTP 端点，本轮不在 OpenAPI 发明路径。SDK 公共客户端的上游路由也不等于 OwnWord 后端已实现同名路由。
+v0.1.0 起，`POST /api/v1/transactions/sync` 只接收 `bapId`/`txid`/`rawTx`；交易证据读取改为只读 `GET /api/v1/transactions/{txid}/proof`，返回 rawTx 与链上证据，不返回 storage receipt，也不恢复旧 `/api/v1/transactions/{txid}`。proof 复用 `TransactionEvidenceReader` 实时读取；上游 404/无记录映射为 `status=unknown`，不能当成未广播；上游超时/5xx 仍返回 502。尚无已核实的 OwnWord Ordinal 历史/编号 HTTP 端点，本轮不在 OpenAPI 发明路径。SDK 公共客户端的上游路由也不等于 OwnWord 后端已实现同名路由。
 
-Java `IdentityApi` 目前缺投影时丢弃公共 BAP 响应正文并返回 unknown；v0.5.0 已删除 chain_events 与独立投影，身份读路径只读 `bap_id`/`bap_signer`，内容读 `bsocial_tx_record`。实现时应把公共 BAP/事件写入这三张表，供业务回读，不能以同步回执代替。
+Java `IdentityApi` 目前缺投影时丢弃公共 BAP 响应正文并返回 unknown；v0.1.0 已删除 chain_events 与独立投影，身份读路径只读 `bap_id`/`bap_signer`，内容读 `bsocial_tx_record`。实现时应把公共 BAP/事件写入这三张表，供业务回读，不能以同步回执代替。
 
 ## 3. 主链与验证边界
 

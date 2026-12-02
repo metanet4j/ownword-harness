@@ -1,9 +1,10 @@
-# 实现设计：Identity 单一模式与简化存储（v0.5.0）
+# 实现设计：Identity 单一模式与简化存储（v0.1.0）
 
 > 存储引擎：PostgreSQL 18.7（平台一套表），2026-12-02 按用户裁决切换；Mongo 不再默认。
 > 状态：已按 2026-12-01 用户确认收敛，取代 v0.4.0 中与本文冲突的条款；存储引擎按 2026-12-02 裁决改为平台 PostgreSQL；2026-12-02 新增按 TxID 只读 proof，其余行为条款不变。
 > 日期：2026-12-01（存储引擎与 proof 修订 2026-12-02）。
-> 范围：Identity 同步、身份/内容/头像存储与读路径。
+> 版本口径：v0.1.0（Identity-only 产品目标）；事项 id 保留 identity-single-mode-storage-simplification-v050 作为稳定标识。
+> 范围：Identity 同步、身份/头像存储与读路径；v0.1.0 只交付身份与头像，内容同步章节保留为后续目标，不纳入本目标验收。
 > 依据：[核心认知-Identity](核心认知-Identity.md)、[领域设计-Identity v0.4.0](领域设计-Identity-v0.4.0-20261126-150643.md)、[代码结构设计-Identity v0.4.0](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)。
 > 存储实现：[存储-PostgreSQL平台-v0.6.0](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（库表布局、访问层、写语义与运维）；DDL：[DDL-平台PostgreSQL-v0.6.0](../../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)。
 > 冲突处理：核心认知优先；其次本文；v0.4.0 实现设计、代码结构设计、前端 v0.2.0 设计与 E2E 中与本文冲突的内容按本文执行。
