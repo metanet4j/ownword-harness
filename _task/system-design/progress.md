@@ -15,6 +15,16 @@
 
 待确认：未归属内容同步响应、`operationId` 请求字段、`/transactions/{txid}` 是否保留、proof 取值、`signers.address` 唯一索引迁移、旧集合清理。
 
+## 平台 PostgreSQL 存储（2026-12-02）
+
+按用户 2026-12-01 裁决把平台默认持久化切到 PostgreSQL 18.7：一个库 `bap_user`、8 张表，ownword 复用 `bap_id`/`bap_signer`/`bsocial_tx_record`；PG-only、不迁移数据、DDL 手工执行；Mongo 实现保留可选、不再默认。
+
+- [实现设计-单一模式与简化存储 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)：头部标注存储引擎与 Mongo 不再默认；§2 集合/字段/索引改写为表/列/生成列/索引（`bap_id`、`bap_signer`、`bsocial_tx_record`，12 个生成列）；§2.2 作者归属与 current 地址改指 `bap_signer`；§3/§4 的集合与查询描述改为表与生成列；§6 补 E2E 已切 PG。单一 live、txid 幂等、作者归属、current 地址等行为条款不变。
+- 新增[平台 PostgreSQL 存储实现设计](spec/backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)：库表布局、ownword 映射、store-sql 窄仓储、`Postgres*` 服务与 `@Primary`、ownword 适配器、写语义（根/轮换/ALIAS、data JSON、AIP Base64）、运维（手工 DDL、无 Flyway、PG 18 `PGDATA`、库名）、兼容差异与验证证据。
+- 实现与证据：ownword 141/141（1 skipped）+ Checkstyle 0；store-sql 单测 26/26 + PG 集成 23/23；component-bap 71/71；架构规则 15/15；全 reactor 23/23（`mvn -o clean package -DexcludedGroups=integration,external`，2026-12-02 06:12，04:38，HEAD `8e5f1bb`）；E2E Java HTTP 24/24、Python 18/18、Java DB 22/22；证据 `/home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/`；AIP 签名 Base64 修复 component `0e79644`。
+- SQL 边界：用户 2026-12-02 要求“SQL 统一在 store 层收敛”，component `8e5f1bb` 已把 Mapper/Repository 收进 `metanet4j-store-sql`，`Postgres*` 服务与 ownword 只调 store 窄接口；ownword 健康探测改 `Connection.isValid(1)`，`ArchitectureRulesTest` 第 15 条禁止绕过 store 的 JDBC/MyBatis 依赖。
+- 状态：两个设计文档均待人工复核（`needs-review`），事项见 `platform-postgresql-storage-design-v060` 与 `identity-single-mode-storage-simplification-v050`。
+
 ## Identity 存储统一与分流实现设计
 
 [实现设计-Identity-存储统一与分流](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md)（16 章）：按设计文档模板组织，覆盖目的与代码取证、口径与 6 处计划差异、总体分流、模块拆分、开发规范、功能清单、集合/字段/索引/迁移、核心流程、接口全景、一致性/幂等/事务、9 条决策、影响面与 P0、验收映射、10 项待确认与阶段门槛。

@@ -21,4 +21,4 @@ Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.*` 标记 
 
 当前无 in-progress 项；简化设计文档已提交（d9f6dae、56e3123），待人工复核。
 
-唯一下一步：人工复核[简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)与[核心认知-Identity](spec/domain/identity/核心认知-Identity.md)改动，确认“待确认”后重写实现与 E2E。
+唯一下一步：人工复核[简化设计 v0.5.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.5.0-20261201-124500.md)（含 2026-12-02 PostgreSQL 存储修订）与新增的[平台 PostgreSQL 存储实现设计](spec/backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)，确认“待确认”项。

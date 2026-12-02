@@ -1,9 +1,11 @@
 # 实现设计：Identity 单一模式与简化存储（v0.5.0）
 
-> 状态：已按 2026-12-01 用户确认收敛，取代 v0.4.0 中与本文冲突的条款。
-> 日期：2026-12-01。
+> 存储引擎：PostgreSQL 18.7（平台一套表），2026-12-02 按用户裁决切换；Mongo 不再默认。
+> 状态：已按 2026-12-01 用户确认收敛，取代 v0.4.0 中与本文冲突的条款；存储引擎按 2026-12-02 裁决改为平台 PostgreSQL，行为条款不变。
+> 日期：2026-12-01（存储引擎修订 2026-12-02）。
 > 范围：Identity 同步、身份/内容/头像存储与读路径。
 > 依据：[核心认知-Identity](核心认知-Identity.md)、[领域设计-Identity v0.4.0](领域设计-Identity-v0.4.0-20261126-150643.md)、[代码结构设计-Identity v0.4.0](../../backend/identity/代码结构设计-Identity-v0.4.0-20261126-163000.md)。
+> 存储实现：[存储-PostgreSQL平台-v0.6.0](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（库表布局、访问层、写语义与运维）；DDL：[DDL-平台PostgreSQL-v0.6.0](../../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)。
 > 冲突处理：核心认知优先；其次本文；v0.4.0 实现设计、代码结构设计和 E2E 中与本文冲突的内容按本文执行。
 
 ## 1. 确认结论
@@ -11,88 +13,122 @@
 | 决策 | 结果 |
 | --- | --- |
 | 运行模式 | 只有 `live` 一种。删除 `simulated` 模式、模拟库、模拟资产目录、`broadcast-mock` scope 与相关配置分支 |
-| 同步记录 | 删除本地同步记录及 `chain_sync_receipts`/`simulated_sync_receipts`；不以任何等价中间记录保存 `operationId`、`projectionStatus`、PENDING 或原始交易的同步状态 |
+| 同步记录 | 删除本地同步记录；不以任何等价中间记录保存 `operationId`、`projectionStatus`、PENDING 或原始交易的同步状态 |
 | 幂等 | 只按 `txid`。同一 `txid` 重复同步时检查业务数据是否已存在，已存在返回 200；不按 `operationId` 做幂等映射 |
 | 操作查询/刷新恢复 | 删除 `operationId` 字段及 `/identity-operations/{id}`、`/operations/{id}`；不要求刷新页面后由后端恢复同步 |
 | 交易证据接口 | 删除 `/transactions/{txid}`；live proof 由内容读路径内部实时查链，不对外暴露独立证据接口 |
 | 待完成状态 | 删除 `projectionStatus`、`PENDING`、`SKIPPED` 回执状态；未归属内容保留同步 202，但不保存记录，之后读 404；失败直接返回错误，用户按 `txid` 重试 |
 | proof/观测 | 不落库；`/contents` 读取时实时查 live 链上证据；不再保存 `networkAccepted`/`confirmations`/`blockTime`/`observation` |
 | identityTxids | 删除；内容响应和 proof 都不再返回该字段 |
-| 作者归属 | 按内容签名地址查 `bap_id.signers.address`；一个地址全局只属于一个 BAP ID；作者取该文档的 `identityKey` |
+| 存储引擎 | **PostgreSQL 18.7**，平台一个库 `bap_user`、一套表；PostgreSQL 为默认实现，Mongo 实现只作可选兼容、不再 `@Primary` |
+| 数据迁移 | 不迁移数据；项目未上线、无历史数据，切换后新库从空表开始 |
+| 旧存储 | MySQL 表与 Mongo 集合不再作为数据面；旧库保留只读一个迭代，不做迁移、备份或对账 |
+| 作者归属 | 按内容签名地址查 `bap_signer.address`；一个地址全局只属于一个 BAP ID；作者取该记录的 `identity_key` |
 | BAP ID 确定 | 只用 `identityKey`/`bapId`；profile 的 `name`、显示名、请求自报 `bapId` 都不能替代 |
-| 当前地址 | `bap_id.signers` 中 `isCurrent=1` 的地址；不再从投影、操作或同步记录兜底 |
+| 当前地址 | `bap_signer` 中 `is_current=1` 的地址；不再从投影、操作或同步记录兜底 |
 | 头像文件缺失 | 不回填；文件不存在返回 404 |
 | identityEvidenceStatus | 只保留 `verified`（签名地址唯一命中 BAP）和 `missing`（未命中） |
-| 旧集合 | 项目未上线、无历史数据；直接删除旧集合与索引，不做迁移或备份 |
 | scope | 单一 live 下固定 `mainnet`，删除所有模式分支 |
 | proof | 保留证明对象，不含 `identityTxids`；live 观测实时查链，不落库 |
 | 部分失败 | 不做自动重试、对账或恢复；失败返回对应错误，客户端按 `txid` 重试 |
 
 ## 2. 存储模型
 
-### 2.1 集合
+### 2.1 库与表
 
-只保留业务数据集合：
+Identity 只使用 PostgreSQL 库 `bap_user` 的三张表：
 
-| 集合 | 用途 |
+| 表 | 用途 |
 | --- | --- |
-| `bap_id` | BAP 身份、资料、签名地址历史 |
-| `bsocial` | 内容与头像元数据 |
-| `chain_events` | live 链上 ID 事件证据（如仍需要） |
+| `bap_id` | BAP 身份、当前 ALIAS 资料、根字段与首次观测时间 |
+| `bap_signer` | 签名地址历史与当前签名地址（原身份文档内的签名者数组拆出） |
+| `bsocial_tx_record` | 内容与头像交易记录；`data` 为完整 `BsocialDto` JSON，生成列作查询投影 |
 
-删除：
+- 内容与头像共用 `bsocial_tx_record`；`is_asset` 生成列（`data.asset` 是否存在）区分头像行与内容行，不另建表。
+- 同库其余 5 张表（`bap_attest`、`bap_tx_record`、`tx_utxo`、`tx_rawkey_index`、`block_task`）属平台既有能力，Identity 不读不写；库表清单见[平台存储实现设计](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md) §3。
+- 存储实现边界：SQL 与表结构只在 `metanet4j-store-sql`；`component-bap`/`component-bsocial` 与 ownword 只调用 store 的窄接口，业务层不直接使用 Mapper/Repository。
+- 不存在的存储对象：同步回执表、操作记录表、`identity_projection` 投影与旧内容/头像/关系集合均已删除，不建表也不建索引。
 
-- `chain_sync_receipts` / `simulated_sync_receipts`；
-- `identity_operations` / `simulated_operations` 的后端同步记录；
-- `identity_projection`、旧内容/头像/关系集合；
-- `simulated_*` 集合与 `simulated_` 前缀。
+### 2.2 `bap_id` 与 `bap_signer`
 
-### 2.2 `bap_id`
+`bap_id` 列：
 
-| 字段 | 规则 |
+| 列 | 规则 |
 | --- | --- |
-| `_id` / `identityKey` | BAP ID，唯一；`_id = identityKey` |
-| `rootAddress` | 根 ID 签名地址；仅缺失时补齐 |
-| `txId` | 根 ID 交易 ID；仅缺失时补齐 |
-| `signers[]` | 根 ID 与每次轮换追加；按 `address` 去重；每文档最多一个 `isCurrent=1` |
-| `signers[].address` | 签名地址；全局唯一，普通索引改为唯一索引 |
-| `signers[].txId` | 产生该签名者的 ID 交易 ID |
-| `signers[].isCurrent` | 当前签名地址标记 |
-| `identity` | ALIAS 原始资料 schema，按 `identityEventTime` 条件更新 |
-| `identityTxId` / `identityEventTime` | 资料来源交易与观测时间 |
-| `eventTime` / `block` / `isDestroy` | 观测与生命周期字段，沿用现有写入语义 |
+| `identity_key` | BAP ID，`text` 主键，唯一 |
+| `root_address` | 根 ID 签名地址；仅缺失时补齐 |
+| `tx_id` | 根 ID 交易 ID；仅缺失时补齐 |
+| `identity` | ALIAS 原始资料 schema（JSON 文本），按 `identity_event_time` 条件覆盖 |
+| `identity_txid` | 最近一次被接受的 ALIAS 交易 ID |
+| `identity_event_time` | 最近一次被接受的 ALIAS 观测时间（epoch ms） |
+| `timestamp` | 首次观测时间（epoch ms）；后续写入只 `COALESCE` 补齐 |
+| `is_destroy` | 销毁标记，0/1 |
+
+`bap_signer` 列（签名者数组拆表）：
+
+| 列 | 规则 |
+| --- | --- |
+| `address` | 签名地址，`text` 主键 `idx_signer_address`；一个地址全局只属于一个 BAP ID |
+| `identity_key` | 所属 BAP ID，外键到 `bap_id.identity_key` |
+| `tx_id` | 产生该签名者的 ID 交易 ID |
+| `signature_address` | 该交易的实际签名地址；缺失时按根地址兜底 |
+| `is_current` | 当前签名地址标记，0/1；部分唯一索引 `uq_bap_signer_current` 保证每身份最多一个 |
+| `timestamp` | 写入该签名者时的观测时间（epoch ms）；读取按 `(timestamp, address)` 稳定排序 |
+
+`block`、`create_time`、`update_time` 为平台既有列，Identity 不新增语义。
 
 **归属查询**：
 
-```text
-bap_id.find({ "signers.address": <内容签名地址> })
+```sql
+select identity_key from bap_signer where address = :signerAddress
 ```
 
-恰好命中一个文档，作者为文档的 `identityKey`；没有命中表示未归属。不查询 profile 的 `name`，不按请求自报 `bapId` 推断。
+恰好命中一行，作者为该 `identity_key`；没有命中表示未归属。主键保证不会多命中。不查询 profile 的 `name`，不按请求自报 `bapId` 推断。
 
 **当前地址**：
 
-```text
-bap_id.signers 中 isCurrent = 1 的 address
+```sql
+select address from bap_signer where identity_key = :identityKey and is_current = 1
 ```
 
-没有或存在多个 `isCurrent=1` 时视为数据异常，不猜测。
+没有命中表示身份没有当前地址；多于一个属于数据异常（部分唯一索引在数据库层已阻止），不猜测。
 
-### 2.3 `bsocial`
+### 2.3 `bsocial_tx_record`
 
-内容字段沿用 v0.4.0 §7.4，删除 `identityTxids`，`scope` 只写 `mainnet`，不再有 `broadcast-mock`：
+内容字段沿用 v0.4.0 §7.4，删除 `identityTxids`，`scope` 只写 `mainnet`，不再有 `broadcast-mock`。`data` 保存完整 `BsocialDto` JSON，是唯一事实源；写入不拆列。
 
-| 字段 | 规则 |
+| 列 | 规则 |
 | --- | --- |
-| `_id` / `txId` | 内容或头像交易 ID |
-| `identityKey` | 作者 BAP ID（只写已归属数据） |
-| `bList` | 内容正文/MIME/编码/字节数；头像 MIME 与字节数 |
-| `mapList` / `aipList` | 协议字段与签名信息 |
-| `network` / `scope` | `main` / `mainnet` |
-| `rootTxid` / `previousTxid` | 内容修订关系 |
-| `contentDigest` / `byteLength` / `title` / `summary` | 内容字段 |
-| `eventTime` | 同步观测时间（毫秒） |
-| `asset` | 头像元数据；`ownerBapId` 为作者 BAP ID |
+| `tx_id` | 内容或头像交易 ID，`text` 主键；`^[0-9a-f]{64}$` 检查 |
+| `identity_key` | 作者 BAP ID（只写已归属数据） |
+| `data` | 完整 `BsocialDto` JSON 文本：`bList`/`mapList`/`aipList`/`asset`/`network`/`scope`/`rootTxid`/`previousTxid`/`contentDigest`/`byteLength`/`title`/`summary` 等 |
+| `timestamp` | 同步观测时间（epoch ms），列表排序键 |
+| `type` / `block` | 平台既有列（交易类型与区块高度） |
+
+JSON 内位置与存储约定：
+
+- 正文：`data.bList[0].content`；MIME、编码在该元素内，字节数取 `data.byteLength`。
+- 修订关系：`data.rootTxid`、`data.previousTxid`。
+- AIP 签名：`data.aipList[0].signature` 按 **Base64** 存（AIP 协议本身即 Base64），避免原始签名字节中的 NUL 被 PostgreSQL `jsonb` 拒绝；`signatureAddress`、`algorithm` 原样保留。
+- 头像元数据：`data.asset`（`assetId`、哈希、存储键、公开地址、`ownerBapId`）；该对象存在即头像行。
+- `data` 必须是合法 JSON：生成列按 `data::jsonb` 解析，非法 JSON 在写入时报错，不允许落库。
+
+生成列（`GENERATED ALWAYS AS ... STORED`，只负责查询投影，应用不写）：
+
+| 列 | 取值 |
+| --- | --- |
+| `root_txid` | `data.rootTxid` |
+| `previous_txid` | `data.previousTxid` |
+| `content_digest` | `data.contentDigest` |
+| `title` | `data.title` |
+| `summary` | `data.summary` |
+| `byte_length` | `data.byteLength`（bigint） |
+| `network` | `data.network` |
+| `scope` | `data.scope` |
+| `signer` | `data.signatureAddress` |
+| `content_type` | `data.bList[0].contentType` |
+| `is_asset` | `data.asset` 是否存在 |
+| `asset_owner_bap_id` | `data.asset.ownerBapId` |
 
 头像文件：
 
@@ -105,17 +141,21 @@ publicUrl = ${OWNWORD_ASSET_BASE_URL}/${txid}
 
 ### 2.4 索引
 
-```javascript
-db.bap_id.createIndex({ "signers.address": 1 }, { name: "idx_signer_address", unique: true })
-db.bap_id.createIndex({ rootAddress: 1 }, { name: "idx_root_address" })
-db.bsocial.createIndex({ identityKey: 1, eventTime: -1, _id: -1 }, { name: "idx_author_time" })
-db.bsocial.createIndex({ rootTxid: 1 }, { name: "idx_root_txid" })
-db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
-```
+Identity 依赖的 SQL DDL 索引（PostgreSQL 名称）：
 
-`signers.address` 唯一索引用于保证“一个签名地址只属于一个 BAP ID”。项目未上线、无历史数据；空库启动时直接创建唯一索引，不做存量迁移或重复地址清理。
+| 索引 | 表与列 | 作用 |
+| --- | --- | --- |
+| `idx_signer_address` | `bap_signer.address` 主键 | 一个签名地址只属于一个 BAP ID |
+| `uq_bap_signer_current` | `bap_signer (identity_key) WHERE is_current = 1` | 每身份最多一个当前地址 |
+| `idx_bap_signer_identity_key` | `bap_signer (identity_key)` | 身份内签名者列表 |
+| `idx_signer_tx` | `bap_signer (tx_id)` | 按交易幂等检查 |
+| `idx_author_time` | `bsocial_tx_record (identity_key, timestamp DESC, tx_id DESC) WHERE NOT is_asset` | 作者内容 keyset 分页 |
+| `idx_root_txid` | `bsocial_tx_record (root_txid)` | 修订/版本列表 |
+| `idx_previous_txid` | `bsocial_tx_record (previous_txid)` | 修订关系 |
+| `idx_bap_id_root_address` | `bap_id (root_address)` | 根地址反查 |
 
-删除同步记录的 `operationId`、`txid` 唯一索引及旧集合索引。
+- 平台 DDL 另含 `bap_id` 的 `idx_bap_id_identity_txid`、`idx_bap_id_timestamp` 与 `bsocial_tx_record` 的 `idx_bsocial_type_time`，属平台查询需要，Identity 不依赖其语义。
+- 唯一性由主键与部分唯一索引在数据库层保证；项目未上线、无历史数据，空库建表即生效，不做存量清理迁移。
 
 ## 3. 同步流程
 
@@ -123,50 +163,51 @@ db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 
 1. 校验请求形状、`bapId`、`txid`、`rawTx`，复算 TxID；
 2. 按 `txid` 检查业务数据是否已应用：
-   - BAP：`bap_id.signers[].txId` 或 `identityTxId` 是否已有该 txid；
-   - 内容/头像：`bsocial._id` 是否为该 txid；
+   - BAP：`bap_signer.tx_id` 或 `bap_id.identity_txid` 是否已有该 txid；
+   - 内容/头像：`bsocial_tx_record.tx_id` 是否为该 txid；
    - 已应用返回 200，不重复写；
 3. 验签、分类、归属和业务校验；
-4. 按分类写 `bap_id` / `bsocial` / 头像文件；
+4. 按分类写 `bap_id` / `bap_signer` / `bsocial_tx_record` / 头像文件；
 5. 任意一步失败直接返回对应错误，不写“待完成”、不自动重试、不做后台恢复。
 
 ### 3.1 幂等与失败
 
 - 只按 `txid` 幂等；不保存 `operationId`，请求/响应不再携带该字段；同一 txid 不区分来源操作。
-- 同一 `txid` 重复请求可能重跑验签和写入；写入使用 `_id` upsert、签名地址去重、文件 `CREATE_NEW` + 哈希校验保证不重复。
+- 同一 `txid` 重复请求可能重跑验签和写入；写入按 `bap_id.identity_key`、`bap_signer.address`、`bsocial_tx_record.tx_id` 主键 upsert，`bap_signer.address` 主键天然去重签名地址，文件用 `CREATE_NEW` + 哈希校验保证不重复。
 - 失败返回 4xx/5xx。已部分写入的数据保留，客户端按 `txid` 重试；不提供 PENDING/202 恢复，也不做自动对账。
-- 未归属内容不写 `bsocial`；同步返回 202，之后 `GET /contents/{txid}` 返回 404。该行为已由用户确认接受。
+- 未归属内容不写 `bsocial_tx_record`；同步返回 202，之后 `GET /contents/{txid}` 返回 404。该行为已由用户确认接受。
 
 ## 4. 读路径
 
 ### 4.1 身份
 
-`GET /api/v1/identities/{bapId}` 只读 `bap_id`：
+`GET /api/v1/identities/{bapId}` 只读 `bap_id` 与 `bap_signer`：
 
-- 命中：`bapId`、profile、`currentAddress`（isCurrent signer）、`idTxid`、`profileTxid`、`signatureStatus` 等；
+- 命中：`bapId`、profile、`currentAddress`（`is_current=1` 的签名地址）、`idTxid`、`profileTxid`、`signatureStatus` 等；
 - 未命中：`unknown`；
 - 不访问 live 上游，不读同步记录/旧投影。
 
 ### 4.2 内容
 
-`GET /api/v1/contents/{txid}`、列表、versions 只读 `bsocial`：
+`GET /api/v1/contents/{txid}`、列表、versions 只读 `bsocial_tx_record`：
 
-- 由 `identityKey` 取作者；
-- 修订关系由 `rootTxid`/`previousTxid` 计算；
-- 不合并同步回执；没有 `bsocial` 的记录没有可读内容；
+- 由 `identity_key` 取作者；
+- 修订关系由生成列 `root_txid`/`previous_txid` 计算；
+- 正文从 `data.bList[0].content` 取；列表与 versions 的投影字段读同表生成列；
+- 不合并同步回执；没有该表的记录就没有可读内容；
 - `identityTxids` 不返回。
 
 ### 4.3 作者归属
 
-`signer` → `bap_id.signers.address`：
+`signer`（内容签名地址）→ `bap_signer.address`：
 
-- 命中一个：作者为该 `bap_id.identityKey`；
+- 命中一个：作者为该行 `identity_key`；
 - 未命中：未归属；
 - 不重建原始交易授权链，不返回 `identityTxids`。
 
 ### 4.4 头像
 
-`GET /api/v1/assets/{txid}` 只读 `bsocial.asset` 和文件；文件缺失直接 404，不回填。
+`GET /api/v1/assets/{txid}` 只读 `bsocial_tx_record` 的 `is_asset=1` 行（`data.asset`）和文件；文件缺失直接 404，不回填。
 
 ### 4.5 proof 与链上观测
 
@@ -187,8 +228,8 @@ db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 | 接口 | 处理 |
 | --- | --- |
 | `POST /transactions/sync` | 保留；请求仅 `bapId`/`txid`/`rawTx`，`Idempotency-Key: txid`；按 `txid` 幂等；未归属返回 202 但不保存；不再返回 PENDING |
-| `GET /identities/{bapId}` | 保留；只读 `bap_id` |
-| `GET /contents/{txid}`、列表、versions | 保留；只读 `bsocial`；不再回退同步记录 |
+| `GET /identities/{bapId}` | 保留；只读 `bap_id` + `bap_signer` |
+| `GET /contents/{txid}`、列表、versions | 保留；只读 `bsocial_tx_record`；不再回退同步记录 |
 | `GET /assets/{id}` | 保留；文件缺失 404，不回填 |
 | `GET /transactions/{txid}` | 删除 |
 | `GET /identity-operations/{id}` | 删除 |
@@ -199,9 +240,10 @@ db.bsocial.createIndex({ previousTxid: 1 }, { name: "idx_previous_txid" })
 旧 E2E 的 simulated 批次、回执/operation 查询、ID-04/05 重放冲突、CT-04/RD-05 未归属回读、CTL-01 `projectionStatus` 等不再适用，需要按本文重写。保留的场景：
 
 - 单一 live 模式下 BAP/内容/头像写入；
-- 按 `txid` 重试的冪等（已存在返回 200）；
-- 作者按 `bap_id.signers` 命中；
-- `currentAddress` 取 isCurrent signer；
+- 按 `txid` 重试的幂等（已存在返回 200）；
+- 作者按 `bap_signer.address` 命中；
+- `currentAddress` 取 `is_current=1` 的签名者；
 - 内容/身份/头像读路径；
 - live proof 实时查询。
 
+E2E 已按 PostgreSQL 执行（2026-12-02）：Java HTTP 24/24、Python 18/18、Java DB 22/22（库 `bap_user`）；DB 用例核对 `bap_id`/`bap_signer`/`bsocial_tx_record` 的字段、生成列与索引名。证据 `/home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/`，执行链见[跨工程测试计划](../../../../iteration-tests-java/tasks/identity_storage_routing/docs/测试计划-Identity-单一live与简化存储-20261201-1730.md)。

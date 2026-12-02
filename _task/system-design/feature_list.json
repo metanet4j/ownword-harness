@@ -1454,7 +1454,41 @@
         "提交：根仓库 d9f6dae（核心认知/简化设计/文档失效标记）；Python 测试工程 7735054；Java 测试工程 d8bd749。",
         "补充决策：operationId 删除；/transactions/{txid} 删除；未归属同步 202、之后读 404 可接受（提交 a928499）。",
         "用户 2026-12-01 确认：项目未上线、无历史数据；signers.address 建唯一索引，空库启动直接创建；旧集合直接删除，不做迁移/备份。",
-        "代码已按 v0.5.0 实现：component 0c7dc59、02a95cd；ownword 107/107、Checkstyle 0；Python 29+2、Java 22 全绿；测试提交 4dcfe07、e2b72b0；证据 FINAL-HEAD-20261201-150045。"
+        "代码已按 v0.5.0 实现：component 0c7dc59、02a95cd；ownword 107/107、Checkstyle 0；Python 29+2、Java 22 全绿；测试提交 4dcfe07、e2b72b0；证据 FINAL-HEAD-20261201-150045。",
+        "2026-12-02：按用户裁决把存储引擎改为 PostgreSQL 18.7（平台一套表，库 bap_user）；v0.5 §2 集合/字段/索引改写为表/列/生成列/索引，作者归属与 current 地址改指 bap_signer，Mongo 不再默认；实现细节另记 platform-postgresql-storage-design-v060。"
+      ]
+    },
+    {
+      "id": "platform-postgresql-storage-design-v060",
+      "name": "平台 PostgreSQL 存储实现设计（v0.6.0，一套表）",
+      "status": "needs-review",
+      "goal": "把平台默认持久化切到 PostgreSQL 18.7（一个库 bap_user、8 张表），ownword 数据面复用同一套表：PG-only、不迁移数据、DDL 手工执行；Mongo 保留可选、不再默认。",
+      "scope": "库表布局、ownword 映射、store-sql 窄仓储与 Postgres* 服务、@Primary 与 ownword 适配器、写语义、运维、兼容差异与验证证据；不重复 v0.5 的 Identity 行为条款，不改业务代码。",
+      "dependencies": [
+        "identity-single-mode-storage-simplification-v050"
+      ],
+      "doneCriteria": [
+        "记录 8 张表布局与 Identity 三表的列/生成列/索引",
+        "记录 ownword 概念到表/列的映射与访问层（store-sql 窄仓储、Postgres* 服务、@Primary、ownword 适配器）",
+        "记录写语义（根/轮换/ALIAS、bsocial data JSON、AIP 签名 Base64）与运维（手工 DDL、无 Flyway、PG 18 PGDATA、库名 bap_user）",
+        "记录兼容与已知差异，并列出验证证据与提交",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.4.0",
+      "prdSource": "_task/system-design/spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md",
+      "output": "_task/system-design/spec/backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md",
+      "implementationStatus": "implemented-pg-e2e-green",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增平台 PostgreSQL 存储实现设计：库表布局（8 表）、ownword 映射、store-sql 窄仓储、Postgres* 服务与 @Primary、写语义、运维、兼容与验证。",
+        "v0.5 实现设计 §2 存储模型改写为 PostgreSQL 表/列/生成列/索引，头部标注存储引擎 PostgreSQL 18.7 与“Mongo 不再默认”，行为条款不变。",
+        "2026-12-02 最终门禁（HEAD 8e5f1bb）：store-sql 单测 26/26、PG 集成 23/23；component-bap 71/71；component-bsocial 76/76 + PG 链上 4/4 + Mongo 链上 6/6；ownword 141/141（1 skipped）+ Checkstyle 0；架构规则 15/15。",
+        "E2E：证据 /home/haodev/ownword/.tmp/test-evidence/20261202-0045-pg-e2e-final/；Java HTTP 24/24、Python 18/18、Java DB 22/22；bap_id=3、bap_signer=4、bsocial_tx_record=4；应用连 PG /health 200。",
+        "提交：component e96dc58、4ed0bc4、ded6276、1090eaf、effde45、a4c88b2、0e79644；E2E iteration-tests-java e3ce32c；infra 1787529。",
+        "已知差异：bap_id 根地址索引实际名 idx_bap_id_root_address；bsocial_tx_record.data 为完整 JSON、生成列作查询投影；不迁移数据；Mongo 实现可选；ownword 仅保留 bson 内存 DTO。",
+        "SQL 收敛（component 8e5f1bb）：store-sql 新增 BapTxRecordStore/BsocialTxRecordStore 与 BapWriteRepository.markDestroyed；PostgresBapService/PostgresBsocialService 只调 store 接口；ownword JdbcHealthAdapter 改 Connection.isValid(1)，ArchitectureRulesTest 第 15 条禁止绕过 store 的 JDBC/MyBatis 依赖。",
+        "2026-12-02 06:12 全 reactor 复验（HEAD 8e5f1bb）：mvn -o clean package -DexcludedGroups=integration,external → 23/23 模块 SUCCESS，耗时 04:38。",
+        "文档增量：平台存储设计补两个 TxRecordStore/markDestroyed、SQL 边界条款、Connection.isValid、门禁数字与 8e5f1bb；v0.5 补“SQL 与表结构只在 store-sql”边界句。"
       ]
     }
   ]
