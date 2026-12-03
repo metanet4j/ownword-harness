@@ -8,9 +8,11 @@
 2. [PRD v0.1](prd/v0.1/设计文档v0.1.md)：当前 v0.1.0 目标的产品范围与原型验收，覆盖 Wallet 与 Identity；v0.4.0 PRD 属历史资料，历史版本见 [PRD 目录](prd/)。
 3. [领域设计入口](domain/README.md)：引用核心认知的模型和状态，描述聚合归属、上下文责任、用例编排、端口与验收映射；由各领域实现共同遵循。子域与上下文的对照见[子域清单](domain/子域清单.md)。
 4. [契约入口](contracts/README.md)：当前 API、协议验证的契约状态和 BDD 验收映射。
-5. [前端仓库实现入口](frontend/identity/README.md)和[后端仓库实现入口](backend/identity/README.md)：领域用例如何在各自代码仓库中实施、验证和恢复。
+5. [前端仓库实现入口](frontend/identity/README.md)和[后端仓库实现入口](backend/identity/README.md)：领域用例如何在各自代码仓库中实施、验证和恢复；Content 结构重构的后端设计见 [backend/content](backend/content/README.md)（不在 v0.1.0 交付范围）。
 6. [架构决策](decisions/README.md)与[统一版本清单](versions/v0.1.0.yaml)：明确决策、待决问题及交付进度。
 7. [职责结构](职责结构.md)：设计方、代码模块与 reference 的定位、子仓库职责和事实归属。
+
+Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域设计](domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[前端实现设计](frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)、[后端代码结构设计](backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)；评审结论见[Content 设计评审报告](domain/content/评审报告-Content-v0.1.0-20261203-1328.md)，验收草案见 [content.feature](contracts/acceptance/content.feature)。上述文档均为 needs-review，不代表内容功能已验收。
 
 ## 版本原则
 

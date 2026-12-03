@@ -378,3 +378,14 @@ Content Revision 私有 MAP 冲突已按用户裁决处理：`ownword.revision`�
 Git index 仍含上一事项 staged 删除，3 份替代文档未跟踪，未做混合提交。
 
 唯一下一步：复核 legacy 标记与迁移要求，再确定提交边界。
+
+## Content 设计文档（2026-12-03）
+
+- 按 Identity 当前文档集合补齐 Content：[领域设计](spec/domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](spec/domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[前端实现设计](spec/frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)、[后端代码结构设计](spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)。四份均 needs-review。
+- 领域设计按七维组织，只引用核心认知、不复制字段；`ownword.*` 修订字段标 legacy，Revision 公开协议与媒体读取保留为待确认（OQ-01~OQ-10）。实现设计覆盖 `bsocial_tx_record`、同步投影、三条读侧路径与错误码。前端实现设计核实 `feature/ownword-v0.2.0 @ 6f9bcca`，记录四字段同步、`broadcast-mock`、已删除恢复路由等 12 项现状差距。
+- 对齐 Identity 的代码结构约束：`web/app/domain/port/persist`、UseCase 一对一、`XxxReader`/`XxxRepository`、`ApiExceptionHandler`、DTO 静态 record、`ArchitectureRulesTest` 源码扫描与 `CONTEXT.md`；Identity 文档与实际实现的差异已登记。
+- 更新 `domain/content`、`frontend/content`、`backend/content` 入口，`domain/README.md`、`子域清单` 与 `spec/README.md` 导航；`feature_list.json` 新增 `backend-content-code-structure-v010` 与 `content-design-docs-v010`（均 needs-review），49 个事项 id 唯一。
+- 新增[评审报告](spec/domain/content/评审报告-Content-v0.1.0-20261203-1328.md)：记录 2 个 P0（前后端契约不一致、legacy Revision 仍可写入）、4 个 P1、2 个 P2 与未验证范围。
+- 新增 [content.feature](spec/contracts/acceptance/content.feature)：7 个设计级 BDD 场景，覆盖核心认知 §11 第 7/8/9 项与 §7.5；`@requires-revision-protocol` 场景不作为通过证据。
+- 校验：四份文档与评审报告相对链接 0 悬空，表格与代码围栏一致；未运行代码、前端测试或 E2E；不声称内容功能已实现或已验收。
+- 下一步：人工复核 Content 设计文档；前端差距修复另立事项。后端代码结构 P0–P3 已完成（179/0/1、快照 11/11），P4 架构规则/文档收口进行中，E2E 待跑。

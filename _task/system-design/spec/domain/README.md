@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | 全局 | — | [上下文映射](上下文映射-20261117-175100.md) | 待评审 |
 | Identity（SD-01） | Identity | [Identity 领域设计](identity/领域设计-Identity-v0.1.0-20261126-150643.md) | 已合并前后端设计，待评审 |
-| Content（SD-02） | Content | [领域入口](content/README.md) | 已有 v0.2.0 真实集成与 Revision 契约，待抽取独立领域设计 |
+| Content（SD-02） | Content | [领域入口](content/README.md) | 当前七维领域设计已建，待评审；Revision 公开协议迁移未关闭 |
 | Artifact（SD-03） | Artifact | [领域入口](artifact/README.md) | SDK 有协议构造；业务实现待建 |
 | Relationship（SD-04） | Relationship | [领域入口](relationship/README.md) | 能力未开放，生产协议待验证 |
 | Explorer（SD-05） | Explorer | 无独立入口 | 只读组合、无写模型；读模型契约待建 |

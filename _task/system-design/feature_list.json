@@ -1758,6 +1758,66 @@
         "2026-12-03 Phase 6b 完成（abc7cc3/c2369a4）：受控夹具 reader 成功态 56 cell、result 64 cell；axe 22 runs 0（目次对比度 4.33→5.67）；data-rac 52 断言通过；测试契约三选项见 phase-6b/test-failures-contract-options.md；真实 reader/I-04 与 19 fail 仍待用户裁决。",
         "2026-12-03 最终验收报告：spec/frontend/Tailwind迁移验收报告-20261203-080950.md。实现与受控验收完成；验收阻塞于 19 个 npm test 失败（后端契约）、真实 reader 成功态（主网 txid）、I-04 真实链上写入，均需用户裁决。"
       ]
+    },
+    {
+      "id": "backend-content-code-structure-v010",
+      "name": "Content 代码结构设计（v0.1.0）",
+      "status": "needs-review",
+      "goal": "按 Identity 的代码结构设计形态，为 OwnWord Content 域给出 web/app/domain/port/persist 落位、端口与 model、DTO 与契约冻结、持久化与测试 seam；只定义结构重构，不新增产品能力。",
+      "scope": "spec/backend/content 的代码结构设计与入口；引用核心认知、v0.1.0 清单、Identity 代码结构设计、平台 PostgreSQL 存储实现与任务计划；不修改业务代码、契约快照、原型或 v0.1.0 产品范围。",
+      "dependencies": [
+        "用户 2026-12-03 要求 Content 实现设计与 Identity 的结构约束保持一致",
+        "用户 2026-12-03 要求按 Identity 先出代码结构设计文档"
+      ],
+      "doneCriteria": [
+        "文档覆盖分层、包结构、能力类职责、领域结构、端口、查询/写侧结果、持久化、DTO/契约、CONTEXT.md、命名与测试 seam",
+        "与 Identity 的分层、UseCase、端口后缀、ApiExceptionHandler、ArchitectureRulesTest 写法一致，差异有登记",
+        "引用核心认知与现有设计，不新增产品字段、状态或协议",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md",
+      "implementationStatus": "design-only-not-implemented",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增 spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md：分层、包结构、能力类、领域、端口、结果类型、持久化、DTO、CONTEXT.md、命名、测试 seam、验证与映射。",
+        "对齐 Identity 代码结构设计 §1/§5~§9/§11/§12：web/app/domain/port/persist、UseCase 一对一、Reader/Repository 后缀、ApiExceptionHandler、源码扫描架构规则、CONTEXT.md。",
+        "登记 Identity 文档与实现差异：domain 纯工具边界、String bapId 规则未实现、Transaction→identity.app、identity/CONTEXT.md 缺失、profile Map 透传。",
+        "新增 backend/content/README.md 并在 spec README 增加入口；未运行代码或 E2E，未修改业务代码。"
+      ]
+    },
+    {
+      "id": "content-design-docs-v010",
+      "name": "Content 领域/实现/前端设计文档（v0.1.0）",
+      "status": "needs-review",
+      "goal": "按 Identity 的当前文档集合，为 Content 补齐七维领域设计、读取与投影实现设计、前端实现设计，并与核心认知、后端代码结构设计保持一致；只写设计与文档，不新增产品能力。",
+      "scope": "spec/domain/content 的领域设计与读取/投影实现设计；spec/frontend/content 的实现设计；同步 domain/frontend/backend 的 Content 入口、domain README、子域清单与 spec README；不改代码、核心认知、契约或版本目标。",
+      "dependencies": [
+        "用户 2026-12-03 要求按 Identity 文档集合补齐 Content 文档",
+        "spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md 已建立"
+      ],
+      "doneCriteria": [
+        "领域设计按七维组织，引用核心认知不重复定义，Revision 公开协议与媒体读取保持待确认",
+        "实现设计覆盖 bsocial_tx_record 存储、同步写侧投影、三条读侧路径、协议错误码与未覆盖项",
+        "前端实现设计覆盖路由、端口、HTTP 使用、本地对象、流程、恢复、验收映射与现状差距",
+        "三份文档与 README、子域清单、spec README 的相对链接可解析",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/content/领域设计-Content-v0.1.0-20261203-1315.md",
+      "implementationStatus": "design-only-not-implemented",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增领域设计 396 行：七维、REL-03/REL-04、状态分层、验收映射与 OQ-01~OQ-10；明确 Content 不在 v0.1.0 交付范围、ownword.* legacy。",
+        "新增实现设计 342 行：bsocial_tx_record 列/生成列/索引、同步写侧、读侧、协议错误码、接口冻结与 P0/P1 已实现状态。",
+        "新增前端实现设计 407 行：路由、端口、HTTP 使用、本地对象、流程、恢复、验收映射与 12 项现状差距；核实基线 feature/ownword-v0.2.0 @ 6f9bcca。",
+        "更新 domain/content、frontend/content、backend/content 入口，domain README、子域清单与 spec README；文档相对链接 0 悬空，表格与围栏校验通过。",
+        "未运行代码、前端测试或 E2E；三份文档均 needs-review，不声称已实现或已验收。",
+        "新增评审报告 76 行：2 个 P0（前后端契约不一致、legacy Revision 仍可写入）、4 个 P1、2 个 P2，含未验证范围与下一步。",
+        "新增 contracts/acceptance/content.feature：7 个设计级场景（发布取消、已接收未挖矿、修订新建、缺失前版、竞争分支、未归属展示、legacy 修订拒绝），@requires-revision-protocol 阻塞项不作通过证据。"
+      ]
     }
   ]
 }
