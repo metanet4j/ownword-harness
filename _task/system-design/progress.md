@@ -130,6 +130,16 @@
 - reader：种子 tx 调 WhatsOnChain 404 → 502；失败态全矩阵验证，成功态外部阻塞；I-04 result 需真实链上写入。
 - 最终：迁移实现完成；验收**不能标记全部通过**，需用户裁决测试契约、reader 成功态与 I-04 豁免。
 
+### Phase 6b 受控夹具验收（2026-12-03）
+
+- 提交 `abc7cc3`（4 个采集/axe/data-rac 脚本 + fixtures）与 `c2369a4`（reader 目次对比度修复）。
+- reader 成功态：页面内 fetch 替身只拦 contents/versions 夹具；7 视口 × 明暗 × 中英 56 cell，924/924 断言、0 溢出；TOC/长文/表格/代码/print/44px/交互通过。
+- result：IndexedDB journal 夹具写入真实状态机值；64 cell、1000/1000 断言、0 溢出。
+- axe：22 runs 0 violation（reader 目次当前项 4.33:1 → `--s2-accent-color-1000` 5.67:1）；data-rac 52 断言 0 失败。
+- 19 fail 契约三选项（更新测试到 live、后端加 mock、分套件豁免）见 `phase-6b/test-failures-contract-options.md`；当前仍 45/26/19/0。
+- 真实 reader（主网 tx）与真实链上 result 仍外部阻塞；受控夹具视觉/a11y 缺口闭合。
+- 最终：仍为有条件验收，不能标记全部通过。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。
