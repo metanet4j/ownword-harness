@@ -388,4 +388,6 @@ Git index 仍含上一事项 staged 删除，3 份替代文档未跟踪，未做
 - 新增[评审报告](spec/domain/content/评审报告-Content-v0.1.0-20261203-1328.md)：记录 2 个 P0（前后端契约不一致、legacy Revision 仍可写入）、4 个 P1、2 个 P2 与未验证范围。
 - 新增 [content.feature](spec/contracts/acceptance/content.feature)：7 个设计级 BDD 场景，覆盖核心认知 §11 第 7/8/9 项与 §7.5；`@requires-revision-protocol` 场景不作为通过证据。
 - 校验：四份文档与评审报告相对链接 0 悬空，表格与代码围栏一致；未运行代码、前端测试或 E2E；不声称内容功能已实现或已验收。
-- 下一步：人工复核 Content 设计文档；前端差距修复另立事项。后端代码结构 P0–P4 已完成：183/0/1、快照 11/11、架构规则 18/18；E2E 64/64（Java HTTP 24、Python 18、Java DB 22，0 失败 0 跳过）；证据 `.tmp/test-evidence/20261203-1437-content-p4b/`。 实现符合性审计总评“有条件通过”：过程/设计符合、影响部分符合；遗留 P0-01（前端契约）、P0-02（legacy 修订）、P1-05（分支追加）需裁决。
+- 下一步：人工复核 Content 设计文档；实现按 `content-revision-single-line` 排期。后端 P0–P4 已完成：183/0/1、快照 11/11、架构规则 18/18；E2E 64/64；证据 `.tmp/test-evidence/20261203-1437-content-p4b/`。实现符合性审计总评“有条件通过”：过程/设计符合、影响部分符合。
+- 2026-12-03 修订规则裁决已落文档：单线（一个前版最多一个后继）、后到设备拒绝并保留草稿、前端打开编辑与签名前两次检查、检查失败停签、409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`、历史并行冻结、legacy 三字段作为显式例外继续、正文页最新版、历史显示版本号与同步时间。后端实现设计、前端实现设计、领域设计、评审报告与 content.feature 已更新；实现未开始。
+- v0.2.0 两份过时内容设计（真实集成设计、集成核心认知）已清理，feature_list 对应事项归档；活跃文档改指当前设计，历史追溯 Git。

@@ -28,7 +28,7 @@ Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域�
 以下 Content、Artifact 与公开主页等历史实现记录保留作证据，不属于 v0.1.0 Identity-only 范围。
 
 - [Identity v0.1.0 PRD](prd/v0.1/设计文档v0.1.md)与[Frontend Identity v0.1.0 实现设计](frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)对应当前身份闭环；旧真实集成设计已于 2026-12-02 删除，历史见 Git。
-- [Content v0.2.0 已批准集成设计](frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md)及[本地验收报告](../../../知识库/前端/ownword-v0.2.0/README.md)有实现证据；真实钱包扩展、公共历史及主网发布仍有门禁。
+- Content 当前设计见[frontend/content](frontend/content/README.md)与[backend/content](backend/content/README.md)；v0.2.0 两份内容设计已于 2026-12-03 清理，历史追溯 Git；真实钱包扩展、公共历史及主网发布仍有门禁。
 - [Frontend Tailwind-first 迁移计划](frontend/Tailwind迁移计划-20261202-180433.md)：OwnWord 自写 UI 样式迁移到 Tailwind utility，S2 控件保留官方实现；待 review。
 - 历史 PRD（[Artifact v0.3.0](prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)、[公开主页 v0.4.0](prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)）以原型为主，生产链上契约不能从样例推断。
 - 原型仓库、前端仓库和后端组件仓库为独立 Git 仓库；提交关系及当前核查值见[版本清单](versions/v0.1.0.yaml)，不使用根仓库 HEAD 冒充全部工程状态。

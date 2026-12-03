@@ -640,7 +640,7 @@
     {
       "id": "frontend-content-v020-integration-design",
       "name": "v0.2.0 内容实现核心认知与设计",
-      "status": "done",
+      "status": "archived",
       "goal": "基于最新官方S2原型和v0.1真实集成基线，先完成内容核心认知与实现设计，交付用户审核后才实施。",
       "scope": "仅设计文档、只读源码取证、原型查看及任务状态；不改业务源码、不创建实现worktree、不安装依赖、不发送交易。",
       "dependencies": [
@@ -657,8 +657,6 @@
       ],
       "prdVersion": "v0.2.0",
       "prdSource": "_task/system-design/spec/prd/v0.2.0/设计文档v0.2.0-20260917-210556.md",
-      "output": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
-      "cognition": "_task/system-design/spec/frontend/content/集成核心认知v0.2.0-20261014-215514.md",
       "implementationAuthorized": true,
       "reviewStatus": "approved",
       "implementationStatus": "written-and-checked",
@@ -679,7 +677,8 @@
           "selected": "B",
           "evidence": "用户在 R01 说明后回复“可以”。"
         }
-      ]
+      ],
+      "archivedNote": "v0.2.0 内容设计与集成核心认知已于 2026-12-03 清理，历史追溯 Git；当前设计见 spec/domain/content、spec/frontend/content 与 spec/backend/content 的 v0.1.0 文档。"
     },
     {
       "id": "proto-nav-v030-doc-sync",
@@ -1683,7 +1682,7 @@
     {
       "id": "move-content-docs-to-frontend-content",
       "name": "Content 前端设计文档归入 frontend/content",
-      "status": "needs-review",
+      "status": "archived",
       "goal": "把 v0.2.0 Content 的集成核心认知与真实集成设计从前端目录根下移入 frontend/content，保持入口与引用一致。",
       "scope": "移动两份文档、新增 content 目录入口；更新 spec、domain、前端入口与任务记录中的路径；不改文档正文、原型或代码。",
       "dependencies": [
@@ -1698,7 +1697,6 @@
       ],
       "prdVersion": "v0.1.0",
       "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
-      "output": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
       "implementationStatus": "design-only",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
@@ -1706,7 +1704,8 @@
         "git mv 两份文档到 spec/frontend/content/，新增该目录 README 作为稳定入口。",
         "更新 spec 入口、Content 领域入口、子域清单、上下文映射、前端 Identity 入口与 feature_list 的 output/cognition 路径。",
         "校验：feature_list.json 46 个事项 id 唯一、activeItem 存在；被改文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。"
-      ]
+      ],
+      "archivedNote": "目标文档已于 2026-12-03 清理，历史追溯 Git；当前入口见 spec/frontend/content/README.md。"
     },
     {
       "id": "frontend-tailwind-first-migration-plan",
@@ -1817,6 +1816,37 @@
         "未运行代码、前端测试或 E2E；三份文档均 needs-review，不声称已实现或已验收。",
         "新增评审报告 76 行：2 个 P0（前后端契约不一致、legacy Revision 仍可写入）、4 个 P1、2 个 P2，含未验证范围与下一步。",
         "新增 contracts/acceptance/content.feature：7 个设计级场景（发布取消、已接收未挖矿、修订新建、缺失前版、竞争分支、未归属展示、legacy 修订拒绝），@requires-revision-protocol 阻塞项不作通过证据。"
+      ]
+    },
+    {
+      "id": "content-revision-single-line-v010",
+      "name": "Content 修订单线与签名前检查设计",
+      "status": "needs-review",
+      "goal": "把 2026-12-03 用户裁决落成后端与前端设计：同一篇文章单线、一个前版最多一个后继；后到设备拒绝并保留草稿；签名前两次检查；409 REVISION_CONFLICT、422 REVISION_UNCHANGED；legacy 三字段作为显式例外继续；历史并行版本冻结；正文页最新版、版本历史展示版本号与同步时间。",
+      "scope": "spec/domain/content 的后端实现设计、领域设计与评审报告；spec/frontend/content 的前端实现设计；spec/contracts/acceptance/content.feature；相关入口与 v0.2.0 过时文档清理。不改代码、测试、配置或数据库。",
+      "dependencies": [
+        "用户 2026-12-03 的 16 项裁决",
+        "content-design-docs-v010"
+      ],
+      "doneCriteria": [
+        "后端实现设计登记单线、后继拒绝、无变化、历史冲突、两个新错误码、legacy 例外与并发边界",
+        "前端实现设计登记两次检查、检查失败停签、草稿保留、版本历史展示与契约对齐清单",
+        "content.feature 增加/修正对应场景，legacy 场景反映已登记例外",
+        "评审报告与领域设计同步裁决，核心认知冲突明确标注待维护人同步",
+        "v0.2.0 过时内容设计已清理，活跃引用无断链",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md",
+      "implementationStatus": "design-only-not-implemented",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "后端实现设计：单线、后继拒绝、409 REVISION_CONFLICT、422 REVISION_UNCHANGED、历史冲突冻结、legacy 例外、应用层检查与并发边界、测试计划。",
+        "前端实现设计：打开编辑与签名前两次检查、失败停签、草稿保留、版本历史版本号+同步时间倒序、正文最新版、无唯一最新提示、契约对齐清单与验证。",
+        "content.feature 10 个场景；评审报告 P0-02/P1-05 改为已裁决，P0-01 本轮前端修复；领域设计加产品裁决说明。",
+        "v0.2.0 两份内容设计已删除，历史追溯 Git；活跃文档指向当前设计。",
+        "实现未开始；前端/后端代码与测试未改。"
       ]
     }
   ]
