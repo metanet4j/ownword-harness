@@ -119,7 +119,7 @@
 
 ### 3.4 作者归属
 
-`bindAuthor` 用解析出的 `signer` 调用 `IdentityAttributionPort.resolve`，实现按 `bap_signer.address` 唯一命中：
+`SyncContentUseCaseImpl` 用解析出的 `signer` 调用 `IdentityAttributionPort.resolve`，实现按 `bap_signer.address` 唯一命中：
 
 - 命中且归属性 BAP ID 等于请求 `bapId`：`authorBapId` 为该值，`identityEvidenceStatus=verified`；
 - 命中但归属性 BAP ID 与请求 `bapId` 不同：422 `IDENTITY_MISMATCH`，不写入；
@@ -135,9 +135,11 @@
 2. `findRootTxids` 取回同根节点，加上当前节点，构造 `ContentNode` 集合，交给 `ContentRelations.requireValid`；
 3. 关系为 `invalid` 时返回 422 `INVALID_REVISION`；`incomplete`、`unverified`、`conflict` 不阻止写入，缺口与分支由读侧状态表达。
 
+> 设计待决：核心认知 §7.5 与领域设计要求发生分支时停止继续追加；当前 `requireValid` 只拦 `invalid`，`conflict` 不阻止写入。这是基线既有行为，本次未改；若裁决以核心认知为准，写侧需补“父版已有后继则拒绝追加”的判定，并明确 422/409 语义。
+
 ### 3.6 投影字段
 
-已归属内容经 `BsocialStorageSink.applyContent` 写入 `BsocialDto`，再由 bsocial 转换器写入 `bsocial_tx_record.data`：
+已归属内容经 `SyncContentUseCaseImpl` 构造 `ContentProjectionWrite`，由 `SqlContentProjectionRepository.apply` 写入 `BsocialDto`，再由 bsocial 转换器写入 `bsocial_tx_record.data`：
 
 | 字段 | 取值 |
 | --- | --- |
@@ -169,7 +171,7 @@
 
 ### 4.1 数据路径
 
-三条读侧路径（当前由 `ContentApi` 承担；P2 后由 `ContentController` 调用 `ReadContentUseCase`）以 `bsocial_tx_record` 为唯一内容来源：`ContentReader` 负责单行、同根行、作者分页与投影归属；`AuthorProfileReader` 批量读 `bap_id` 的当前 ALIAS 资料；`TransactionEvidenceReader` 按 `txid` 实时读链上证据。不读同步回执、不读已删除的内容/头像/关系集合、不访问旧存储；没有表记录时返回 404，不做兜底查询。
+三条读侧路径（由 `ContentController` 调用 `ReadContentUseCase`）以 `bsocial_tx_record` 为唯一内容来源：`ContentReader` 负责单行、同根行、作者分页与投影归属；`AuthorProfileReader` 批量读 `bap_id` 的当前 ALIAS 资料；`TransactionEvidenceReader` 按 `txid` 实时读链上证据。不读同步回执、不读已删除的内容/头像/关系集合、不访问旧存储；没有表记录时返回 404，不做兜底查询。
 
 ### 4.2 单条内容
 
@@ -275,6 +277,8 @@
 | 状态 | 错误码 | 触发 |
 | --- | --- | --- |
 | 400 | `INVALID_IDENTIFIER`、`INVALID_REQUEST` | `txid`/`bapId` 形态非法；请求三键不符、`txid` 与幂等键不一致、NPE 或类型错误 |
+
+> P2 复核修复：旧 `ContentApi.list` 对非法 `authorBapId` 未映射 `ProtocolException`，实际返回 500；P2 新增 `ProtocolException` 处理，按本节约定返回 400 `INVALID_IDENTIFIER`。这是相对重构基线的唯一对外状态码修正，已由 `list-invalid-author` golden 与 `ContentControllerTest` 固化，并在[契约基线 §8.2](../../../../backend-worktree/ownword-identity-refactor/doc/契约基线-identity-20261126-161500.md)登记。
 | 400 | `INVALID_LIMIT`、`INVALID_CURSOR` | `limit` 不在 1~50；游标解码或绑定校验失败 |
 | 409 | `OPERATION_CONFLICT` | `txid` 已属于其他 `bapId` |
 | 422 | `INVALID_PROTOCOL`、`SIGNATURE_INVALID`、`INVALID_REVISION` | 协议字段或输出布局不符；AIP 验签失败；修订关系为 `invalid` 或 legacy 字段不符 |
@@ -297,7 +301,7 @@
 | `GET /api/v1/transactions/{txid}/proof` | 本设计不实现；属 Identity 实现设计 §4.5.1 新增能力，代码未落地，另立任务 |
 | `identityTxids`、`projectionStatus`、`operationId` 字段 | 保持删除，不恢复 |
 
-接口冻结由 P0 的 10 份 golden 逐字段锁定：`read-ok`、`read-unattributed`、`read-incomplete`、`read-invalid-revision`、`read-not-found`、`read-invalid-identifier`、`list-page`、`list-invalid-cursor`、`versions-ok`、`versions-not-found`。P2 把快照测试改指 `ContentController` 后 golden 必须逐字节不变；OpenAPI 路径、`operationId`、`x-fid`、tag 由注解生成，不手写契约。
+接口冻结由 11 份 golden 逐字段锁定：P0 的 `read-ok`、`read-unattributed`、`read-incomplete`、`read-invalid-revision`、`read-not-found`、`read-invalid-identifier`、`list-page`、`list-invalid-cursor`、`versions-ok`、`versions-not-found`，以及 P2 复核新增的 `list-invalid-author`。P2 把快照测试改指 `ContentController` 后旧 10 份 golden 必须逐字节不变；OpenAPI 路径、`operationId`、`x-fid`、tag 由注解生成，不手写契约。
 
 ## 7. 验收影响与未覆盖
 
