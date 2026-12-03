@@ -1,4 +1,4 @@
-# Sources: 核心认知-Content.md §6.1/§7.4/§7.5/§8/§9.3/§10.3/§11; 核心认知-共有.md §5.5/§6.3/§10.8; Identity 核心认知 §6.6; Content 领域设计 §3/§6/§7; Content 读取与投影实现设计 §3.5/§3.7
+# Sources: 核心认知-Content.md §6.1/§7.4/§7.5/§8/§9.3/§10.3/§11（第 7–11 项）; 核心认知-共有.md §5.5/§6.3/§10.8; Identity 核心认知 §6.6; Content 领域设计 §3/§6/§7; Content 读取与投影实现设计 §3.5/§3.7
 # Review: needs-review. 10 design-level scenarios; all are assertions, not executable tests. The 2026-12-03 user ruling fixes one version line per article, rejects late revisions, freezes articles with historical parallel versions, and keeps the legacy fields accepted as a registered exception. Content is outside the v0.1.0 Identity-only target.
 # @requires-revision-protocol: blocked by the public Revision protocol migration (Content 核心认知 §12); do not treat as current pass status.
 # @requires-indexer and @requires-mainnet are pending external evidence, not pass status.
@@ -65,10 +65,10 @@ Feature: Content publication, revision and public reading remain verifiable
     When the publication path evaluates whether it is a revision
     Then the fields are accepted as the revision relation for this transition period
     And the revision is applied as a new version when the write-side checks pass
-    And this acceptance is an explicit exception to 核心认知-Content §7.5 and 核心认知-共有 §5.5
+    And this acceptance is the explicit temporary exception registered in 核心认知-Content §7.5 to 核心认知-共有 §5.5
     And the exception expires when the public revision protocol migration closes
 
-  @REL-04 @requires-revision-protocol
+  @ACC-10 @REL-04 @requires-revision-protocol
   Scenario: Publishing from a version that already has a successor is rejected
     Given published content "TX1" by "BAP_A" already has a successor "TX2"
     And a device still holds "TX1" as its revision baseline
@@ -78,7 +78,7 @@ Feature: Content publication, revision and public reading remain verifiable
     And "TX1" and "TX2" remain readable
     And the draft stays available for the user to refresh to "TX2" and apply again
 
-  @REL-04 @requires-revision-protocol
+  @ACC-11 @REL-04 @requires-revision-protocol
   Scenario: Publishing an unchanged body does not create a version
     Given published content "TX1" by "BAP_A" has body digest "D1"
     When the author submits a revision whose body digest is also "D1"
