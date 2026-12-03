@@ -388,4 +388,4 @@ Git index 仍含上一事项 staged 删除，3 份替代文档未跟踪，未做
 - 新增[评审报告](spec/domain/content/评审报告-Content-v0.1.0-20261203-1328.md)：记录 2 个 P0（前后端契约不一致、legacy Revision 仍可写入）、4 个 P1、2 个 P2 与未验证范围。
 - 新增 [content.feature](spec/contracts/acceptance/content.feature)：7 个设计级 BDD 场景，覆盖核心认知 §11 第 7/8/9 项与 §7.5；`@requires-revision-protocol` 场景不作为通过证据。
 - 校验：四份文档与评审报告相对链接 0 悬空，表格与代码围栏一致；未运行代码、前端测试或 E2E；不声称内容功能已实现或已验收。
-- 下一步：人工复核 Content 设计文档；前端差距修复另立事项。后端代码结构 P0–P3 已完成（179/0/1、快照 11/11），P4 架构规则/文档收口进行中，E2E 待跑。
+- 下一步：人工复核 Content 设计文档；前端差距修复另立事项。后端代码结构 P0–P4 已完成：183/0/1、快照 11/11、架构规则 18/18；E2E 64/64（Java HTTP 24、Python 18、Java DB 22，0 失败 0 跳过）；证据 `.tmp/test-evidence/20261203-1437-content-p4b/`。
