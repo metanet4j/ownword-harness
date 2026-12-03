@@ -1848,6 +1848,35 @@
         "v0.2.0 两份内容设计已删除，历史追溯 Git；活跃文档指向当前设计。",
         "实现未开始；前端/后端代码与测试未改。"
       ]
+    },
+    {
+      "id": "content-revision-acceptance-checklist-v010",
+      "name": "Content 修订单线与签名前检查验收清单",
+      "status": "needs-review",
+      "goal": "把已确认的修订单线、签名前检查、两个错误码、历史展示与 legacy 例外转成可执行的验收清单，覆盖后端/前端检查项、BDD 场景映射、验证命令、通过判据、影响面与回滚。",
+      "scope": "spec/contracts/acceptance 的验收清单与入口；引用后端/前端实现设计、content.feature 与核心认知；不改代码、测试或配置。",
+      "dependencies": [
+        "content-revision-single-line-v010",
+        "用户 2026-12-03 的 16 项裁决"
+      ],
+      "doneCriteria": [
+        "清单覆盖后端 BE-01~BE-12、前端 FE-01~FE-14、BDD 10 个场景映射",
+        "每个检查项有可观察判据与证据位置；跳过不能记为通过",
+        "包含验收前提、验证命令、放行条件、影响面与回滚、不验收边界",
+        "明确核心认知 legacy 冲突、并发边界与未覆盖项",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md",
+      "implementationStatus": "design-only-not-implemented",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "验收清单 171 行：目标、前提、决策覆盖矩阵、后端 12 项、前端 14 项、BDD 10 场景、验证命令、证据、不验收、放行条件、影响面与回滚。",
+        "引用后端/前端实现设计、content.feature、核心认知与重构计划；相对链接 0 悬空。",
+        "明确当前未实现、未执行；跳过与未执行不计通过。",
+        "v0.2.0 过时内容设计已于 2026-12-03 清理，历史追溯 Git。"
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@ BDD 文件是将已批准 PRD 行为转换为可执行验收的**派生资产**�
 
 - [identity.feature](identity.feature)：38 个 Identity 设计级场景（Outline 含 8 行映射样例），覆盖钱包委托、公共状态、DTO/Profile、密钥轮换、同步与恢复、全链数据身份归属、身份可用性与停用门禁、销毁证明与终态边界。
 - [content.feature](content.feature)：10 个 Content 设计级场景，覆盖发布取消、已接收未挖矿、修订新建与旧版可读、缺失前版、历史竞争分支、未归属展示、legacy 字段作为兼容例外继续接受、旧版后继拒绝、正文未变化与历史冲突冻结；`@requires-revision-protocol` 依赖 Content 核心认知 §12 迁移关闭，不代表当前通过。Content 不属于 v0.1.0 Identity-only 交付范围。
+- [Content 修订单线与签名前检查验收清单](验收清单-Content修订单线与签名前检查-20261203-1813.md)：后端单线/后继拒绝/无变化/历史冻结、前端两次检查与版本历史展示的 BE/FE 执行清单、10 个 BDD 场景映射、验证命令与放行条件；设计阶段文档，尚无通过结果。
 - [supporting.feature](supporting.feature)：18 个支撑域场景，覆盖 SUP-01~10 的授权、签名、执行/恢复、链状态、Ordinal 输出/历史和编号缺口。
 - [artifact.feature](artifact.feature)：编号待确认与 Current Binding 的产品行为草案，**不代表公开 Binding 协议已经落地**。
 - 验收 27（协议互通性）尚无对应的可执行 BDD 场景；实现阶段须补充独立解析器或上游 test vector 的互操作场景与证据，在此之前只作为设计级断言。
