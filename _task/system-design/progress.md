@@ -140,6 +140,13 @@
 - 真实 reader（主网 tx）与真实链上 result 仍外部阻塞；受控夹具视觉/a11y 缺口闭合。
 - 最终：仍为有条件验收，不能标记全部通过。
 
+### 最终验收报告与阻塞（2026-12-03）
+
+- 报告：[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。
+- 实现与受控验收完成：strict 0 warning、矩阵/axe/data-rac/特殊模式/视觉不变通过；迁移本身 P0 = 0。
+- 验收阻塞（待用户裁决）：① 19 个 `npm test` 失败（live/mock 后端契约互不兼容；三选项见 phase-6b 契约建议）；② 真实 reader 成功态（需主网只读 txid 或接受外部阻塞）；③ I-04 真实 result（需真实链上写入或豁免）。
+- 事项状态 blocked；裁决后再关闭门禁或登记例外。
+
 ## Content 前端设计归入 frontend/content（2026-12-02）
 
 用户要求把 v0.2.0 Content 的集成核心认知与真实集成设计放到 content 中。

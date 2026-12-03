@@ -1711,7 +1711,7 @@
     {
       "id": "frontend-tailwind-first-migration-plan",
       "name": "Frontend Tailwind-first 迁移计划（v0.2.0 + v0.1.0 Identity 基线）",
-      "status": "needs-review",
+      "status": "blocked",
       "goal": "把合并后的 v0.2.0 + v0.1.0 Identity 重构基线（ebb9f6c）的 OwnWord 自写 UI 样式迁移为 Tailwind utility，保留 S2 控件官方实现；先执行 Phase 0+1 并回报，再决定 Phase 2。",
       "scope": "执行 spec/frontend/Tailwind 迁移计划的 Phase 0（前置、清单、基线截图）与 Phase 1（@theme、@custom-variant、门禁骨架、html 暗色同步）；覆盖身份页与内容页；不改业务规则、原型或后端。",
       "dependencies": [
@@ -1733,7 +1733,7 @@
       "prdSource": "_task/system-design/spec/frontend/content/设计文档v0.2.0-内容真实集成-20261014-215514.md",
       "output": "_task/system-design/spec/frontend/Tailwind迁移计划-20261202-180433.md",
       "implementationStatus": "phase-6b-complete",
-      "reviewStatus": "conditional-acceptance-pending-user",
+      "reviewStatus": "blocked-on-user-decision",
       "evidence": [
         "用户 2026-12-02 明确目标：OwnWord 自写代码使用 Tailwind CSS；S2 控件保留官方实现。",
         "用户 2026-12-02 按评审建议裁决：另立 v0.2.0 迁移事项，保留身份页与内容页范围；Markdown 采用 @utility markdown-body（方案 B）。",
@@ -1755,7 +1755,8 @@
         "2026-12-03 Phase 4 完成并提交 b68f28c：内容页迁 utility；@utility markdown-body 23/71、reader-toc-item 2/19、ownword-root 2/6；editor-overrides 16/41；verify:tailwind 91→28；axe 12 次 0；reader 种子因后端 live WhatsOnChain 502，真实长文/TOC 未验证；content.css 剩编辑器外层 35/101 留 Phase 5。",
         "2026-12-03 Phase 5 完成并提交 90afb9a：content.css 删除（289 行/35 规则/101 声明）；编辑器外层全量 utility；verify:tailwind 28→1（check-tailwind 17→0、css-budget 10→0、editor-boundary 0、layer 1）；axe 44 次 0；111/111 对齐、未归因差异 0；编辑器加载边界 0/111 非编辑器、51/51 编辑器；证据 phase-5/。",
         "2026-12-03 Phase 6 完成并提交 e024239：5 条元素规则移入 @layer base；verify:tailwind strict 0 warning；矩阵 348/348、边界 60/60、特殊 42/42、axe 48 次 0、data-rac 0 失败；Phase 5→6 对比 62/62 字节一致；CSS gzip +1.57%。验收阻塞：19 个测试失败为 live/mock 后端契约互不兼容，reader 成功态因种子 tx 不在主网 502，I-04 result 需真实链上写入；待用户裁决。",
-        "2026-12-03 Phase 6b 完成（abc7cc3/c2369a4）：受控夹具 reader 成功态 56 cell、result 64 cell；axe 22 runs 0（目次对比度 4.33→5.67）；data-rac 52 断言通过；测试契约三选项见 phase-6b/test-failures-contract-options.md；真实 reader/I-04 与 19 fail 仍待用户裁决。"
+        "2026-12-03 Phase 6b 完成（abc7cc3/c2369a4）：受控夹具 reader 成功态 56 cell、result 64 cell；axe 22 runs 0（目次对比度 4.33→5.67）；data-rac 52 断言通过；测试契约三选项见 phase-6b/test-failures-contract-options.md；真实 reader/I-04 与 19 fail 仍待用户裁决。",
+        "2026-12-03 最终验收报告：spec/frontend/Tailwind迁移验收报告-20261203-080950.md。实现与受控验收完成；验收阻塞于 19 个 npm test 失败（后端契约）、真实 reader 成功态（主网 txid）、I-04 真实链上写入，均需用户裁决。"
       ]
     }
   ]

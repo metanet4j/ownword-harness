@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `frontend-tailwind-first-migration-plan`，状态 needs-review：Phase 0–6 + 6b 实现/证据完成（Phase 6 `e024239`、6b `abc7cc3`/`c2369a4`），验收有条件待用户裁决。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
+当前事项 `frontend-tailwind-first-migration-plan`，状态 blocked：Phase 0–6 + 6b 实现/证据完成，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，待用户裁决。报告见 [Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。用户确认目标为 OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现；基线为 `ebb9f6c`。范围与证据见[feature_list.json](feature_list.json)与[progress.md](progress.md)。
 
 ## 已完成
 
@@ -30,4 +30,4 @@
 
 本机构建需设置 `SWC_NATIVE_BINDING_CACHE` 与 `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`，属于沙箱目录权限绕过，不写入仓库。未运行真实钱包、后端联调或 E2E。
 
-唯一下一步：等待用户对上述三项裁决；裁决后再决定是否关闭测试门禁、补 reader 成功态或标记验收完成。
+唯一下一步：等待用户对 19 fail、真实 reader、I-04 三项裁决；裁决后再关闭测试门禁或登记例外并完成验收。
