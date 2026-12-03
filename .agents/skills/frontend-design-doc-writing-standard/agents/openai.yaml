@@ -1,0 +1,4 @@
+interface:
+  display_name: "前端设计文档规范"
+  short_description: "起草、评审与更新前端实现设计文档，覆盖路由、本地状态、接口对接与验收。"
+  default_prompt: "请使用 $frontend-design-doc-writing-standard 起草或评审前端实现设计文档，明确决策、影响面、验收映射与回滚。"
