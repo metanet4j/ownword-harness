@@ -909,7 +909,7 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 ## 依据
 
 - 核心认知：[核心认知 · Identity](核心认知-Identity.md)（§6.1、§6.4、§6.6、§7、§8、§9.2、§10.2、§11、§12）与[核心认知 · 共有](../核心认知-共有.md)（§2、§3、§4、§5.1、§5.2、§5.3、§5.4、§6.3、§10.1、§10.6、§10.8）。
-- 合并来源：[Identity 跨端领域契约](领域设计-Identity-v0.4.0-20261117-175100.md)、[Identity 客户端领域设计](领域设计-Identity-前端-v0.4.0-20261120-114539.md)、[Identity 服务侧领域设计](领域设计-Identity-后端-v0.4.0-20261120-114539.md)；三份保留原文，本文取代其作为 SD-01 的领域模型。
+- 合并来源：v0.4.0 的 Identity 跨端领域契约、客户端领域设计、服务侧领域设计三份旧稿已于 2026-12-04 删除，历史追溯 Git；本文取代其作为 SD-01 的领域模型。
 - 协作方向：[上下文映射](../上下文映射-20261117-175100.md)、[子域与上下文清单](../子域清单.md)。
 - 支撑边界：[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md)（Wallet 端口与执行状态）。
 - 契约与验收：[Contracts](../../contracts/README.md)、[OpenAPI](../../contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml)、[Identity BDD](../../contracts/acceptance/identity.feature)、[Artifact BDD](../../contracts/acceptance/artifact.feature)、[支撑域 BDD](../../contracts/acceptance/supporting.feature)。

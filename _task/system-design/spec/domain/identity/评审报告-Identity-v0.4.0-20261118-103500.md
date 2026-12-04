@@ -4,11 +4,11 @@
 >
 > 评审性质：**代码与文档静态审查**，不是主网或运行时安全审计；未启动服务、未调用真实 Wallet、未执行测试、未关闭公共索引/Binding 协议门禁。
 >
-> 审阅目标：[Identity 跨端领域设计](领域设计-Identity-v0.4.0-20261117-175100.md)、[Context Map](../上下文映射-20261117-175100.md)、Frontend 指南与 Backend 指南（已删除）、OpenAPI 草案（已删除）、[BDD 草案](../../contracts/acceptance/identity.feature)、v0.4.0 版本清单（已删除）。
+> 审阅目标：Identity 跨端领域设计（v0.4.0，已删除）、[Context Map](../上下文映射-20261117-175100.md)、Frontend 指南与 Backend 指南（已删除）、OpenAPI 草案（已删除）、[BDD 草案](../../contracts/acceptance/identity.feature)、v0.4.0 版本清单（已删除）。
 >
 > **事实权威**：[核心认知](../../核心认知.md)。优先级：P0 阻断真实主网闭环；P1 阻断领域/契约评审通过；P2 影响后续可维护性或发布完备性。
 >
-> 追溯说明：本报告评审的是 2026-11-18 的跨端共享草案；2026-11-20 已拆分为[前端领域设计](领域设计-Identity-前端-v0.4.0-20261120-114539.md)和[后端领域设计](领域设计-Identity-后端-v0.4.0-20261120-114539.md)，文内链接仅作追溯。
+> 追溯说明：本报告评审的是 2026-11-18 的跨端共享草案；2026-11-20 已拆分为前端领域设计（v0.4.0，已删除）和后端领域设计（v0.4.0，已删除），文内链接仅作追溯。
 
 2026-11-26 起，跨端契约与前后端领域设计已合并为[Identity 领域设计](领域设计-Identity-v0.1.0-20261126-150643.md)；文内旧链接仅作历史追溯。
 
@@ -41,7 +41,7 @@
 
 ### R-02 [P1] 共享 `IdentityResolution` 与真实传输结果缺少权威映射
 
-**证据**：[共享领域设计 §6 L93–101](领域设计-Identity-v0.4.0-20261117-175100.md#6-状态与查询分工)仅给出 `published/not-published/unknown`；[前端 `Resolution` L86–105](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L86-L105)允许 `published/incomplete/not-published/unknown/stored/empty`；[Java `storedTestIdentity()` L79–105](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L79-L105)在 `broadcast-mock` 使用 `stored/incomplete/empty`；[核心认知 §6.1](../../核心认知.md#61-mvp)明确 Profile 不完整需补全。
+**证据**：共享领域设计 §6 L93–101（v0.4.0，已删除）仅给出 `published/not-published/unknown`；[前端 `Resolution` L86–105](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L86-L105)允许 `published/incomplete/not-published/unknown/stored/empty`；[Java `storedTestIdentity()` L79–105](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L79-L105)在 `broadcast-mock` 使用 `stored/incomplete/empty`；[核心认知 §6.1](../../核心认知.md#61-mvp)明确 Profile 不完整需补全。
 
 **影响**：两个端可能把同一个 `kind` 解释成不同的 Identity 生命周期或授权能力；模拟的 `empty` 还可能被误用为公共未发布。
 
@@ -51,7 +51,7 @@
 
 ### R-03 [P1] Identity/Profile 的类型与字段映射尚未落到领域模型
 
-**证据**：[核心认知 §7.2–7.3](../../核心认知.md#72-bapidentity)分别定义 `BAPIdentity.type` 与可变的 `BAPProfile.type`，资料字段称 `description/image`；[共享领域设计 §4 L39–58](领域设计-Identity-v0.4.0-20261117-175100.md#4-模型分工)的 Identity 聚合结构未列 `type`，也未说明两处 type 的一致性与变更规则；现有 [TypeScript `Profile` L1–7](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L1-L7)采用 `bio/imageUrl/type`，Java [`IdentityProtocol.profile()` L24–30](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityProtocol.java#L24-L30)也使用 `bio/imageUrl`。
+**证据**：[核心认知 §7.2–7.3](../../核心认知.md#72-bapidentity)分别定义 `BAPIdentity.type` 与可变的 `BAPProfile.type`，资料字段称 `description/image`；共享领域设计 §4 L39–58（v0.4.0，已删除）的 Identity 聚合结构未列 `type`，也未说明两处 type 的一致性与变更规则；现有 [TypeScript `Profile` L1–7](https://github.com/metanet4j/ownword-web/blob/feature/ownword-v0.2.0/lib/domain/types.ts#L1-L7)采用 `bio/imageUrl/type`，Java [`IdentityProtocol.profile()` L24–30](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityProtocol.java#L24-L30)也使用 `bio/imageUrl`。
 
 **影响**：文档不足以告诉开发者 `type` 变更是否修改 Identity 声明，以及领域 `description/image` 与 DTO `bio/imageUrl` 的可逆映射，容易出现写入字段漂移。
 
@@ -61,7 +61,7 @@
 
 ### R-04 [P1] Key Rotation 的历史签名归属缺少可执行验证模型
 
-**证据**：[共享领域设计 §4/§5/§7](领域设计-Identity-v0.4.0-20261117-175100.md)提出 `IdentityKeyHistory` 和 `IdentityKeyRotatedVerified`；[核心认知 §6.4、§11.17](../../核心认知.md#64-全部链上交易的身份归属)要求历史交易按签名时有效路径验证。当前 Java [`IdentityApi.currentAddress()` L43–48](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L43-L48)读取投影的当前地址（模拟流还按本地 `updatedAt` 选记录）；[`IdentityProtocol.verify()` L40–68](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityProtocol.java#L40-L68)接受当前 signer 状态，但未体现一个完整的“交易签名时点→可验证历史路径”解析端口。
+**证据**：共享领域设计 §4/§5/§7（v0.4.0，已删除）提出 `IdentityKeyHistory` 和 `IdentityKeyRotatedVerified`；[核心认知 §6.4、§11.17](../../核心认知.md#64-全部链上交易的身份归属)要求历史交易按签名时有效路径验证。当前 Java [`IdentityApi.currentAddress()` L43–48](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityApi.java#L43-L48)读取投影的当前地址（模拟流还按本地 `updatedAt` 选记录）；[`IdentityProtocol.verify()` L40–68](https://github.com/metanet4j/metanet4j-component/blob/dev/metanet4j-api-ownword/src/main/java/com/metanet4j/api/ownword/IdentityProtocol.java#L40-L68)接受当前 signer 状态，但未体现一个完整的“交易签名时点→可验证历史路径”解析端口。
 
 **影响**：当前路径不能代替历史授权证据；只按现在的地址或本地更新时间判断，会有旧交易误判和重放顺序问题。此为**实施缺口**，尚未证实真实历史交易必然失败。
 
@@ -91,7 +91,7 @@
 
 ### R-07 [P2] `ResolveIdentityByNumber` 的用例归属与限界上下文图不一致
 
-**证据**：[Identity 领域设计 §3](领域设计-Identity-v0.4.0-20261117-175100.md#3-功能编号与端归属)把 `ResolveIdentityByNumber` 放在 Identity Use Case；[Context Map](../上下文映射-20261117-175100.md)将编号/Origin/Current Binding 归 Artifact，把公开 ID 查找归 Explorer；[核心认知 §6.1](../../核心认知.md#61-mvp)也将精确查找归 Explorer。
+**证据**：Identity 领域设计 §3（v0.4.0，已删除）把 `ResolveIdentityByNumber` 放在 Identity Use Case；[Context Map](../上下文映射-20261117-175100.md)将编号/Origin/Current Binding 归 Artifact，把公开 ID 查找归 Explorer；[核心认知 §6.1](../../核心认知.md#61-mvp)也将精确查找归 Explorer。
 
 **影响**：后续开发可能在 Identity 模块内直接访问 Artifact 数据，造成聚合边界穿透。
 
