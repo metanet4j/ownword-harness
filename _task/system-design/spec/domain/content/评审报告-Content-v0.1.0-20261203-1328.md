@@ -1,6 +1,7 @@
 # Content 设计评审报告（v0.1.0）
 
-> 状态：needs-review。评审对象为 2026-12-03 新增的四份 Content 设计文档；本文记录事实核对、问题分级与遗留门禁，不声称内容功能已实现或已验收。
+> 状态：needs-review。评审对象为 2026-12-03 新增的四份 Content 设计文档；本文记录事实核对、问题分级与遗留门禁，不声称内容功能已验收。
+> 实现状态（2026-12-04）：前后端代码已落地（后端 `b9aa262`；前端 `532b43a`、`7fb08e5`），本文 P0-01 与 P1-05 的代码阻塞已消除；执行证据与仍未验证项见[Content 设计审查报告](评审报告-Content设计审查-20261204-0759.md) §9.1。E2E、真实 PostgreSQL 并发、OpenAPI 与主网验证仍未执行。
 > 评审方式：设计文档交叉核对核心认知、现有后端/前端代码、契约快照与任务证据；实现侧 E2E 64/64 已跑，前端测试与产品验收未跑。
 > 依据：[核心认知 · Content](核心认知-Content.md)、[共有核心认知](../核心认知-共有.md)、[Content 领域设计](领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[前端实现设计](../../frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)、[后端代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)、[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)。
 
@@ -30,7 +31,7 @@
 | Content 文档 | Identity 对照 | 状态 | 说明 |
 | --- | --- | --- | --- |
 | [领域设计](领域设计-Content-v0.1.0-20261203-1315.md) | [领域设计-Identity](../identity/领域设计-Identity-v0.1.0-20261126-150643.md) | needs-review | 七维；只引用核心认知，不复制字段表 |
-| [读取与投影实现设计](实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) | [实现设计-Identity 单一模式与简化存储](../identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) | needs-review | 存储、写侧投影、读侧、错误码；P0–P4 已实现，E2E 已通过（`20261203-1437-content-p4b`） |
+| [读取与投影实现设计](实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) | [实现设计-Identity 单一模式与简化存储](../identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) | needs-review | 存储、写侧投影、读侧、错误码；P0–P4 与 `b9aa262` 的写侧/读侧改动已实现；E2E 基线 `20261203-1437-content-p4b` 通过，本轮 E2E 未执行 |
 | [前端实现设计](../../frontend/content/实现设计-Content-v0.1.0-20261203-1315.md) | [前端实现设计-Identity](../../frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md) | needs-review | 路由、端口、HTTP 使用、本地对象、流程与现状差距 |
 | [后端代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md) | [代码结构设计-Identity](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md) | needs-review | 分层、端口、DTO、测试 seam、Identity 约束对齐 |
 | [Content BDD 草案](../../contracts/acceptance/content.feature) | [identity.feature](../../contracts/acceptance/identity.feature) | needs-review | 14 个设计级场景（2026-12-04 增补）；`ACC-08` 不依赖 indexer；`ACC-09` 第三方互通迁移后单独验收；legacy 场景按已登记例外可执行 |

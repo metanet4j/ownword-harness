@@ -2,6 +2,17 @@
 
 当前事项为 `frontend-tailwind-first-migration-plan`，状态 needs-review：2026-12-02 输出 Frontend Tailwind-first 迁移计划，目标是 OwnWord 自写 UI 样式全部使用 Tailwind utility，S2 控件保留官方实现。`move-content-docs-to-frontend-content`、`rename-identity-design-docs-v010`、`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
 
+## Content 实现落地与证据（2026-12-04）
+
+Content 修订单线与签名前检查已落地：后端 component `b9aa262`，前端 `ownword-web` @ `532b43a`、`7fb08e5`（`dev`）。本文档任务只改设计、验收与状态文档；未改代码、测试、前端仓库或 E2E 仓库。
+
+- 后端：四步单线校验、409 `REVISION_CONFLICT`/422 `REVISION_UNCHANGED`、读侧去链与本地快照 proof、TxID 重复键收敛 200/409。测试 ownword 202/0/0/1、`ArchitectureRulesTest` 18/18、Checkstyle 0、`component-bsocial` 78/78、reactor 14 模块全绿；`read-ok` 因读侧去链预期重录、其余 10 份 golden 未变。证据 `metanet4j-ownword/target/surefire-reports/` 与 backend-worktree `.tmp/impl-backend/`。
+- 前端：打开编辑/签名前检查、发布与同步重试、本地 proof、Bitails 外链、正文/历史与契约对齐。typecheck/lint/build 退出 0；真实 API test-gate 59/59（0 失败、0 跳过）；无 live 环境 36 通过/23 跳过；浏览器截图见工作区根 `.tmp/e2e-content-run/shots/`（隔离测试钱包，页脚“广播模拟”）。
+- 文档：后端实现设计 §1.3/§10.2/§11、前端实现设计头部与 §1.6/§10.2/§10.3/§11、验收清单头部/§1.3/§2/§3～§7/§9、`content.feature` 状态注释、两份评审报告的 §9 与 §9.1、Content 入口与 spec README 已按本轮证据同步。
+- 未执行/剩余风险：E2E 未运行（测试工程 SHA 待锁定；`E2E-IDR-CT-09`～`CT-14` 与 `bap_id`/`bap_signer`/`bsocial_tx_record` 落库计数未覆盖）；真实 PostgreSQL 并发未验证；OpenAPI 注解已改但持久化 YAML 未重生成；并行 conflict、签名前检查失败、同步失败、取消弹窗与 Proof 详情浏览器场景未构造；主网广播/确认未验证。
+- 校验：相对链接 0 悬空、表格列数与代码围栏自检、`feature_list.json` 可解析、`git diff --check` 通过。
+- 唯一下一步：人工复核 Content 实现与文档证据；E2E 由测试任务运行后回填，未通过前保持 needs-review。
+
 ## Content 设计与验收文档同步（2026-12-04）
 
 按用户 2026-12-04 决定同步 Content 文档集，只改文档，不改代码、测试或配置；未运行单元测试、构建、E2E、浏览器或 OpenAPI 生成。
