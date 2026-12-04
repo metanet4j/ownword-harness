@@ -1,6 +1,6 @@
 # Content 代码结构设计（OwnWord v0.1.0）
 
-> 状态：needs-review；P0–P4 已实现，E2E 64/64 通过，设计待复核。
+> 状态：needs-review；P0–P4 已实现，E2E 64/64 通过，设计待复核。读取侧改为本地快照 Proof、不实时查链，以及同一 TxID 并发幂等，均只有设计（未实现）。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内 Content 域的结构重构；读侧与写侧内容段落到 `web/app/domain/port/persist`，外部 HTTP 契约、PostgreSQL 表与写入语义零变化。
 > 定位：Content 不属于当前 v0.1.0 Identity-only 产品交付范围；本文只定义代码结构与既有行为的落位，不新增产品字段、状态或协议。
 > 依据：[核心认知 · Content](../../domain/content/核心认知-Content.md)（§6.1、§7.4、§7.5、§10.3）、[共有核心认知](../../domain/核心认知-共有.md)、[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[v0.1.0 版本清单](../../versions/v0.1.0.yaml)、[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)（分层、端口、DTO、测试 seam）、[平台 PostgreSQL 存储实现](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（`bsocial_tx_record`）、[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)（阶段与验证）。
@@ -77,7 +77,7 @@ com.metanet4j.ownword.identity
 ```
 
 - 包名用小写单数；`app/dto`、`port/model` 与 Identity 一致。
-- `content` 不建 `adapter`：内容读走 PostgreSQL 与链上证据端口，没有新的外部系统或文件适配。
+- `content` 不建 `adapter`：内容读只走 PostgreSQL 与本地快照，不依赖链上证据端口，没有新的外部系统或文件适配。
 - 现有 `common/persist/SqlContentReadStore` 与 `common/persist/Documents` 在重构完成后删除；`common` 不再承担内容存储。
 
 ## 3. 能力类职责
@@ -117,9 +117,9 @@ com.metanet4j.ownword.identity
 | `ContentReader` | `findById(String)`、`findByRootTxids(Set<String>)`、`pageByAuthor(String, Instant, String, int)`、`findProjectionOwner(String)` | `persist/SqlContentReader` | `ReadContentUseCase`、`SyncContentUseCase`、`TransactionSyncApi` |
 | `ContentProjectionRepository` | `apply(ContentProjectionWrite)` | `persist/SqlContentProjectionRepository` | `SyncContentUseCase` |
 | `AuthorProfileReader`（identity） | `read(Collection<String>)` → `List<AuthorDisplayRecord>` | `identity/persist/SqlAuthorProfileReader` | `ReadContentUseCase` |
-| `TransactionEvidenceReader`（identity） | `read(String txid)` → `TransactionEvidence` | `identity/adapter/WhatsOnChainTransactionReader` | `ReadContentUseCase` |
 | `IdentityAttributionPort`（identity） | `resolve(String signer)` → `Optional<AuthorOwnership>` | `identity/persist/SqlIdentityAttributionReader` | `SyncContentUseCase` |
 
+- 内容读侧不消费 `TransactionEvidenceReader`：Proof/确认字段取本地快照，缺失为 `null` 或省略，链上证据由支撑域异步补写（[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) §5.3.6）。
 - 端口 model 放 `port/model`，不建统一大容器；model 不依赖 Spring、BSON、Mongo。
 - `ContentReader.findProjectionOwner` 返回 `Optional<String>` 存储键，供 Transaction 的幂等比较；不在端口层做 `BapId` 校验。
 - `ContentProjectionWrite.identityKey` 用 `String` 存储键，`content/port` 不依赖 identity.domain。
@@ -153,7 +153,7 @@ com.metanet4j.ownword.identity
 ## 8. DTO 与契约
 
 - 响应信封 `{data, meta}` / `{error, meta}`；`meta` 键序 `requestId`、`network`、`respondedAt`、`source`、`observedAt`、`scope`、`coverage`。
-- 200/202/404/422 返回 `{data, meta}`；`ApiError`（400/502/503）返回 `{error, meta}`。这是当前实现的既有差异。
+- 200/202/404/422 返回 `{data, meta}`；`ApiError`（400/503）返回 `{error, meta}`。读侧不实时查链，目标实现不再有 502 上游错误。
 - `ContentDtos` 的 record 组件顺序即 JSON 顺序；`AuthorDisplayView.profile` 用 `AuthorProfile(name,type,bio,imageUrl)`，不用 `Map`。
 - 三条路由与字段顺序以[Content 重构计划 §6](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)为准；本文件不复制完整字段清单，避免两处维护。
 - OpenAPI 仍由 `@Operation`/`@OwnWordApi` 注解生成；路径、`operationId`、`x-fid`（`F-API-06/07/08`）、tag 不变。
@@ -191,7 +191,7 @@ com.metanet4j.ownword.identity
 - domain 不出现 BSON，web 不返回 Document，JSON 字段与顺序不变。
 
 ## Key flows
-- 单条：ContentController → ReadContentUseCase → ContentReader、TransactionEvidenceReader、AuthorProfileReader。
+- 单条：ContentController → ReadContentUseCase → ContentReader、本地快照 Proof、AuthorProfileReader。
 - 列表/版本：ReadContentUseCase → ContentReader 分页与修订图 → ContentCursor。
 - 同步：TransactionSyncApi → SyncContentUseCase → PostProtocol、ContentRelations、ContentProjectionRepository。
 ```
@@ -207,7 +207,7 @@ com.metanet4j.ownword.identity
 
 - P0–P4 已落代码：`content` 分层、record 模型、端口与持久化、控制器/用例、投影仓库、`content/CONTEXT.md`、11 份 golden、18 条架构规则。
 - 证据：component `04e4a0a`、`11b5ed4`、`e04f5d3`、`2c60ead`、`99c56c2`、`614c78c`、`05669a5`、`ee7c690`；`clean test` 183/0/1；Checkstyle 0；E2E 64/64（证据 `.tmp/test-evidence/20261203-1437-content-p4b/`）。
-- 未覆盖：Revision 公开协议迁移、媒体读取、链上正常 200 proof/blockTime、多输出/乱序/并发、前端发布链路。
+- 未覆盖：Revision 公开协议迁移与第三方互通、媒体读取、本地快照 Proof/确认的异步补写、多输出/乱序/并发、前端发布链路。
 
 实施顺序：
 
@@ -275,4 +275,4 @@ $MVN -o -pl metanet4j-ownword verify -DskipTests
 | E2E | Java HTTP 24、Python P0/P1/local、Java DB 22；内容用例 CT-03/07/08、RD-05/06/09 |
 | 工作区 | `git status --short` 只含本阶段改动；不推送 |
 
-未覆盖：本机无链服务时 `/contents/{txid}` 200 的链上 proof 只覆盖 502；多输出、乱序、并发与 `blockTime` 沿用既有缺口。
+未覆盖：本地快照 Proof/确认缺失与异步补写、多输出、乱序、同一 TxID 并发幂等与 `blockTime` 沿用既有缺口。

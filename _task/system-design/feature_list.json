@@ -1783,7 +1783,8 @@
         "新增 spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md：分层、包结构、能力类、领域、端口、结果类型、持久化、DTO、CONTEXT.md、命名、测试 seam、验证与映射。",
         "对齐 Identity 代码结构设计 §1/§5~§9/§11/§12：web/app/domain/port/persist、UseCase 一对一、Reader/Repository 后缀、ApiExceptionHandler、源码扫描架构规则、CONTEXT.md。",
         "登记 Identity 文档与实现差异：domain 纯工具边界、String bapId 规则未实现、Transaction→identity.app、identity/CONTEXT.md 缺失、profile Map 透传。",
-        "新增 backend/content/README.md 并在 spec README 增加入口；未运行代码或 E2E，未修改业务代码。"
+        "新增 backend/content/README.md 并在 spec README 增加入口；未运行代码或 E2E，未修改业务代码。",
+        "2026-12-04 同步：删除内容读侧 `TransactionEvidenceReader`/实时 proof 链查询与 502 依赖；Proof/确认改读本地快照；同一 TxID 并发幂等目标 200/409。设计已同步，代码未改。"
       ]
     },
     {
@@ -1815,7 +1816,8 @@
         "更新 domain/content、frontend/content、backend/content 入口，domain README、子域清单与 spec README；文档相对链接 0 悬空，表格与围栏校验通过。",
         "未运行代码、前端测试或 E2E；三份文档均 needs-review，不声称已实现或已验收。",
         "新增评审报告 76 行：2 个 P0（前后端契约不一致、legacy Revision 仍可写入）、4 个 P1、2 个 P2，含未验证范围与下一步。",
-        "新增 contracts/acceptance/content.feature：7 个设计级场景（发布取消、已接收未挖矿、修订新建、缺失前版、竞争分支、未归属展示、legacy 修订拒绝），@requires-revision-protocol 阻塞项不作通过证据。"
+        "新增 contracts/acceptance/content.feature：7 个设计级场景（发布取消、已接收未挖矿、修订新建、缺失前版、竞争分支、未归属展示、legacy 修订拒绝），@requires-revision-protocol 阻塞项不作通过证据。",
+        "2026-12-04 文档同步：核心认知、领域设计、前后端实现设计、content.feature、验收清单与入口按已确认决定更新；19 个前端既有失败验收口径改为 0 失败全绿；未运行代码或测试。"
       ]
     },
     {
@@ -1848,7 +1850,8 @@
         "v0.2.0 两份内容设计已删除，历史追溯 Git；活跃文档指向当前设计。",
         "实现未开始；前端/后端代码与测试未改。",
         "2026-12-03 同步：Content 核心认知 §6.1/§7.5/§10.3/§11（新增 10/11 项）/§12 已登记单线、无变化、legacy 临时例外与并发边界；领域设计同步；后端与前端实现设计按 design-doc-writing-standard 重写（后端 692 行、前端 717 行），含决策记录、影响面/回滚、验收映射与负责人。",
-        "2026-12-04 审查修复：核心/领域状态机闭合与 202/incomplete 放行；后端信封/事务/并发/读规则按代码事实修正；前端 202、回读终态、网络接收证据、检查时点、FE-04/13 修正；验收清单与 BDD 标签同步。实现仍未开始。"
+        "2026-12-04 审查修复：核心/领域状态机闭合与 202/incomplete 放行；后端信封/事务/并发/读规则按代码事实修正；前端 202、回读终态、网络接收证据、检查时点、FE-04/13 修正；验收清单与 BDD 标签同步。实现仍未开始。",
+        "2026-12-04 用户决定同步：已发布以钱包广播成功为准，OwnWord 同步失败仍显示已发布并重试；读取不实时查链，Proof/确认取本地快照；删除回读比较；TxID 全局幂等（并发目标 200/409，不把 503 当正常结果）；页面不显示内部关系名称，OQ-07 关闭为内部枚举。设计已同步，实现未开始。"
       ]
     },
     {
@@ -1879,7 +1882,8 @@
         "明确当前未实现、未执行；跳过与未执行不计通过。",
         "v0.2.0 过时内容设计已于 2026-12-03 清理，历史追溯 Git。",
         "2026-12-03 同步：核心认知新增验收 10/11；content.feature 增加 @ACC-10/@ACC-11；验收清单映射与核心认知、两个实现设计新章节一致。",
-        "2026-12-04 重写：BE-01~BE-16、FE-01~FE-18、状态列（设计级/未执行/通过/跳过）、固定基线 SHA、§11 第 7~11 项、BDD 标签分类、E2E case ID、OpenAPI 与并发用例；本轮未执行。"
+        "2026-12-04 重写：BE-01~BE-16、FE-01~FE-18、状态列（设计级/未执行/通过/跳过）、固定基线 SHA、§11 第 7~11 项、BDD 标签分类、E2E case ID、OpenAPI 与并发用例；本轮未执行。",
+        "2026-12-04 重写：ACC-08 改为钱包广播成功 + OwnWord 写入 + 本地可读，不依赖 indexer/pending；删除回读场景；补 Bitails 外链、Proof 空值 `-`/省略、TxID 幂等与并发、发布验收；ACC-09 标注迁移后单独验收、不阻塞；BE-01~BE-17、FE-01~FE-22；19 个前端既有失败修到 live 契约并 0 失败、0 跳过。"
       ]
     },
     {
@@ -1909,7 +1913,8 @@
         "共 18 个 P1，覆盖 422 信封、事务/并发幂等、legacy 同步状态、前端 202/incomplete、回读终态、验收基线与环境等。",
         "审查基线 c60b984；未运行测试/构建/服务；相对链接 0 悬空。",
         "结论：文档结构与决策覆盖完整，但当前不能作为实现验收基线；需先裁决状态机、incomplete/202、事务/并发边界。",
-        "2026-12-04 修复：P0 文档口径已处理——状态机闭合（CANCELLED/FAILED→DRAFT、PUBLISHED 不回退）、incomplete/202 放行统一、§11 第 7/8/9 项补 BE-13/FE-15/FE-16、BDD 标签拆分。P1 修复：422/409 信封按入口、无事务/并发 503 边界、legacy 仅 Content 登记、前端每次进入检查、readback-mismatch 终态、PUBLISHED 证据、验收清单重写（BE-01~16、FE-01~18、状态列、固定 SHA、E2E case）、技能五类判据。未执行测试/构建/E2E/OpenAPI。"
+        "2026-12-04 修复：P0 文档口径已处理——状态机闭合（CANCELLED/FAILED→DRAFT、PUBLISHED 不回退）、incomplete/202 放行统一、§11 第 7/8/9 项补 BE-13/FE-15/FE-16、BDD 标签拆分。P1 修复：422/409 信封按入口、无事务/并发 503 边界、legacy 仅 Content 登记、前端每次进入检查、readback-mismatch 终态、PUBLISHED 证据、验收清单重写（BE-01~16、FE-01~18、状态列、固定 SHA、E2E case）、技能五类判据。未执行测试/构建/E2E/OpenAPI。",
+        "2026-12-04 第二轮同步：P1-19~P1-22 登记修复；OQ-07 关闭为内部枚举，legacy 例外由共有 §5.5 正式登记；删除回读比较；读侧本地快照与 TxID 并发幂等目标；第三方互通标注未验证、迁移后单独验收。"
       ]
     }
   ]

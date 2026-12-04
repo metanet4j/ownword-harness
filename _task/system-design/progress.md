@@ -2,6 +2,22 @@
 
 当前事项为 `frontend-tailwind-first-migration-plan`，状态 needs-review：2026-12-02 输出 Frontend Tailwind-first 迁移计划，目标是 OwnWord 自写 UI 样式全部使用 Tailwind utility，S2 控件保留官方实现。`move-content-docs-to-frontend-content`、`rename-identity-design-docs-v010`、`remove-v040-target`、`frontend-identity-v010-create-edit-query-design`、`shared-domain-docs-deversion`、`identity-v010-target`、`identity-single-mode-storage-simplification-v050` 与 `platform-postgresql-storage-design-v060` 仍为 needs-review；`identity-transaction-proof-v050` 的 proof 设计并入 v0.1.0；`identity-storage-routing-design-v040` 已归档。范围与证据见[feature_list.json](feature_list.json)。
 
+## Content 设计与验收文档同步（2026-12-04）
+
+按用户 2026-12-04 决定同步 Content 文档集，只改文档，不改代码、测试或配置；未运行单元测试、构建、E2E、浏览器或 OpenAPI 生成。
+
+- [共有核心认知](spec/domain/核心认知-共有.md)：保留 §4 第 23 项 TxID 全局幂等；§5.4 补链上查询为支撑能力、不阻塞发布/读取、读取只读本地快照、Proof 缺失显示 `-` 或省略、异步补写；§5.5 正式登记 Content 三字段 legacy 临时例外（仅迁移关闭前、不扩展、迁移后失效）。
+- [Content 核心认知](spec/domain/content/核心认知-Content.md)：§6.1/§7.5/§9.3/§10.3/§11/§12 同步发布口径、本地快照、TxID 幂等、页面语言与 `ACC-08`～`ACC-12`；`ACC-09` 第三方互通迁移后单独验收，不阻塞本轮。
+- [领域设计](spec/domain/content/领域设计-Content-v0.1.0-20261203-1315.md)：§3/§6/§7 更新链上查询边界、发布/确认、Proof、TxID 幂等与 `OQ-05`/`OQ-07`；页面不显示内部关系枚举。
+- [后端实现设计](spec/domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)：删除读侧 `TransactionEvidenceReader`、实时 proof 链查询与 502；Proof/确认改本地快照；同一 TxID 并发按幂等目标 200/409、不以 503 为正常结果；更新验收、影响与待确认；[后端代码结构设计](spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)与 `CONTEXT` 流程同步。
+- [前端实现设计](spec/frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)：删除回读比较、`readback-mismatch` 与 `readbackVerified`；发布以钱包 accepted + OwnWord 写入判定，同步失败仍显示已发布并重试；Proof 缺失显示 `-` 或省略；查看链上交易固定 Bitails 外链；页面不显示内部关系名称；19 个既有测试失败修到 live 契约，验收 0 失败、0 跳过。
+- [content.feature](spec/contracts/acceptance/content.feature)：15 个设计级场景；`ACC-08` 不依赖 indexer/pending；新增 Bitails 外链、TxID 幂等/并发与同步失败重试场景；标签与放行条件一致。
+- [验收清单](spec/contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)：`ACC-08`/`ACC-09`/`ACC-12`、`BE-01`～`BE-17`、`FE-01`～`FE-22`、E2E `CT-14` 及 0 失败全绿口径；未执行项逐项标注，不写成通过。
+- [评审报告](spec/domain/content/评审报告-Content设计审查-20261204-0759.md) §9 更新 4 个 P0、22 个 P1 的修复状态；[spec 入口](spec/README.md)、领域/前端/后端 Content 入口与验收入口同步。第三方互通与异步补写未验证，作为已知遗留。
+- 校验：相对链接 0 悬空、表格列数一致、代码围栏成对、`feature_list.json` 可解析、`git diff --check` 通过；未运行代码、测试、E2E 或 OpenAPI。
+- 唯一下一步：人工复核同步后的 Content 文档集；实现仍按各设计文档的未实现项排期，不因文档同步声称已实现或已验收。
+
+
 ## Frontend Tailwind-first 迁移计划（2026-12-02）
 
 用户确认目标：OwnWord 自写代码使用 Tailwind CSS，S2 控件保留官方实现。
@@ -223,8 +239,8 @@
 
 - [核心认知-Identity](spec/domain/identity/核心认知-Identity.md) §6.6：BAP ID 以 `identityKey` 确定，签名地址全局唯一，删除地址歧义分支；§9.2 同步改为按 TxID 幂等。
 - [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)：单一 live、无同步记录、txid 幂等、实时 proof/观测、`bap_signer` 归属、删除 identityTxids。
-- [领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md) 删除地址歧义归属；旧 [实现设计 v0.4.0](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md) 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)标记冲突条款失效。
-- [E2E 设计](../../iteration-tests-python/tasks/identity_storage_routing/docs/E2E-Identity-存储统一与分流-核心范围-v0.4.0-20261130-213550.md) 与验收报告标记失效/历史；用例待重写。
+- [领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md) 删除地址歧义归属；旧 实现设计 v0.4.0（已删除，见 Git 历史） 与[代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)标记冲突条款失效。
+- E2E 设计（已删除，见 Git 历史） 与验收报告标记失效/历史；用例待重写。
 
 已确认：`/transactions/{txid}` 不恢复回执语义，改为只读 `/transactions/{txid}/proof`；proof 返回 rawTx 与链上证据，`status=unknown` 不表示未广播；前端 OperationJournal 保留。`operationId` 删除、未归属内容 202 不落库、`bap_signer.address` 唯一、旧集合直接删除。
 
@@ -249,7 +265,7 @@
 
 ## Identity 存储统一与分流实现设计
 
-[实现设计-Identity-存储统一与分流](spec/domain/identity/实现设计-Identity-存储统一与分流-v0.4.0-20261127-154500.md)（16 章）：按设计文档模板组织，覆盖目的与代码取证、口径与 6 处计划差异、总体分流、模块拆分、开发规范、功能清单、集合/字段/索引/迁移、核心流程、接口全景、一致性/幂等/事务、9 条决策、影响面与 P0、验收映射、10 项待确认与阶段门槛。
+实现设计-Identity-存储统一与分流（已删除，见 Git 历史）（16 章）：按设计文档模板组织，覆盖目的与代码取证、口径与 6 处计划差异、总体分流、模块拆分、开发规范、功能清单、集合/字段/索引/迁移、核心流程、接口全景、一致性/幂等/事务、9 条决策、影响面与 P0、验收映射、10 项待确认与阶段门槛。
 
 - 装配：用户 2026-11-27 选择 V2（复用 `MongoStoreBapDtoHandler` 与 `MongoBsocialService`）；ES/MySQL 只做最小解耦——删 `BapDtoHandlerAbstract` 未使用的 ES 注入、`@Transactional` 移回 MySQL Handler、OwnWord POM 排除 `store-sql`/`store-search`，运行期只依赖 Mongo。
 - 数据面：身份写 `bap_id`（根地址/签名者/ALIAS 资料），内容与头像写 `bsocial`（头像含 `asset` 子文档 + 本地文件 + `publicUrl`）；控制面回执、`chain_events`、操作记录保留。
@@ -273,12 +289,12 @@
 ## 当前产出
 
 - [共有核心认知](spec/domain/核心认知-共有.md)与 [Identity 核心认知](spec/domain/identity/核心认知-Identity.md)：新增 `IdentityAttribution` 术语、目标 10、不变量 20/21、§5.2 归属能力、§6.4 身份属性一致性、§6.6 全链归属与 identityKey 身份属性、V-ID-06、ID-15、§10.6 责任、验收 25/26 与 §12.11。
-- [Identity 跨端契约](spec/domain/identity/领域设计-Identity-v0.4.0-20261117-175100.md)：ID-15 端责任、归属验收与 §12.11 映射。
-- [Identity 后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)：`AttributeChainData`、D-BE-13、§7.6 归属结果、`IdentityAttributionReader` 与 OQ-BE-07。
-- [后端实现设计](spec/backend/identity/实现设计-Identity-v0.4.0-20261117-175100.md)：记录现有 AIP/ID/ALIAS/Post/ContentAuthors 能力与主网 `history-coverage-unknown`、协议覆盖缺口。
+- Identity 跨端契约（已删除，见 Git 历史）：ID-15 端责任、归属验收与 §12.11 映射。
+- Identity 后端领域设计（已删除，见 Git 历史）：`AttributeChainData`、D-BE-13、§7.6 归属结果、`IdentityAttributionReader` 与 OQ-BE-07。
+- 后端实现设计（已删除，见 Git 历史）：记录现有 AIP/ID/ALIAS/Post/ContentAuthors 能力与主网 `history-coverage-unknown`、协议覆盖缺口。
 - [支撑域](spec/domain/supporting/领域设计-支撑域-20261118-141904.md)、[上下文映射](spec/domain/上下文映射-20261117-175100.md)：其他上下文只消费归属，不按地址/owner/creator 推断。
-- [OpenAPI](spec/contracts/openapi/ownword.yaml)、[Identity BDD](spec/contracts/acceptance/identity.feature)：`attributionStatus`/`attributionBapId` 与 9 个归属场景（38 个），含显式字段一致、冲突与仅签名形式。
-- [PRD v0.4.0](spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、[前端领域设计](spec/domain/identity/领域设计-Identity-前端-v0.4.0-20261120-114539.md)：作者/端点只在归属通过后显示，未归属显示待核实。
+- OpenAPI（已删除，见 Git 历史）、[Identity BDD](spec/contracts/acceptance/identity.feature)：`attributionStatus`/`attributionBapId` 与 9 个归属场景（38 个），含显式字段一致、冲突与仅签名形式。
+- [PRD v0.4.0](spec/prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)、前端领域设计（已删除，见 Git 历史）：作者/端点只在归属通过后显示，未归属显示待核实。
 
 ## 代码现状
 
@@ -297,13 +313,13 @@
 
 ## 文档收敛
 
-`spec-identity-backend-doc-dedup`：删除 `spec/backend/领域设计-Identity-v0.1.0-20261117-165000.md`，后端 Identity 领域设计只保留[后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)。旧草案把 TransactionSync、原交易持久化与 Profile 投影留在 Identity，与 v0.4.0 划给 Backend Transaction 的边界冲突，且缺 F-ID-06 可用性、ID-14 销毁、ID-15 全链归属，属并行结论而非历史记录。
+`spec-identity-backend-doc-dedup`：删除 `spec/backend/领域设计-Identity-v0.1.0-20261117-165000.md`，后端 Identity 领域设计只保留后端领域设计（已删除，见 Git 历史）。旧草案把 TransactionSync、原交易持久化与 Profile 投影留在 Identity，与 v0.4.0 划给 Backend Transaction 的边界冲突，且缺 F-ID-06 可用性、ID-14 销毁、ID-15 全链归属，属并行结论而非历史记录。
 
 旧草案独有内容核对后未另存：B01–B15 → [Identity BDD](spec/contracts/acceptance/identity.feature) 38 场景；INV-01~12 → 核心认知 §4/§6.6；R01–R06 → OQ-BE-01~07 与实现设计 §7；HTTP 表 → Contracts 与实现设计 §4；持久化 → 实现设计 §5；事件风暴与发布时序 → 支撑域设计 §4.2–4.4、§5、§6.1 与前端真实集成设计。原文保留于 Git 历史，`backend-identity-ddd-design-v010` 归档并指向取代文档。
 
 ## 后端领域设计重写
 
-`backend-identity-domain-restructure`：[Identity 后端领域设计](spec/domain/identity/领域设计-Identity-后端-v0.4.0-20261120-114539.md)按七维模版重写，节序改为目的、结构、功能、关系、属性、状态、边界。
+`backend-identity-domain-restructure`：Identity 后端领域设计（已删除，见 Git 历史）按七维模版重写，节序改为目的、结构、功能、关系、属性、状态、边界。
 
 - 目的：`SD-01` 职责依据、支撑目标、与 Frontend Identity 分工、明确不追求。
 - 结构：结构清单说明本上下文没有可写聚合，只有证据引用、可重建投影与只追加可用性记录；`D-BE-01~14`（新增 `IdentityAvailabilityView`）、稳定内核与可变策略、编号缺口。

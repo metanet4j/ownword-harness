@@ -4,6 +4,7 @@
 
 ## 已完成
 
+- Content 设计与验收文档按 2026-12-04 决定同步：共有 §5.5 正式登记三字段 legacy 临时例外；发布以钱包广播成功为准；读取与 Proof 改本地快照、不实时查链、无 502；删除回读比较与第二套状态；TxID 全局幂等目标 200/409；页面不显示内部关系名称、`OQ-07` 关闭为内部枚举；19 个前端既有失败修到 live 契约并要求 0 失败全绿；`content.feature` 14 场景、验收 `BE-01`～`BE-17`、`FE-01`～`FE-22`。未运行测试/构建/E2E，实现未开始。
 - 删除 `spec/versions/v0.4.0.yaml`；[版本入口](spec/versions/README.md)改为只维护 v0.1.0。
 - [v0.1.0 清单](spec/versions/v0.1.0.yaml)新增 `productBasis`：设计文档与原型共同组成产品，冲突时报告用户（`conflictPolicy: report-to-user`）。
 - v0.2.0 Content 两份前端设计移至 [frontend/content](spec/frontend/content/README.md)：集成核心认知与真实集成设计；spec、领域入口、子域清单、上下文映射与前端 Identity 入口引用同步。

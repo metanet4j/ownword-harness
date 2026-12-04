@@ -1,6 +1,6 @@
 # Frontend Content v0.1.0 实现设计（工作台 / 发布 / 阅读 / 修订）
 
-> 状态：needs-review（2026-12-04）。实现未开始，本文只记录前端设计结论，不声称任何功能已实现或已通过验收。
+> 状态：needs-review（2026-12-04）。实现未开始，本文只记录前端设计结论，不声称任何功能已实现或已通过验收。本轮按用户 2026-12-04 决定删除回读比较与第二套状态；发布成功以钱包 accepted + OwnWord 写入为准，同步失败仍显示已发布并重试。
 > 范围：前端 Content 的实现设计，覆盖内容工作台、修订、发布、公开阅读与版本历史。后端写侧单线校验、投影、错误信封与三条读侧路径以后端实现设计为权威，本文只写前端职责。
 > 产品事实：`Content`、`ContentRevision` 的字段、关系、状态、协议边界与验收以[核心认知 · Content](../../domain/content/核心认知-Content.md)与[共有核心认知](../../domain/核心认知-共有.md)为准，本文不重定义。
 > 基线：`frontend/ownword-web`，分支 `feature/ownword-v0.2.0`，提交 `6f9bcca`（checkout `/home/haodev/ownword/frontend/ownword-web`）。基线行为只在 §1.4 用于差距判定，不作为本文目标。
@@ -9,19 +9,23 @@
 
 ### 1.1 目标与成功判据
 
-前端把内容修订收敛为一条可判定的版本线：签名前能因版本线不可核实而停止，不产生钱包调用；发布结果能区分落库、待核实、回读不一致与拒绝；读侧始终展示可确定的已知最新版，版本号只在历史出现。
+前端把内容修订收敛为一条可判定的版本线：签名前能因版本线不可核实而停止，不产生钱包调用；发布以钱包广播成功为已发布依据，以 OwnWord 写入成功为本地可读与草稿清理依据，同步失败不隐藏已发布并重试；读侧始终展示可确定的已知最新版，版本号只在历史出现。
 
 | 目标 | 成功判据 | 依据 |
 | --- | --- | --- |
 | 发布前阻断过期修订 | 检查结论为 `stale`、`parallel`、`unavailable` 或 `failed` 时，`prepareTransaction`、`signHash`、`broadcastTransaction` 调用次数均为 0；草稿正文、`baseTxid`、`baseMarkdown`、`savedRevision` 不变 | 用户 2026-12-03 决定第 1、5、6 条；验收清单 `FE-01`～`FE-03` |
 | 单线修订 | `revision.status` 为 `valid` 或 `incomplete`、`latestKnownTxid` 等于基线 TxID 且作者与签名有效时才进入钱包流程；`invalid`、`conflict`、没有唯一已知叶子一律停止；后端 409 作为兜底 | 决定第 2、3 条；核心认知 §7.5；读取与投影实现设计 §5.3.5；验收清单 `FE-02` |
 | 读侧 202 不一律阻断 | 单条 202 且 `authorBapId` 非空、`revision.status = incomplete`、`latestKnownTxid` 非空时，正文与作者可见且可进入 Review；202 且 `authorBapId` 为空时才隐藏作者、不进入作者列表 | 2026-12-04 决定第 1 条；验收清单 `FE-05`；BDD `@REL-03`、`@REL-04` |
-| 结果可区分 | 409 `REVISION_CONFLICT` 显示“已有更新版本，请刷新后继续”，422 `REVISION_UNCHANGED` 显示“内容没有变化”；两者都不显示已发布 | 决定第 7 条；验收清单 `FE-07`、`FE-08` |
-| 回读不一致可收口 | 同步 200/201 后回读与快照不一致时进入 `readback-mismatch` 终态；显示 TxID 与差异，阻塞新发布，提供重试回读、查看证据与人工处置入口；不自动重发、不删除草稿、不放弃已接受交易 | 2026-12-04 决定第 3 条；验收清单 `FE-08`；本文 §4.5、§5.2、§7.3 |
-| 网络接收证据 | 只有 `proof.networkAccepted === true` 才显示“确认待定”；`null` 显示“网络接收未知”；`blockTime` 为空时不显示确认数 | 2026-12-04 决定第 4 条；核心认知 §11 第 8 项；本文 §4.6、§5.3.1；BDD `@ACC-08` |
+| 结果可区分 | 签名前检查拦截 409/422 时不显示已发布；广播后同步返回 409/422 时显示“已发布，OwnWord 未收录”并提示原因，不自动重签 | 决定第 7 条；验收清单 `FE-07`、`FE-08` |
+| 发布成功判定 | 钱包广播返回 accepted 即显示已发布；同步 200/201 表示 OwnWord 验签/写入成功，配合本地可读构成发布验收；同步失败仍显示已发布，按同一 TxID 重试；前端不做回读比较 | 2026-12-04 决定第 2、6 条；核心认知 §6.1、§9.3、§11 第 8 项；验收清单 `FE-16`、`FE-17` |
+| Proof 本地快照 | Proof/确认只读后端本地快照；缺失字段显示 `-` 或省略；不实时查链、不依赖 indexer/pending、不返回/依赖 502 | 2026-12-04 决定第 3、9 条；核心认知 §11 第 8 项；本文 §4.6、§5.3.1；BDD `@ACC-08` |
+| 查看链上交易 | 固定打开 `https://bitails.io/tx/{txid}` 新标签；不调用第三方 API、不写回 | 2026-12-04 决定第 4 条；本文 §5.3.1；验收清单 `FE-20` |
+| 页面语言 | 不显示内部关系枚举；只显示“第 N 版”“并行”“历史不完整”“历史版本”等用户语言 | 2026-12-04 决定第 10 条；本文 §4.4、§5.3.1、§5.3.2；`OQ-07` 已关闭为内部枚举 |
 | 读侧唯一版本展示 | 正文页 DOM 不出现 `revisionNo`；版本历史是唯一显示版本号的位置；历史时间取 `firstObservedAt` | 决定第 10 条；验收清单 `FE-09`～`FE-11` |
 | 契约对齐 | 同步请求键集合恰为 `{bapId, txid, rawTx}`，`Idempotency-Key` 等于 `txid`；旧恢复路由返回 404 且客户端不再请求 | 决定第 11 条；验收清单 `FE-12` |
 | 门禁一致 | 写作门禁与签名前身份校验使用同一判定：`kind` 缺失或不为 `unknown`、资料完整、签名有效 | 决定第 11 条；验收清单 `FE-12` |
+| TxID 幂等 | 同一 TxID 的同步与恢复只登记一次；重放成功不新建操作、不重复清理草稿；并发同 TxID 以后端 200/409 为准，不把 503 当正常结果 | 2026-12-04 决定第 8 条；核心认知 §4 第 23 项；验收清单 `FE-21` |
+| 测试门禁 | 19 个既有失败修到当前 live 契约；不恢复 mock、不改写为无条件通过；`npm test` 0 失败、0 跳过 | 2026-12-04 决定第 7 条；验收清单 `FE-13` |
 
 ### 1.2 范围
 
@@ -29,7 +33,7 @@
 | --- | --- |
 | 内容工作台、草稿编辑与导入导出、草稿存储 | 草稿按 BAP ID 隔离；浏览器本地存储 |
 | 修订草稿创建、打开编辑检查、Review | 每次进入修订草稿都重新检查；结论区分 `current`、`incomplete`、`stale`、`parallel`、`unavailable`、`failed`；`incomplete` 有唯一已知叶子时按当前已知最新版放行并提示覆盖不完整 |
-| 签名前检查、发布编排、同步、回读、草稿清理 | 钱包准备与广播前完成全部检查；回读一致才算发布成功 |
+| 签名前检查、发布编排、同步写入、草稿清理 | 钱包准备与广播前完成全部检查；广播成功即显示已发布；OwnWord 写入成功后清理草稿；同步失败显示已发布并按同一 TxID 重试 |
 | 409/422、取消、失败、未知与恢复 | 保留原交易与草稿，不自动重签、不自动合并 |
 | 正文页、历史版本阅读态、版本历史 | 最新版展示、`?version` 固定历史版本、排序与并行标记 |
 | 写作门禁、同源代理白名单、同步与身份契约对齐 | 与后端单线规则同批发布 |
@@ -42,7 +46,7 @@
 | 跨设备发布锁、自动合并、并发冲突解决界面 | 不提供；极端并发是已知边界 | 用户 2026-12-03 决定第 4 条；验收清单 §8 |
 | 历史并行版本的选主、合并、删除 | 只冻结修订并保留各版本可读 | 决定第 8 条；领域设计 §7.5 |
 | Revision 公开协议迁移与新增私有字段 | 不改协议，不新增、不扩展 `ownword.*` | [核心认知 §7.5](../../domain/content/核心认知-Content.md#75-contentrevision)、§12 |
-| 主网发布验收、确认数验收、真实链上 proof、`blockTime` | 不声称；阅读页只按 `proof` 表达确认待定、网络接收未知或网络未接收 | 共有核心认知 §10.8 |
+| 实时链上 proof、`blockTime`、确认数验收与第三方 API | 不声称；Proof/确认只读后端本地快照，缺失显示 `-` 或省略；“查看链上交易”固定打开 Bitails 新标签，不调第三方 API、不写回 | 共有核心认知 §5.4、§10.8；2026-12-04 决定第 3、4、9 条 |
 | 后端投影、同步写侧校验、DDL 与事务 | 由后端实现设计承载；本文只写前端消费 | [后端读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) |
 
 ### 1.3 读侧结论的前端映射
@@ -60,9 +64,11 @@
 | `revision.status = invalid` 或单条 422 | 关系非法 | 否 | 展示当前可读版本，不声称最新 |
 | `latestKnownTxid` 为空且不是 `conflict`（含 `incomplete` 无可识别叶子、缺少 `revision`） | 无唯一叶子，无法确认最新 | 否 | 展示当前可读版本，不声称最新 |
 | `authorBapId` 为空或 `revision.status = unverified`（单条可能为 202） | 未归属 | 否；不进入作者列表与作者主页 | 展示正文并标注未验证，隐藏作者资料 |
-| 404 / 400 / 502 / 503 / 网络失败 | 不存在 / 参数非法 / 证据或存储不可用 / 读取失败 | 否 | 分别展示，不合并为“未发布”，读取失败必须给重试 |
+| 404 / 400 / 503 / 网络失败 | 不存在 / 参数非法 / 存储不可用 / 读取失败 | 否 | 分别展示，不合并为“未发布”，读取失败必须给重试；读侧不因链上查询返回 502 |
 
 `meta.coverage` 只表示读取覆盖，不改变关系结论：覆盖位不完整时显示提示，不阻止 `current` 或 `incomplete`（有唯一已知叶子）进入 Review；`invalid`、无唯一叶子与 `conflict` 才阻止。`authorBapId` 是作者是否存在的唯一依据，`proof.signatureStatus` 是签名结论；两者都只用于前端分流，不重算归属。202/incomplete 分支内同样只有 `invalid`、无唯一叶子与 `conflict` 阻止；`stale` 因其基线不是唯一已知叶子而阻止，属于版本线规则，不是把 202 当作不可核实。
+
+页面不显示内部关系枚举（`valid`、`incomplete`、`conflict`、`unverified`、`invalid`）；内部取值只用于分流与判定，用户可见文案只使用“第 N 版”“并行”“历史不完整”“历史版本”等用户语言。`OQ-07` 已关闭为内部枚举，不再新增产品命名。
 
 ### 1.4 当前代码基线与目标差距
 
@@ -71,7 +77,7 @@
 | 编号 | 差距项 | 基线行为（代码位置） | 目标行为 |
 | --- | --- | --- | --- |
 | G-01 | 同步请求 | `syncOperation` 发送 `{operationId, bapId, txid, rawTx}`（`lib/domain/publish.ts`） | 只发 `{bapId, txid, rawTx}`，`Idempotency-Key` 等于 `txid` |
-| G-02 | 同步响应 | 校验 `broadcastMode`、`profile`、`profileDigest` 并回填（`lib/domain/publish.ts`） | 只读取 `bapId`、`txid`、`status`；是否发布成功以内容回读为准 |
+| G-02 | 同步响应 | 校验 `broadcastMode`、`profile`、`profileDigest` 并回填（`lib/domain/publish.ts`） | 只读取 `bapId`、`txid`、`status`；发布成功以钱包 accepted + 同步 200/201 写入为准，不做内容回读比较 |
 | G-03 | 恢复路由 | `recoverContent` 与共享恢复调用 `/api/v1/identity-operations/{id}`、`/api/v1/transactions/{txid}`（`lib/content/publish.ts`、`lib/domain/publish.ts`） | 删除调用；恢复只用 Journal、原交易、钱包准备记录与同一 txid 同步 |
 | G-04 | 代理白名单 | 放行 `identity-operations`、`operations/{uuid}`、`transactions/{64hex}`（`app/api/[...path]/route.ts`） | 删除旧路径并返回 404；保留 `identities`、`transactions/sync`、`assets`、`contents` |
 | G-05 | 写作门禁 | 要求 `resolution.kind === "published"`，模拟模式才接受 `stored`（`app/content-state.tsx`） | `kind` 缺失或不为 `unknown`、资料完整、签名有效即可进入 |
@@ -82,9 +88,9 @@
 | G-10 | 过期修订 | 只有 `REVISION_CHANGED` 文案，没有 409 `REVISION_CONFLICT` 映射（`lib/content/api.ts`、`app/content-publication.tsx`） | 本地 `stale` 与 409 统一为修订冲突，使用固定文案 |
 | G-11 | 正文未变化 | 文案为“暂无修改”，只做发布前校验（`lib/content/copy.ts`、`lib/content/publish.ts`） | 本地判定与 422 `REVISION_UNCHANGED` 统一显示“内容没有变化” |
 | G-12 | 历史并行 | 历史页给分支阅读按钮，阅读页仍提供修订入口（`app/content-history.tsx`、`app/content-reader.tsx`） | 冻结修订；历史保留全部条目并标注并行；不选主 |
-| G-13 | 正文页 | 显示 `revisionNo`，时间优先取 `blockTime`，按 URL 中的 TxID 直接展示（`app/content-reader.tsx`） | 展示可确定的已知最新版，无唯一最新时展示最近同步版；不显示版本号；时间取 `firstObservedAt`；`?version` 固定历史版本；展示版本按 `displayTxid` 重新取正文；移除指向 `/api/v1/transactions/{txid}` 的原始交易链接，保留 TxID 文本与复制 |
+| G-13 | 正文页 | 显示 `revisionNo`，时间优先取 `blockTime`，按 URL 中的 TxID 直接展示（`app/content-reader.tsx`） | 展示可确定的已知最新版，无唯一最新时展示最近同步版；不显示版本号；时间取 `firstObservedAt`；`?version` 固定历史版本；展示版本按 `displayTxid` 重新取正文；移除指向 `/api/v1/transactions/{txid}` 的原始交易链接，保留 TxID 文本与复制；新增“查看链上交易”固定打开 `https://bitails.io/tx/{txid}` 新标签，不调第三方 API、不写回 |
 | G-14 | 历史排序 | 只按 `revisionNo` 降序（`app/content-history.tsx`） | 版本号降序，同号按服务端同步时间降序；并行条目加标记 |
-| G-15 | 测试断言 | 断言四字段同步、`broadcast-mock`、`isolated-complete`、旧路由（`tests/content-api.test.mts`、`tests/content-publish.test.mts`） | 改为三字段、单一模式、新错误码与 Journal 恢复；真实 API 用例必须显式提供 `OWNWORD_API_TEST_URL` |
+| G-15 | 测试断言 | 断言四字段同步、`broadcast-mock`、`isolated-complete`、旧路由（`tests/content-api.test.mts`、`tests/content-publish.test.mts`）；基线 `6f9bcca` 有 19 个既有失败 | 改为三字段、单一模式、新错误码与 Journal 恢复；19 个既有失败修到当前 live 契约，不恢复 mock、不改写为无条件通过；`npm test` 0 失败、0 跳过；真实 API 用例显式提供 `OWNWORD_API_TEST_URL` 并同样全绿 |
 
 15 项差距中，7 项属于契约或门禁，必须与后端同批修复；8 项属于修订与展示行为，按 §5 流程实现。
 
@@ -95,7 +101,7 @@
 | 范围与边界 | D-01～D-04 | 前后端同轮修改；只允许一条版本线；后到设备被拒绝且草稿保留；不做跨设备锁，极端并发是已知边界 |
 | 检查与发布 | D-05～D-08 | 每次进入编辑都重新检查，签名前再检查一次；检查失败停止签名且不付费；409 与 422 各有固定文案和处理 |
 | 读侧结论 | D-21 | 单条 202 不一律判不可核实；`authorBapId` 存在时展示正文与作者；`incomplete` 有唯一已知叶子时按当前已知最新放行并提示覆盖不完整；`invalid`、无唯一叶子、`conflict` 才阻止 |
-| 回读与网络证据 | D-22、D-24 | 回读不一致进入 `readback-mismatch` 终态并阻塞新发布；只有 `proof.networkAccepted === true` 才显示确认待定，`null` 显示网络接收未知 |
+| 发布与确认 | D-22、D-24、D-26～D-29 | 不做回读比较；钱包 accepted 即已发布，OwnWord 写入成功为验收；Proof/确认读本地快照，缺失显示 `-` 或省略；查看链上交易固定 Bitails 外链；页面不显示内部关系名称 |
 | 恢复与账户 | D-23、D-25 | 恢复使用同一已签名交易和专用同步入口；账户切换终止未提交动作，已提交交易仅查询 |
 | 历史与展示 | D-09～D-13 | 历史并行冻结修订、旧版可读；覆盖不完整放行并注明；版本号只在历史；正文页始终展示可确定的已知最新版；历史按版本号和服务端同步时间排序 |
 | 契约、门禁与恢复 | D-14～D-20 | 三字段同步、移除旧恢复路由与响应字段依赖；门禁按 `kind` 缺失或非 `unknown` 判断；恢复只依赖 Journal 与原交易；legacy 三字段按既有实现携带、不扩展；单浏览器单写者；阅读时间用服务端同步时间 |
@@ -143,10 +149,10 @@
 | 编辑检查 | `checking`、`current`、`incomplete`、`stale`、`parallel`、`unavailable`、`failed` | 按 §5.1 表格展示；检查期间编辑可用但 Review 或签名入口受限；每次进入重新检查 |
 | 编辑反馈 | `dirty`、`saving`、`saved`、`error` | 保存失败停留原页并提供重试，正文保留 |
 | Review | 有效 / 过期 / 签名前检查中 | 过期只给“返回编辑”，不显示“签名并发布”；检查中按钮 pending，不重复触发 |
-| 发布结果 | `signing`、`broadcasting`、`syncing`、`prepared`、`published`、`readback-mismatch`、`failed`、`cancelled`、`unknown`、`revision-conflict`、`revision-unchanged` | 由操作状态与 `errorCode` 推导；`published` 附网络接收子状态（确认待定 / 网络接收未知 / 网络未接收）；冲突、无变化与回读不一致不能显示为已发布 |
-| 正文页 | 加载 / 最新版 / 最新版（覆盖不完整）/ 历史版本 / 存在多个版本 / 无法确认最新 / 网络接收未知 / 失败 / 不存在 / 验证失败 | 最新版不显示版本数字；并行只提示“存在多个版本”，不选胜者；202 不隐藏已归属作者 |
-| 版本历史 | 加载 / 失败 / 不存在 / 已加载 / 存在多个版本 / 覆盖不完整 | 并行条目逐条保留并标注；分页失败不清空已加载条目 |
-| 账户切换 | 未提交 / 已准备未广播 / 已提交查询中 / 回读不一致 | 按 §5.4 表处理；未提交动作终止，已提交交易保留原身份仅查询 |
+| 发布结果 | `signing`、`broadcasting`、`syncing`、`prepared`、`published`、`failed`、`cancelled`、`unknown`、`revision-conflict`、`revision-unchanged` | 由操作状态与 `errorCode` 推导；广播成功后 `published` 附写入子状态（已写入 / 写入重试中 / 写入被拒绝）；确认字段缺失显示 `-` 或省略；签名前拦截的冲突/无变化不显示已发布 |
+| 正文页 | 加载 / 最新版 / 最新版（历史不完整）/ 历史版本 / 存在多个版本 / 无法确认最新 / 确认缺失 / 失败 / 不存在 / 验证失败 | 最新版不显示版本数字；并行只提示“存在多个版本”，不选胜者；202 不隐藏已归属作者；不显示内部关系枚举 |
+| 版本历史 | 加载 / 失败 / 不存在 / 已加载 / 存在多个版本 / 历史不完整 | 并行条目逐条保留并标注；分页失败不清空已加载条目 |
+| 账户切换 | 未提交 / 已准备未广播 / 已提交查询中 / 已发布写入重试中 | 按 §5.4 表处理；未提交动作终止，已提交交易保留原身份仅查询 |
 
 ### 2.3 端口
 
@@ -155,10 +161,10 @@
 | `ContentReadPort` | `lib/content/api.ts` | 单条内容、作者列表、修订版本、版本线检查 | 单条：仅 5xx 抛错，200/202/404/422 作为结果返回；202 不单独判不可核实，按 `authorBapId` 与 `revision.status` 分流；列表与版本：非 2xx 全部抛错；检查区分业务结论与网络失败 |
 | `DraftStorePort` | `lib/content/drafts.ts` | 草稿读写、保存代数校验、恢复副本、未变化判定 | 事务未完成不算保存；冲突返回 `DRAFT_CONFLICT` |
 | `DraftWorkspace` | `lib/content/workspace.ts` | 内存草稿表、保存状态、Review 快照、检查结果、修订草稿复用 | 只读时拒绝写入；保存失败置 `error`；检查结果按草稿存内存，每次进入重算，不跨页面复用；作者、epoch、基线或草稿身份变化失效 |
-| `ContentPublicationPort` | `lib/content/publish.ts` | 签名前检查、发布编排、回读核对、恢复专用同步、查询/继续/放弃 | 拒绝、冲突、无变化、取消、未知、回读不一致分开；未知不重建交易；回读不一致不自动重发、不删除草稿、不放弃已接受交易 |
+| `ContentPublicationPort` | `lib/content/publish.ts` | 签名前检查、发布编排、同步写入、失败重试、恢复专用同步、查询/继续/放弃 | 拒绝、冲突、无变化、取消、未知、同步失败分开；未知不重建交易；同步失败仍显示已发布并按同一 TxID 重试；不做回读比较 |
 | `ContentProtocolPort` | `lib/content/protocol.ts` | Post 脚本编码与解码、AIP 校验、legacy 修订字段写入 | 载荷、编码、大小、修订引用非法时明确报错 |
 | `WalletExecutionPort` | `lib/domain/publish.ts`、`lib/wallet/*` | 签名、准备、广播、恢复准备 | 未提交与未知分开，未知保留原交易 |
-| `OperationJournalPort` | `lib/domain/journal.ts` | 操作与账户入口原子写入、互斥判定 | 本地写入失败阻止进入钱包流程；`readback-mismatch` 阻塞新发布 |
+| `OperationJournalPort` | `lib/domain/journal.ts` | 操作与账户入口原子写入、互斥判定、已发布写入状态 | 本地写入失败阻止进入钱包流程；`published` 的写入重试不阻塞新的内容发布 |
 | `IdentitySessionPort` | `app/identity-state.tsx` | 会话、epoch、解析结果、当前操作 | 账户变化使旧授权失效，未提交动作终止 |
 | `ApiProxyPort` | `app/api/[...path]/route.ts` | 同源转发、路径白名单、查询键校验 | 非法路径/键/方法直接拒绝；旧恢复路径不再放行 |
 
@@ -167,19 +173,20 @@
 | 文件 | 职责 |
 | --- | --- |
 | `app/content-app.tsx` | 工作台、编辑器容器、Review、每次进入编辑的检查发起、离开守卫、导入导出、草稿操作 |
-| `app/content-state.tsx` | Provider：写作器锁、写作门禁、草稿上下文、检查结果、发布/查询/继续/放弃编排、回读不一致收口 |
-| `app/content-publication.tsx` | 发布分期、错误码到文案的映射、冲突与无变化状态、回读不一致结果、网络接收状态、恢复入口 |
+| `app/content-state.tsx` | Provider：写作器锁、写作门禁、草稿上下文、检查结果、发布/查询/继续/放弃编排、已发布写入重试 |
+| `app/content-publication.tsx` | 发布分期、错误码到文案的映射、冲突与无变化状态、已发布写入子状态、确认缺失展示、恢复入口 |
 | `app/content-revision.tsx` | 修订前置校验、唯一已知叶子判断、修订草稿创建、并行冻结提示；不复用其他页面的检查结果 |
 | `app/content-reader.tsx` | 正文页展示版本解析、按选定 `displayTxid` 重新读取正文、历史版本阅读态、目录、Proof、作者、复制与下载 |
 | `app/content-history.tsx` | 版本列表、版本号、服务端同步时间、并行标记、覆盖说明、分页；列表不含正文 |
 | `app/content-editor.jsx` | 四模式编辑器、格式工具、模式切换与预览 |
 | `app/content-ui.tsx`、`lib/content/copy.ts` | 内容区组件与中英文文案；错误码到文案的键表 |
 | `lib/content/api.ts` | 内容读 DTO、202 分流、修订关系判定、版本线检查、覆盖提示 |
-| `lib/content/publish.ts` | 签名前检查、发布、回读分类、恢复专用同步、继续、放弃 |
+| `lib/content/publish.ts` | 签名前检查、发布、同步写入与失败重试、恢复专用同步、继续、放弃 |
 | `lib/content/drafts.ts`、`lib/content/workspace.ts` | 本地草稿、工作区状态、每次进入重算的检查结果与失效 |
 | `lib/content/protocol.ts` | 标准 Post 组合与解码 |
 | `lib/domain/publish.ts` | 共享同步三字段、钱包编排、恢复准备；正常发布仍要求 accepted 回执 |
-| `lib/domain/journal.ts`、`lib/domain/types.ts` | Journal 原子写入、操作类型与互斥判定（含 `readback-mismatch`）、身份解析类型 |
+| `lib/domain/journal.ts`、`lib/domain/types.ts` | Journal 原子写入、操作类型与互斥判定、已发布写入状态、身份解析类型 |
+| `lib/content/chain-link.ts` | 固定 Bitails 外链生成：`https://bitails.io/tx/{txid}`；只生成 URL，不调用第三方 API、不写回 |
 | `lib/content/markdown-tools.mjs` | 唯一 Markdown 解析、净化、标题摘要派生 |
 
 `ContentProvider` 持有唯一的 `DraftWorkspace` 实例，负责写锁申请、门禁计算、发布与恢复编排以及最近一次错误码；页面通过 `useSyncExternalStore` 订阅工作区版本号。身份会话由 `IdentitySessionPort` 提供，页面不直接读取钱包扩展。
@@ -203,15 +210,16 @@
 | C-01 | 工作台与草稿 | 草稿列表、新建、删除、导入、导出、800ms 去抖保存、离开守卫 | 基线已有（旧契约）；目标行为未实现 |
 | C-02 | 打开编辑检查 | 每次进入修订草稿都重新检查版本线，显示 `current`/`incomplete`/`stale`/`parallel`/`unavailable`/`failed` | 基线没有；目标行为未实现 |
 | C-03 | Review | 冻结正文、作者、基线与 epoch；过期快照不可发布 | 基线部分（Review 入口读一次基线，不是打开检查）；目标行为未实现 |
-| C-04 | 签名前检查与发布 | 钱包调用前重做版本线与身份检查；准备、广播、同步、回读、草稿清理；回读不一致进入终态 | 基线部分（编排内读基线，无用户可见检查结论）；目标行为未实现 |
+| C-04 | 签名前检查与发布 | 钱包调用前重做版本线与身份检查；准备、广播后立即显示已发布；同步写入、失败重试、草稿清理 | 基线部分（编排内读基线，无用户可见检查结论）；目标行为未实现 |
 | C-05 | 冲突与无变化 | 409 `REVISION_CONFLICT` 与 422 `REVISION_UNCHANGED` 的页面结果 | 基线没有；目标行为未实现 |
 | C-06 | 正文页 | 始终展示选定的已知最新版；无唯一最新时展示最近同步版并提示；展示版本必须重新读取正文 | 基线部分（固定 TxID、显示版本号、无 `?version`）；目标行为未实现 |
 | C-07 | 版本历史 | 版本号、服务端同步时间、并行标记、排序、覆盖说明、分页 | 基线部分（只按版本号排序、无并行标记）；目标行为未实现 |
 | C-08 | 历史版本阅读 | `?version` 固定旧版本阅读，标注历史版本，提供查看最新版 | 基线没有；目标行为未实现 |
-| C-09 | 取消、失败、未知与恢复 | Journal + 原交易 + 同一 txid 同步；查询、继续、放弃；无 accepted 回执走恢复专用同步入口 | 基线部分（恢复依赖已删除的旧路由，不可用；同步要求 accepted 回执）；目标行为未实现 |
+| C-09 | 取消、失败、未知与恢复 | Journal + 原交易 + 同一 txid 同步；查询、继续、放弃；无 accepted 回执走恢复专用同步入口；同步失败仍显示已发布并重试 | 基线部分（恢复依赖已删除的旧路由，不可用；同步要求 accepted 回执）；目标行为未实现 |
 | C-10 | 门禁与契约对齐 | 写作门禁、签名前身份校验、三字段同步、旧路由移除 | 基线没有（四字段、旧路由、`kind = published`）；目标行为未实现 |
 | C-11 | 账户切换与断开 | epoch 变化重挂载并清空页面状态；草稿按身份隔离；未提交动作终止，已提交交易仅查询；断开回身份门禁 | 基线已有（旧契约）；目标行为未实现 |
-| C-12 | 回读不一致收口 | `readback-mismatch` 终态：记录已广播/已接受但回读与快照不一致；阻塞新发布；重试回读、查看证据、人工处置 | 基线没有（回读失败停在 `sync-pending` 并永久阻塞）；目标行为未实现 |
+| C-12 | 已发布写入重试 | 广播成功后同步失败仍显示已发布；按同一 TxID 重试写入；写入成功清理草稿；写入被拒绝显示原因与 TxID | 基线没有（回读失败停在 `sync-pending` 并永久阻塞）；目标行为未实现 |
+| C-13 | 链上交易外链 | “查看链上交易”固定打开 `https://bitails.io/tx/{txid}` 新标签；不调用第三方 API、不写回 | 基线没有；目标行为未实现 |
 
 ## 4. 本地数据与状态设计
 
@@ -221,10 +229,10 @@
 
 | 数据 | 存储位置 | 键或索引 | 生命周期 | 失效与清理 |
 | --- | --- | --- | --- | --- |
-| `Draft` | IndexedDB `ownword-content-drafts` v1，`drafts` | 主键 `id`；索引 `authorBapId`、唯一 `revisionKey` | 用户删除或回读成功后清理 | 账户切换只影响可见性；正文写入不改基线 |
+| `Draft` | IndexedDB `ownword-content-drafts` v1，`drafts` | 主键 `id`；索引 `authorBapId`、唯一 `revisionKey` | 用户删除或 OwnWord 写入成功后清理 | 账户切换只影响可见性；正文写入不改基线 |
 | `ReviewSnapshot` | 内存（`DraftWorkspace.review`） | 单实例 | 一次 Review 到发布或失效 | 正文、作者、epoch、草稿身份、检查结论变化即失效 |
 | `RevisionCheck` | 内存（`DraftWorkspace`，按 `draftId`） | `draftId` | 一次页面进入的检查 | 作者、epoch、基线或草稿身份变化失效；重新进入替换；不写 IndexedDB，不跨页面复用 |
-| `Operation` | IndexedDB `ownword-wallet-receipts` v1，`operations` | 主键 `operationId` | 到回读完成并清理草稿；回读不一致时保留终态 | 未知只查询；`published` 且回读完成后归档展示；`readback-mismatch` 不自动清理 |
+| `Operation` | IndexedDB `ownword-wallet-receipts` v1，`operations` | 主键 `operationId` | 到写入成功并清理草稿；写入重试/被拒时保留 | 未知只查询；`published` 且 `syncStatus=written` 后归档展示；写入失败不自动清理 |
 | 账户入口 | 同库 `accounts` | 主键 `bapId`，值 `operationId` | 每次保存操作时原子更新 | 账户切换不改写属主 |
 | 旧模拟操作记录 | 同库 `operations` | 同 `Operation` | 保留查看 | 内容路径不认作可继续操作，不重新广播 |
 | 读侧派生对象 | 页面内存 | — | 单次渲染 | 每次读取重新计算，不落盘 |
@@ -236,7 +244,7 @@
 | `id` | UUID，创建后不可变 | 本地草稿标识 |
 | `authorBapId` | 创建后不可变 | 草稿只对该作者可见 |
 | `markdown` | UTF-8，≤102400 字节 | 编辑期可改；超限按应用限制提示，不表示链上限制 |
-| `savedRevision` | 单调递增 | 保存代数，用于并发与回读核对 |
+| `savedRevision` | 单调递增 | 保存代数，用于并发与草稿一致性核对 |
 | `updatedAt` | ISO 时间 | 工作台排序 |
 | `baseTxid` | 修订草稿必填；生命周期内不改写 | 修订基线 TxID；首版为 `null` |
 | `baseMarkdown` | 与 `baseTxid` 同时写入；生命周期内不改写 | 判定“未改动修订”与草稿清理条件 |
@@ -287,33 +295,32 @@
 
 ### 4.5 操作与 Journal
 
-内容操作是 `Operation` 的 `content-post` / `content-revision` 变体，`schemaVersion = 2`，`content` 含 `draftId`、`savedRevision`、`markdown`、`contentDigest`、可选 `revision` 引用与 `reviewedAt`；另带 `readbackVerified`、`draftCleanup`、`txid`、`rawTx`、`preparationAttempt`、`submissionAttempt`、`broadcastReceipt`、`errorCode`。内容路径不再读取或回填 `broadcastMode`、`profile`、`profileDigest`，这些字段的收敛与 Identity 单模式改造同批处理。
+内容操作是 `Operation` 的 `content-post` / `content-revision` 变体，`schemaVersion = 2`，`content` 含 `draftId`、`savedRevision`、`markdown`、`contentDigest`、可选 `revision` 引用与 `reviewedAt`；另带 `draftCleanup`、`txid`、`rawTx`、`preparationAttempt`、`submissionAttempt`、`broadcastReceipt`、`publishedAtBroadcast`、`syncStatus`、`syncAttempt`、`syncErrorCode`、`errorCode`。内容路径不再读取或回填 `broadcastMode`、`profile`、`profileDigest`，这些字段的收敛与 Identity 单模式改造同批处理。前端不保存回读比较结果或第二套发布状态。
 
 | 状态 | 页面含义 |
 | --- | --- |
 | `reviewed` / `awaiting-wallet` | 快照已冻结，等待钱包授权与准备 |
 | `signed` | 已取得原交易，尚未广播 |
 | `broadcasting` | 已登记提交，广播中 |
-| `submitted` / `sync-pending` | 已接收，待同步或待回读；回读请求失败（网络、5xx、404/422 或无法确认字段）停留此处重试 |
-| `published` | 回读逐字段一致，进入草稿清理；网络接收状态由读侧 `proof` 单独表达 |
-| `readback-mismatch` | 已登记提交或已取得 accepted 回执，但回读 200/202 与快照不一致；终态，阻塞新发布，不自动重发、不自动删除草稿、不自动放弃已接受交易 |
-| `failed` / `cancelled` / `abandoned` | 失败或取消，产品状态为 `FAILED` 或 `CANCELLED`；可基于保留草稿重新 Review，重新打开或编辑草稿时回到 `DRAFT`；携带 `REVISION_CONFLICT`/`REVISION_UNCHANGED` 的 `failed` 可能已取得或广播原交易，重新发布前必须显示 TxID 并提示先核对 |
-| `preparation-unknown` / `broadcast-unknown` / `outcome-unknown` | 结果未知，只可查询，不新建交易 |
+| `submitted` / `sync-pending` | 钱包已广播成功，实测未收到同步成功；按同一 txid 重试写入，产品状态保持 `PUBLISHED` |
+| `published` | 钱包广播成功；`syncStatus=written` 表示 OwnWord 已写入并清理草稿，`pending` 表示写入重试中，`rejected` 表示写入被业务拒绝；确认字段由读侧本地快照单独表达 |
+| `failed` / `cancelled` / `abandoned` | 广播前失败或取消，产品状态为 `FAILED` 或 `CANCELLED`；可基于保留草稿重新 Review，重新打开或编辑草稿时回到 `DRAFT`；重新发布前必须显示 TxID 并提示先核对 |
+| `preparation-unknown` / `broadcast-unknown` / `outcome-unknown` | 结果未知，只可查询，不新建交易；不能确认广播成功的操作不显示已发布 |
 
-`saveOperation` 在同一事务内写操作与账户入口；发现其他未终结操作时中止并返回 `OPERATION_CONFLICT`。写入失败不进入签名或广播。`blocksNewOperation` 在新操作登记时阻止：待处理状态集合（含 `readback-mismatch`）、内容操作已 `published` 或进入 `readback-mismatch` 但回读与草稿清理未完成、身份或头像子交易未完成这三种情况。`readback-mismatch` 的解除条件只有两种：重试回读完整一致并完成草稿清理；产品确认的人工处置关闭（本期未实现，§11）。删除草稿、放弃操作或切换账户都不能解除。
+`saveOperation` 在同一事务内写操作与账户入口；发现其他未终结操作时中止并返回 `OPERATION_CONFLICT`。写入失败不进入签名或广播。`blocksNewOperation` 在新操作登记时阻止：存在广播前未终结操作（`reviewed`/`awaiting-wallet`/`signed`/`broadcasting`/`preparation-unknown`/`broadcast-unknown`/`outcome-unknown`），或同一草稿的 `draftCleanup` 尚未完成。已发布后的 `syncStatus=pending/rejected` 不阻塞新的内容发布；只按同一 TxID 重试写入，不重新广播、不新建操作。
 
 ### 4.6 结果分类
 
 | 类别 | 判定 | 用户可见 |
 | --- | --- | --- |
-| 完成 | 广播回执 accepted 或提交尝试已登记、同步 200/201、回读逐字段一致 | 已发布；确认状态由读侧 `proof` 单独表达：`networkAccepted === true` 显示“确认待定”，`null` 显示“网络接收未知”，`false` 显示“网络未接收”；不声称已挖矿，不展示确认数 |
+| 完成（发布验收通过） | 钱包广播 accepted、同步 200/201 写入成功、本地可读 | 已发布；本地可读；确认字段缺失显示 `-` 或省略；不声称已挖矿、不展示确认数 |
+| 已发布写入重试 | 钱包广播 accepted，同步网络/5xx/503/超时失败 | 已发布；写入重试中；显示 TxID；不判发布失败，按同一 TxID 重试 |
+| 已发布未收录 | 钱包广播 accepted，同步 202/400/409/422 业务拒绝 | 已发布；显示 OwnWord 未收录原因与 TxID；保留草稿；不自动重签 |
 | 取消 | `cancelled` / `abandoned`，且确认未提交 | 内容状态 `CANCELLED`；签名已取消，草稿保留；重新打开或编辑回到 `DRAFT` |
-| 失败 | `failed` 且有明确 `errorCode` | 内容状态 `FAILED`；失败原因与重新 Review；重新打开或编辑回到 `DRAFT`，不自动重发旧交易 |
-| 已接收待同步 | `submitted` / `sync-pending` | 内容状态保持 `PUBLISHING`；已接收，正在同步；保留原文；回读失败可重试 |
+| 失败 | 广播前失败且有明确 `errorCode` | 内容状态 `FAILED`；失败原因与重新 Review；重新打开或编辑回到 `DRAFT`，不自动重发旧交易 |
 | 未知 | `preparation-unknown` / `broadcast-unknown` / `outcome-unknown` | 不改变产品状态；需要核实；显示 TxID，不显示成功，不新建交易 |
-| 回读不一致 | 同步 200/201 后回读 200/202，`txid`、`authorBapId`、`markdown`、`contentDigest`、`revision.rootTxid`、`revision.previousTxid` 或 `proof.signatureStatus` 与快照不一致，或读侧 scope 不符 | 已广播/已接受，回读不一致；显示 TxID 与差异；提供重试回读、查看证据与人工处置；不显示已发布；不自动重发、不删除草稿、不放弃已接受交易 |
-| 修订冲突 | 本地 `REVISION_CONFLICT` 或同步 409 `REVISION_CONFLICT` | “已有更新版本，请刷新后继续”；草稿保留；不自动合并；原交易可能已广播 |
-| 内容无变化 | 本地判定或同步 422 `REVISION_UNCHANGED` | “内容没有变化”；草稿保留；不显示成功 |
+| 修订冲突（签名前） | 本地检查 `stale` / `conflict` 或签名前 409 | “已有更新版本，请刷新后继续”；草稿保留；不进入钱包、不显示已发布 |
+| 内容无变化（签名前） | 本地判定或签名前 422 | “内容没有变化”；草稿保留；不显示成功 |
 | 检查失败 | `REVISION_CHECK_FAILED` 或 `unavailable` | 暂时无法确认最新版；未签名；草稿保留；可重试 |
 
 ### 4.7 正文与历史派生对象
@@ -327,7 +334,7 @@
 | `displayTxid` | 当前实际展示的 TxID |
 | `latestTxid` | 唯一已知叶子；无可识别叶子时为 `null` |
 | `branches` | 并行叶子；无并行时为空 |
-| `notice` | 展示给用户的提示类型：最新版、最新版（覆盖不完整）、历史版本、存在多个版本、无法确认最新、网络接收未知 |
+| `notice` | 展示给用户的提示类型：最新版、最新版（历史不完整）、历史版本、存在多个版本、无法确认最新、确认缺失 |
 
 `VersionRow`（历史页派生）：
 
@@ -349,11 +356,11 @@
 | 产品状态 | 前端呈现依据 | 页面与动作 | 迁移或说明 |
 | --- | --- | --- | --- |
 | `DRAFT` | 草稿存在且可编辑；没有未终结操作，或原操作已 `cancelled`/`failed`/`abandoned` 且用户已重新打开或编辑草稿 | 工作台草稿、编辑器、Review；可发布 | 重新打开或编辑 `CANCELLED`/`FAILED` 草稿时进入；不恢复旧发布尝试的 Wallet 结果 |
-| `PUBLISHING` | Journal 操作处于 `reviewed`、`awaiting-wallet`、`signed`、`broadcasting`、`submitted`、`sync-pending`、`readback-mismatch`、`preparation-unknown`、`broadcast-unknown` 或 `outcome-unknown` | 发布进度、待核实、回读不一致结果页与恢复入口；不显示已发布 | 结果未知与回读不一致都保持 `PUBLISHING`，不改 `FAILED`；回读不一致按 `readback-mismatch` 阻塞新发布 |
-| `PUBLISHED` | 回读逐字段一致；或读侧单条 200/202 且 `authorBapId` 非空、签名有效、正文可读 | 正文页、版本历史；结果页显示已发布 | 观测降级（`proof.networkAccepted` 为 `null` 等）只把确认状态显示为未知，内容保持 `PUBLISHED`；不自动回退、不提供人工撤稿 |
+| `PUBLISHING` | Journal 操作处于 `reviewed`、`awaiting-wallet`、`signed`、`broadcasting`、`preparation-unknown`、`broadcast-unknown` 或 `outcome-unknown`（尚未确认广播成功） | 发布进度、待核实与恢复入口；不显示已发布 | 广播结果未知保持 `PUBLISHING`，不改 `FAILED`；不能确认广播成功时不得显示已发布 |
+| `PUBLISHED` | 钱包广播成功（accepted）；`syncStatus=written` 且本地可读为发布验收；`syncStatus=pending/rejected` 仍显示 `PUBLISHED` 并重试或展示未收录原因 | 正文页、版本历史；结果页显示已发布与写入子状态 | Proof/确认缺失显示 `-` 或省略，内容保持 `PUBLISHED`；不自动回退、不提供人工撤稿；同步失败不改产品状态 |
 | `CANCELLED` | 钱包拒绝或关闭且确认未提交；Journal 操作 `cancelled`/`abandoned` | 结果页显示已取消；草稿保留 | 重新打开或编辑草稿 → `DRAFT`，可再次发布；不生成替代交易 |
 | `FAILED` | 已核实签名、广播或协议失败，或同步 409/422 终止本次发布；Journal 操作 `failed` + `errorCode` | 结果页显示失败原因；草稿与原交易证据保留 | 重新打开或编辑草稿 → `DRAFT`；不自动重发旧交易，不把失败写成已发布 |
-| 未知（不新增状态） | `preparation-unknown`/`broadcast-unknown`/`outcome-unknown`，或读侧网络接收未知 | 显示待核实或网络接收未知 | 不改变产品状态，不写成未发布、不存在或失败 |
+| 未知（不新增状态） | `preparation-unknown`/`broadcast-unknown`/`outcome-unknown`，或读侧确认字段缺失 | 显示待核实或确认缺失（`-` / 省略） | 不改变产品状态，不写成未发布、不存在或失败 |
 
 - 发布结果页标题按产品状态显示，操作状态用于步骤、进度与恢复入口；两者不合并成新的产品状态。
 - `CANCELLED`/`FAILED` 后再次发布使用保留草稿创建新的操作记录，不修改旧 Journal 记录；旧记录保留原归属与结果。
@@ -410,35 +417,33 @@
 3. 身份校验：读取 `GET /identities/{bapId}`，要求 BAP ID 匹配、签名有效、资料完整、`kind` 缺失或不为 `unknown`；否则 `PUBLIC_IDENTITY_UNVERIFIED` 或 `ACCOUNT_CHANGED`。
 4. 版本线检查：按 §5.1 同一判定重新执行；只有 `current` 或 `incomplete`（`latestKnownTxid === baseTxid`）继续，`stale`、`parallel`、`unavailable` 停止，请求失败为 `REVISION_CHECK_FAILED`；覆盖不完整只记录提示。
 5. 计算 `contentDigest`，登记 `reviewed` 与 `awaiting-wallet`，记录 `preparationAttempt`，请求钱包准备；核对 TxID、账户与输出后置 `signed`。
-6. 广播：登记 `submissionAttempt` 与 `broadcasting`；回执 accepted 转 `submitted`，rejected 转 `failed`，无回执转 `broadcast-unknown`。
-7. 同步：`POST /transactions/sync`；200/201 继续回读；同步侧 202 只表示作者未归属，不视为发布成功，转 `sync-pending` 并保留原交易待核实；网络或 5xx 转 `sync-pending`；409/422 按下表处理。读侧 202 的多义只在回读与正文读取时按 `authorBapId` 与 `revision.status` 分流。
-8. 回读：`GET /contents/{txid}` 逐项核对 `txid`、`authorBapId`、`markdown`、`contentDigest`、`revision.rootTxid`、`revision.previousTxid`、`proof.signatureStatus`；200/202 且字段全部一致才置 `readbackVerified`，202 同时要求 `authorBapId` 非空且关系为 `incomplete`。200/202 但任一字段不一致置 `readback-mismatch`；404、422、网络错误或无法确认字段时保持 `sync-pending` 并允许重试查询，不直接判为不一致。
-9. 草稿清理：`draftCleanup` 置 `pending`，调用 `removePublished`；仅当草稿 id、正文、`savedRevision` 与快照一致且不脏时删除，否则保留并置 `retained`；`readback-mismatch` 不进入清理。
+6. 广播：登记 `submissionAttempt` 与 `broadcasting`；回执 accepted 转 `published`，产品状态立即为 `PUBLISHED` 并置 `syncStatus=pending`；rejected 转 `failed`；无回执转 `broadcast-unknown`。
+7. 同步：`POST /transactions/sync`。200/201 表示 OwnWord 验签/写入成功，置 `syncStatus=written` 并与本地可读一起构成发布验收；202/400/409/422 表示写入被拒，置 `syncStatus=rejected` 并记录 `syncErrorCode`，内容仍显示已发布并展示未收录原因；网络、5xx、503、超时置 `syncStatus=pending`，按同一 txid 重试，不重新广播。
+8. 写入成功判定：不调用 `GET /contents/{txid}` 做逐字段回读比较；前端信任 OwnWord 的 200/201 写入结果，只记录 TxID 与写入状态。本地可读由后端写入成功与验收断言保证，不由页面比较判定。
+9. 草稿清理：仅在 `syncStatus=written` 后把 `draftCleanup` 置 `pending`，调用 `removePublished`；仅当草稿 id、正文、`savedRevision` 与快照一致且不脏时删除，否则保留并置 `retained`。写入失败或被拒时保留草稿，不清理。
 
-钱包调用边界：步骤 1～4 完成前不调用 `prepareTransaction`、`signHash` 或 `broadcastTransaction`；检查失败不登记操作、不进入钱包，因此不产生费用。
+钱包调用边界：步骤 1～4 完成前不调用 `prepareTransaction`、`signHash` 或 `broadcastTransaction`；检查失败不登记操作、不进入钱包，因此不产生费用。广播成功后不因同步失败显示发布失败或撤回。
 
-修订交易沿用标准 Post + AIP 脚本；修订时按既有实现携带 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 三个 MAP 字段。前端只写这三个既有字段，不改名、不改位置、不新增或扩展私有字段。该兼容是[核心认知 §7.5](../../domain/content/核心认知-Content.md#75-contentrevision)登记的临时例外，迁移关闭后失效；迁移未关闭前不能声称协议合规或第三方互通（§11）。
+修订交易沿用标准 Post + AIP 脚本；修订时按既有实现携带 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 三个 MAP 字段。前端只写这三个既有字段，不改名、不改位置、不新增或扩展私有字段。该兼容是[核心认知 §7.5](../../domain/content/核心认知-Content.md#75-contentrevision)登记的临时例外，迁移关闭后失效；迁移未关闭前不能声称第三方互通已验证（§11）。
 
 **同步结果处理**：
 
 | 情况 | 前端行为 |
 | --- | --- |
-| 200 / 201 | 视为业务记录已写入，继续内容回读 |
-| 202 | 同步侧 202 只表示作者未归属，不落库、不视为发布成功；置 `sync-pending`，保留原交易并显示待核实；按原逻辑处理。回读时的单条 202 另按 `authorBapId` 与 `revision.status` 分流 |
-| 400 | 停止，保留操作与原文，展示原因；不重发同一错误体 |
-| 409 `OPERATION_CONFLICT` | 停止，保留本地证据，提示交易归属冲突 |
-| 409 `REVISION_CONFLICT` | 置 `failed` 并写入 `errorCode`；保留原交易与草稿；显示“已有更新版本，请刷新后继续”；原交易可能已广播，显示 TxID；不自动重签、不自动合并 |
-| 422 `REVISION_UNCHANGED` | 置 `failed` 并写入 `errorCode`；保留原交易与草稿；显示“内容没有变化” |
-| 422 其他错误 | 停止，保留操作与原文，展示原因 |
-| 503、网络错误 | 可按同一 txid 重试，转 `sync-pending` |
-| 回读 200/202 字段不一致 | 置 `readback-mismatch` 终态；显示 TxID 与差异；不显示已发布；保留原交易与草稿；提供重试回读、查看证据、人工处置；不自动重发、不自动删除草稿、不自动放弃已接受交易 |
-| 回读 404/422、网络失败或无法确认字段 | 保持 `sync-pending`，按同一 txid 重试查询；不释放未知、不清理草稿 |
+| 200 / 201 | OwnWord 写入成功；保持 `published`、置 `syncStatus=written`；进入草稿清理 |
+| 202 | 已发布；OwnWord 未收录（作者未归属）；记录原因与 TxID，显示“已发布，OwnWord 未收录（作者未归属）”，可重试或联系支持；不自动重签 |
+| 400 | 已发布；OwnWord 未收录（请求/契约错误）；显示原因与 TxID，不自动重发同一错误体 |
+| 409 `OPERATION_CONFLICT` | 已发布；OwnWord 未收录（交易归属冲突）；保留本地证据，提示交易归属冲突 |
+| 409 `REVISION_CONFLICT` | 已发布；OwnWord 未收录（已有更新版本）；保留原交易与草稿；显示 TxID 和“已有更新版本，请刷新后继续”；不自动重签、不自动合并 |
+| 422 `REVISION_UNCHANGED` | 已发布；OwnWord 未收录（内容没有变化）；保留原交易与草稿；显示“内容没有变化”与刷新提示 |
+| 422 其他错误 | 已发布；OwnWord 未收录；显示原因与 TxID |
+| 503、网络错误、超时 | 已发布；`syncStatus=pending`；按同一 txid 重试，不重新广播、不删除草稿 |
 
-409 与 422 可能发生在广播之后，结果页按修订冲突或内容无变化优先展示，不显示“已发布”，也不能声称未付费或未广播；两种结果都保留草稿与基线，不自动改写。回读不一致同样可能发生在广播之后，不能据此声称未付费或未广播。
+409 与 422 可能发生在广播之后；广播成功后按“已发布 + OwnWord 未收录”展示，不显示发布失败、也不能声称未付费或未广播；两种结果都保留草稿与基线，不自动改写。
 
-**异常与补偿**：钱包拒绝转 `cancelled`，草稿与 Review 保留；签名后取消不广播，已准备交易需钱包确认中止后才 `abandoned`；结果未知只查询、不新建交易；任何失败都不清理草稿；回读不一致进入 `readback-mismatch`，不自动重发、不自动删除草稿、不自动放弃已接受交易。
+**异常与补偿**：钱包拒绝转 `cancelled`，草稿与 Review 保留；签名后取消不广播，已准备交易需钱包确认中止后才 `abandoned`；结果未知只查询、不新建交易；任何失败都不清理草稿；广播成功后同步失败仍显示已发布并按同一 TxID 重试，不重新广播、不删除草稿、不放弃已接受交易；写入被拒显示未收录原因与 TxID。
 
-**验收**：`FE-02`、`FE-03`、`FE-05`、`FE-07`、`FE-08`；BDD `@ACC-07`、`@ACC-08`、`@ACC-10`、`@ACC-11`、`@REL-04`。
+**验收**：`FE-02`、`FE-03`、`FE-05`、`FE-07`、`FE-08`、`FE-16`、`FE-17`；BDD `@ACC-07`、`@ACC-08`、`@ACC-10`、`@ACC-11`、`@ACC-12`、`@REL-04`。
 
 ### 5.3 正文读取与版本历史
 
@@ -447,7 +452,7 @@
 **实现步骤**：
 
 1. 校验路径 TxID 为 64 位小写 hex；否则按不存在处理。
-2. 读取路径 TxID 的单条内容，确认 `data`、`markdown`、`revision` 可用；`authorBapId` 为空时按未归属处理；404、422、5xx 与网络失败分别进入不存在、验证失败、加载失败，不合并为“未发布”。202 不单独判为不可核实。
+2. 读取路径 TxID 的单条内容，确认 `data`、`markdown`、`revision` 可用；`authorBapId` 为空时按未归属处理；404、422、503 与网络失败分别进入不存在、验证失败、加载失败，不合并为“未发布”。202 不单独判为不可核实。
 3. 读取 `versions` 首页取得 `revision` 结论；分页只在需要选择最近同步版本或展示完整历史时继续。`versions` 条目不含正文。
 4. 确定展示 TxID：
    - URL 带 `?version={versionTxid}`：校验为 64 位小写 hex 且出现在同根 `versions` 条目中；展示该固定版本，按第 5 步读取正文；不属于同根按不存在处理。
@@ -471,7 +476,9 @@
 
 **时间与版本号**：展示时间取展示版本的 `firstObservedAt`（服务端同步时间）；`proof.blockTime` 当前恒为 `null`，不作为时间来源。正文页的署名行、历史版本提示与切换控件都不显示 `revisionNo`。
 
-**Proof 区域**：保留 TxID、签名地址与正文摘要；网络接收状态只读 `proof.networkAccepted`：`true` 显示“已发布，确认待定”，`null` 显示“网络接收未知”，`false` 显示“网络未接收”。`proof.blockTime` 为空时不显示区块时间与确认数；确认数只来自 `proof.confirmations` 且 `blockTime` 非空，本期不展示。指向 `/api/v1/transactions/{txid}` 的原始交易链接随代理白名单移除而删除，不新增替代读接口（真实链上 proof 读取未关闭，§11）。
+**Proof 区域**：保留 TxID、签名地址、正文摘要与“查看链上交易”。Proof/确认字段只读后端本地快照：`signatureStatus`、`signer` 等有值即展示；`networkAccepted`、`confirmations`、`blockTime` 缺失时显示 `-` 或省略，不显示“网络接收未知/确认待定”这类由前端推断的状态，不声称已挖矿、不展示确认数。读取不实时查链、不依赖 indexer/pending、不因链上查询失败显示 502 或读取失败。
+
+“查看链上交易”固定打开 `https://bitails.io/tx/{txid}` 新标签（`target="_blank"`、`rel="noopener noreferrer"`）；只生成 URL，不调用第三方 API、不写回、不把第三方响应当作文档数据。原 `/api/v1/transactions/{txid}` 原始交易链接已随代理白名单移除，不恢复；Bitails 外链是唯一链上交易入口。
 
 **作者入口**：作者在正文页看到修订入口的前提是关系可核实且 `displayTxid` 是有唯一已知叶子的最新版（`current` 或可放行的 `incomplete`）；`coverageIncomplete` 为 `true` 时入口旁注明覆盖不完整且发布时由服务端复核；`?version` 历史阅读态不提供修订入口。
 
@@ -483,9 +490,9 @@
 
 1. 以 `GET /contents/{txid}/versions` 为唯一来源，读取全部页并合并；按 `txid` 去重，保留服务端字段。列表项不含正文，条目阅读时进入正文页并按条目 `txid` 重新读取 `markdown`。
 2. 排序：`revisionNo` 非空者按降序在前；同号按 `firstObservedAt` 降序；无版本号者排在已编号条目之后，再按 `firstObservedAt` 降序；仍相同按 `txid` 升序仅保证稳定。不得用本地时间、发布时间或交易 ID 覆盖 `revision` 结论。
-3. 条目文案：版本号非空显示“第 N 版”；属于 `branches` 的条目显示“第 N 版（并行）”；版本号为空显示“版本号待核实”，并行叶子显示“版本号待核实（并行）”。
+3. 条目文案只用用户语言：版本号非空显示“第 N 版”；属于 `branches` 的条目显示“第 N 版（并行）”；版本号为空显示“历史不完整”，并行叶子显示“历史不完整（并行）”；不显示内部关系枚举。
 4. 时间：每条显示该版本的 `firstObservedAt`；为空显示“时间未知”。页头的查询时间使用 `meta.observedAt`，与版本时间分开标注。
-5. 最新标记：只有关系为 `valid` 或可放行的 `incomplete`、且 `latestKnownTxid === txid` 的条目显示“最新已知版本”；`incomplete` 同时标注“覆盖不完整”；并行、`unverified` 与 `invalid` 时不显示。
+5. 最新标记：只有关系为 `valid` 或可放行的 `incomplete`、且 `latestKnownTxid === txid` 的条目显示“最新版”；`incomplete` 同时标注“历史不完整”；并行、`unverified` 与 `invalid` 时不显示。
 6. 选中标记：当前正文实际展示的 TxID 标为“当前选择的版本”。正文页进入历史时通过前端内部参数 `?current={displayTxid}` 传递展示版本，不能只传 URL 原 TxID；该参数不进入后端契约，校验为 64 位小写 hex。
 7. 并行：`branches` 中每个叶子都保留并标注“（并行）”；不提供“阅读分支 1/2”替代按钮，不提供选主、合并或删除。条目阅读动作使用 `/read/{item.txid}?version={item.txid}`。
 8. 覆盖与分页：`meta.coverage` 任一覆盖位为 `false` 时显示“历史覆盖不完整，列表可能缺少版本”，不影响已返回条目的阅读；分页失败不清空已加载条目，显示重试，不写成“没有更多版本”。
@@ -499,10 +506,9 @@
 | 钱包拒绝签名 | 内容状态 `CANCELLED`，转 `cancelled`；草稿与 Review 保留，可重新 Review；重新打开或编辑回到 `DRAFT`；不记录 TxID |
 | 签名后用户取消 | 内容状态 `CANCELLED`；不广播；已准备交易只能经钱包中止，确认中止后才 `abandoned`；重新打开或编辑回到 `DRAFT` |
 | 广播超时或回执丢失 | 内容状态保持 `PUBLISHING`；`broadcast-unknown`；只允许查询，不允许重新准备 |
-| 同步 202（写侧只表示作者未归属）或网络失败 | `sync-pending`；按同一 txid 重试，不重签；同步侧 202 不隐藏作者资料（此时作者本就为空）；回读时的单条 202 按 `authorBapId` 与 `revision.status` 展示 |
-| 回读与快照不一致 | `readback-mismatch` 终态；显示 TxID 与差异；阻塞新发布；只提供重试回读、查看证据、人工处置；不自动重发、不删除草稿、不放弃已接受交易 |
-| 同步 409 `REVISION_CONFLICT` | 内容状态 `FAILED`，`failed` + `errorCode`；保留原交易与草稿；显示冲突与 TxID；不显示已发布；不自动重签；重新打开或编辑回到 `DRAFT` |
-| 同步 422 `REVISION_UNCHANGED` | 内容状态 `FAILED`，`failed` + `errorCode`；保留原交易与草稿；显示“内容没有变化”；重新打开或编辑回到 `DRAFT` |
+| 同步 202（写侧只表示作者未归属）或网络失败 | 钱包已广播成功，内容仍为 `PUBLISHED`；置 `syncStatus=pending`（网络失败）或 `rejected`（202，作者未归属）；按同一 txid 重试，不重签、不重新广播；显示 TxID 与写入状态；同步侧 202 不隐藏作者资料（此时作者本就为空） |
+| 同步 409 `REVISION_CONFLICT` | 已发布，`syncStatus=rejected`；保留原交易与草稿；显示 TxID、冲突与刷新提示；不显示发布失败、不自动重签；不把内容改回 `DRAFT` |
+| 同步 422 `REVISION_UNCHANGED` | 已发布，`syncStatus=rejected`；保留原交易与草稿；显示“内容没有变化”与刷新提示；不改回 `DRAFT` |
 | 版本线检查失败 | `REVISION_CHECK_FAILED`；未签名；草稿保留；可重试 |
 | 查询仍无法确认 | 内容状态保持 `PUBLISHING`；保持 `broadcast-unknown` 或 `preparation-unknown`；只可继续查询，不自动允许重新 Review |
 | 账户已变化 | `ACCOUNT_CHANGED`，旧 Review 与继续入口失效 |
@@ -515,19 +521,19 @@
 - 操作必须为 `content-post`/`content-revision` 且 `schemaVersion = 2`，且 Journal 记录的 `bapId`、`walletIdentityPublicKey` 与当前会话一致，否则 `ACCOUNT_CHANGED`。
 - `txid` 与 `rawTx` 都存在，且由 `Transaction.fromHex(rawTx)` 复算的 TxID 与 `txid` 一致；不一致返回 `TXID_MISMATCH`，不发送同步。
 - 只允许 `broadcast-unknown`、`sync-pending`、`submitted`，或 `signed` 且钱包 `recoverPreparation` 返回 `broadcastState = accepted`、以及“已有原交易但 accepted 回执缺失”的恢复分支调用；正常发布、`continue` 与 Identity 恢复不经过该入口。
-- 同步入口按 `txid` 幂等，不广播、不生成新交易、不修改原交易；同步 200/201 只代表业务记录已写入，不代表网络接收。发布/确认证据仍只取读侧 `proof.networkAccepted`（§5.3.1）。
-- 同步响应 202 转 `sync-pending` 保留待核实；同步 200/201 后按 §5.2 回读，回读 200/202 字段一致置 `published`，字段不一致置 `readback-mismatch`；回读 404/422/网络失败保持 `sync-pending`，不新建交易。
+- 同步入口按 `txid` 全局幂等，不广播、不生成新交易、不修改原交易；同步 200/201 表示 OwnWord 验签/写入成功，不代表网络接收；同步失败不改变“已发布”展示。
+- 同步 200/201 置 `syncStatus=written`；202/400/409/422 置 `rejected` 并记录原因；网络/5xx/503/超时置 `pending` 并按同一 txid 重试；不新建交易、不做回读比较。
 
 该入口把“无 accepted 回执也可能已广播”的恢复场景限定在已签名原交易与 Journal 证据上；它不会把没有原交易的未知操作变成可同步，也不会绕过正常发布对 accepted 回执的要求。
 
 **`recover("query")` 顺序**：
 
 1. 校验当前会话 BAP、账户公钥与 Journal 操作一致；不一致返回 `ACCOUNT_CHANGED`。
-2. 已有 `broadcastReceipt.status = accepted` 且有 `rawTx`：按同一 txid 同步；200/201 后回读，202 转 `sync-pending` 保留待核实，409/422 按 §5.2 分类，网络或 5xx 保留 `sync-pending`，回读不一致置 `readback-mismatch`。
-3. 有 `rawTx` 与原 txid 但没有 accepted 回执：只经 `syncRecoveredContent` 按同一 txid 同步（幂等）；201/200 后回读；202 转 `sync-pending`，409/422 按 §5.2 分类；网络失败保留原交易，不新建交易。
+2. 已有 `broadcastReceipt.status = accepted` 且有 `rawTx`：按同一 txid 同步；200/201 置 `syncStatus=written`，202/400/409/422 置 `rejected` 并记录原因，网络或 5xx 置 `pending` 并保留重试入口；不重新广播。
+3. 有 `rawTx` 与原 txid 但没有 accepted 回执：只经 `syncRecoveredContent` 按同一 txid 同步（幂等）；200/201 后视为写入成功，202/400/409/422 置 `rejected`，网络失败保留原交易与重试入口，不新建交易。
 4. 没有 `rawTx`：调用钱包 `recoverPreparation`；返回已准备且 `broadcastState = accepted` 时先登记 `broadcastReceipt.status = accepted`（来源为钱包恢复结果），再经 `syncRecoveredContent` 按同一 txid 同步；返回未广播的 `prepared` 时置 `signed`，不自动广播；没有记录时保持 `preparation-unknown`。
-5. 内容回读只在同步成功后进行；`GET /contents/{txid}` 的 404、202、422 不能证明交易未被网络接收，不能据此释放未知操作。
-6. 已 `published` 且回读完成的操作只展示，不重复同步或广播；旧的模拟 Journal 记录只读，不作为可继续操作。
+5. 同步结果不依赖内容回读；`GET /contents/{txid}` 的 404、202、422 不能证明交易未被网络接收，不能据此释放未知操作。读取只用于页面展示与验收证据，不作为前端发布成功判定。
+6. 已 `published` 且 `syncStatus=written` 的操作只展示，不重复同步或广播；旧的模拟 Journal 记录只读，不作为可继续操作。
 
 **`recover("continue")`**：只在 `signed` 且没有提交尝试时允许。先核对钱包原交易与 Journal 一致；修订操作再执行一次版本线检查，`current` 或 `incomplete`（有唯一已知叶子）才广播同一原交易；检查失败、过期或并行时停止广播，保留原交易与草稿，不自动重签。
 
@@ -541,8 +547,8 @@
 | `reviewed` / `awaiting-wallet`（尚未提交） | 终止，不进入钱包准备；Review 与检查结果失效 | 不可见 | 草稿保留；不得用新账户继续旧账户动作 |
 | `prepared` / `signed`（钱包已准备，未广播） | 终止继续与自动广播，旧授权失效 | 不可见 | 仅原账户可查询；继续入口只对原账户开放，取得 accepted 回执前不广播 |
 | `broadcasting` / `submitted` / `sync-pending` / `broadcast-unknown` | 保留原操作，改为仅查询；不宣称撤回 | 不可见 | 已尝试提交的交易归原身份，切换后不在新账户下继续或重放 |
-| `published`、回读完成但草稿清理未完成 | 保留，草稿清理只由原账户执行 | 不可见 | 新账户不清理旧账户草稿 |
-| `readback-mismatch` | 保留原终态，仅原账户可重试回读、查看证据 | 不可见 | 不自动重发、不删除草稿、不放弃已接受交易 |
+| `published`、写入成功但草稿清理未完成 | 保留，草稿清理只由原账户执行 | 不可见 | 新账户不清理旧账户草稿 |
+| `published` 且 `syncStatus=pending/rejected` | 保留原操作，仅原账户可重试写入、查看未收录原因 | 不可见 | 不自动重发、不删除草稿、不放弃已接受交易 |
 | `cancelled` / `failed` / `abandoned` | 不再有在途动作 | 不可见 | 草稿保留原账户 |
 | 钱包签名或请求尚未返回 | 比较捕获的 epoch，丢弃旧账户迟到响应 | 不可见 | 不写回新账户状态；已写入 Journal 的记录保持原归属 |
 
@@ -557,10 +563,10 @@
 | 编号 | 调用端 | 功能点 | Method | Path | 前端用途 | 错误处理 | 幂等 | 兼容说明 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | API-C1 | 写作门禁、签名前校验 | 读取身份解析 | GET | `/api/v1/identities/{bapId}` | 取 `kind`、`profile`、`signatureStatus` 判定可写 | 非 2xx 或读取失败按不可写处理，不进入钱包 | 只读 | `kind` 缺失或不为 `unknown` 即视为已查到；不再要求 `published`，不再按运行模式分支 |
-| API-C2 | 编辑检查、Review、回读、正文页 | 单条内容 | GET | `/api/v1/contents/{txid}` | 基版本或展示版本的正文、作者、签名、修订结论、展示时间；202 分流 | 仅 ≥500 抛错；200/202/404/422 返回 `{data, meta}`，由页面按 `authorBapId` 与 `revision.status` 分支；不得把 202 一律判为不可核实 | 只读 | 字段与状态码不变；`proof.blockTime` 恒为 `null`，不作为时间来源；正文必须从本接口取，versions 列表不含正文 |
+| API-C2 | 编辑检查、Review、正文页 | 单条内容 | GET | `/api/v1/contents/{txid}` | 基版本或展示版本的正文、作者、签名、修订结论、展示时间、Proof/确认；202 分流 | 仅 ≥500 抛错；200/202/404/422 返回 `{data, meta}`，由页面按 `authorBapId` 与 `revision.status` 分支；不得把 202 一律判为不可核实；读侧不实时查链、不返回 502 | 只读 | 字段与状态码不变；Proof/确认取本地快照，缺失为 `null` 并显示 `-` 或省略；正文必须从本接口取，versions 列表不含正文 |
 | API-C3 | 工作台已发布列表 | 作者内容列表 | GET | `/api/v1/contents?authorBapId=&cursor=&limit=` | 已发布 Tab 分页 | 非 2xx 统一抛 `ServiceError`，页面进入失败态 | 只读 | `limit` 取 1～50；游标由服务端给出；不按本地排序推断最新 |
 | API-C4 | 编辑检查、正文页、版本历史 | 修订版本集合 | GET | `/api/v1/contents/{txid}/versions?cursor=&limit=` | 关系结论、唯一已知叶子、版本条目、覆盖 | 任何非 2xx 抛错；404 也归失败 | 只读 | `revision` 是关系结论；列表项不含 `markdown`；`revisionNo` 只用于展示与排序，不作为版本入口 |
-| API-C5 | 发布编排、恢复 | 同步原交易 | POST | `/api/v1/transactions/sync` | 登记已广播的内容交易；恢复时重放同一已签名原交易 | 200/201 继续回读；写侧 202 只表示作者未归属，保留待核实；409/422 按 §5.2；400/503 按 §5.2；回读不一致按 §5.2 | `Idempotency-Key = txid`；同 txid 重放返回 200 | 请求键恰为 `bapId`、`txid`、`rawTx`；响应只读 `bapId`、`txid`、`status`；新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED` 两个错误码；恢复专用入口不改变本契约 |
+| API-C5 | 发布编排、恢复 | 同步原交易 | POST | `/api/v1/transactions/sync` | 登记已广播的内容交易；恢复时重放同一已签名原交易 | 200/201 表示 OwnWord 写入成功；202/400/409/422 显示已发布未收录；5xx/503/网络失败显示已发布写入重试；不做回读比较 | `Idempotency-Key = txid`；同 txid 重放返回 200，并发同 TxID 目标 200/409 | 请求键恰为 `bapId`、`txid`、`rawTx`；响应只读 `bapId`、`txid`、`status`；新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED` 两个错误码；恢复专用入口不改变本契约 |
 | API-C6 | 阅读端、Review、工作台 | 作者头像资源 | GET | `/api/v1/assets/{txid}` | 头像 `b://` 地址渲染 | 非 2xx 降级为无头像，不影响正文 | 只读 | 契约不变，不属于本设计修改 |
 
 ### 6.2 同源代理与门禁
@@ -580,7 +586,7 @@
 | `REVISION_UNCHANGED` | 内容无变化 | “内容没有变化”；保留草稿；返回编辑 |
 | `REVISION_CHECK_FAILED`* | 检查失败 | “暂时无法确认最新版本，尚未签名。请检查网络后重试。”；保留草稿；不调用钱包 |
 | `REVISION_UNVERIFIED`* | 修订不可核实 | 说明关系非法、无唯一已知叶子、作者或签名未通过；保留草稿；不创建修订 |
-| `READBACK_MISMATCH`* | 回读不一致 | “已广播/已接受，但回读与快照不一致”；显示 TxID 与差异字段；保留原交易与草稿；提供重试回读、查看证据、人工处置；不自动重发、不删除草稿、不放弃交易 |
+| `CONTENT_SYNC_REJECTED`* | 已发布未收录 | “已发布，OwnWord 未收录”：显示原因与 TxID；保留原交易与草稿；提供重试写入或刷新入口；不自动重签、不显示发布失败 |
 | `PUBLIC_IDENTITY_UNVERIFIED`* | 身份不可写 | “身份资料未就绪或签名未通过，请到身份页处理”；保留草稿；不调用钱包 |
 | `REVIEW_EXPIRED`* | Review 过期 | 返回编辑重新检查 |
 | `CONTENT_TOO_LARGE`、`CONTENT_EMPTY` | 提交前校验 | 保留正文，提示修改 |
@@ -588,7 +594,7 @@
 | `OPERATION_CONFLICT` | 操作互斥 | 提示先处理未完成操作 |
 | `LOCAL_STORAGE_REQUIRED`* | 本地存储失败 | 阻止签名与广播，保留页面 |
 | `SIGNATURE_INVALID`、`BROADCAST_REJECTED` | 签名或广播失败 | 保留草稿与原交易，说明失败步骤 |
-| `CONTENT_NOT_SYNCED`* | 待同步 | 保留原文，显示待核实 |
+| `CONTENT_NOT_SYNCED`* | 已发布写入重试 | 显示“已发布，OwnWord 写入中”；保留草稿与 TxID；按同一 txid 重试，不重新广播 |
 | `PREPARATION_UNSUPPORTED`、`PREPARATION_UNKNOWN`、`BROADCAST_UNKNOWN` | 钱包不可用或未知 | 不显示成功；未知只查询，不新建交易 |
 
 未列入的错误落到通用失败文案。未知错误不得显示为成功、已取消或“未发布”。内容路径不再产生 `REVISION_COVERAGE_INCOMPLETE` 错误：覆盖不完整改为界面提示，不阻止发布。
@@ -596,11 +602,11 @@
 ### 6.4 契约边界
 
 - 同步请求体额外或缺少键、幂等键与 `txid` 不一致时由后端拒绝，前端不自行降级为“无签名发布”。
-- 同步响应的 `status` 只作记录，是否发布成功以内容回读为准；不读取 `broadcastMode`、`profile`、`profileDigest`。网络接收与确认状态只读单条内容的 `proof` 字段，以后端读取与投影实现设计 §5.3.6 为准。
+- 同步响应的 `status` 只作记录；已发布以钱包广播成功为准，写入成功与本地可读构成发布验收；前端不做回读比较，不读取 `broadcastMode`、`profile`、`profileDigest`。Proof/确认只读单条内容中的本地快照字段，以后端读取与投影实现设计 §5.3.6 为准。
 - 单条 202 是未归属或关系不完整的读侧结果，走 `{data, meta}` 信封；不得把 202 当作错误信封或链上确认中。`authorBapId` 为空才隐藏作者。
-- 回读不一致由前端按读取字段判定，不新增后端错误码；恢复同步沿用 `/transactions/sync`，只在前端增加专用入口和前置校验。
+- 前端不按读取字段做回读比较，不新增第二套发布状态；同步失败按 `syncStatus` 记录并重试；恢复同步沿用 `/transactions/sync`，只在前端增加专用入口和前置校验。
 - 409 `REVISION_CONFLICT` 的响应是否携带最新版 TxID 或分支列表未约定（§11）；前端需要最新版入口时重新读取 `versions`，读取失败只给版本历史入口。
-- 前端不新增产品字段、状态或协议；新增后端错误码只有 `REVISION_CONFLICT`、`REVISION_UNCHANGED` 两个，新增本地结果状态只有 `readback-mismatch`。
+- 前端不新增产品字段、状态或协议；新增后端错误码只有 `REVISION_CONFLICT`、`REVISION_UNCHANGED` 两个；本地只新增写入状态 `syncStatus` 与未收录原因，不新增第二套发布状态。
 - 版本入口、去重与选中都使用 `txid`；`revisionNo` 只用于历史展示与排序。
 
 ## 7. 一致性与幂等
@@ -611,7 +617,7 @@
 - `stale` 时“查看最新版”只读最新版，不修改原草稿，也不创建新草稿；读取失败保留原稿。
 - 用户以最新版为基线新建草稿时，新草稿 `baseTxid = latestKnownTxid`、`baseMarkdown = 最新版正文`，正文初始化为最新版正文；原草稿正文不自动搬运、不自动合并；读取或建稿失败不创建新草稿。
 - `revisionKey` 唯一索引保证同一基线在单浏览器最多一个活动修订草稿；新建同一基线的修订草稿时复用已有草稿。
-- 发布拒绝、冲突、无变化与检查失败都不清理草稿；草稿清理只在回读成功且草稿未被改动时执行；回读不一致不清理草稿。
+- 发布拒绝、冲突、无变化与检查失败都不清理草稿；草稿清理只在钱包广播成功且 OwnWord 写入成功、草稿未被改动时执行；写入失败或被拒时不清理草稿。
 - 旧正文不自动合并到最新版；用户对照最新版后手动重新应用，界面提供最新版只读入口与基于最新版新建草稿入口。
 
 ### 7.2 检查结果与快照失效
@@ -630,10 +636,10 @@
 
 - 同一 `operationId` 只对应一次发布；`saveOperation` 在同一事务内写操作与账户入口，发现其他未终结操作返回 `OPERATION_CONFLICT`。
 - 本地写入失败不进入钱包流程；进入钱包后每个阶段先登记再执行，避免重复准备或重复广播。
-- 同一 txid 同步可重放：首次 201，重放 200；txid 已属其他 BAP 返回 409 `OPERATION_CONFLICT`。
+- 同一 txid 同步可重放：首次 201，重放 200；txid 已属其他 BAP 返回 409 `OPERATION_CONFLICT`；并发同 TxID 以后端 200/409 为准，不把 503 当作正常结果。
 - 结果未知只查询、不新建交易；`signed` 且无提交尝试才允许继续广播；已提交或已有 accepted 回执只能查询。
 - 恢复时“有原交易无 accepted 回执”只经 `syncRecoveredContent` 同步同一 txid；正常发布仍要求 accepted 回执，不把恢复入口当作常规发布路径。
-- 回读 200/202 且字段与快照一致才视为发布成功并清理草稿；字段不一致进入 `readback-mismatch` 终态，保持原交易与草稿，不自动重发、不自动删除草稿、不自动放弃已接受交易。回读 404/422/网络失败保持 `sync-pending`，按同一 txid 重试查询。
+- 钱包广播成功即产品 `PUBLISHED`；同步 200/201 置 `syncStatus=written` 并清理草稿；202/400/409/422 置 `rejected` 并展示未收录原因；网络/5xx/503/超时置 `pending` 并按同一 txid 重试。前端不做回读比较，不用读取结果推翻发布状态。
 
 ### 7.4 自动合并与跨设备锁
 
@@ -650,8 +656,9 @@
 | 单条 202 且 `authorBapId` 非空、`revision.status = incomplete`、`latestKnownTxid` 非空 | 读侧关系结论 | 展示正文与作者，允许进入 Review；提示覆盖不完整；不按 202 判不可核实 |
 | 单条 202 且 `authorBapId` 为空 | 未归属 | 隐藏作者资料，不进入作者列表，不提供修订入口 |
 | 本地检查失败但用户继续编辑 | 本地检查 | 允许编辑、进入 Review；签名前重新检查，失败即停止签名 |
-| 回读 200/202 字段与快照不一致 | 链上证据与投影 | 置 `readback-mismatch`，显示 TxID 与差异；保留草稿与原交易；只重试回读、查看证据或人工处置 |
-| 回读 404/422、网络失败或无法确认字段 | 读取结果 | 保持 `sync-pending`，按同一 txid 重试查询；不判为回读不一致，不清理草稿 |
+| 钱包已广播、同步 200/201 写入成功 | 写侧 | 保持已发布；清理草稿；不因本地读取延迟改判发布失败 |
+| 钱包已广播、同步 202/400/409/422 | 写侧 | 保持已发布；置 `syncStatus=rejected`，显示未收录原因与 TxID；保留草稿；不自动重签 |
+| 钱包已广播、同步网络/5xx/503/超时 | 网络与写侧 | 保持已发布；置 `syncStatus=pending`；按同一 txid 重试写入，不重新广播、不清理草稿 |
 | 有 `rawTx` 与原 txid、无 accepted 回执 | Journal 与原交易 | 只经恢复专用入口同步同一 txid；同步结果以读侧证据为准；不重新广播、不新建交易 |
 | 历史并行但用户直接构造 `/content/revisions/{txid}` | 前端检查 | 创建前检查以 `parallel` 阻止，不创建草稿；已创建草稿的签名前检查同样阻止 |
 | 服务端最新版与本地草稿基线不同 | 服务端读取 | 保留原草稿；提示已有更新版本；需要换基线时新建草稿 |
@@ -668,7 +675,7 @@
 | D-03 | 后到设备发布 | 顺序场景下拒绝；原草稿的 `baseTxid`、`baseMarkdown` 与正文原样保留；“查看最新版”只读最新版；用户以最新版为基线新建草稿时新稿 `baseTxid = latestKnownTxid`、`baseMarkdown = 最新版正文`，正文初始化为最新版正文，不自动合并 | 决定第 3 条；2026-12-04 决定第 5 条；核心认知 §11 第 10 项；BDD `@ACC-10` | 需要“查看最新版”“以最新版为基线新建草稿”“保留草稿”三个动作；读取或建稿失败保留原稿；不提供合并界面 |
 | D-04 | 并发边界 | 不考虑两个设备几乎同时发布；前端不做跨设备锁；极端并发是已知边界 | 决定第 4 条；验收清单 §8 | 不新增数据库唯一约束；签名前检查不是原子操作，冲突由后端 409 兜底 |
 | D-05 | 检查时点 | 每次进入编辑页检查一次，点击“签名并发布”前再检查一次；每次进入都重新检查，不复用创建页、上次进入或其他页面结果 | 决定第 5 条；2026-12-04 决定第 2 条；验收清单 `FE-01`、`FE-02` | Review 入口不新增第三次远程检查；第一次结果不能替代第二次；`RevisionCheck` 只存当前页面内存 |
-| D-06 | 检查失败 | 断网、超时、502/503 时停止签名，保留草稿，不调用钱包、不付费 | 决定第 6 条；`FE-03` | 检查必须在 `runTransaction` 之前；失败不登记操作 |
+| D-06 | 检查失败 | 断网、超时、5xx（含 503）时停止签名，保留草稿，不调用钱包、不付费 | 决定第 6 条；`FE-03` | 检查必须在 `runTransaction` 之前；失败不登记操作；读侧不再有 502 |
 | D-07 | 过期修订 | 后端 409 `REVISION_CONFLICT`；提示“已有更新版本，请刷新后继续” | 决定第 7 条；`FE-08` | 结果页显示冲突，不显示已发布；原交易可能已广播，必须显示 TxID |
 | D-08 | 正文未变化 | 后端 422 `REVISION_UNCHANGED`；提示“内容没有变化” | 决定第 7 条；`FE-07` | 本地先判定，后端兜底；不显示成功，不清除草稿 |
 | D-09 | 历史并行 | 冻结修订、旧版可读；不选主、不合并、不删除 | 决定第 8 条；`FE-06`；BDD `@REL-04` | 正文页与历史页只展示与标注，不提供修订入口 |
@@ -676,17 +683,21 @@
 | D-11 | 版本号展示 | 只在版本历史显示；正文页始终显示可确定的已知最新版、不显示版本数字 | 决定第 10 条；`FE-09`、`FE-10` | 正文页与历史页需要不同的展示组件；历史是唯一显示 `revisionNo` 的位置 |
 | D-12 | 无唯一最新版 | 正文页显示最近同步的一版并提示“存在多个版本” | 决定第 10 条；`FE-11` | 需要从 `versions` 分页选择最近同步版本；不可确定时只提示、不声称最新 |
 | D-13 | 历史排序与标记 | 服务端同步时间排序；版本号降序、同号按同步时间降序；并行条目显示“第 N 版（并行）” | 决定第 10 条；`FE-09`；读取与投影实现设计 §5.3.4 | 排序键固定；`?current` 为前端内部参数，用于选中标记，不进入后端契约 |
-| D-14 | 同步契约 | 只发 `bapId/txid/rawTx`；移除 `broadcastMode/profile/profileDigest` 响应依赖 | 决定第 11 条；读取与投影实现设计 §6.2；`FE-12` | 同步成功不等于发布成功，以内容回读为准 |
+| D-14 | 同步契约 | 只发 `bapId/txid/rawTx`；移除 `broadcastMode/profile/profileDigest` 响应依赖 | 决定第 11 条；读取与投影实现设计 §6.2；`FE-12` | 钱包 accepted 即已发布；同步 200/201 为 OwnWord 写入成功，与本地可读构成发布验收；不做回读比较 |
 | D-15 | 恢复路径 | 移除 `/identity-operations/{id}`、`/transactions/{txid}` 调用与代理放行；恢复只用 Journal、原交易、同一 txid 同步；无 accepted 回执时只经恢复专用入口同步 | 决定第 11 条；`FE-12`；本文 §5.4 | 代理删除前需切换 Identity 调用方；旧路径返回 404；正常发布仍要求 accepted 回执 |
 | D-16 | 门禁口径 | 写作门禁与签名前身份校验统一为：`kind` 缺失或不为 `unknown`、资料完整、签名有效 | 决定第 11 条；`FE-12` | 不再要求 `kind = published`；资料不完整仍阻止；`unknown` 进入身份设置 |
 | D-17 | 版本线检查数据源 | `versions.data.revision` 作关系结论；单条读取只确认基版本可读、作者与签名有效；202 不作为不可核实的唯一依据 | 读取与投影实现设计 §5.3.5、§6.2；本文 §1.3 | 不按作者列表、发布时间或交易 ID 猜测最新；两处根不一致按不可核实 |
-| D-18 | 阅读时间与确认 | 使用服务端同步时间 `firstObservedAt`；`blockTime` 恒为 `null`，不作为时间来源；确认状态只读 `proof.networkAccepted` 与 `proof.confirmations`，`blockTime` 为空不显示确认数 | 决定第 8、10 条；2026-12-04 决定第 4 条；读取与投影实现设计 §4.6、§5.3.6 | 正文与历史时间一致；未知显示“时间未知”，不用本地时间补齐；网络接收未知不显示确认待定 |
+| D-18 | 阅读时间与确认 | 使用服务端同步时间 `firstObservedAt`；`blockTime` 来自本地快照，缺失显示 `-` 或省略，不作为时间来源；确认字段只读本地快照，缺失不显示确认数 | 决定第 3、8、10 条；2026-12-04 决定第 3、9 条；读取与投影实现设计 §4.6、§5.3.6 | 正文与历史时间一致；缺失显示 `-` 或省略，不用本地时间或链上查询补齐 |
 | D-19 | 本地写占用 | 同一 origin 单写者；Web Locks 写占用，不是跨设备锁 | 决定第 4 条；领域设计 §7.5 | 其他标签只读；浏览器不支持 Web Locks 时保持只读，不伪造假互斥 |
 | D-20 | legacy 修订字段 | 修订继续携带 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 三个既有字段，不改名、不改位置、不新增、不扩展 | 核心认知 §7.5；2026-12-03 产品裁决的临时例外；读取与投影实现设计 §5.2.3 | 迁移关闭前可发布修订；不能声称协议合规或第三方互通；迁移关闭后停止使用 |
 | D-21 | 读侧 202 与 `incomplete` | 202 只表示未归属或关系不完整；`authorBapId` 非空时展示正文与作者；`revision.status = incomplete` 且有唯一已知叶子时按当前已知最新放行并提示覆盖不完整；`invalid`、无唯一叶子、`conflict` 才阻止 | 2026-12-04 决定第 1 条；核心认知 §7.5；`@REL-03`、`@REL-04` | 不把 202 当链上确认中；202 不隐藏已归属作者；`RevisionCheck` 增加可放行的 `incomplete` 状态 |
-| D-22 | 回读不一致终态 | 新增 `readback-mismatch`：记录已广播/已接受但回读 200/202 与快照不一致；阻塞新发布；只提供重试回读、查看证据、人工处置；不自动重发、不自动删除草稿、不自动放弃已接受交易 | 2026-12-04 决定第 3 条；本文 §4.5、§5.2、§7.3 | `blocksNewOperation` 解除条件只有回读一致或产品确认的人工处置关闭；人工处置本期未实现（§11） |
+| D-22 | 不做回读比较 | 删除 `readbackVerified` 与 `readback-mismatch`；钱包 accepted 即已发布，同步 200/201 为 OwnWord 写入成功；不做逐字段回读比较 | 2026-12-04 决定第 2、6 条；本文 §4.5、§5.2、§7.3 | 写入失败显示已发布并重试；不新增第二套发布状态 |
+| D-26 | 查看链上交易 | 固定打开 `https://bitails.io/tx/{txid}` 新标签；不调用第三方 API、不写回 | 2026-12-04 决定第 4 条；本文 §5.3.1；`FE-20` | 唯一链上交易入口；不把第三方响应当作文档数据 |
+| D-27 | 页面语言 | 不显示内部关系枚举；只显示“第 N 版”“并行”“历史不完整”“历史版本” | 2026-12-04 决定第 10 条；`OQ-07` 关闭；本文 §1.3、§5.3 | 内部枚举只用于判定与接口字段 |
+| D-28 | TxID 全局幂等 | 同一 TxID 重复/并发/恢复同步只产生一份记录；重放不新建操作；并发以后端 200/409 为准，不把 503 当正常结果 | 核心认知 §4 第 23 项；2026-12-04 决定第 8 条；`FE-21` | 与不同 TxID 的并发单线边界分开 |
+| D-29 | 测试门禁 | 19 个既有失败修到当前 live 契约；不恢复 mock、不改写为无条件通过；`npm test` 0 失败、0 跳过 | 2026-12-04 决定第 7 条；`FE-13` | 不用“0 新增失败”作为通过判据 |
 | D-23 | 恢复同步守卫 | 正常发布仍要求 accepted 回执；新增 `syncRecoveredContent` 只对同一已签名原交易执行同一 txid 同步，并校验 `txid`、`rawTx`、账户与 Journal | 2026-12-04 决定第 7 条；`FE-12`；本文 §5.4 | 放宽只存在于恢复入口；同步成功不等于网络接收；不重新广播、不新建交易 |
-| D-24 | 已发布与确认证据 | 只以 `proof.networkAccepted === true` 作为“已发布 + 确认待定”的网络接收证据；`null` 显示“网络接收未知”；`false` 显示“网络未接收”；`blockTime` 为空不显示确认数 | 2026-12-04 决定第 4 条；核心认知 §11 第 8 项；读取与投影实现设计 §5.3.6；BDD `@ACC-08` | 广播回执与同步 200/201 不能替代网络接收证据；不声称已挖矿 |
+| D-24 | 已发布与确认证据 | 已发布以钱包广播 accepted 为准；同步 200/201 为 OwnWord 写入成功；Proof/确认只读本地快照，缺失显示 `-` 或省略；不要求 indexer/pending 或链上确认 | 2026-12-04 决定第 2、3、9 条；核心认知 §11 第 8 项；读取与投影实现设计 §5.3.6；BDD `@ACC-08` | 不把广播回执当网络接收；不声称已挖矿；不以第三方 API 补证 |
 | D-25 | 账户切换与断开 | 未提交动作终止并失效旧授权；`prepared`/`signed` 仅原账户可查询/继续；已提交交易保留原身份仅查询；迟到响应按 epoch 丢弃 | 2026-12-04 决定第 8 条；共有核心认知 §10.1；本文 §5.4 | 新账户不可继续或清理旧账户操作；切换不宣称撤回已提交交易 |
 
 ### 8.1 用户裁决符合性矩阵
@@ -695,31 +706,29 @@
 
 | 裁决 | 本文落点 | 验收引用 | 状态 |
 | --- | --- | --- | --- |
-| 1. 202 不一律判不可核实，`authorBapId` 存在时展示正文与作者；`incomplete` 有唯一已知叶子时按当前已知最新放行；`invalid`、无唯一叶子、`conflict` 才阻止 | §1.3、§4.4、§5.1、§5.3.1、§6.4、D-10、D-21 | `FE-05`、`@REL-03`、`@REL-04` | 符合 |
-| 2. 删除跨页面复用 RevisionCheck，每次进入修订草稿重新检查；状态名与前端实际集合一致 | §4.4、§5.1、§7.2、D-05 | `FE-01`、`FE-02` | 符合 |
-| 3. 新增回读不一致终态，阻塞新发布，提供重试回读/查看证据/人工处置；不自动重发、删除草稿或放弃已接受交易 | §4.5、§4.6、§5.2、§5.4、§7.3、D-22 | `FE-08`（验收入口待清单登记） | 符合 |
-| 4. 只以 `proof.networkAccepted === true` 作为已发布+确认待定的网络接收证据；`null` 显示网络接收未知；`blockTime` 为空不显示确认数 | §4.6、§5.3.1、§6.4、D-18、D-24 | `@ACC-08`、`FE-10` | 符合 |
-| 5. 原草稿基线、正文不变；查看最新版只读；新草稿以最新版为基线；无自动合并；读取/建稿失败保留原稿 | §4.2、§5.1、§7.1、D-03 | `FE-04` | 符合 |
-| 6. 展示最新版或最近同步分支时按 `displayTxid` 读取正文；versions 不含正文；失败显示加载失败 | §4.7、§5.3.1、§5.3.2、D-17 | `FE-10`、`FE-11` | 符合 |
-| 7. “无 accepted 回执也同步”只经恢复专用入口；正常发布仍要求 accepted 回执；安全边界写明 | §5.4、§7.3、D-15、D-23 | `FE-12` | 符合 |
-| 8. 账户切换在途操作按终止/保留/仅查询处理，符合共有 §10.1 | §5.4、D-25 | 共有核心认知 §10.1 | 符合 |
-| 9. FE-13 基线固定 `6f9bcca`；既有失败先裁决；本轮判据为 0 新增失败；跳过/未执行不计通过 | §10.1、§10.2、§10.3 | `FE-13` | 符合；未执行 |
-| 10. 技能与模板补判据、读侧映射、验收状态列、通用对象名、触发词与后端路径 | [前端实现设计技能](../../../../../.agents/skills/frontend-design-doc-writing-standard/SKILL.md)与[模板](../../../../../.agents/skills/frontend-design-doc-writing-standard/references/frontend-design-doc-template.md) | 技能完成判据 | 符合 |
-| 11. 正文/历史保持版本号只在历史、正文最新版、同步时间排序、并行标记；不新增产品字段/状态/协议 | §1.3、§2.2、§5.3、§6.4、D-11～D-13 | `FE-09`～`FE-11` | 符合 |
-| 12. `CANCELLED`/`FAILED` 表示本次发布尝试终止，重新打开或编辑回到 `DRAFT`；`PUBLISHED` 不自动回退，证据降级只显示确认未知 | §4.8、§5.2、§5.4 | 核心认知 §9.3 | 符合 |
+| 1. 取消/失败只结束本次尝试；同一草稿可重新发布，状态回 `DRAFT` | §4.5、§4.8、§5.4 | `FE-15`、`@ACC-07` | 符合 |
+| 2. 已发布以钱包广播成功为准；OwnWord 同步失败仍显示已发布并重试；发布验收 = 钱包广播 + OwnWord 验签/写入 + 本地可读 | §1.1、§4.6、§4.8、§5.2、§7.3、D-14、D-24 | `FE-16`、`FE-17`、`@ACC-08` | 符合；未执行 |
+| 3. 链上查询为支撑域，不阻塞发布/读取；读取不实时查链；Proof/确认取本地快照，缺失 `-` 或省略；异步补写；内容不反向依赖 Chain Query | §1.3、§5.3.1、§6.4、D-18、D-24 | `FE-19`、`@ACC-08` | 符合 |
+| 4. “查看链上交易”固定打开 `https://bitails.io/tx/{txid}` 新标签，不调第三方 API、不写回 | §1.4 G-13、§5.3.1、D-26 | `FE-20` | 符合 |
+| 5. 共有 §5.5 已登记 Content 三字段 legacy 临时例外；仅迁移关闭前、不扩展、迁移后失效 | §5.2、D-20 | `FE-12`、`@REL-04` legacy 场景 | 符合 |
+| 6. 不做回读比较，删除 `readback-mismatch`/`readbackVerified` 等第二套状态；OwnWord 写入成功即信任 | §4.5、§4.6、§5.2、§7.3、D-22 | `FE-16`、`FE-17` | 符合 |
+| 7. 19 个既有测试失败修到当前 live 契约；不恢复 mock、不改写为无条件通过；验收 0 失败全绿 | §1.4 G-15、§10.3、D-29 | `FE-13` | 符合；未执行 |
+| 8. 所有链上交易按 TxID 全局幂等；同一 TxID 不产生第二份记录；并发不得把 503 当正常结果 | §1.1、§4.5、§7.3、D-28 | `FE-21`、`@ACC-12` | 符合；后端并发目标未实现 |
+| 9. 发布验收不要求链上确认/第三方证据；链上查询失败不阻塞发布/读取 | §1.1、§1.3、§5.3.1、§10.4、D-18、D-24 | `FE-19`、`@ACC-08` | 符合 |
+| 10. 页面不显示内部关系名称，只显示“第 N 版/并行/历史不完整/历史版本”；OQ-07 关闭为内部枚举 | §1.3、§4.4、§5.3.1、§5.3.2、D-27 | `FE-22` | 符合 |
 
-回读人工处置与基线失败裁决仍列 §11；本矩阵不据此声称已验收。
+同步失败重试与基线失败裁决仍列 §11；本矩阵不据此声称已验收。
 
 ## 9. 影响面
 
 | 类别 | 范围 | 处理与回滚 |
 | --- | --- | --- |
-| 页面与调用方 | `app/content-app.tsx`、`content-state.tsx`、`content-publication.tsx`、`content-revision.tsx`、`content-reader.tsx`、`content-history.tsx`、`app/content/[[...screen]]/page.tsx`、`app/read/[txid]/page.tsx`、`app/api/[...path]/route.ts` | 按 §5 流程改造；页面路由与白名单保持，不新增旧恢复路由；正文页按 `displayTxid` 重新取正文；结果页增加 `readback-mismatch` 与网络接收状态 |
-| 契约 | 新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；同步请求三字段、响应三字段；旧恢复路由移除；单条 202 语义按 `authorBapId` 与 `revision.status` 分流 | 与后端同批发布；回滚需前后端成对，单回滚前端会恢复四字段同步并再次不可用 |
-| 本地数据 | `Draft` schema 不变；`ReviewSnapshot`、`RevisionCheck` 只在内存且每次进入重算；Journal 增加 `readback-mismatch` 状态与本地 `READBACK_MISMATCH`；旧模拟记录保留 | 无本地数据迁移；旧模拟记录只读展示，不重新广播；`readback-mismatch` 记录保留原交易与草稿 |
-| 测试 | `tests/content.test.mts`、`tests/content-api.test.mts`、`tests/content-publish.test.mts`、`tests/api.test.mts` 中的旧契约断言 | 随三字段、单模式、新错误码、202/incomplete、`networkAccepted` 与 `readback-mismatch` 修正；真实 API 用例必须设置 `OWNWORD_API_TEST_URL`，跳过不算通过 |
+| 页面与调用方 | `app/content-app.tsx`、`content-state.tsx`、`content-publication.tsx`、`content-revision.tsx`、`content-reader.tsx`、`content-history.tsx`、`app/content/[[...screen]]/page.tsx`、`app/read/[txid]/page.tsx`、`app/api/[...path]/route.ts` | 按 §5 流程改造；页面路由与白名单保持，不新增旧恢复路由；正文页按 `displayTxid` 重新取正文；结果页增加已发布写入子状态与确认缺失展示；正文页增加 Bitails 外链 |
+| 契约 | 新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；同步请求三字段、响应三字段；旧恢复路由移除；单条 202 语义按 `authorBapId` 与 `revision.status` 分流；读侧不再依赖 502；同 TxID 并发以后端 200/409 为准 | 与后端同批发布；回滚需前后端成对，单回滚前端会恢复四字段同步并再次不可用 |
+| 本地数据 | `Draft` schema 不变；`ReviewSnapshot`、`RevisionCheck` 只在内存且每次进入重算；Journal 增加 `publishedAtBroadcast` 与 `syncStatus`、`syncAttempt`、`syncErrorCode`；旧模拟记录保留 | 无本地数据迁移；旧模拟记录只读展示，不重新广播；已发布写入失败保留原交易与草稿并重试 |
+| 测试 | `tests/content.test.mts`、`tests/content-api.test.mts`、`tests/content-publish.test.mts`、`tests/api.test.mts` 中的旧契约断言；基线 `6f9bcca` 的 19 个既有失败 | 随三字段、单模式、新错误码、202/incomplete、Proof 本地快照与 TxID 幂等修正；19 个既有失败修到当前 live 契约，不恢复 mock、不改写为无条件通过；验收时设置 `OWNWORD_API_TEST_URL` 并 0 失败、0 跳过 |
 | 发布与回滚 | 前端与后端同批；后端回滚到旧写侧前必须同时回滚前端 | 已发布内容行同列同形状，回滚不清理数据；已写入的新修订保持可读 |
-| 已知不可逆 | 检查通过后到广播前出现新版本；或检查被绕过时作者可能已广播并付费，后端拒绝不退款；回读不一致时已广播交易不能撤回 | 保留原交易与草稿，显示 TxID，按同一 txid 查询；回读不一致只重试回读或人工处置，不自动重发、不伪造成功 |
+| 已知不可逆 | 检查通过后到广播前出现新版本；或检查被绕过时作者可能已广播并付费，后端拒绝不退款；广播成功后交易不能撤回 | 保留原交易与草稿，显示 TxID，按同一 txid 查询与重试写入；不自动重发、不伪造成功；链上交易由 Bitails 外链查看 |
 
 | 编号 | P0 阻塞项 | 影响 | 处置 |
 | --- | --- | --- | --- |
@@ -728,50 +737,57 @@
 | P0-3 | 检查失败或绕过时可能已付费 | 交易已广播但投影拒绝，费用不可退 | 保留原交易与草稿，不自动重签；结果页不显示已发布（D-06、D-07） |
 | P0-4 | 覆盖不完整或 202 时前端放行 | 后端可能发现前版已有后继或不可判定 | 界面注明；409 `REVISION_CONFLICT` 与不可判定错误分别处理，不冒充成功（D-10、D-21） |
 | P0-5 | 前端单独回滚 | 恢复四字段同步与旧路由依赖，对当前后端直接失败 | 前后端成对发布与回滚；发布前确认后端写侧版本 |
-| P0-6 | 回读不一致长期阻塞或误判成功 | 回读字段与快照不同时，继续发布可能产生第二笔已付费交易；显示成功则与证据不符 | `readback-mismatch` 终态、阻塞新发布、保留证据并提供重试回读（D-22） |
+| P0-6 | 同步失败误判发布失败或误判成功 | 广播成功后同步失败时若显示发布失败，会与链上事实不符；若无重试则本地永不写入 | 广播即已发布；同步失败显示已发布并重试；写入被拒显示未收录原因；不做回读比较（D-22） |
 | P0-7 | 恢复放宽同步守卫 | 无 accepted 回执的同步若复用到正常发布，可能把未广播交易登记为内容 | 只开放 `syncRecoveredContent`，校验原交易、账户与 Journal；正常发布守卫不变（D-23） |
-| P0-8 | 把广播回执当网络接收 | 已广播但网络未接收时显示“确认待定”属于错误证据 | 只读 `proof.networkAccepted`；`null` 显示网络接收未知（D-24） |
+| P0-8 | 把广播回执当网络接收/确认 | 已广播但未确认时显示确认信息属于错误证据 | Proof/确认只读本地快照；缺失显示 `-` 或省略；不声称已挖矿、不要求 indexer（D-24） |
 
 ## 10. 验收标准
 
 ### 10.1 口径与来源
 
-验收以[Content 修订单线与签名前检查验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)的前端清单 `FE-01`～`FE-14`、[content.feature](../../contracts/acceptance/content.feature)的 10 个设计级场景与[核心认知 §11](../../domain/content/核心认知-Content.md#11-可验证验收)第 7～11 项为准。Given/When/Then、通过判据与执行结果归验收清单与验收报告，本文只保留引用、设计落点与设计级观察点，不复制场景正文或执行记录。
+验收以[Content 修订单线与签名前检查验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)的前端清单 `FE-01`～`FE-22`、[content.feature](../../contracts/acceptance/content.feature)的 15 个设计级场景与[核心认知 §11](../../domain/content/核心认知-Content.md#11-可验证验收)第 7～12 项为准。Given/When/Then、通过判据与执行结果归验收清单与验收报告，本文只保留引用、设计落点与设计级观察点，不复制场景正文或执行记录。
 
-前端基线固定为 `frontend/ownword-web` 的 `feature/ownword-v0.2.0` @ `6f9bcca`。本轮通过判据是“0 新增失败”：先裁决该基线已有的测试失败与跳过项并记录清单，再比较本轮失败集合；跳过、未执行与设计级断言都不计为通过。基线提交变化时先更新本节与验收清单，不跨基线比较失败数。
+前端基线固定为 `frontend/ownword-web` 的 `feature/ownword-v0.2.0` @ `6f9bcca`。基线有 19 个既有测试失败，验收前必须修到当前 live 契约：不恢复 mock、不改写为无条件通过；`npm test` 通过判据是 0 失败、0 跳过，不再使用“0 新增失败”。跳过、未执行与设计级断言都不计为通过。基线提交变化时先更新本节与验收清单。
 
 ### 10.2 覆盖矩阵
 
 | 验收来源 | 本文落点 | 设计级观察点 | 状态 |
 | --- | --- | --- | --- |
 | 核心认知 §11 第 7 项；`@ACC-07` | §5.2、§5.4 | 钱包拒绝后为 `cancelled`；草稿正文、作者不变；无 TxID | 设计级 |
-| 核心认知 §11 第 8 项；`@ACC-08` | §5.2、§4.6、§5.3.1 | 同步 200/201 且回读一致显示已发布；`proof.networkAccepted === true` 才显示“确认待定”，`null` 显示“网络接收未知”；不声称已挖矿 | 设计级 |
-| 核心认知 §11 第 9 项；`@ACC-09` | §5.1、§5.2、§5.3 | 只在有唯一已知叶子的最新版上创建修订；新交易产生新版本；旧版本经 `?version` 固定可读 | 设计级 |
-| 核心认知 §11 第 10 项；`@ACC-10`、`@REL-04` | §5.1、§5.2 | 旧版后继被拒绝；原草稿保留；最新版只读对照；不自动合并 | 设计级 |
+| 核心认知 §11 第 8 项；`@ACC-08` | §1.1、§5.2、§4.6、§5.3.1 | 钱包广播 accepted 即显示已发布；同步 200/201 为写入成功；同步失败仍显示已发布并重试；Proof/确认缺失显示 `-` 或省略；不要求 indexer/pending | 设计级 |
+| 核心认知 §11 第 9 项；`@ACC-09` | §5.1、§5.2、§5.3 | 只在有唯一已知叶子的最新版上创建修订；新交易产生新版本；旧版本经 `?version` 固定可读；第三方互通迁移后单独验收，不阻塞本轮 | 设计级 |
+| 核心认知 §11 第 10 项；`@ACC-10`、`@REL-04` | §5.1、§5.2 | 旧版后继在签名前被拒绝；原草稿保留；最新版只读对照；不自动合并 | 设计级 |
 | 核心认知 §11 第 11 项；`@ACC-11` | §5.2 | 本地未变化判定与 422 均显示“内容没有变化”；不显示成功 | 设计级 |
+| 核心认知 §11 第 12 项；`@ACC-12` | §4.5、§5.2、§7.3 | 同一 TxID 重放不新建操作、不重复清理草稿；并发同 TxID 以后端 200/409 为准，不把 503 当正常结果 | 设计级 |
 | `@REL-03` | §1.3、§5.3.1 | 202 且 `authorBapId` 为空时不展示作者资料、不进入作者列表；202 且作者非空时正常展示 | 设计级 |
 | `@REL-04` 缺失前版 | §1.3、§5.1 | `incomplete` 有唯一已知叶子时按当前已知最新放行并提示覆盖不完整；无唯一叶子时不声称最新、不提供修订入口 | 设计级 |
 | `@REL-04` 竞争后继 | §5.3 | 两版本都保留；无唯一最新；历史标注“（并行）”；冻结修订 | 设计级 |
 | `@REL-04` legacy 例外 | §5.2、§8 D-20 | 新修订继续携带既有三字段；不新增、不扩展；迁移关闭后失效 | 设计级 |
 | `FE-01` 打开编辑检查 | §5.1、§2.2 | 每次进入都重新检查，不复用创建页或上次结果；六种结论可见；`incomplete` 可进入 Review 并提示覆盖不完整；检查期间不调用钱包 | 设计级 |
 | `FE-02` 签名前检查 | §5.2 | 点击按钮后重新检查；`current` 或 `incomplete`（唯一已知叶子）才进入钱包准备 | 设计级 |
-| `FE-03` 检查失败停签 | §5.2、§7.2 | 断网、超时、502/503 时零钱包调用；草稿保留；可重试 | 设计级 |
+| `FE-03` 检查失败停签 | §5.2、§7.2 | 断网、超时、5xx（含 503）时零钱包调用；草稿保留；可重试 | 设计级 |
 | `FE-04` 草稿保留与重新应用 | §5.1、§7.1 | 原草稿 `baseTxid`、`baseMarkdown`、正文不变；查看最新版只读；新草稿基线与正文取最新版；无自动合并；读取或建稿失败保留原稿 | 设计级 |
 | `FE-05` 覆盖不完整与 202 | §1.3、§5.1、§5.2、§6.3 | 覆盖不完整只提示；202 不隐藏已归属作者；`incomplete` 有唯一叶子可放行；409 时按冲突处理 | 设计级 |
 | `FE-06` 历史并行 | §5.1、§5.3 | 显示“存在多个版本”；不显示修订入口；旧版本可打开；不选主 | 设计级 |
 | `FE-07` 无变化 | §5.2 | 本地与 422 统一文案；不调用钱包；不显示成功 | 设计级 |
-| `FE-08` 同步错误映射与回读终态 | §5.2、§5.4、§6.3 | 409/422 停止发布；回读不一致进入 `readback-mismatch`；保留原交易与草稿；不自动重签；`OPERATION_CONFLICT` 单独处理 | 设计级 |
-| `FE-09` 版本历史 | §5.3.2 | 版本号只在历史；版本号降序、同号同步时间降序；并行标注；分页失败保留条目 | 设计级 |
+| `FE-08` 同步错误映射 | §5.2、§5.4、§6.3 | 广播后 409/422/202 显示“已发布 + OwnWord 未收录”；不显示发布失败；保留原交易与草稿；不自动重签；`OPERATION_CONFLICT` 单独处理 | 设计级 |
+| `FE-09` 版本历史 | §5.3.2 | 版本号只在历史；版本号降序、同号同步时间降序；并行标注；分页失败保留条目；不显示内部枚举名 | 设计级 |
 | `FE-10` 正文页最新版 | §5.3.1 | 旧链接显示最新版并提示；`?version` 只读同根；正文无版本号；时间用 `firstObservedAt`；展示正文必须按 `displayTxid` 读取，失败显示加载失败 | 设计级 |
 | `FE-11` 无唯一最新 | §5.3.1 | 展示最近同步的一版并提示；无法确定时提示“无法确定最近同步版本”，不声称最新 | 设计级 |
 | `FE-12` 契约对齐与恢复入口 | §1.4、§5.4、§6、§2.2 | 三字段同步；不校验旧响应字段；旧路由 404；门禁口径统一；legacy 三字段修订仍可发布；恢复无 accepted 回执只走专用入口 | 设计级 |
-| `FE-13` 前端门禁 | §10.3 | 基线 `6f9bcca`；typecheck、lint、build 通过；`npm test` 0 新增失败；真实 API 用例 0 新增失败且 0 跳过；跳过不算通过 | 未执行 |
+| `FE-13` 前端门禁 | §10.3 | 基线 `6f9bcca`；typecheck、lint、build 通过；19 个既有失败修到 live 契约；`npm test` 0 失败、0 跳过；真实 API 用例 0 失败、0 跳过 | 未执行 |
 | `FE-14` 浏览器检查 | §10.3 | 桌面与 390px、中英文、浅色与深色；状态不只靠颜色；`role="alert"` | 未执行 |
-| 内容状态机（核心认知 §9.3；2026-12-04 裁决） | §4.8、§4.5、§5.4 | `CANCELLED`/`FAILED` 表示本次发布尝试终止；重新打开或编辑草稿回到 `DRAFT`；`PUBLISHED` 不自动回退，证据降级只显示确认未知 | 设计级 |
-| 回读不一致终态 | §4.5、§5.2、§5.4、§7.3 | 同步 200/201 后回读 200/202 字段与快照不一致 → `readback-mismatch`；阻塞新发布；只提供重试回读、查看证据、人工处置；不自动重发、不删除草稿、不放弃已接受交易 | 设计级 |
-| 账户切换在途处理 | §5.4；[共有核心认知 §10.1](../../domain/核心认知-共有.md#101-安全与权限) | 未提交动作终止；`prepared`/`signed` 仅原账户可继续；已提交交易保留原身份仅查询；迟到响应丢弃 | 设计级 |
+| `FE-15` 钱包取消 | §5.4、§4.8 | `CANCELLED`；重新打开或编辑回 `DRAFT`；可再次发布；无替代交易 | 设计级 |
+| `FE-16` 已发布与确认展示 | §4.6、§5.2、§5.3.1 | 钱包广播 accepted 即显示已发布；同步 200/201 为写入成功；确认缺失显示 `-` 或省略；不声称已挖矿、不展示确认数 | 设计级 |
+| `FE-17` 同步失败仍显示已发布并重试 | §4.5、§5.2、§7.3 | 网络/5xx/503/超时保持已发布，`syncStatus=pending`，按同一 TxID 重试；202/400/409/422 显示已发布未收录；不重新广播、不删除草稿 | 设计级 |
+| `FE-18` 账户切换与断开 | §5.4 | 未提交动作终止；已发布写入重试仅原账户可重试；已提交交易仅查询；迟到响应丢弃 | 设计级 |
+| `FE-19` Proof 本地快照 | §5.3.1、§6.1 | 页面展示不触发链上查询；`networkAccepted`/`confirmations`/`blockTime` 缺失显示 `-` 或省略；不因链上查询失败显示 502 | 设计级 |
+| `FE-20` 查看链上交易外链 | §5.3.1 | 固定 `https://bitails.io/tx/{txid}`，新标签打开；不调用第三方 API、不写回 | 设计级 |
+| `FE-21` TxID 幂等 | §4.5、§7.3 | 同一 TxID 重放不新建操作、不重复清理草稿；并发同 TxID 按 200/409 收敛，不把 503 当正常结果 | 设计级 |
+| `FE-22` 页面不显示内部关系名称 | §1.3、§5.3.1、§5.3.2 | 只显示“第 N 版”“并行”“历史不完整”“历史版本”；不出现 `valid`/`incomplete`/`conflict`/`unverified`/`invalid` | 设计级 |
+| 内容状态机（核心认知 §9.3；2026-12-04 裁决） | §4.8、§4.5、§5.4 | `CANCELLED`/`FAILED` 表示本次发布尝试终止；重新打开或编辑草稿回到 `DRAFT`；`PUBLISHED` 不自动回退，确认缺失只显示 `-` 或省略 | 设计级 |
 
-“通过”与“跳过”由验收报告回填，本文不记录执行结果。回读不一致终态与账户切换处理的验收入口待验收清单登记编号。
+“通过”与“跳过”由验收报告回填，本文不记录执行结果。`FE-19`～`FE-22` 的验收入口以验收清单为准。
 
 ### 10.3 验证方法与通过判据
 
@@ -785,7 +801,7 @@ npm run build
 npm test
 ```
 
-基线提交固定为 `6f9bcca`；`git rev-parse HEAD` 不一致时先更新基线与既有失败清单。执行前先记录该基线的既有失败与跳过清单并裁决，再执行本轮用例；通过判据是“0 新增失败”，不是“0 失败”。跳过、未执行与设计级断言都不计为通过，任何跳过逐条写明原因。有可用后端时显式提供地址：
+基线提交固定为 `6f9bcca`；`git rev-parse HEAD` 不一致时先更新基线与既有失败清单。基线 19 个既有失败必须在当前 live 契约下修复：不恢复 mock、不改写为无条件通过；通过判据是 `npm test` 0 失败、0 跳过，不是“0 新增失败”。有可用后端时显式提供地址，真实 API 用例同样要求 0 失败、0 跳过：
 
 ```bash
 OWNWORD_API_TEST_URL=http://127.0.0.1:8080 \
@@ -793,47 +809,47 @@ OWNWORD_API_TEST_URL=http://127.0.0.1:8080 \
   tests/content-api.test.mts tests/content-publish.test.mts
 ```
 
-浏览器检查按 `FE-14` 执行：编辑页六种检查状态、Review 停签且无钱包弹窗、正文页旧链接与历史版本提示、历史版本号与并行标记、回读不一致结果、网络接收未知文案、无障碍状态表达；结果写入验收报告，不把设计文档当通过证据。
+浏览器检查按 `FE-14` 执行：编辑页六种检查状态、Review 停签且无钱包弹窗、发布后同步失败仍显示已发布并可重试、409/422 未收录文案、Proof 缺失 `-` 或省略、Bitails 外链新标签、页面无内部关系枚举、正文页历史提示、历史并行标记、无障碍状态表达；结果写入验收报告，不把设计文档当通过证据。
 
 ### 10.4 不验收边界
 
-- 主网发布、确认数、真实链上 proof 与 `blockTime` 不在本设计验收范围；`proof.networkAccepted` 按读侧返回值展示，`proof.confirmations` 因 `blockTime` 为空不展示；不验证真实网络。
-- 回读不一致的人工处置关闭流程不在本期实现，不验收；只验证 `readback-mismatch` 终态、阻塞新发布、重试回读与查看证据入口。
-- 公开媒体读取、历史并行版本的解决流程、Revision 公开协议迁移不验收，按 §11 保持未关闭。
-- 两个设备几乎同时发布的原子保证不验收；只验证顺序场景下旧版发布被前端检查拦住并由后端 409 兜底。
-- 设计级 BDD 场景不因本文覆盖矩阵勾选而视为通过。
+- 主网确认、确认数、实时链上 proof 与 `blockTime` 不在本设计验收范围；Proof/确认只读后端本地快照，缺失显示 `-` 或省略；异步补写与第三方 API 不验证。
+- Bitails 外链只验证 URL、`target="_blank"` 与不发起第三方 API 请求；不验证第三方页面内容、可用性或写回。
+- 公开媒体读取、历史并行版本的解决流程、Revision 公开协议迁移与第三方互通不验收；迁移关闭后单独验收，不作为本轮阻塞。
+- 两个设备几乎同时发布不同交易的原子保证不验收；只验证顺序场景下旧版发布被前端检查拦住并由后端 409 兜底。同一 TxID 的并发幂等按 `FE-21` 验证。
+- 设计级 BDD 场景不因本文覆盖矩阵勾选而视为通过；未执行的用例与跳过的真实 API 用例不写成通过。
 
 ## 11. 待确认与负责人
 
 | 事项 | 状态 | 负责人 | 影响与关闭证据 |
 | --- | --- | --- | --- |
-| 产品状态机与发布尝试/操作状态的区分，以及 `PUBLISHED` 回退 | 已裁决（2026-12-04） | 产品与核心认知维护人 | 核心认知 §9.3：`CANCELLED`/`FAILED` 表示本次发布尝试终止，重新打开或编辑草稿回到 `DRAFT`；`PUBLISHED` 不自动回退，证据降级只显示确认未知；前端映射见 §4.8 |
-| 极端并发下两设备同时发布 | 已裁决为已知边界，不纳入当前验收保证 | 产品与设计 | 签名前检查非原子；后端 409 兜底；不新增唯一约束，不阻塞单线实现 |
+| 产品状态机与发布尝试/操作状态的区分，以及 `PUBLISHED` 回退 | 已裁决（2026-12-04） | 产品与核心认知维护人 | 核心认知 §9.3：`CANCELLED`/`FAILED` 表示本次发布尝试终止，重新打开或编辑草稿回到 `DRAFT`；`PUBLISHED` 不自动回退，确认缺失显示 `-` 或省略；前端映射见 §4.8 |
+| 发布成功判定与同步失败展示 | 已裁决（2026-12-04） | 产品与核心认知维护人 | 钱包广播 accepted 即已发布；同步 200/201 为写入成功并构成发布验收；同步失败显示已发布并重试；不做回读比较（D-14、D-22、D-24） |
+| 极端并发下两设备同时发布不同交易 | 已裁决为已知边界，不纳入当前验收保证 | 产品与设计 | 签名前检查非原子；后端 409 兜底；不新增唯一约束；同一 TxID 幂等另按 `FE-21` |
 | 历史并行版本的解决流程（选主、合并、删除） | 未排期 | 产品与设计 | 当前只冻结修订并保留旧版可读；关闭需产品裁决与协议支持 |
-| Revision 公开协议迁移（目标协议、字段映射、第三方解析、测试向量） | 未关闭 | Content 与 Contracts | 迁移关闭前只接受既有三字段，不新增、不扩展；关闭前不声称协议合规或第三方互通 |
+| Revision 公开协议迁移（目标协议、字段映射、第三方解析、测试向量） | 未关闭；不阻塞本轮 | Content 与 Contracts | 迁移关闭前只接受既有三字段，不新增、不扩展；迁移关闭后单独验收第三方互通，关闭前不声称已互通 |
 | 公开媒体读取（格式、MIME、编码、载荷、归属、不可用状态） | 未关闭 | Content 与 Indexer | 阅读端媒体节点按源码文本展示；关闭前不提供媒体发布入口 |
-| 真实链上 proof、`blockTime`、`networkAccepted` 与主网确认 | 未验证 | Chain Query 与测试任务 | 阅读页只按 `proof` 表达网络接收未知、确认待定或未接收；不以 `blockTime` 冒充同步时间；不声称已挖矿 |
-| 回读不一致的人工处置流程（谁核对、如何关闭操作、是否允许重新发布） | 未排期 | 产品、Content 与 Contracts | 本期只实现 `readback-mismatch` 终态、阻塞新发布、重试回读与查看证据；不自动重发、不自动删除草稿、不自动放弃已接受交易；关闭需产品裁决与证据格式 |
-| 前端基线 `6f9bcca` 的既有测试失败与跳过清单 | 未裁决 | 前端实现与测试任务 | 本轮只比较“0 新增失败”；既有失败先登记裁决，跳过/未执行不计通过 |
+| Proof/确认的本地快照结构与异步补写 | 未验证；不阻塞读取 | Chain Query 与 Content | 本轮读取只返回本地已有值，缺失 `-` 或省略；补写任务不得阻塞读取，也不得让前端/内容核心域依赖 Chain Query |
+| 前端基线 `6f9bcca` 的 19 个既有测试失败 | 已裁决（2026-12-04） | 前端实现与测试任务 | 修到当前 live 契约，不恢复 mock、不改写为无条件通过；`npm test` 0 失败、0 跳过；跳过/未执行不计通过 |
 | 跨浏览器草稿行为 | 未验证 | 前端实现 | 只在 Chromium 验证；不把单浏览器结果外推，支持范围在验收报告说明 |
 | 旧模拟 Journal 记录 | 已知，保留只读 | 前端实现 | 内容路径单一 `mainnet`；旧记录不视为可继续操作，不重新广播，保留查看 |
 | 409 `REVISION_CONFLICT` 响应细节（是否携带最新版 TxID 或分支） | 未约定 | Content 与 Contracts | 前端只依赖 `error.code`；需要最新版入口时重新读取 `versions`，失败只给版本历史入口 |
-| 修订关系结论的产品命名与编号（读取侧 `valid/conflict/incomplete/unverified/invalid`） | 未关闭 | 核心认知维护人 | 前端按读取侧取值映射界面，不新增产品状态；命名统一不阻塞本文实现 |
+| 修订关系结论的产品命名与编号（读取侧 `valid/conflict/incomplete/unverified/invalid`） | 已关闭（2026-12-04） | 核心认知维护人 | 只作内部枚举；页面只显示“第 N 版”“并行”“历史不完整”“历史版本”；不新增产品命名 |
 
-上述事项不作为本文设计定稿的阻塞项；回读不一致人工处置与基线失败裁决会影响验收放行，未关闭前在验收报告中如实标注，不冒充通过。
+上述事项不作为本文设计定稿的阻塞项；同步失败重试、Proof 本地快照与 19 个测试修复会影响验收放行，未完成前在验收报告中如实标注，不冒充通过。
 
 ## 12. 依据
 
 - [核心认知 · Content](../../domain/content/核心认知-Content.md)：§6.1、§7.4、§7.5、§8、§9.3、§10.3、§11、§12。
-- [共有核心认知](../../domain/核心认知-共有.md)：§5.1、§5.5、§6.3、§10.1、§10.8。
+- [共有核心认知](../../domain/核心认知-共有.md)：§4（不变量 23）、§5.1、§5.4、§5.5、§6.3、§10.1、§10.8。
 - [Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)：§6.5、§7.3～§7.6。
-- [Content 读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)：§4.6、§5.3、§5.3.5、§5.3.6、§6.2。
-- [Content BDD 场景](../../contracts/acceptance/content.feature)：10 个设计级场景，标签 `@ACC-07`～`@ACC-11`、`@REL-03`、`@REL-04`。
-- [Content 修订单线与签名前检查验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)：前端 `FE-01`～`FE-14`、验证命令、放行条件与不验收边界。
+- [Content 读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)：§4.6、§5.3、§5.3.5、§5.3.6、§6.2、§7.1。
+- [Content BDD 场景](../../contracts/acceptance/content.feature)：15 个设计级场景，标签 `@ACC-07`～`@ACC-12`、`@REL-03`、`@REL-04`。
+- [Content 修订单线与签名前检查验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)：前端 `FE-01`～`FE-22`、验证命令、放行条件与不验收边界。
 - [Frontend Identity v0.1.0 实现设计](../identity/实现设计-Identity-v0.1.0-20261202-165946.md)：会话 epoch、Journal、结果分类与恢复写法。
 - [前端实现设计技能](../../../../../.agents/skills/frontend-design-doc-writing-standard/SKILL.md)与[前端实现设计模板](../../../../../.agents/skills/frontend-design-doc-writing-standard/references/frontend-design-doc-template.md)：状态闭环、逐端点契约、非原子窗口、裁决符合性、BDD 标签与验收归属判据。
 - [后端 Content 代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)：三条内容 GET、同步契约与错误码落位。
 - [Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)：§6 三条读侧路径与 §8 E2E 批次。
-- [Content 设计评审报告](../../domain/content/评审报告-Content-v0.1.0-20261203-1328.md)：契约与恢复路径差距来源。
+- [Content 设计评审报告](../../domain/content/评审报告-Content-v0.1.0-20261203-1328.md)与[Content 设计审查报告](../../domain/content/评审报告-Content设计审查-20261204-0759.md)：契约、恢复路径与修复来源。
 - [v0.1.0 版本清单](../../versions/v0.1.0.yaml)：交付范围与门禁状态。
 - 前端代码基线 `ownword-web` `feature/ownword-v0.2.0` @ `6f9bcca`：`app/content*`、`lib/content/*`、`lib/domain/{publish,journal,types}.ts`、`app/api/[...path]/route.ts`、`tests/content*.test.mts`。

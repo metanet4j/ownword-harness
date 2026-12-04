@@ -2,7 +2,7 @@
 
 - **代码结构设计（needs-review）**：[Content 代码结构设计](代码结构设计-Content-v0.1.0-20261203-122935.md)：分层落位、领域模型、端口与持久化、DTO 与契约、测试 seam；只定义结构重构，不新增产品能力。
 - **范围**：Content 不属于 v0.1.0 Identity-only 产品交付范围；本文是 Content 代码结构的实现设计，供重构实施使用。
-- **领域依据**：[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)（七维、needs-review）与[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)（存储、读写路径、协议错误码）；产品事实见[Content 核心认知](../../domain/content/核心认知-Content.md)与[共有核心认知](../../domain/核心认知-共有.md)。
+- **领域依据**：[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)（七维、needs-review）与[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)（存储、读写路径、协议错误码、本地快照 Proof、TxID 幂等）；产品事实见[Content 核心认知](../../domain/content/核心认知-Content.md)与[共有核心认知](../../domain/核心认知-共有.md)。读取不实时查链、不返回 502；Proof/确认来自本地快照。
 - **存储**：[平台 PostgreSQL 存储实现](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)：`bsocial_tx_record` 为内容与头像唯一事实源。
 - **实施计划**：[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)：P0–P4、文件归属与验证门禁。
 - **参考结构**：[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)：分层、端口、DTO、异常映射与架构规则。

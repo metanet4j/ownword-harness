@@ -1,30 +1,79 @@
-# Sources: 核心认知-Content.md §6.1/§7.4/§7.5/§8/§9.3/§10.3/§11（第 7–11 项，ACC-07～ACC-11）/§12; 核心认知-共有.md §5.5/§6.3/§10.8; Identity 核心认知 §6.6; Content 领域设计 §3/§6/§7; Content 读取与投影实现设计 §5.1.3/§5.1.4/§5.3.5/§5.3.9/§6.2
-# Review: needs-review. 10 design-level scenarios; all are assertions, not executable tests. The 2026-12-03 user ruling fixes one version line per article, rejects late revisions, freezes articles with historical parallel versions, and keeps the legacy fields accepted as a registered exception. Content is outside the v0.1.0 Identity-only target.
+# Sources: 核心认知-Content.md §6.1/§7.4/§7.5/§8/§9.3/§10.3/§11（第 7–12 项，ACC-07～ACC-12）/§12; 核心认知-共有.md §4（不变量 23）/§5.4/§5.5/§6.3/§10.8; Identity 核心认知 §6.6; Content 领域设计 §3/§6/§7; Content 读取与投影实现设计 §5.1.3/§5.1.4/§5.3.5/§5.3.6/§5.3.9/§6.2
+# Review: needs-review. 15 design-level scenarios; all are assertions, not executable tests. The 2026-12-03 ruling fixes one version line per article; the 2026-12-04 decisions make wallet broadcast acceptance the published basis, keep published on OwnWord sync failure with retry, read proof from the local snapshot, and make TxID globally idempotent. Content is outside the v0.1.0 Identity-only target.
 # Tag classes and release conditions:
-# - @requires-revision-protocol: only ACC-09. It can be verified only against the third-party public Revision protocol (target protocol, field mapping, parser and test vectors tracked by 核心认知-Content §12); until that migration closes it is not a current pass status.
-# - @requires-legacy-revision-exception: ACC-10, ACC-11, the legacy-field scenario, the incomplete-history scenario and both historical-parallel scenarios. They may be executed while the registered temporary exception in 核心认知-Content §7.5 is in force, using only the three existing ownword.* fields; the exception adds no field. When the public revision protocol migration closes, these scenarios are re-verified under the target protocol and this label expires.
-# - @requires-indexer: pending external chain/indexer evidence, not a pass status.
+# - @requires-revision-protocol: only ACC-09. It can be verified only against the third-party public Revision protocol (target protocol, field mapping, parser and test vectors tracked by 核心认知-Content §12); verification runs after the migration closes and is not a current release blocker.
+# - @requires-legacy-revision-exception: ACC-10, ACC-11, the legacy-field scenario, the incomplete-history scenario and both historical-parallel scenarios. They may be executed while the registered temporary exception in 核心认知-Content §7.5 and 共有核心认知 §5.5 is in force, using only the three existing ownword.* fields; the exception adds no field and expires when the public revision protocol migration closes.
+# - @requires-wallet-broadcast: ACC-07 and ACC-08 scenarios need a controlled wallet broadcast outcome; no indexer, pending confirmation or third-party chain evidence is required.
+# - @requires-chain-link: the external chain-link scenario asserts only the fixed Bitails URL and new-tab behavior; it makes no third-party API request.
 @content @v0_2_0 @draft
 Feature: Content publication, revision and public reading remain verifiable
 
-  @ACC-07 @wallet
-  Scenario: Wallet rejection keeps the draft unchanged and cancels publication
+  @ACC-07 @requires-wallet-broadcast
+  Scenario: Wallet rejection keeps the draft unchanged and cancels this publication attempt
     Given a connected identity "BAP_A" has a saved markdown draft titled "Hello"
     And the review snapshot freezes author "BAP_A" and the draft body
     When the user confirms publication and the wallet rejects the request before any transaction is submitted
     Then the content status is CANCELLED and the interface shows "签名已取消"
     And the draft body, media type and author remain unchanged
-    And no transaction id is recorded for the cancelled publication
+    And no transaction id is recorded for the cancelled attempt
     And opening the same draft again sets the content status to DRAFT and the interface offers the Review entry again
+    And the same draft can enter PUBLISHING again as a new attempt
 
-  @ACC-08 @requires-indexer
-  Scenario: Network acceptance before mining is shown as published with confirmation pending
-    Given a signed content transaction "TX1" has a broadcast receipt
-    And the network has accepted "TX1" but it is not mined
-    When the content read returns proof.networkAccepted = true with no confirmations
-    Then the content status is PUBLISHED
-    And the interface shows "Confirmation pending"
+  @ACC-08 @requires-wallet-broadcast
+  Scenario: Wallet broadcast success is shown as published before OwnWord sync completes
+    Given a signed content transaction "TX1" has a wallet broadcast receipt with status accepted
+    And no content row exists locally before OwnWord sync
+    When the wallet returns the accepted receipt and the interface shows the publication result
+    Then the product status is PUBLISHED
+    And the interface shows "已发布" without waiting for indexer, pending confirmation or a network-acceptance flag
+    And proof and confirmation fields are read from the local snapshot
+    And any missing proof or confirmation field is shown as "-" or omitted
     And the interface does not claim MINED and does not display a confirmation count
+
+  @ACC-08 @requires-wallet-broadcast
+  Scenario: OwnWord verification and write make the published content locally readable
+    Given a signed content transaction "TX1" has a wallet broadcast receipt with status accepted
+    And the accepted receipt has made the product status PUBLISHED
+    When OwnWord verifies the AIP signature and author attribution and writes the content row
+    Then the sync request returns 200 or 201 applied
+    And reading "TX1" returns the locally written content
+    And the publication acceptance is met by wallet broadcast success, OwnWord write success and local readability
+
+  @ACC-08 @requires-wallet-broadcast
+  Scenario: OwnWord sync failure keeps the published state and retries the same transaction
+    Given a signed content transaction "TX1" has a wallet broadcast receipt with status accepted
+    And the OwnWord sync request for "TX1" fails with a network, 5xx or timeout error
+    When the user opens the publication result
+    Then the product status remains PUBLISHED
+    And the interface shows "已发布，同步失败可重试"
+    And the retry uses the same transaction id "TX1" and does not broadcast a new transaction
+    And no content row is claimed to exist until OwnWord writes it
+
+  @ACC-08 @requires-chain-link
+  Scenario: Viewing the chain transaction opens the fixed Bitails link in a new tab
+    Given published content "TX1" is readable
+    When the user chooses "查看链上交易"
+    Then the interface opens "https://bitails.io/tx/TX1" in a new browser tab
+    And no third-party API request is made by OwnWord
+    And no third-party response is written back to OwnWord data or state
+
+  @ACC-12
+  Scenario: Replaying the same transaction id does not create a second content record
+    Given content transaction "TX1" by "BAP_A" has been synchronized once
+    When the same transaction id "TX1" is synchronized again by "BAP_A"
+    Then the sync request returns 200 applied without creating a second row
+    When the same transaction id "TX1" is synchronized by "BAP_B"
+    Then the sync request returns 409 OPERATION_CONFLICT without creating a second row
+    And every retry and recovery path uses the same transaction id
+
+  @ACC-12
+  Scenario: Concurrent synchronization of one transaction id converges to an idempotent result
+    Given two sync requests for the same transaction id "TX1" and author "BAP_A" arrive concurrently
+    When both requests complete
+    Then at most one content row exists for "TX1"
+    And the same author receives 201 and 200 (or 200 on both) and never two rows
+    And a different author receives 201 and 409 OPERATION_CONFLICT
+    And a 503 is not treated as a normal concurrent result
 
   @ACC-09 @REL-04 @requires-revision-protocol
   Scenario: Editing published content creates a new version and keeps the old one readable
@@ -35,7 +84,7 @@ Feature: Content publication, revision and public reading remain verifiable
     And exactly one new content row is written for "TX2"
     And "TX2" is readable at its own transaction id
     And "TX1" remains readable at its fixed transaction id
-    And a reader that only uses public protocol data resolves the previous version of "TX2" as "TX1"
+    And third-party public protocol interop for the previous-version link is verified only after the Revision migration closes
 
   @REL-04 @requires-legacy-revision-exception
   Scenario: Incomplete history keeps a known latest version and does not block a revision
@@ -57,6 +106,7 @@ Feature: Content publication, revision and public reading remain verifiable
     Then both "TX2a" and "TX2b" are returned in the version list
     And the versions response reports revision.status "conflict" with latestKnownTxid null
     And the interface shows "存在多个版本"
+    And the page shows only user-facing labels such as "并行" and "历史版本", not internal relationship enums
     And both versions remain readable at their own transaction ids
     And no version is labelled "最新已知版本"
 
