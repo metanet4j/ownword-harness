@@ -4,17 +4,18 @@
 
 ## Content 实现状态（2026-12-04）
 
-Content 修订单线与签名前检查已落地，文档已按本轮证据同步：
+Content 修订单线与签名前检查已落地并完成 E2E，文档已按最终证据同步：
 
 - 后端 component `b9aa262`：四步单线校验、409 `REVISION_CONFLICT`/422 `REVISION_UNCHANGED`、读侧去链与本地快照 proof、TxID 重复键收敛 200/409。ownword 202/0/0/1、Checkstyle 0、`component-bsocial` 78/78、reactor 14 模块全绿；`read-ok` 因读侧去链重录、其余 10 份 golden 未变。
-- 前端 `ownword-web` @ `532b43a`、`7fb08e5`（`dev`）：检查/发布/同步重试/本地 proof/Bitails/正文与历史。typecheck/lint/build 退出 0；真实 API test-gate 59/59（0 失败、0 跳过）；浏览器截图见工作区根 `.tmp/e2e-content-run/shots/`，使用隔离测试钱包（页脚“广播模拟”）。
-- 未执行：E2E（测试工程 SHA 待锁定）、真实 PostgreSQL 并发与 BAP 表落库、OpenAPI 重新生成、主网广播/确认；并行 conflict、签名前检查失败、同步失败、取消弹窗与 Proof 详情浏览器场景未构造。
-- 文档落点：后端实现设计 §1.3/§10.2/§11、前端实现设计 §1.6/§10.2/§10.3/§11、[验收清单](spec/contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)、[content.feature](spec/contracts/acceptance/content.feature) 注释、[设计审查报告 §9.1](spec/domain/content/评审报告-Content设计审查-20261204-0759.md) 与 [progress.md](progress.md)。
-- Content 下一步：复核 Content 实现与文档证据；E2E 由测试任务运行后回填，未通过前保持 needs-review。
+- E2E：run `20261204-2005-content-revision-final`，11 批 81/81 通过、0 失败 0 跳过（另播种 4 条数据准备）；测试工程 `iteration-tests-java` @ `cd756e9`、`iteration-tests-python` @ `34583e4`；被测 jar sha256 `6f0a956d…`；证据 `.tmp/test-evidence/20261204-2005-content-revision-final/`。
+- 前端 `ownword-web` @ `0506ad2`（含 `532b43a`、`7fb08e5`，`dev`）：检查/发布/同步重试/本地 proof/Bitails/正文与历史。typecheck/lint/build 退出 0；真实 API test-gate 61/61；无 live 环境 38 通过/23 跳过；final 截图见 `.tmp/e2e-content-run/shots/final-*.png`，使用隔离测试钱包（页脚“广播模拟”）。
+- 仍未验证：真实主网广播/确认、OpenAPI 持久化生成、不同作者并发固定 201+409、并行 conflict/同步失败/取消浏览器场景、第三方 Revision 协议、真实链上 proof 字段。
+- 文档落点：后端实现设计 §1.3/§10.2/§11、前端实现设计 §1.6/§10.2/§10.3/§11、[验收清单](spec/contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md) §3～§9、[content.feature](spec/contracts/acceptance/content.feature) 注释、[设计审查报告 §9.1](spec/domain/content/评审报告-Content设计审查-20261204-0759.md) 与 [progress.md](progress.md)。
+- Content 下一步：人工复核实现、E2E 证据与文档；未复核前保持 needs-review。
 
 ## 已完成
 
-- Content 设计与验收文档按 2026-12-04 决定同步：共有 §5.5 正式登记三字段 legacy 临时例外；发布以钱包广播成功为准；读取与 Proof 改本地快照、不实时查链、无 502；删除回读比较与第二套状态；TxID 全局幂等目标 200/409；页面不显示内部关系名称、`OQ-07` 关闭为内部枚举；19 个前端既有失败修到 live 契约并要求 0 失败全绿；`content.feature` 14 场景、验收 `BE-01`～`BE-17`、`FE-01`～`FE-22`。未运行测试/构建/E2E，实现未开始。
+- Content 设计与验收文档按 2026-12-04 决定同步：共有 §5.5 正式登记三字段 legacy 临时例外；发布以钱包广播成功为准；读取与 Proof 改本地快照、不实时查链、无 502；删除回读比较与第二套状态；TxID 全局幂等目标 200/409；页面不显示内部关系名称、`OQ-07` 关闭为内部枚举；19 个前端既有失败修到 live 契约并要求 0 失败全绿；`content.feature` 15 场景、验收 `BE-01`～`BE-17`、`FE-01`～`FE-22`。该阶段只同步文档；后续实现与 E2E 见上节。
 - 删除 `spec/versions/v0.4.0.yaml`；[版本入口](spec/versions/README.md)改为只维护 v0.1.0。
 - [v0.1.0 清单](spec/versions/v0.1.0.yaml)新增 `productBasis`：设计文档与原型共同组成产品，冲突时报告用户（`conflictPolicy: report-to-user`）。
 - v0.2.0 Content 两份前端设计移至 [frontend/content](spec/frontend/content/README.md)：集成核心认知与真实集成设计；spec、领域入口、子域清单、上下文映射与前端 Identity 入口引用同步。

@@ -1,6 +1,6 @@
 # 实现设计：Content 读取与投影（v0.1.0）
 
-> 状态：needs-review（2026-12-04）。P0–P4 代码结构重构与单线修订校验、正文无变化拒绝、两个契约扩展错误码、读侧去链、本地快照 Proof、同一 TxID 幂等均已实现（component `b9aa262`）。本轮测试证据为 `metanet4j-ownword` 202 执行／0 失败／0 错误／1 跳过、Checkstyle 0、`component-bsocial` 78/78 与 reactor 14 模块全绿；真实 PostgreSQL 并发、`bap_id`／`bap_signer` 落库核对与 E2E 尚未执行。当前实现行为见 §1.3、§7.1、§10.2。
+> 状态：needs-review（2026-12-04）。P0–P4 代码结构重构与单线修订校验、正文无变化拒绝、两个契约扩展错误码、读侧去链、本地快照 Proof、同一 TxID 幂等均已实现（component `b9aa262`），并通过 E2E 验收：`20261204-2005-content-revision-final` 11 批 81/81 通过、0 失败、0 跳过（测试工程 `iteration-tests-java` `cd756e9`、`iteration-tests-python` `34583e4`；jar sha256 `6f0a956d…`）。本轮测试证据另含 `metanet4j-ownword` 202 执行／0 失败／0 错误／1 跳过、Checkstyle 0、`component-bsocial` 78/78 与 reactor 14 模块全绿。仍未执行：真实链上 proof／确认与主网验证、OpenAPI 持久化重生成、不同作者并发同 TxID 的固定 201+409（E2E 已覆盖同作者并发 `[200,201]` 与单行；更大并发／不同作者未稳定构造）。当前实现行为见 §1.3、§7.1、§10.2。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 的 Content 同步写侧内容投影，以及单条、作者列表、修订版本三条读侧路径。
 > 定位：Content 不属于当前 v0.1.0 Identity-only 产品交付范围。本文只写当前行为与已确认设计；实体、属性与产品状态以[核心认知 · Content](核心认知-Content.md) §7.4、§7.5、§9.3、§10.3、§11 为准，本文不新增产品字段、状态或协议；契约扩展只限 409 `REVISION_CONFLICT` 与 422 `REVISION_UNCHANGED` 两个错误码。读取路径不依赖 Chain Query：Proof/确认来自本地快照，缺失为 `null` 或省略；停用、销毁、空根等读侧边界不变。
 > 依据：[核心认知 · Content](核心认知-Content.md)、[共有核心认知](../核心认知-共有.md)、[Content 领域设计](领域设计-Content-v0.1.0-20261203-1315.md)、[Content 代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)、[平台 PostgreSQL 存储实现](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)、[Content 修订单线与签名前检查验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)、[content.feature](../../contracts/acceptance/content.feature)、[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)。
@@ -34,12 +34,13 @@
 | P2 读侧用例与控制器 | `ContentController`、`ReadContentUseCase`、`ContentDtos`、`ContentCursor`；同步侧 `SyncContentUseCase`、`VerifiedContent` | 已实现 | component `2c60ead`、`99c56c2`；全量 170/0/1，快照 11/11，旧 10 份 golden 未变，Checkstyle 0 |
 | P3 写侧投影收敛 | `SqlContentProjectionRepository`、`SyncContentUseCase`、`AvatarStorageSink` | 已实现 | component `614c78c`、`05669a5`；全量 179/0/1，快照 11/11；`Documents` 已删除，sink 只做头像 |
 | P4 收口 | content 架构规则、`content/CONTEXT.md`、契约基线与 E2E 更新 | 已实现 | component `ee7c690`；`ArchitectureRulesTest` 18/18、`clean test` 183/0/1、Checkstyle 0；E2E Java HTTP 24/24、Python 18/18、Java DB 22/22（0 失败、0 跳过；证据 `.tmp/test-evidence/20261203-1437-content-p4b/`） |
-| 单线修订校验与两个错误码 | `SyncContentUseCaseImpl` 的同内容、前版后继与根关系冲突检查；`ContentRelations` 的根多叶子冲突拒绝；409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED` 映射 | 已实现（b9aa262） | 提交 `b9aa262`；`SyncContentUseCaseImplTest` 17/17（同内容、前版后继、同根并行、缺失前版、`invalid`／不可判定行、并发重放），`ContentRelationsTest` 5/5，`TransactionSyncApiTest` 18/18（409／422 错误信封、`retryable=false`、`field=null`）；E2E 未执行 |
-| 读取不查链与本地快照 Proof | 读侧移除 `TransactionEvidenceReader` 与实时链上证据依赖；Proof/确认字段改读本地快照，`networkAccepted`、`confirmations`、`blockTime`、`observation` 当前恒为 `null`，链上证据异步补写 | 已实现（b9aa262） | `ReadContentUseCaseImplTest` 10/10（本地 proof、422 data 信封、列表与 versions）；`ContentContractSnapshotTest` 11/11，`read-ok` 因 proof 网络/确认字段改为 `null` 重录、其余 10 份未变；`ContentController` 移除 502 注解 |
-| TxID 全局幂等（并发 200/409） | 同一 TxID 的重复、并发与恢复同步只产生一份记录；并发同 TxID 收敛为 200／409，不把 503 当正常结果 | 已实现（b9aa262） | `SyncContentUseCaseImplTest` 覆盖并发重放同作者 200、不同作者 409；`PostgresBsocialServiceContractTest` 7/7 以 mock 重复键验证 `saveOrUpdateBsocialTx`；`TransactionSyncApiTest` 覆盖并发重放 200 且不重新解码。未连接真实 PostgreSQL 并发；E2E 与 `bap_id`／`bap_signer` 落库计数未覆盖 |
+| 单线修订校验与两个错误码 | `SyncContentUseCaseImpl` 的同内容、前版后继与根关系冲突检查；`ContentRelations` 的根多叶子冲突拒绝；409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED` 映射 | 已实现（b9aa262） | 提交 `b9aa262`；`SyncContentUseCaseImplTest` 17/17（同内容、前版后继、同根并行、缺失前版、`invalid`／不可判定行、并发重放），`ContentRelationsTest` 5/5，`TransactionSyncApiTest` 18/18（409／422 错误信封、`retryable=false`、`field=null`）；E2E `E2E-IDR-CT-09`（旧版后继 409）、`CT-10`（正文未变化 422）、`CT-11`（历史并行冻结 409）通过，被拒 txid 0 行 |
+| 读取不查链与本地快照 Proof | 读侧移除 `TransactionEvidenceReader` 与实时链上证据依赖；Proof/确认字段改读本地快照，`networkAccepted`、`confirmations`、`blockTime`、`observation` 当前恒为 `null`，链上证据异步补写 | 已实现（b9aa262） | `ReadContentUseCaseImplTest` 10/10（本地 proof、422 data 信封、列表与 versions）；`ContentContractSnapshotTest` 11/11，`read-ok` 因 proof 网络/确认字段改为 `null` 重录、其余 10 份未变；`ContentController` 移除 502 注解；E2E `E2E-IDR-RD-11` 验证 200、`networkAccepted`／`confirmations`／`blockTime`／`observation` 为 `null`、无 502 |
+| TxID 全局幂等（并发 200/409） | 同一 TxID 的重复、并发与恢复同步只产生一份记录；并发同 TxID 收敛为 200／409，不把 503 当正常结果 | 已实现（b9aa262） | `SyncContentUseCaseImplTest` 覆盖并发重放同作者 200、不同作者 409；`PostgresBsocialServiceContractTest` 7/7 以 mock 重复键验证 `saveOrUpdateBsocialTx`；`TransactionSyncApiTest` 覆盖并发重放 200 且不重新解码。E2E `ConcurrentSyncRunner` 实测并发响应 `[200,201]`、无 503、`CT-13-DB01` 恰 1 行；不同作者并发固定 201+409 未稳定构造。E2E 按 txid 核对行数，未采用受共享库外部写入影响的全局表计数 |
+| E2E 验收（2026-12-04） | 11 批 81 条验收用例：基线 Java HTTP 24、Python P0/P1 8+8、Python local RD-11/RD-12 2、Java DB 16+6、修订 Java HTTP 5、Python 修订 5、同 TxID 并发 1、修订 Java DB 6；另有历史并行播种 4 条（数据准备） | 已执行并全部通过 | 证据 `.tmp/test-evidence/20261204-2005-content-revision-final/`：81/81 通过、0 失败、0 跳过；测试工程 `iteration-tests-java` `cd756e9`、`iteration-tests-python` `34583e4`；被测 jar sha256 `6f0a956d…`；app.log `503` 0 次，3 条 ERROR 为并发重复键被捕获的预期日志；逐 txid 行数 6 行、被拒 3 个 txid 0 行 |
 
-> 本文 §5、§10.3 的校验与断言已由 `b9aa262` 的单元／合同测试覆盖；E2E、真实 PostgreSQL 并发与 `bap_id`／`bap_signer` 落库断言仍未执行，不能当作已验收。
-> 证据位置：`metanet4j-ownword/target/surefire-reports/`；`.tmp/impl-backend/final2-clean-test.log`（202/0/0/1）、`final2-verify.log`（Checkstyle 0）、`reactor-am-test.log`（14 模块全绿、`component-bsocial` 78/78）。
+> 本文 §5、§10.3 的校验与断言已由 `b9aa262` 的单元／合同测试与 E2E 批次覆盖；真实链上确认、OpenAPI 持久化重生成与不同作者并发固定 201+409 仍未验证，不能当作已验收。
+> 证据位置：`metanet4j-ownword/target/surefire-reports/`；`.tmp/impl-backend/final2-clean-test.log`（202/0/0/1）、`final2-verify.log`（Checkstyle 0）、`reactor-am-test.log`（14 模块全绿、`component-bsocial` 78/78）；E2E `.tmp/test-evidence/20261204-2005-content-revision-final/`。
 
 ### 1.4 核心决策摘要
 
@@ -52,7 +53,7 @@
 - **D-07** 正文与上一版完全相同不产生新版本（422 `REVISION_UNCHANGED`）；过期修订拒绝（409 `REVISION_CONFLICT`）。
 - **D-08** `txid` 是唯一版本身份；`revisionNo` 是派生展示与判定序号，不是协议字段。
 - **D-09** 版本展示归前端；后端只提供 `revision`／`versions` 读模型数据，不新增展示接口或字段。
-- **D-10** 实现状态：P0–P4 与单线校验、两个错误码、本地快照 Proof、TxID 幂等均已实现（component `b9aa262`）；E2E、真实 PostgreSQL 并发与 BAP 表落库未验证。
+- **D-10** 实现状态：P0–P4 与单线校验、两个错误码、本地快照 Proof、TxID 幂等均已实现（component `b9aa262`）并通过 E2E（11 批 81/81）；真实链上确认、OpenAPI 持久化重生成与不同作者并发固定 201+409 未验证。
 - **D-18** 读取路径不依赖 Chain Query：Proof/确认只读本地快照，缺失为 `null` 或省略，链上证据由支撑域异步补写；读取不实时查链、不因链服务不可用返回 502。
 - **D-19** 所有链上交易按 TxID 全局幂等：同一 TxID 至多一份记录，重复、并发与恢复同步不产生第二份；并发同 TxID 收敛为 200 或 409，不把 503 当作正常结果。
 - **D-20** 发布验收口径：钱包广播成功 + OwnWord 验签/写入成功 + 本地可读；钱包广播成功后 OwnWord 同步失败仍显示已发布并重试，不以同步失败回退发布状态（前端与验收文档消费）。
@@ -61,7 +62,7 @@
 
 ### 1.5 可验证不变量
 
-- 同一 `txid` 在 `bsocial_tx_record` 至多一行；顺序重放同一 `bapId` 返回 200，其他 `bapId` 返回 409 `OPERATION_CONFLICT`；并发同 `txid` 按幂等目标收敛为 200 或 409，不产生第二行，不把 503 当作正常结果（§7.1）。`b9aa262` 已实现重复键收敛，合同测试以 mock 重复键覆盖；真实 PostgreSQL 并发未验证。
+- 同一 `txid` 在 `bsocial_tx_record` 至多一行；顺序重放同一 `bapId` 返回 200，其他 `bapId` 返回 409 `OPERATION_CONFLICT`；并发同 `txid` 按幂等目标收敛为 200 或 409，不产生第二行，不把 503 当作正常结果（§7.1）。`b9aa262` 已实现重复键收敛；E2E 实测同作者并发响应 `[200,201]`、无 503、DB 恰 1 行；不同作者并发固定 201+409 未稳定构造。
 - 未归属内容不写入 `bsocial_tx_record`；未归属同步 202，之后按 `txid` 读取为 404。
 - 内容路由每次请求最多提交一条 `bsocial_tx_record` 写语句：一条 INSERT，或行已存在时一条只更新 `block` 的 UPDATE；没有多语句业务事务，不允许多写。
 - 当前可达路径下，被 400／409／422／503 拒绝的同步请求不新增内容行、不修改旧行；该限定与写入后复核顺序见 §5.1.6。
@@ -137,7 +138,7 @@ web (ContentController)
 
 ### 3.2 实现阶段与证据
 
-阶段划分、文件归属与退出条件见[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md) §6；已实现阶段与证据见 §1.3。功能清单当前均为已实现；E2E 与真实 PostgreSQL 并发未执行，不能据此声称已验收。
+阶段划分、文件归属与退出条件见[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md) §6；已实现阶段与证据见 §1.3。功能清单当前均为已实现；E2E 11 批 81/81 已通过，真实链上确认、OpenAPI 重生成与不同作者并发固定 201+409 仍未验证，不能据此声称已全部验收。
 
 ## 4. 数据库设计
 
@@ -293,7 +294,7 @@ POST /api/v1/transactions/sync
 | 请求形态错误 | 三键、幂等键、字段形态不符 | 400 | 见 §6.2 | 0 行 |
 | 存储不可用 | 数据面读写异常 | 503 | `STORAGE_UNAVAILABLE` | 0 行或保持旧行 |
 
-写侧 202 只表示作者未归属；读侧 202 表示作者为空或关系不完整（两种来源的区分见 §5.3.9）；两侧的 202 都不表示“链上确认中”。表中“并发同 txid 后到者 200／409”已由 `b9aa262` 实现：写入侧捕获重复键并按既有行作者收敛（§5.1.6、§7.1）；真实 PostgreSQL 并发与 E2E 未执行。同步侧 200／201／202 使用 `{data, meta}`，400／409／422／503 使用 `{error, meta}`（§6.2）。内容路由不返回 429，`ASSET_QUOTA_EXCEEDED` 只属于头像路由。
+写侧 202 只表示作者未归属；读侧 202 表示作者为空或关系不完整（两种来源的区分见 §5.3.9）；两侧的 202 都不表示“链上确认中”。表中“并发同 txid 后到者 200／409”已由 `b9aa262` 实现：写入侧捕获重复键并按既有行作者收敛（§5.1.6、§7.1）；E2E 同作者并发实测 `[200,201]`、无 503、DB 恰 1 行；不同作者并发固定 201+409 未稳定构造。同步侧 200／201／202 使用 `{data, meta}`，400／409／422／503 使用 `{error, meta}`（§6.2）。内容路由不返回 429，`ASSET_QUOTA_EXCEEDED` 只属于头像路由。
 
 #### 5.1.5 参与实体与状态
 
@@ -311,7 +312,7 @@ POST /api/v1/transactions/sync
 
 - **解析与验签失败**：`PostProtocol` 抛 `ApiError`（或 SDK `ProtocolException`），分别由 `ApiError`／`ProtocolException` 处理器返回 4xx 信封；不写库，无补偿。
 - **存储失败**：`SyncContentUseCaseImpl` 与数据面抛出的运行时异常在同步入口统一映射 503 `STORAGE_UNAVAILABLE`，不重试、不写待完成状态；客户端按同一 `txid` 重试时重新走完整流程。写入路径没有业务事务，已提交的单条语句不回滚；内容路由每次请求最多一条写语句，因此没有“多写部分成功”的补偿问题。
-- **并发重放**：同一 `txid` 的并发请求按全局幂等目标收敛。两个请求可同时通过预检，后到者写入时遇到 `tx_id` 主键冲突：`component-bsocial` 的 `PostgresBsocialService.saveOrUpdateBsocialTx` 捕获 `DuplicateKeyException`，按既有行返回“已存在”；内容路径据此重新读取既有行归属，同作者返回 200、不同作者返回 409 `OPERATION_CONFLICT`，不把重复键异常直接映射为 503，也不产生第二行。该收敛由 mock 合同测试覆盖（`PostgresBsocialServiceContractTest` 7/7、`SyncContentUseCaseImplTest` 并发用例），尚未在真实 PostgreSQL 并发下验证，也没有新增请求去重表。
+- **并发重放**：同一 `txid` 的并发请求按全局幂等目标收敛。两个请求可同时通过预检，后到者写入时遇到 `tx_id` 主键冲突：`component-bsocial` 的 `PostgresBsocialService.saveOrUpdateBsocialTx` 捕获 `DuplicateKeyException`，按既有行返回“已存在”；内容路径据此重新读取既有行归属，同作者返回 200、不同作者返回 409 `OPERATION_CONFLICT`，不把重复键异常直接映射为 503，也不产生第二行。该收敛由 mock 合同测试（`PostgresBsocialServiceContractTest` 7/7、`SyncContentUseCaseImplTest` 并发用例）与 E2E `ConcurrentSyncRunner` 覆盖：实测同作者并发 `[200,201]`、DB 恰 1 行；不同作者并发固定 201+409 未稳定构造，也没有新增请求去重表。
 - **202 之后**：未归属内容不落库，重放会重新解析与归属；若归属后来可用，同一 `txid` 可能从 202 变为 201，这是“无同步回执”设计的直接结果，不视为状态回退。
 - **写入后的输出校验失败**：`validateProtocolOutputs` 位于 `SyncContentUseCaseImpl` 投影写入之后，其条件（单一 OP_RETURN、首输出零额、`vout=0`）已由 `PostProtocol.decode` 先行校验，因此当前可达路径不会失败；§1.5 的“被拒绝请求不新增内容行”只在当前可达路径成立。写入路径没有补偿或回滚，若调整解析规则或放宽 `PostProtocol` 校验，必须先把该校验移到 `apply` 之前，不能依赖事后校验。
 - **日志**：沿用既有 `sync applied`、`sync rejected ... code/status`、`bsocial content projection txid/author/revision` 三类日志；不新增敏感字段。
@@ -560,7 +561,7 @@ POST /api/v1/transactions/sync
 - 幂等检查先于协议解析与修订校验：顺序重放同一 `bapId` 返回 200，不同 `bapId` 返回 409 `OPERATION_CONFLICT`，均不重新执行解析、归属与单线检查。重放只比 `txid` 与 `identity_key`，不比对 `rawTx`：同一 `txid` 携带不同 `rawTx` 且作者相同时仍 200、不写库；作者不同时 409。
 - 202 不落库，因此重放会重新解析与归属；归属后可用时可能由 202 变为 201，不视为状态回退。
 - **并发同 txid（已实现）**：两个请求可能都通过预检，写入侧处理 `tx_id` 主键冲突：`PostgresBsocialService.saveOrUpdateBsocialTx` 捕获重复键并按既有行返回“已存在”；内容路径重读既有行归属，同作者返回 200，不同作者返回 409 `OPERATION_CONFLICT`，不把重复键异常映射为 503，也不产生第二行。不新增请求去重表。
-- **验证边界**：并发收敛由 `PostgresBsocialServiceContractTest` 7/7、`SyncContentUseCaseImplTest` 并发重放/他人占用用例与 `TransactionSyncApiTest` 并发重放用例覆盖，均为单元或合同测试；未在真实 PostgreSQL 并发下执行，客户端仍可把非预期 503 按可重试处理（D-16、D-19）。
+- **验证边界**：并发收敛由 `PostgresBsocialServiceContractTest` 7/7、`SyncContentUseCaseImplTest` 并发重放/他人占用用例与 `TransactionSyncApiTest` 并发重放用例覆盖；E2E `ConcurrentSyncRunner` 实测同作者并发 `[200,201]`、无 503、`CT-13-DB01` 恰 1 行。不同作者并发在窗口内可能先命中归属校验返回 422 `IDENTITY_MISMATCH`，固定 201+409 无法稳定构造，由顺序路径 409 覆盖（D-16、D-19）。
 
 ### 7.2 单线检查的非原子边界
 
@@ -612,7 +613,7 @@ POST /api/v1/transactions/sync
 | D-13 | 代码结构 | 内容按 `web`／`app`／`domain`／`port`／`persist` 分层，SQL 只在 `metanet4j-store-sql` | [代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md) §1、§2、§7；`ArchitectureRulesTest` 18/18 | 写侧校验落在 app／domain，不新增端口或第二套写路径 |
 | D-14 | 投影写入 | 单表单行写入（先查后 INSERT 或只更新 `block`），无业务事务；不新增锁、索引或唯一约束 | 代码事实：`PostgresBsocialService.saveOrUpdateBsocialTx`、`BsocialTxRecordStore`；存储设计 §6（`@Transactional` 描述仅覆盖 BAP 写仓储，差异见 §11 Q-14） | 每次请求至多一条写语句；`data` 不可变；并发重复键按既有行收敛 200／409，不再映射 503（`b9aa262`；真实 PG 并发未验证） |
 | D-15 | 契约扩展 | 只新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`，其他路径、字段与错误码不变；信封按端点拆分（D-17） | 核心认知 §11；`content.feature`；验收清单 §3；§6.2 | OpenAPI 需重新生成并补登既有 409 与新增 409／422；前端需识别新码；回滚后新码消失 |
-| D-16 | 并发同 txid | 顺序重放同作者 200、不同作者 409；并发同 `txid` 按幂等目标收敛为后到者 200／409，不产生第二行，不把 503 当作正常结果 | 全局不变量 23；[领域设计](领域设计-Content-v0.1.0-20261203-1315.md#75-并发与多设备修订) §7.5；§7.1；验收清单 `BE-15` | 已实现：`PostgresBsocialService` 捕获重复键并按既有行作者收敛 200／409（`b9aa262`）；真实 PostgreSQL 并发与 E2E 未验证 |
+| D-16 | 并发同 txid | 顺序重放同作者 200、不同作者 409；并发同 `txid` 按幂等目标收敛为后到者 200／409，不产生第二行，不把 503 当作正常结果 | 全局不变量 23；[领域设计](领域设计-Content-v0.1.0-20261203-1315.md#75-并发与多设备修订) §7.5；§7.1；验收清单 `BE-15` | 已实现：`PostgresBsocialService` 捕获重复键并按既有行作者收敛 200／409（`b9aa262`）；E2E 同作者并发 `[200,201]`、DB 1 行，不同作者固定 201+409 未稳定构造 |
 | D-17 | 错误信封 | 读侧 200／202／404／422 为 `{data,meta}`、400／503 为 `{error,meta}`；同步侧 200／201／202 为 `{data,meta}`、400／409／422／503 为 `{error,meta}` | 代码事实：`ContentController.respond` 与 `ApiResponses`；golden `read-invalid-revision`；§6.2 | 读侧 422 不改为 error 信封；读侧去除 502；`BE-08` 验收期望由验收清单按入口拆分；不新增错误码 |
 | D-18 | 本地快照 Proof | 内容读侧不调用 Chain Query/`TransactionEvidenceReader`，不实时查链；Proof/确认取本地快照，缺失为 `null` 或省略；支撑域异步补写 | 2026-12-04 产品裁决；[核心认知 · Content](核心认知-Content.md) §11 第 8 项；共有 §5.4 支撑边界 | 读取不再返回 502；确认展示可能缺失；不改变内容业务状态 |
 | D-19 | TxID 全局幂等 | 同一 TxID 的重复、并发与恢复同步只产生一份记录；并发收敛为 200／409，不以 503 作为正常结果 | 共有 §4 不变量 23；核心认知 §11 第 12 项；§7.1 | 写入侧需处理重复键并按作者判定；与不同 TxID 的并发单线边界分开 |
@@ -626,10 +627,10 @@ POST /api/v1/transactions/sync
 | --- | --- | --- |
 | 前端发布／修订流程 | 需识别 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；需在打开编辑与签名前检查；发布成功以钱包广播 + 本设计同步写入为准，不做回读比较；同步失败仍显示已发布并按同一 TxID 重试 | P0 |
 | 前端阅读／版本历史 | 读侧字段、顺序、状态码不变；`revision`／`versions` 已提供展示所需数据 | 无 |
-| 同步入口调用方 | 成功响应与 200／201／202／409 `OPERATION_CONFLICT` 不变；顺序重放 200；并发同 `txid` 已收敛为 200／409（`b9aa262`，真实 PG 并发未验证）；新增两个拒绝分支 | 契约已实现；E2E 未执行 |
+| 同步入口调用方 | 成功响应与 200／201／202／409 `OPERATION_CONFLICT` 不变；顺序重放 200；并发同 `txid` 已收敛为 200／409（`b9aa262`）；E2E 同作者并发 `[200,201]`、DB 1 行，不同作者固定 201+409 未稳定构造；新增两个拒绝分支 | 契约已实现并通过 E2E 81/81 |
 | 其他公开读取方 | 三条 GET 路径、字段与状态码不变 | 无 |
 | OpenAPI 生成快照 | 当前快照未含两个新错误码，也未登记既有 409 `OPERATION_CONFLICT`，且与当前注解不一致；读侧 502 在目标实现中不再可达；实现后必须重新生成（见 §6.3） | 需同步 |
-| E2E 与测试工程 | 需要 stale／no-op／conflict fixture、ACC-09 联合断言（写侧修订 + 旧版可读 + versions 两版）、并发同 `txid` 幂等用例与本地快照 Proof 缺失用例 | 测试依赖 |
+| E2E 与测试工程 | 已补 stale／no-op／parallel／ACC-09／同 TxID 并发／去链 proof 用例并执行 81/81 | 已关闭（证据 `20261204-2005-content-revision-final`） |
 
 ### 9.2 数据、配置与回滚
 
@@ -644,11 +645,11 @@ POST /api/v1/transactions/sync
 ### 9.3 P0 级阻塞与当前状态
 
 - **P0-1 前端签名前检查**：后到设备仍可能在广播后收到 409／422；交易已广播，矿工费不可退，后端只能保证不落库。前端检查（打开编辑、签名前各一次）是让“拒绝”发生在付费之前的唯一手段。前端已实现（`532b43a`、`7fb08e5`），技术验证见[前端实现设计](../../frontend/content/实现设计-Content-v0.1.0-20261203-1315.md) §1.6；E2E 与并行/检查失败浏览器场景未执行。
-- **P0-2 前端同步契约未对齐**：前端已改为三键同步并移除旧恢复路由依赖（`532b43a`、`7fb08e5`）；真实 API 测试 59/59（`b9aa262` 受控后端）。不再作为实现阻塞。
-- **P0-3 单线校验**：已实现（`b9aa262`）；`SyncContentUseCaseImplTest`、`ContentRelationsTest` 与 `TransactionSyncApiTest` 覆盖四步校验、409／422 映射与失败不写投影；E2E 未执行。
+- **P0-2 前端同步契约未对齐**：前端已改为三键同步并移除旧恢复路由依赖（`532b43a`、`7fb08e5`）；真实 API 测试 61/61（`0506ad2`/`b9aa262` 受控后端）与 E2E 81/81。不再作为实现阻塞。
+- **P0-3 单线校验**：已实现（`b9aa262`）；`SyncContentUseCaseImplTest`、`ContentRelationsTest` 与 `TransactionSyncApiTest` 覆盖四步校验、409／422 映射与失败不写投影；E2E `CT-09/10/11` 验证 409／422、被拒 txid 0 行与旧版可读。
 - **协议合规口径**：legacy 三字段的接受是[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性) 已正式登记的临时例外；仅覆盖三个既有字段，不新增、不扩展，迁移关闭后失效。本轮未验证第三方公开协议互通；迁移关闭后单独验收，不作为本轮阻塞。
 - **P0-4 读侧实时查链**：已消除。`ReadContentUseCaseImpl` 不再调用 `TransactionEvidenceReader`，`networkAccepted`／`confirmations`／`blockTime`／`observation` 恒为 `null`，读侧无 502（`b9aa262`，§5.3.6、D-18）。
-- **P0-5 并发同 TxID 503**：已实现重复键收敛（`b9aa262`），同作者 200、不同作者 409，不映射 503；由 mock 合同测试覆盖，真实 PostgreSQL 并发与 E2E 未验证（§7.1、D-19）。
+- **P0-5 并发同 TxID 503**：已实现重复键收敛（`b9aa262`），同作者 200、不同作者 409，不映射 503；E2E 同作者并发实测 `[200,201]`、无 503、DB 恰 1 行；不同作者并发固定 201+409 未稳定构造（§7.1、D-19）。
 
 ## 10. 验收标准
 
@@ -663,39 +664,39 @@ POST /api/v1/transactions/sync
 | 需求编号 | 验收项 | 后端实现点 | 当前状态 |
 | --- | --- | --- | --- |
 | `@ACC-07` | 钱包拒绝保留草稿并取消发布 | 不在后端范围；后端不参与草稿与取消 | 不可由本设计验证（清单补 §11 第 7 项执行位） |
-| `@ACC-08` | 广播成功即 Published；OwnWord 写入成功且本地可读为发布验收；同步失败显示已发布并重试 | 单条读取 200；`proof.networkAccepted`/`confirmations` 取本地快照，当前恒为 `null`；读侧不查链、不返回 502 | 已实现（读侧单测与合同测试）；E2E 未执行；不要求 indexer/pending，不声称 MINED/确认数 |
-| `@ACC-09` | 修改产生新版本、旧版可读 | 写侧新 `tx_id` 一行、旧行不可变；读侧旧 `txid` 单条 200、versions 同根返回两版 | 部分实现：写侧修订单测通过；前端真实 API 测试覆盖新 TxID 写入、旧 TxID 可读与多版本列表；指定 E2E 联合断言未执行；第三方互通迁移关闭后单独验收 |
-| `@ACC-10` | 旧版后继发布被拒绝 | §5.1.3 第 2 步 → 409 `REVISION_CONFLICT`，0 行新增；前版与后继保持可读，草稿由前端保留 | 已实现（后端单测 `SyncContentUseCaseImplTest`、`TransactionSyncApiTest`）；E2E 未执行 |
-| `@ACC-11` | 正文未变化不产生版本 | §5.1.3 第 1 步 → 422 `REVISION_UNCHANGED`，0 行新增；原版本保持可读 | 已实现（后端单测）；E2E 未执行 |
-| `@ACC-12` | 同一 TxID 重复/并发同步幂等 | §7.1；顺序重放同作者 200、不同作者 409；并发按幂等目标 200/409，最终至多一行 | 顺序语义已实现并有单测；并发收敛由 mock 合同测试覆盖；真实 PostgreSQL 并发与 E2E 未执行 |
+| `@ACC-08` | 广播成功即 Published；OwnWord 写入成功且本地可读为发布验收；同步失败显示已发布并重试 | 单条读取 200；`proof.networkAccepted`/`confirmations` 取本地快照，当前恒为 `null`；读侧不查链、不返回 502 | 已实现（读侧单测/合同测试 + E2E `RD-11`、`CT-12`）；不要求 indexer/pending，不声称 MINED/确认数 |
+| `@ACC-09` | 修改产生新版本、旧版可读 | 写侧新 `tx_id` 一行、旧行不可变；读侧旧 `txid` 单条 200、versions 同根返回两版 | 已实现并通过 E2E `CT-12`（201、旧 TxID 200、versions 两版、`latestKnownTxid` 正确）；第三方互通迁移关闭后单独验收 |
+| `@ACC-10` | 旧版后继发布被拒绝 | §5.1.3 第 2 步 → 409 `REVISION_CONFLICT`，0 行新增；前版与后继保持可读，草稿由前端保留 | 已实现（后端单测 + E2E `CT-09`：409、0 行、旧版/后继可读） |
+| `@ACC-11` | 正文未变化不产生版本 | §5.1.3 第 1 步 → 422 `REVISION_UNCHANGED`，0 行新增；原版本保持可读 | 已实现（后端单测 + E2E `CT-10`/`CT-11`：409/422、被拒 0 行、旧版可读） |
+| `@ACC-12` | 同一 TxID 重复/并发同步幂等 | §7.1；顺序重放同作者 200、不同作者 409；并发按幂等目标 200/409，最终至多一行 | 顺序语义已实现并有单测及 E2E 重放；同作者并发 E2E 实测 `[200,201]`、DB 1 行；不同作者并发固定 201+409 未稳定构造 |
 | `@REL-03` | 未归属内容不作为身份作品 | 同步 202 不落库；按 `txid` 读 404；作者列表不返回 | 已实现（既有单测） |
 | `@REL-04` | 缺失前版不能成为唯一最新 | 读侧关系 `incomplete`，不声称唯一最新；写侧不因缺口拒绝 | 已实现（读侧）；写侧缺口放行有单测 |
 | `@REL-04` | 竞争后继保留为并行 | 读侧 `conflict`、`latestKnownTxid=null`、不选主 | 已实现（读侧，既有测试） |
-| `@REL-04` | 历史并行冻结新修订 | §5.1.3 第 3 步 → 409 `REVISION_CONFLICT`，0 行新增 | 已实现（后端单测）；E2E 未执行 |
-| `@REL-04` | legacy 三字段作为登记例外继续可用 | 22 字段解析 → 按新修订投影 | 已实现（`PostProtocolTest` 6/6） |
-| `BE-01` | 同步三键与既有响应不回归 | 三键、201／200／202／409 `OPERATION_CONFLICT` 不变 | 已实现（`TransactionSyncApiTest` 18/18）；E2E 未执行 |
-| `BE-02` | 旧版后继拒绝 | §5.1.3 第 2 步 | 已实现（单测）；E2E 未执行 |
-| `BE-03` | 历史并行冻结 | §5.1.3 第 3 步 | 已实现（单测）；E2E 未执行 |
-| `BE-04` | 正文无变化 | §5.1.3 第 1 步 | 已实现（单测）；E2E 未执行 |
-| `BE-05` | legacy 兼容例外 | §5.2.3；不新增、不扩展字段 | 已实现（`PostProtocolTest` 6/6） |
-| `BE-06` | 幂等与冲突 | §7.1；顺序重放同 `txid` 200、换 BAP 409；并发同 `txid` 目标 200/409，不以 503 作为正常结果 | 已实现（单测）；真实 PG 并发与 E2E 未执行 |
-| `BE-07` | 覆盖不完整 | §5.1.3；`incomplete` 不拒绝；无法判断时回落 `requireValid`；第 2 步只统计可判定有效的行 | 已实现（单测：缺口放行、`invalid` 行不计、不可判定行不按冲突） |
-| `BE-08` | 错误信封 | §6.2；按入口拆分：读侧 422 为 `{data, meta}`，同步 400／409／422／503 为 `{error, meta}`；读侧不再有 502；新码 `retryable=false`、`field=null` | 已实现（单测：读侧 422 data、同步 409／422 error、`retryable=false`、`field=null`、读侧无 502） |
-| `BE-09` | 无 DDL 变更 | §4.5；无 SQL／DDL 改动 | 已实现（`b9aa262` 提交 diff 无 SQL／DDL） |
-| `BE-10` | 读侧不回归 | 11 份 golden 状态、字段顺序与信封 | 已实现（`ContentContractSnapshotTest` 11/11；`read-ok` 因读侧去链预期重录，其余 10 份未变） |
-| `BE-11` | 架构与静态 | 分层规则、`ArchitectureRulesTest`、Checkstyle | 已通过（`b9aa262`：ownword 202/0/0/1、`ArchitectureRulesTest` 18/18、Checkstyle 0、reactor 14 模块全绿）；E2E 未执行 |
+| `@REL-04` | 历史并行冻结新修订 | §5.1.3 第 3 步 → 409 `REVISION_CONFLICT`，0 行新增 | 已实现（后端单测 + E2E `CT-10`/`CT-11`：409/422、被拒 0 行、旧版可读） |
+| `@REL-04` | legacy 三字段作为登记例外继续可用 | 22 字段解析 → 按新修订投影 | 已实现（`PostProtocolTest` 6/6 + E2E 基线 `FIX-CT-REVISION` 201） |
+| `BE-01` | 同步三键与既有响应不回归 | 三键、201／200／202／409 `OPERATION_CONFLICT` 不变 | 已实现（`TransactionSyncApiTest` 18/18 + E2E 基线 Java HTTP 24/24、修订批次 5/5） |
+| `BE-02` | 旧版后继拒绝 | §5.1.3 第 2 步 | 已实现（单测 + E2E） |
+| `BE-03` | 历史并行冻结 | §5.1.3 第 3 步 | 已实现（单测 + E2E） |
+| `BE-04` | 正文无变化 | §5.1.3 第 1 步 | 已实现（单测 + E2E） |
+| `BE-05` | legacy 兼容例外 | §5.2.3；不新增、不扩展字段 | 已实现（`PostProtocolTest` 6/6 + E2E 基线 `FIX-CT-REVISION` 201） |
+| `BE-06` | 幂等与冲突 | §7.1；顺序重放同 `txid` 200、换 BAP 409；并发同 `txid` 目标 200/409，不以 503 作为正常结果 | 已实现（单测 + E2E 顺序重放与并发重放） |
+| `BE-07` | 覆盖不完整 | §5.1.3；`incomplete` 不拒绝；无法判断时回落 `requireValid`；第 2 步只统计可判定有效的行 | 已实现（单测：缺口放行、`invalid` 行不计、不可判定行不按冲突；E2E 未单列该场景） |
+| `BE-08` | 错误信封 | §6.2；按入口拆分：读侧 422 为 `{data, meta}`，同步 400／409／422／503 为 `{error, meta}`；读侧不再有 502；新码 `retryable=false`、`field=null` | 已实现（单测 + E2E `CT-09/10` 的 `{error,meta}`、`retryable=false`、`field=null`；读侧 422 data 由 golden/单测覆盖） |
+| `BE-09` | 无 DDL 变更 | §4.5；无 SQL／DDL 改动 | 已实现（`b9aa262` 提交 diff 无 SQL／DDL；E2E 未新增表/列） |
+| `BE-10` | 读侧不回归 | 11 份 golden 状态、字段顺序与信封 | 已实现（`ContentContractSnapshotTest` 11/11；E2E 基线读侧 CT-03/07/08、RD-05/06/09 全绿） |
+| `BE-11` | 架构与静态 | 分层规则、`ArchitectureRulesTest`、Checkstyle | 已通过（ownword 202/0/0/1、`ArchitectureRulesTest` 18/18、Checkstyle 0、reactor 14 模块全绿；E2E 11 批 81/81） |
 | `BE-12` | 文档／契约同步 | 本文、领域设计、评审报告、`content.feature` 与错误码表 | 本轮已同步文档；OpenAPI 重新生成仍待执行 |
-| `BE-13` | §11 第 8、9 项联合断言 | 单条读取 200 且本地快照 Proof 字段可空；新 `txid` 201、旧 `txid` 200、versions 两版 | 部分实现：读侧本地 proof 单测通过；前端真实 API 测试覆盖新 TxID/旧 TxID/多版本；指定 E2E 联合断言未执行 |
+| `BE-13` | §11 第 8、9 项联合断言 | 单条读取 200 且本地快照 Proof 字段可空；新 `txid` 201、旧 `txid` 200、versions 两版 | 已实现并通过 E2E `CT-12`（新 TxID 201、旧 TxID 200、versions 两版）与 `RD-11`（200、proof 网络字段 null） |
 | `BE-14` | OpenAPI 重新生成 | 同步入口登记既有 409 与新增 409/422；读侧不再有 502；读侧 `x-side-effect` 为只读本地快照 | 未执行（注解已更新，持久化 YAML 未重新生成） |
-| `BE-15` | 并发 TxID 幂等 | §7.1；并发同 `txid` 最终一行；同作者 200、不同作者 409；重复键不映射 503 | 已实现（mock 合同测试）；真实 PostgreSQL 并发与 E2E 未执行 |
-| `BE-16` | 读侧 422 信封 | golden `read-invalid-revision` 返回 `{data, meta}`，读侧 400/503 才用 `{error, meta}` | 已实现（单测与 golden） |
-| `BE-17` | 本地快照 Proof | §5.3.6；读侧不调用链上证据读取器；`networkAccepted`/`confirmations`/`blockTime` 缺失为 `null`；不返回 502 | 已实现（单测：不调用链上读取、网络字段 `null`、无 502） |
+| `BE-15` | 并发 TxID 幂等 | §7.1；并发同 `txid` 最终一行；同作者 200、不同作者 409；重复键不映射 503 | 已实现：E2E 同作者并发实测 `[200,201]`、无 503、`CT-13-DB01` 恰 1 行；不同作者并发固定 201+409 未稳定构造；更大并发未验证 |
+| `BE-16` | 读侧 422 信封 | golden `read-invalid-revision` 返回 `{data, meta}`，读侧 400/503 才用 `{error, meta}` | 已实现（单测与 golden；E2E 409/422 信封同批次验证） |
+| `BE-17` | 本地快照 Proof | §5.3.6；读侧不调用链上证据读取器；`networkAccepted`/`confirmations`/`blockTime` 缺失为 `null`；不返回 502 | 已实现（单测 + E2E `RD-11`：200、网络字段 `null`、无 502） |
 
 §11 第 7／8／9／12 项的后端可执行断言：第 7 项（钱包拒绝保留草稿）不在后端范围，后端不产生可断言结果；第 8 项可断言同步后单条读取 200，且本地快照 Proof/确认缺失为 `null`，产品 `Published` 以钱包广播成功为准，不由后端响应判定；第 9 项可断言新 `txid` 201 且 `bsocial_tx_record` 新增一行、旧 `txid` 单条 200、versions 返回同根两版；第 12 项可断言重复/并发同步同一 TxID 最终至多一行，顺序重放 200、不同作者 409、并发目标 200/409。执行位与通过状态由验收清单登记，本文只固定断言。
 
 ### 10.3 验证用例与断言
 
-以下用例已随 `b9aa262` 落地：app／读用例／控制器／PostProtocol／契约快照行由单元或合同测试覆盖，E2E 行仍未执行；执行结果归测试报告与验收清单。
+以下用例已随 `b9aa262` 落地：app／读用例／控制器／PostProtocol／契约快照行由单元或合同测试覆盖；E2E 行已由 `20261204-2005-content-revision-final` 执行通过（11 批 81/81），执行结果归 E2E 报告与验收清单。
 
 | 层 | 用例 | 断言 |
 | --- | --- | --- |
@@ -754,7 +755,7 @@ POST /api/v1/transactions/sync
 | Q-14 | 平台存储设计 §5.4 把 `bsocial_tx_record` 写语义描述为“主键 upsert”，并笼统写“事务边界在 store-sql” | 存储设计维护人与后端实现 | 未关闭 | `PostgresBsocialService.saveOrUpdateBsocialTx` 是查询 + INSERT／只更新 `block`，无事务注解；本文按代码事实描述（§5.2.4、§7.3），该文档修正前不得把 §5.4 当作内容写事务依据 |
 | Q-15 | Proof/确认字段的本地快照结构与异步补写任务 | Chain Query 与 Content | 读侧已落地（b9aa262）；异步补写未开始 | 读取只返回本地已有值，网络/确认字段当前恒为 `null`；补写不得阻塞读取，也不得让内容核心域反向依赖 Chain Query |
 | Q-16 | Revision 公开协议第三方互通验收 | Content 与 Contracts | 迁移关闭后单独验收，本轮不阻塞 | 本轮未验证第三方互通；迁移关闭后补独立解析或上游 test vector 证据；legacy 例外到期失效 |
-| Q-17 | 真实 PostgreSQL 并发重复键收敛与 `bap_id`／`bap_signer`／`bsocial_tx_record` 落库计数验证 | 后端实现与测试任务 | 未执行 | 当前并发收敛只由 mock 合同测试覆盖；真实并发与 E2E 未跑前不得声称并发幂等或 E2E 通过 |
+| Q-17 | 不同作者并发同 TxID 的固定 201+409，以及更大并发下的重复键收敛 | 后端实现与测试任务 | 部分关闭：同作者并发与单行已由 E2E 验证；不同作者并发未稳定构造 | E2E `ConcurrentSyncRunner` 实测 `[200,201]`、DB 1 行；不同作者并发窗口内可能返回 422 `IDENTITY_MISMATCH`，顺序路径 409 已覆盖；更大并发未验证 |
 | Q-18 | OpenAPI 持久化快照重新生成 | 后端实现与 Contracts | 未执行（注解已更新） | 重新生成并复制 YAML、记录 sha256 后 `BE-14` 才可关闭 |
 
 ## 12. 依据
@@ -766,4 +767,5 @@ POST /api/v1/transactions/sync
 - 验收与评审：[验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)、[content.feature](../../contracts/acceptance/content.feature)、[Content 设计评审报告](评审报告-Content-v0.1.0-20261203-1328.md)、[Content 设计审查报告](评审报告-Content设计审查-20261204-0759.md)、[OpenAPI 生成说明](../../contracts/openapi/ownword-generated-v0.4.0-README.md)。
 - 支撑域与链上查询：[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md) §6、[链与 Ordinal 查询实现设计](../../backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)：链上查询为支撑域，异步补写本地快照，不进入内容读侧。
 - 上下文与版本：[上下文映射](../上下文映射-20261117-175100.md)、[子域清单](../子域清单.md)、[v0.1.0 版本清单](../../versions/v0.1.0.yaml)。
+- E2E 证据：`.tmp/test-evidence/20261204-2005-content-revision-final/`（11 批 81/81、0 失败、0 跳过；测试工程 `iteration-tests-java` `cd756e9`、`iteration-tests-python` `34583e4`；被测 jar sha256 `6f0a956d…`）。
 - 代码证据：`content/web/ContentController.java`、`content/app/ReadContentUseCaseImpl.java`、`content/app/SyncContentUseCaseImpl.java`、`content/app/ContentCursor.java`、`content/domain/PostProtocol.java`、`content/domain/ContentRelations.java`、`content/persist/SqlContentReader.java`、`content/persist/SqlContentProjectionRepository.java`、`identity/persist/SqlAuthorProfileReader.java`、`transaction/TransactionSyncApi.java`；写侧平台实现 `metanet4j-component-bsocial` 的 `PostgresBsocialService.saveOrUpdateBsocialTx`，存储层 `metanet4j-store-sql` 的 `BsocialTxRecordStore`、`BsocialQueryMapper.xml`、`BsocialTxRecordMapper.xml`。

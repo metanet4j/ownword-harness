@@ -1,6 +1,6 @@
 # Content 代码结构设计（OwnWord v0.1.0）
 
-> 状态：needs-review；P0–P4 已实现，E2E 64/64 通过，设计待复核。读取侧改为本地快照 Proof、不实时查链，以及同一 TxID 并发幂等，均只有设计（未实现）。
+> 状态：needs-review；P0–P4 与读取侧本地快照 Proof、不实时查链、同一 TxID 并发幂等均已实现（`b9aa262`），并通过本轮 E2E 11 批 81/81（`20261204-2005-content-revision-final`）；设计待复核。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内 Content 域的结构重构；读侧与写侧内容段落到 `web/app/domain/port/persist`，外部 HTTP 契约、PostgreSQL 表与写入语义零变化。
 > 定位：Content 不属于当前 v0.1.0 Identity-only 产品交付范围；本文只定义代码结构与既有行为的落位，不新增产品字段、状态或协议。
 > 依据：[核心认知 · Content](../../domain/content/核心认知-Content.md)（§6.1、§7.4、§7.5、§10.3）、[共有核心认知](../../domain/核心认知-共有.md)、[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[v0.1.0 版本清单](../../versions/v0.1.0.yaml)、[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)（分层、端口、DTO、测试 seam）、[平台 PostgreSQL 存储实现](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（`bsocial_tx_record`）、[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)（阶段与验证）。
@@ -206,8 +206,8 @@ com.metanet4j.ownword.identity
 实施结果（2026-12-03）：
 
 - P0–P4 已落代码：`content` 分层、record 模型、端口与持久化、控制器/用例、投影仓库、`content/CONTEXT.md`、11 份 golden、18 条架构规则。
-- 证据：component `04e4a0a`、`11b5ed4`、`e04f5d3`、`2c60ead`、`99c56c2`、`614c78c`、`05669a5`、`ee7c690`；`clean test` 183/0/1；Checkstyle 0；E2E 64/64（证据 `.tmp/test-evidence/20261203-1437-content-p4b/`）。
-- 未覆盖：Revision 公开协议迁移与第三方互通、媒体读取、本地快照 Proof/确认的异步补写、多输出/乱序/并发、前端发布链路。
+- 证据：component `04e4a0a`、`11b5ed4`、`e04f5d3`、`2c60ead`、`99c56c2`、`614c78c`、`05669a5`、`ee7c690`、`b9aa262`；`clean test` 202/0/0/1；Checkstyle 0；本轮 E2E 11 批 81/81（证据 `.tmp/test-evidence/20261204-2005-content-revision-final/`）。基线 `ee7c690` 的证据为 183/0/1、E2E 64/64。
+- 未覆盖：Revision 公开协议迁移与第三方互通、媒体读取、真实链上 Proof/确认与异步补写、多输出/乱序、不同作者并发固定 201+409、OpenAPI 持久化重生成、前端发布链路。
 
 实施顺序：
 
@@ -275,4 +275,4 @@ $MVN -o -pl metanet4j-ownword verify -DskipTests
 | E2E | Java HTTP 24、Python P0/P1/local、Java DB 22；内容用例 CT-03/07/08、RD-05/06/09 |
 | 工作区 | `git status --short` 只含本阶段改动；不推送 |
 
-未覆盖：本地快照 Proof/确认缺失与异步补写、多输出、乱序、同一 TxID 并发幂等与 `blockTime` 沿用既有缺口。
+未覆盖：真实链上 Proof/确认与异步补写、多输出、乱序、不同作者并发固定 201+409 与 `blockTime`；同一 TxID 同作者并发已由 E2E `[200,201]`/单行覆盖。

@@ -1,7 +1,7 @@
 # Backend / Content
 
 - **代码结构设计（needs-review）**：[Content 代码结构设计](代码结构设计-Content-v0.1.0-20261203-122935.md)：分层落位、领域模型、端口与持久化、DTO 与契约、测试 seam；只定义结构重构，不新增产品能力。
-- **实现状态（2026-12-04）**：代码结构 P0–P4 与单线修订、两个错误码、读侧去链、本地快照 Proof、TxID 幂等已落地，提交 `b9aa262`；ownword 202/0/0/1、Checkstyle 0、`component-bsocial` 78/78、reactor 14 模块全绿。E2E、真实 PostgreSQL 并发与 `bap_id`/`bap_signer` 落库计数未执行。
+- **实现状态（2026-12-04）**：代码结构 P0–P4 与单线修订、两个错误码、读侧去链、本地快照 Proof、TxID 幂等已落地，提交 `b9aa262`；ownword 202/0/0/1、Checkstyle 0、`component-bsocial` 78/78、reactor 14 模块全绿；E2E 11 批 81/81（run `20261204-2005-content-revision-final`）。不同作者并发固定 201+409、真实链上确认与 OpenAPI 持久化生成未验证。
 - **范围**：Content 不属于 v0.1.0 Identity-only 产品交付范围；本文是 Content 代码结构的实现设计，供重构实施使用。
 - **领域依据**：[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)（七维、needs-review）与[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)（存储、读写路径、协议错误码、本地快照 Proof、TxID 幂等）；产品事实见[Content 核心认知](../../domain/content/核心认知-Content.md)与[共有核心认知](../../domain/核心认知-共有.md)。读取不实时查链、不返回 502；Proof/确认来自本地快照。
 - **存储**：[平台 PostgreSQL 存储实现](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)：`bsocial_tx_record` 为内容与头像唯一事实源。

@@ -1841,7 +1841,7 @@
       "prdVersion": "v0.1.0",
       "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
       "output": "_task/system-design/spec/domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md",
-      "implementationStatus": "implemented-backend-and-frontend-awaiting-review",
+      "implementationStatus": "implemented-and-e2e-verified-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "后端实现设计：单线、后继拒绝、409 REVISION_CONFLICT、422 REVISION_UNCHANGED、历史冲突冻结、legacy 例外、应用层检查与并发边界、测试计划。",
@@ -1852,7 +1852,8 @@
         "2026-12-03 同步：Content 核心认知 §6.1/§7.5/§10.3/§11（新增 10/11 项）/§12 已登记单线、无变化、legacy 临时例外与并发边界；领域设计同步；后端与前端实现设计按 design-doc-writing-standard 重写（后端 692 行、前端 717 行），含决策记录、影响面/回滚、验收映射与负责人。",
         "2026-12-04 审查修复：核心/领域状态机闭合与 202/incomplete 放行；后端信封/事务/并发/读规则按代码事实修正；前端 202、回读终态、网络接收证据、检查时点、FE-04/13 修正；验收清单与 BDD 标签同步。实现仍未开始。",
         "2026-12-04 用户决定同步：已发布以钱包广播成功为准，OwnWord 同步失败仍显示已发布并重试；读取不实时查链，Proof/确认取本地快照；删除回读比较；TxID 全局幂等（并发目标 200/409，不把 503 当正常结果）；页面不显示内部关系名称，OQ-07 关闭为内部枚举。设计已同步，实现未开始。",
-        "2026-12-04 实现落地：后端 component `b9aa262` 实现四步单线校验、409 REVISION_CONFLICT/422 REVISION_UNCHANGED、读侧去链与本地快照 proof、TxID 重复键 200/409；ownword 202/0/0/1、Checkstyle 0、component-bsocial 78/78、reactor 14 模块全绿，read-ok 因读侧去链重录、其余 10 份 golden 未变。前端 ownword-web 提交 532b43a、7fb08e5 实现检查/发布/本地 proof/Bitails/历史；typecheck/lint/build 0、真实 API test-gate 59/59（0 fail 0 skip）、浏览器截图 .tmp/e2e-content-run/shots（隔离测试钱包）。未执行：E2E、真实 PostgreSQL 并发与 BAP 表落库、OpenAPI 重生成、主网验证；并行/检查失败/同步失败浏览器场景未构造。"
+        "2026-12-04 实现落地：后端 component `b9aa262` 实现四步单线校验、409 REVISION_CONFLICT/422 REVISION_UNCHANGED、读侧去链与本地快照 proof、TxID 重复键 200/409；ownword 202/0/0/1、Checkstyle 0、component-bsocial 78/78、reactor 14 模块全绿，read-ok 因读侧去链重录、其余 10 份 golden 未变。前端 ownword-web `0506ad2`（含 532b43a、7fb08e5）实现检查/发布/本地 proof/Bitails/历史；typecheck/lint/build 0、真实 API test-gate 61/61（0 fail 0 skip）、final 浏览器截图。E2E 同日后续已执行 81/81；仍未完成：主网、OpenAPI 持久化生成、不同作者并发固定 201+409、部分浏览器场景、第三方协议。",
+        "2026-12-04 E2E 最终执行：run `20261204-2005-content-revision-final` 11 批 81/81、0 失败、0 跳过（另历史并行播种 4 条数据准备）；测试工程 `iteration-tests-java` @ `cd756e9`、`iteration-tests-python` @ `34583e4`；被测 component `b9aa262` jar sha256 `6f0a956d…`；覆盖 409/422、历史并行、ACC-09、同 TxID 并发 `[200,201]`/单行、去链读取 200 + proof null。前端 `0506ad2`：test-gate 61/61、无 live 38 通过/23 跳过、final 截图覆盖 reader、三版本历史、签名前 stale 停签、390 深色。剩余：主网广播/确认、OpenAPI 持久化生成、不同作者并发固定 201+409、并行/同步失败/取消浏览器场景、第三方协议、真实链上 proof 字段。"
       ]
     },
     {
@@ -1875,7 +1876,7 @@
       "prdVersion": "v0.1.0",
       "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
       "output": "_task/system-design/spec/contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md",
-      "implementationStatus": "executed-unit-frontend-browser-awaiting-e2e",
+      "implementationStatus": "e2e-executed-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "验收清单 171 行：目标、前提、决策覆盖矩阵、后端 12 项、前端 14 项、BDD 10 场景、验证命令、证据、不验收、放行条件、影响面与回滚。",
@@ -1885,7 +1886,7 @@
         "2026-12-03 同步：核心认知新增验收 10/11；content.feature 增加 @ACC-10/@ACC-11；验收清单映射与核心认知、两个实现设计新章节一致。",
         "2026-12-04 重写：BE-01~BE-16、FE-01~FE-18、状态列（设计级/未执行/通过/跳过）、固定基线 SHA、§11 第 7~11 项、BDD 标签分类、E2E case ID、OpenAPI 与并发用例；本轮未执行。",
         "2026-12-04 重写：ACC-08 改为钱包广播成功 + OwnWord 写入 + 本地可读，不依赖 indexer/pending；删除回读场景；补 Bitails 外链、Proof 空值 `-`/省略、TxID 幂等与并发、发布验收；ACC-09 标注迁移后单独验收、不阻塞；BE-01~BE-17、FE-01~FE-22；19 个前端既有失败修到 live 契约并 0 失败、0 跳过。",
-        "2026-12-04 本轮执行：后端单测/合同测试（ownword 202/0/0/1；SyncContentUseCaseImplTest 17/17、ContentRelationsTest 5/5、TransactionSyncApiTest 18/18、ReadContentUseCaseImplTest 10/10、ContentContractSnapshotTest 11/11、ArchitectureRulesTest 18/18、Checkstyle 0）；前端 typecheck/lint/build 0、真实 API test-gate 59/59、无 live 环境 36 通过/23 跳过；浏览器部分场景截图。BE-01/02/03/04/05/06/07/08/09/10/11/16/17 与 FE-01/02/03/04/05/07/08/09/10/11/12/13/15/16/17/19/20/21/22 标通过层级或部分验证；FE-14/FE-18、E2E、真实 PostgreSQL 并发、OpenAPI、主网与未构造浏览器场景保持未执行。验收清单已按证据回填。"
+        "2026-12-04 E2E 最终执行：run `20261204-2005-content-revision-final` 11 批 81/81、0 失败、0 跳过（另历史并行播种 4 条数据准备）；测试工程 `iteration-tests-java` @ `cd756e9`、`iteration-tests-python` @ `34583e4`；被测 component `b9aa262` jar sha256 `6f0a956d…`；覆盖 409/422、历史并行、ACC-09、同 TxID 并发 `[200,201]`/单行、去链读取 200 + proof null。前端 `0506ad2`：test-gate 61/61、无 live 38 通过/23 跳过、final 截图覆盖 reader、三版本历史、签名前 stale 停签、390 深色。剩余：主网广播/确认、OpenAPI 持久化生成、不同作者并发固定 201+409、并行/同步失败/取消浏览器场景、第三方协议、真实链上 proof 字段。"
       ]
     },
     {
