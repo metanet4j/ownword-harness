@@ -12,7 +12,7 @@
 6. [架构决策](decisions/README.md)与[统一版本清单](versions/v0.1.0.yaml)：明确决策、待决问题及交付进度。
 7. [职责结构](职责结构.md)：设计方、代码模块与 reference 的定位、子仓库职责和事实归属。
 
-Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域设计](domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[前端实现设计](frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)、[后端代码结构设计](backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)；评审结论见[Content 设计评审报告](domain/content/评审报告-Content-v0.1.0-20261203-1328.md)，验收草案见 [content.feature](contracts/acceptance/content.feature)。上述文档均为 needs-review，不代表内容功能已验收。
+Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域设计](domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[前端实现设计](frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)、[后端代码结构设计](backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)；评审结论见[Content 设计评审报告](domain/content/评审报告-Content-v0.1.0-20261203-1328.md)与[Content 设计审查报告](domain/content/评审报告-Content设计审查-20261204-0759.md)，验收草案见 [content.feature](contracts/acceptance/content.feature)（10 个设计级场景，仅 `ACC-09` 带协议阻塞标签），验收执行清单与状态见[Content 修订单线与签名前检查验收清单](contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)（`BE-01`～`BE-16`、`FE-01`～`FE-18`；状态列区分设计级/未执行/通过/跳过，本轮未执行，无通过结果）。上述文档均为 needs-review，不代表内容功能已验收。
 
 ## 版本原则
 

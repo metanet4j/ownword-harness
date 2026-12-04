@@ -40,7 +40,7 @@
 
 - **D-01** 同一篇文章只允许一条版本线，一个前版最多一个后继，不允许 `v2a`／`v2b`。
 - **D-02** 顺序场景下，后到设备基于旧版的发布被拒绝；草稿保留由前端负责，不自动合并。
-- **D-03** 不考虑两个设备几乎同时发布；不加数据库唯一约束，只在应用层检查；极端并发可能产生并行版本，是已知边界。
+- **D-03** 不考虑两个设备几乎同时发布；不加数据库唯一约束，只在应用层检查；极端并发可能产生并行版本，是已知边界。同一 `txid` 的并发请求由主键兜底，不承诺后到者 200／409（D-16）。
 - **D-04** 继续接受 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 三个 legacy 字段作为新修订输入；这是对[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)的显式、临时例外，不新增、不扩展，迁移关闭后失效。
 - **D-05** 历史并行版本保留可读，冻结新修订；不做选主、合并或删除。
 - **D-06** 历史覆盖不完整不阻止发布；按“当前已知最新版”判断；发现前版已有后继时拒绝。
@@ -53,10 +53,12 @@
 
 ### 1.5 可验证不变量
 
-- 同一 `txid` 在 `bsocial_tx_record` 至多一行；同一 `bapId` 重放返回 200，其他 `bapId` 返回 409 `OPERATION_CONFLICT`。
+- 同一 `txid` 在 `bsocial_tx_record` 至多一行；顺序重放同一 `bapId` 返回 200，其他 `bapId` 返回 409 `OPERATION_CONFLICT`。并发同 `txid` 时两个请求可能都通过预检，结果不做 200／409 组合承诺（§7.1）。
 - 未归属内容不写入 `bsocial_tx_record`；未归属同步 202，之后按 `txid` 读取为 404。
-- 任何被 400／409／422／503 拒绝的同步请求不新增内容行、不修改旧行。
+- 内容路由每次请求最多提交一条 `bsocial_tx_record` 写语句：一条 INSERT，或行已存在时一条只更新 `block` 的 UPDATE；没有多语句业务事务，不允许多写。
+- 当前可达路径下，被 400／409／422／503 拒绝的同步请求不新增内容行、不修改旧行；该限定与写入后复核顺序见 §5.1.6。
 - 顺序场景下，同一前版最多一个后继；被拒绝的修订不改变前版、后继与草稿。
+- 读侧 `rootTxid` 为空的内容行不可读：单条与 versions 返回 404，作者列表不返回该行（§5.3.9）。
 - 读侧的正文、作者、修订与 proof 只来自 `bsocial_tx_record` 与实时链上证据，不回退同步回执、旧集合或请求参数。
 - 不新增表、列、生成列、索引、唯一约束或触发器。
 
@@ -87,7 +89,7 @@ web (ContentController)
 | `content/domain/PostProtocol` | 按字段位置解析 B+MAP+AIP、AIP 验签、正文校验、标题与摘要、legacy 修订引用 | domain → JDK、BSV SDK、common.api、commonmark、AipHelper | 已实现 |
 | `content/domain/ContentRelations`、`ContentNode`、`ContentRevision`、`RevisionState` | 修订图算法：同作者、根一致、无环、深度、叶子与缺口；写侧拒绝入口；读侧关系结论 | domain 内部 | 已实现；冲突拒绝为设计 |
 | `content/port/ContentReader`、`ContentProjectionRepository`、`port/model` | 读端口四个方法与写端口一个方法；不依赖 Spring、BSON、identity.domain | port 只放接口与不可变 record | 已实现 |
-| `content/persist/SqlContentReader`、`SqlContentProjectionRepository` | 行到 `ContentRecord` 映射；`ContentProjectionWrite` 到 `BsocialDto` 映射与单表写入 | persist 实现 port，经 store-sql 窄接口访问数据库 | 已实现 |
+| `content/persist/SqlContentReader`、`SqlContentProjectionRepository` | 行到 `ContentRecord` 映射；`ContentProjectionWrite` 到 `BsocialDto` 映射与单表写入 | persist 实现 port；读经 `BsocialQueryRepository`，写经 `BsocialService.saveOrUpdateBsocialTx`（其内部使用 `BsocialTxRecordStore`） | 已实现 |
 | `identity/port/AuthorProfileReader`、`TransactionEvidenceReader`、`IdentityAttributionPort` | 作者展示资料、链上交易证据、签名地址归属 | identity.port 由 Content 消费 | 已实现 |
 | `transaction/TransactionSyncApi` | 同步请求三键与幂等键校验、TxID 复算、路由分类、幂等预检、状态码映射 | transaction → content.app、content.port、identity.app | 已实现 |
 
@@ -98,6 +100,7 @@ web (ContentController)
 - 同步入口复用 `alreadyApplied` 做幂等：内容与头像路由查 `ContentReader.findProjectionOwner`，BAP 路由查 `BapQueryRepository`；内容侧不在入口新增端口。
 - 端口与实现的对应：`ContentReader`→`SqlContentReader`，`ContentProjectionRepository`→`SqlContentProjectionRepository`，`AuthorProfileReader`→`SqlAuthorProfileReader`，`TransactionEvidenceReader`→`WhatsOnChainTransactionReader`，`IdentityAttributionPort`→`SqlIdentityAttributionReader`。
 - 归属结论只消费 `IdentityAttributionPort`，Content 不重算签名地址到 BAP ID 的映射；`identityTxids`、`projectionStatus`、`operationId`、同步回执字段均不返回。
+- 读写分层：读侧只经 `BsocialQueryRepository` 窄接口；写侧经 `BsocialService.saveOrUpdateBsocialTx`，由后者在内部使用 `BsocialTxRecordStore` 的 `findById`／`insert`／`updateBlock`。ownword 不持有 SQL，也不提供事务边界。
 
 ## 3. 功能清单
 
@@ -110,17 +113,17 @@ web (ContentController)
 | 内容协议解析 | 首输出 `006a` 起头、16 或 22 字段；B、MAP 固定字段与 AIP 固定字段逐项匹配；正文上限 102400 字节、严格 UTF-8、禁 NUL、非空；标题取首个顶层 H1，摘要取非标题顶层块并截断 180 码点 | 已实现 |
 | AIP 验签 | 签名消息为 `0x6a` 加 AIP 之前全部字段（含末尾分隔符）；签名按 Base64 交给 `AipHelper.verifySign`；失败 422 `SIGNATURE_INVALID` | 已实现 |
 | 作者归属 | 用解析出的 `signer` 查 Identity 归属；命中且等于请求 `bapId` 记为作者；命中他人 422 `IDENTITY_MISMATCH`；未命中按未归属处理 | 已实现 |
-| txid 幂等 | 解析与归属前按 `txid` 查投影：无行继续，同一 `bapId` 返回 200，不同 `bapId` 返回 409 `OPERATION_CONFLICT` | 已实现 |
+| txid 幂等 | 解析与归属前按 `txid` 查投影：无行继续，顺序重放同一 `bapId` 返回 200，不同 `bapId` 返回 409 `OPERATION_CONFLICT`；并发同 `txid` 不承诺后到者 200／409（§7.1） | 已实现；并发边界按代码事实 |
 | 修订关系读模型 | 同根节点计算 `valid`／`invalid`／`incomplete`／`unverified`／`conflict`、`revisionNo`、`latestKnownTxid`、`branches` | 已实现 |
 | 写侧基础修订校验 | `ContentRelations.requireValid` 在当前节点关系为 `invalid` 时返回 422 `INVALID_REVISION` | 已实现 |
 | 单线修订校验 | 同内容检查、前版后继检查、根关系多叶子检查，按固定顺序拒绝并返回 409／422 | 设计未实现 |
-| 内容投影写入 | 已归属内容映射为 `BsocialDto` 并写入 `bsocial_tx_record`；单表单行 upsert，`data` 不可变 | 已实现 |
-| 单条内容读取 | `GET /api/v1/contents/{txid}`：行缺失 404，关系 `invalid` 422，未归属或 `incomplete` 202，其余 200；返回 proof、revision、authorDisplay | 已实现 |
+| 内容投影写入 | 已归属内容映射为 `BsocialDto` 并写入 `bsocial_tx_record`；单表单行写入（先查后 INSERT 或只更新 `block`），`data` 不可变；无业务事务 | 已实现 |
+| 单条内容读取 | `GET /api/v1/contents/{txid}`：行缺失或 `rootTxid` 为空 404，关系 `invalid` 422，作者为空或关系 `incomplete` 202，`valid`／`conflict` 200；返回 proof、revision、authorDisplay | 已实现 |
 | 作者内容列表 | `GET /api/v1/contents?authorBapId=&limit=&cursor=`：keyset 分页、过滤 `invalid`、列表项不含 `markdown` | 已实现 |
-| 修订版本列表 | `GET /api/v1/contents/{txid}/versions`：按 `rootTxid` 聚合、过滤 `invalid`、顶层返回请求 `txid` 的关系结论 | 已实现 |
+| 修订版本列表 | `GET /api/v1/contents/{txid}/versions`：`rootTxid` 为空 404；按 `rootTxid` 聚合、过滤 `invalid`、顶层返回请求 `txid` 的关系结论；排序约束见 §5.3.4 | 已实现 |
 | 作者展示 | 按页批量读取当前 ALIAS 资料；键序为 `profile`／`source`／`observedAt`；无资料整体 `null` | 已实现 |
 | 覆盖与游标 | `coverage` 固定 `incomplete`；游标为 base64url 无填充 JSON，绑定 `author:`／`root:`，可解码旧游标 | 已实现 |
-| 两个错误码映射 | 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED` 返回 `{error, meta}`，`retryable=false`、`field=null` | 设计未实现 |
+| 两个错误码映射 | 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED` 只在同步入口返回 `{error, meta}`，`retryable=false`、`field=null`；读侧 422 仍是 `{data, meta}` | 设计未实现 |
 
 ### 3.2 实现阶段与证据
 
@@ -170,9 +173,9 @@ web (ContentController)
 | --- | --- | --- |
 | `findByTxId`／`findIdentityKeyByTxId` | 主键 `tx_id` | 单条读取与同步幂等 |
 | `pageByAuthor` | `idx_author_time (identity_key, timestamp DESC, tx_id DESC) WHERE NOT is_asset` | 作者 keyset 分页，用 `(timestamp, tx_id)` 严格小于，不用 offset |
-| `findByRootTxids` | `idx_root_txid` | 修订图与 versions 聚合，按 `root_txid in (...)` 取回同根行 |
+| `findByRootTxids` | `idx_root_txid` | 修订图与 versions 聚合，按 `root_txid in (...)` 取回同根行；SQL 无 `ORDER BY`，行序不保证（§5.3.4） |
 
-SQL 只在 `metanet4j-store-sql`，ownword 只调用 store 窄接口（`BsocialQueryRepository`、`BsocialTxRecordStore`）。`idx_previous_txid` 等其他索引存在但内容路径不依赖；索引与 DDL 由运维手工执行，persist 不创建索引。
+SQL 只在 `metanet4j-store-sql`。读侧 ownword 只经 `BsocialQueryRepository`；写侧经 `BsocialService.saveOrUpdateBsocialTx`（`component-bsocial`），该服务内部使用 `BsocialTxRecordStore` 的 `findById`／`insert`／`updateBlock`，ownword 不直接依赖写仓储，也不持有 SQL。`idx_previous_txid` 等其他索引存在但内容路径不依赖；索引与 DDL 由运维手工执行，persist 不创建索引。
 
 ### 4.5 DDL 与变更约束
 
@@ -226,7 +229,7 @@ POST /api/v1/transactions/sync
 6. **修订校验**：`SyncContentUseCaseImpl` 组装同根节点集合，按 §5.1.3 固定顺序执行；当前代码只完成第 4 步 `requireValid`，单线检查为设计。
 7. **未归属返回**：未归属内容返回 `VerifiedContent`（`attributed=false`），不写投影，同步入口返回 202 `unattributed`。
 8. **投影写入**：已归属内容构造 `ContentProjectionWrite` 调用 `ContentProjectionRepository.apply`，写入成功才是 201 的前提。
-9. **输出复核与响应**：`TransactionSyncApi` 复核 OP_RETURN 数量与首输出零额（`validateProtocolOutputs`），返回 201 `applied`；响应 `meta.source=storage`，不保存回执、待完成状态或重试记录。
+9. **输出复核与响应**：`TransactionSyncApi` 复核 OP_RETURN 数量与首输出零额（`validateProtocolOutputs`），返回 201 `applied`。内容路由的投影写入已在步骤 8 完成，复核位于写入之后；复核条件已由步骤 4 的 `PostProtocol.decode` 先行校验，当前可达路径不会触发失败（§5.1.6）。响应 `meta.source=storage`，不保存回执、待完成状态或重试记录。
 
 协议布局与解析约束（`PostProtocol`，首输出）：
 
@@ -249,16 +252,18 @@ POST /api/v1/transactions/sync
 | 步骤 | 检查 | 判定 | 失败结果 | 实现位置 |
 | --- | --- | --- | --- | --- |
 | 1 | 同内容 | `previousTxid` 非空时读前版；前版存在、作者与当前作者相同、双方 `contentDigest` 均非空且相同 | 422 `REVISION_UNCHANGED` | `SyncContentUseCaseImpl`（复用前版读取） |
-| 2 | 前版后继 | 同根已知行中存在作者与当前作者相同、`previousTxid` 等于当前 `previousTxid` 的其他行 | 409 `REVISION_CONFLICT` | `SyncContentUseCaseImpl`（复用同根读取） |
+| 2 | 前版后继 | 同根已知行中，作者与当前作者相同、`previousTxid` 等于当前 `previousTxid`、且该行自身关系结论可判定为 `valid` 的其他行 | 409 `REVISION_CONFLICT` | `SyncContentUseCaseImpl`（复用同根读取与 `ContentRelations.resolve`） |
 | 3 | 根关系冲突 | 把同根已知行与当前节点一起交给 `ContentRelations.resolve`；当前节点结论为 `conflict`（同根有效节点多叶子） | 409 `REVISION_CONFLICT` | `ContentRelations` 的写侧判定（与 `requireValid` 并列） |
 | 4 | 原关系校验 | `ContentRelations.requireValid`：当前节点关系为 `invalid` | 422 `INVALID_REVISION` | `ContentRelations.requireValid`（已实现） |
 
 - **首版**：没有 `previousTxid`，跳过第 1~3 步，只执行第 4 步。
 - **未归属**：`authorBapId` 为空，单线检查没有可比较的作者，不执行第 1~3 步；当前代码仍会计算关系，但无作者节点被判定为 `unverified`，`requireValid` 不会拒绝，最终 202 且不写投影。
 - **根集合**：沿用既有实现，取当前 `post.rootTxid` 与父版行的 `rootTxid`；第 1 步读取的前版行与第 4 步的节点集合共享同一次读取，不新增端口或查询类型。
+- **第 2 步的有效性口径**：只把“作者相同、`previousTxid` 相同、且该行在本节节点集合上的关系结论为 `valid`”的行计为后继。历史 `invalid` 行是协议或关系不合法数据，不计后继，不单独冻结新修订；结论为 `incomplete`／`unverified` 的行无法判定是否为有效后继，不按 409 处理，回落到第 4 步。
 - **覆盖不完整**：前版行、根行或摘要缺失时无法判断第 1~3 步，回落到第 4 步；不因覆盖缺口拒绝发布，也不把缺口写成冲突（D-06）。
-- **第 2 步与第 3 步的分工**：第 3 步在“前版可读且当前节点可判为 `valid`”时覆盖前版后继；当前版行缺失、当前节点为 `incomplete` 时第 3 步不会判冲突，第 2 步仍能按“已有行引用同一前版”发现后继并拒绝，避免覆盖缺口成为绕过单线的入口。
-- **与领域结论的对应**：领域设计要求的“基线必须是当前已知最新”由第 2、3 步覆盖——前版有后继即不是叶子，存在其他叶子即多叶子冲突；覆盖不足时按当前已知最新放行。
+- **第 2 步与第 3 步的分工**：第 2 步按“已有可判定有效的行引用同一前版”发现后继；第 3 步在“前版可读且当前节点可判为 `valid`”时覆盖同根多叶子冲突。当前版行缺失、当前节点为 `incomplete`、或候选后继行无法判定时，第 3 步不会判冲突，第 2 步也不把无法判定的行当后继；覆盖缺口因此放行，但可判定的后继仍会被拒绝。
+- **与领域结论的对应**：领域设计要求的“基线必须是当前已知最新”由第 2、3 步覆盖——前版有可判定有效的后继即不是叶子，存在其他有效叶子即多叶子冲突；覆盖不足时按当前已知最新放行。
+- **同内容优先于后继**：同一请求同时命中第 1 步与第 2、3 步时按表中顺序返回 422 `REVISION_UNCHANGED`，不返回 409。此时前版可能已有后继，只提示“正文未变化”不足以发现版本线已前进；前端文案必须同时提示刷新到当前已知最新版后重新应用（由前端实现设计负责）。
 - **优先级**：同一请求同时命中多步时按表中顺序返回；第 1 步优先于第 2、3 步，第 2、3 步优先于第 4 步。
 - **失败不落库**：第 1~4 步全部在 `projections.apply` 之前完成，任一失败直接返回，不产生内容行、不修改旧行。
 
@@ -267,17 +272,18 @@ POST /api/v1/transactions/sync
 | 状态 | 条件 | HTTP | 错误码 | 落库效果 |
 | --- | --- | --- | --- | --- |
 | 新内容已写入 | 解析、验签、归属、修订校验通过 | 201 `applied` | — | 新增 1 行 |
-| 幂等重放 | `txid` 已有行且作者等于请求 `bapId` | 200 `applied` | — | 0 行 |
+| 幂等重放 | `txid` 已有行且作者等于请求 `bapId`（顺序重放） | 200 `applied` | — | 0 行 |
 | 归属冲突 | `txid` 已有行且作者是其他 `bapId` | 409 | `OPERATION_CONFLICT` | 0 行，不覆盖 |
+| 并发同 txid 后到者 | 两个请求都通过幂等预检，写入时遇到 `tx_id` 主键冲突 | 503 | `STORAGE_UNAVAILABLE` | 0 行（先到者已写入）；同一 `txid` 重试时预检看到行，按作者返回 200／409 |
 | 未归属 | 签名地址没有唯一 BAP 归属 | 202 `unattributed` | — | 0 行 |
-| 过期修订 | 前版已有后继或同根多叶子 | 409 | `REVISION_CONFLICT` | 0 行 |
+| 过期修订 | 前版已有可判定有效的后继或同根多叶子 | 409 | `REVISION_CONFLICT` | 0 行 |
 | 正文未变化 | 当前摘要与前版相同 | 422 | `REVISION_UNCHANGED` | 0 行 |
 | 修订关系非法 | 当前节点关系为 `invalid` | 422 | `INVALID_REVISION` | 0 行 |
 | 协议、签名、归属不符 | 解析、验签、`bapId` 与归属不一致 | 422 | 见 §6.2 | 0 行 |
 | 请求形态错误 | 三键、幂等键、字段形态不符 | 400 | 见 §6.2 | 0 行 |
 | 存储不可用 | 数据面读写异常 | 503 | `STORAGE_UNAVAILABLE` | 0 行或保持旧行 |
 
-写侧 202 只表示作者未归属；读侧 202 表示作者未归属或关系不完整；两侧的 202 都不表示“链上确认中”。内容路由不返回 429，`ASSET_QUOTA_EXCEEDED` 只属于头像路由。
+写侧 202 只表示作者未归属；读侧 202 表示作者为空或关系不完整（两种来源的区分见 §5.3.9）；两侧的 202 都不表示“链上确认中”。同步侧 200／201／202 使用 `{data, meta}`，400／409／422／503 使用 `{error, meta}`（§6.2）。内容路由不返回 429，`ASSET_QUOTA_EXCEEDED` 只属于头像路由。
 
 #### 5.1.5 参与实体与状态
 
@@ -294,10 +300,10 @@ POST /api/v1/transactions/sync
 #### 5.1.6 异常与补偿
 
 - **解析与验签失败**：`PostProtocol` 抛 `ApiError`（或 SDK `ProtocolException`），分别由 `ApiError`／`ProtocolException` 处理器返回 4xx 信封；不写库，无补偿。
-- **存储失败**：`SyncContentUseCaseImpl` 与数据面抛出的运行时异常在同步入口统一映射 503 `STORAGE_UNAVAILABLE`，不重试、不写待完成状态；客户端按同一 `txid` 重试时重新走完整流程。
-- **并发重放**：同一 `txid` 的并发请求由 `tx_id` 主键与幂等预检兜底；先写入者成功，后到者按行归属返回 200 或 409。
+- **存储失败**：`SyncContentUseCaseImpl` 与数据面抛出的运行时异常在同步入口统一映射 503 `STORAGE_UNAVAILABLE`，不重试、不写待完成状态；客户端按同一 `txid` 重试时重新走完整流程。写入路径没有业务事务，已提交的单条语句不回滚；内容路由每次请求最多一条写语句，因此没有“多写部分成功”的补偿问题。
+- **并发重放**：同一 `txid` 的并发请求由 `tx_id` 主键与幂等预检兜底，但预检与写入不是原子操作：两个请求可能都通过预检，先写入者返回 201，后到者插入遇到主键冲突，经 `RuntimeException` 分支映射 503（若后到者在预检时已看到行，则返回 200）。因此不承诺“后到者 200／409”；客户端把 503 按可重试处理，同一 `txid` 重试在预检看到行后返回 200。若要收敛为确定的 200／409，需要改为 `ON CONFLICT` 或捕获重复键后按行归属判定，列为独立实现任务（D-16）。
 - **202 之后**：未归属内容不落库，重放会重新解析与归属；若归属后来可用，同一 `txid` 可能从 202 变为 201，这是“无同步回执”设计的直接结果，不视为状态回退。
-- **已写入后的复核失败**：`validateProtocolOutputs` 位于投影写入之后，但其条件（单一 OP_RETURN、首输出零额、`vout=0`）已由 `PostProtocol.decode` 先行校验，当前无可达失败路径；后续若调整解析规则，必须同步调整该复核顺序。
+- **已写入后的复核失败**：`validateProtocolOutputs` 位于 `SyncContentUseCaseImpl` 投影写入之后，其条件（单一 OP_RETURN、首输出零额、`vout=0`）已由 `PostProtocol.decode` 先行校验，因此当前可达路径不会失败；§1.5 的“被拒绝请求不新增内容行”只在当前可达路径成立。写入路径没有补偿或回滚，若调整解析规则或放宽 `PostProtocol` 校验，必须先把该复核移到 `apply` 之前，不能依赖事后复核。
 - **日志**：沿用既有 `sync applied`、`sync rejected ... code/status`、`bsocial content projection txid/author/revision` 三类日志；不新增敏感字段。
 
 #### 5.1.7 场景映射
@@ -317,8 +323,8 @@ POST /api/v1/transactions/sync
 
 1. `SyncContentUseCaseImpl` 在归属与修订校验通过后，把 `ContentPost`、作者存储键与本次观测时间拼成 `ContentProjectionWrite`。
 2. `ContentProjectionRepository.apply`（实现 `SqlContentProjectionRepository`）把写入模型映射为 `BsocialDto`，补齐 `network=main`、`scope=mainnet`、`mapList`、`aipList` 与 `signatureAddress`。
-3. 调用 `BsocialService.saveOrUpdateBsocialTx`：store-sql 按 `tx_id` 查询，未命中插入整行，命中时只更新 `block`（`data` 不可变）。
-4. 写入成功后返回 `VerifiedContent`；失败按 §5.1.6 映射 503。
+3. 调用 `BsocialService.saveOrUpdateBsocialTx`：该服务经 `BsocialTxRecordStore.findById` 按 `tx_id` 查询；未命中用 `insert` 插入整行，命中且 `block` 非空时用 `updateBlock` 只更新 `block`（`data` 不可变）。查询与写入是两次独立调用，没有事务或锁，不是原子 upsert。
+4. 写入成功后返回 `VerifiedContent`；映射或写入失败按 §5.1.6 映射 503，并发插入的 `tx_id` 主键冲突同样归入 503。
 
 #### 5.2.2 字段映射
 
@@ -327,37 +333,37 @@ POST /api/v1/transactions/sync
 | `identityKey` | `identityKey` → `identity_key` | 归属命中的 BAP ID 存储键 |
 | `txid` | `txId` → `tx_id` | 主键，也是幂等键 |
 | `markdown`、`mediaType`、`encoding`、`byteLength` | `bList[0].content`／`contentType`／`encoding`／`length` | 正文与编码；`byteLength` 同时写 `byteLength` |
-| `contentDigest` | `contentDigest` → `content_digest` | 正文字节摘要 |
+| `contentDigest` | `contentDigest` → `content_digest` | 正文原始字节的 SHA-256 小写十六进制（64 位）；正文非空，内容行必有值 |
 | `rootTxid`、`previousTxid` | 同名字段 → `root_txid`、`previous_txid` | 首版前版为空 |
 | `title`、`summary` | 同名字段 → `title`、`summary` | 由解析器生成 |
 | `signer`、`aipAlgorithm`、`aipSignature` | `aipList[0].signatureAddress`／`algorithm`／`signature`，并写顶层 `signatureAddress` | AIP 签名按 Base64 写入 |
 | `eventTime` | `eventTime` → `timestamp` | 本次同步观测时间（epoch ms） |
 | — | `network`=`main`、`scope`=`mainnet`、`mapList[0]`：`cmd=SET`、`app=ownword`、`type=post`、`POST` 枚举 | 固定值，由投影仓库补齐 |
 
-写入不包含头像字段，不新增表、索引或第二套写路径。
+写入不包含头像字段，不新增表、索引或第二套写路径。`contentDigest` 由 `ProtocolCodec.hash(bytes)` 计算，算法为 SHA-256、编码为小写十六进制；正文为空在解析阶段已 422 `CONTENT_EMPTY`，因此正常写入不为空。历史行摘要为空时读侧原样返回 `null`，不补算；同内容判定要求双方摘要均非空。
 
 #### 5.2.3 legacy 修订字段的接受范围
 
 22 字段版本中的 `ownword.revision=1`、`ownword.rootTxid`、`ownword.previousTxid` 是 v0.2.0 历史私有 MAP 扩展，已在[核心认知 · Content](核心认知-Content.md#75-contentrevision) §7.5、§10.3 标记 legacy。
 
-- 当前实现只在遇到 22 字段版本时解析这三个字段，字段位置固定、值必须为 64 位小写十六进制，否则 422 `INVALID_REVISION`；字段值映射为 `rootTxid`、`previousTxid`，其余字段仍按标准 Post 解析与验签。
+- 当前实现只在遇到 22 字段版本时解析这三个字段，字段位置固定：`ownword.revision` 的值固定为 `"1"`（不是 64 位十六进制）；`ownword.rootTxid`、`ownword.previousTxid` 的值各为 64 位小写十六进制（`[0-9a-f]{64}`）。任一字段名、位置或取值不符返回 422 `INVALID_REVISION`；两个交易 ID 映射为 `rootTxid`、`previousTxid`，其余字段仍按标准 Post 解析与验签。
 - 迁移关闭前，新交易继续允许携带这三个字段并按它们建立修订关系；这是 2026-12-03 产品裁决登记的**显式、临时例外**，仅覆盖这三个字段的既有字段名、位置与语义，不新增、不扩展，公开协议迁移关闭后失效。
 - 例外只在 Content 分册登记，[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性) 的全局规则不变；两处措辞同步状态见 §11。
 - 迁移关闭后，写侧不再接受这些字段作为新修订输入，读侧历史行仍按已存 `root_txid`／`previous_txid` 可读。
 
 #### 5.2.4 写入语义、事件时间与失败
 
-- **单表单行 upsert**：写入以 `tx_id` 为主键；行已存在时 store-sql 只更新 `block`，不重写 `data`，因此内容字段不可变。
-- **事务边界**：ownword 不开启事务、不加锁；事务由 store-sql 的写方法提供（`@Transactional(rollbackFor = Exception.class)`），业务层只提交 store 调用。
+- **单表单行写入**：写入以 `tx_id` 为主键；先按主键查询，未命中插入整行；命中且 `block` 非空时只更新 `block`，不重写 `data`，因此内容字段不可变。该实现不是原子 upsert，查询与写入是两次独立调用。
+- **事务与原子性**：内容写路径没有 `@Transactional`：ownword 内容用例不开启事务，`BsocialService.saveOrUpdateBsocialTx` 也不声明事务，因此没有回滚边界；原子性只来自单条 INSERT／UPDATE 语句和 `tx_id` 主键。平台存储设计的 `@Transactional` 描述属于 BAP 写仓储，不覆盖 `bsocial_tx_record` 写入口（措辞差异见 §11 Q-14）。
 - **事件时间**：`eventTime` 取 `TransactionSyncApi` 请求处理时的 `Instant.now()`，与读侧 `firstObservedAt` 同源；写入后不随读请求变化。
-- **失败**：映射或写入过程中的运行时异常由同步入口统一映射 503，不产生内容行；主键冲突由幂等预检先行规避，极端并发下由主键与既有行语义兜底（行已存在时 `data` 不重写）。
+- **失败**：映射或写入过程中的运行时异常（含并发插入的 `tx_id` 主键冲突）由同步入口统一映射 503；单条语句失败不产生内容行，也没有需要回滚的多写。幂等预检只能降低并发冲突概率，不构成原子保证。
 - **AIP 签名**：`aipList[0].signature` 按 Base64 写入；含 NUL 的原始签名不得按 UTF-8 解码进 JSON，正文含 NUL 直接 422 `CONTENT_ENCODING_INVALID`。
 
 #### 5.2.5 参与实体与场景映射
 
 - **参与实体**：`ContentProjectionWrite`（写入模型）、`BsocialDto`（平台传输模型）、`bsocial_tx_record` 行（唯一持久化结果）。
 - `@REL-04` legacy 例外场景依赖本节：22 字段交易通过解析后按新修订投影，`root`／`previous` 同标准字段。
-- `@ACC-09` 新修订产生新行、旧行保持只读，由“新 `tx_id` 一行 + 旧行 `data` 不可变”满足。
+- `@ACC-09` 新修订产生新行、旧行保持只读，由“新 `tx_id` 一行 + 旧行 `data` 不可变”满足；联合断言（旧 txid 单条 200、versions 两版）需新增 E2E，见 §10.2、§10.3。
 
 ### 5.3 读侧
 
@@ -373,11 +379,11 @@ POST /api/v1/transactions/sync
 
 1. 控制器校验 `txid` 为 64 位小写十六进制，否则 400 `INVALID_IDENTIFIER`。
 2. `findById` 未命中返回 404，`data` 为 `{txid, status: "not-found"}`。
-3. 以该行 `rootTxid`（为空则用自身 `txid`）取同根节点，`ContentRelations.resolve` 计算关系。
+3. 以该行 `rootTxid` 取同根节点，`ContentRelations.resolve` 计算关系。`rootTxid` 为空时不可读并返回 404：该行 `root_txid` 为空，按同根查询不会返回自身，目标行找不到即按不存在处理（§5.3.9）；数据面不把空根回填为自身 `txid`。
 4. 组装 `proof`（实时链上证据）、`revision` 与 `authorDisplay`，按 §5.3.9 映射状态码。
 5. `data` 为单条 `View`；`vout` 恒为 0，`parserVersion` 恒为 2，`firstObservedAt` 为 epoch 毫秒转 `Instant.toString()`。
 
-异常：链上证据读取失败映射 502 `UPSTREAM_UNAVAILABLE`／`TXID_MISMATCH`；存储失败映射 503 `STORAGE_UNAVAILABLE`；202／404／422 也返回 `{data, meta}`，不是错误信封。
+异常：链上证据读取失败映射 502 `UPSTREAM_UNAVAILABLE`／`TXID_MISMATCH`；存储失败映射 503 `STORAGE_UNAVAILABLE`。读侧 200／202／404／422 都返回 `{data, meta}`；400／502／503 返回 `{error, meta}`（§6.2）。202 的具体来源见 §5.3.9。
 
 #### 5.3.3 作者列表
 
@@ -400,6 +406,8 @@ POST /api/v1/transactions/sync
 
 `revision.revisionNo` 是后端按已知链计算的序号，只用于记录与判定，不是对外唯一版本标识；单条读取与版本项都以 `txid` 定位，客户端不得用 `revisionNo` 拼接版本入口或去重（D-08）。版本号展示、排序与“正文页最新版”归前端，后端只提供上述 `revision`／`versions` 数据（D-09）。
 
+- **排序**：`selectByRootTxids` 不带 `ORDER BY`，数据库不保证行序。`ReadContentUseCaseImpl.page` 在返回前按 `(firstObservedAt, txid)` 倒序排序并分页，因此同一实现版本的响应顺序可重复；但该顺序尚未登记为对外契约，**后端不承诺跨版本稳定的顺序**，前端不得依赖后端返回顺序完成版本展示，跨分页合并后需自行按需要的键排序。若要把顺序升级为契约，需在 §6.3 登记并补契约断言，作为实现任务，不写成已具备的对外承诺。
+
 #### 5.3.5 修订关系判定
 
 `ContentRelations.resolve` 对同根节点集合逐节点计算，结果直接进入响应的 `revision`：
@@ -408,13 +416,17 @@ POST /api/v1/transactions/sync
 | --- | --- |
 | 节点无作者（`authorBapId=null`） | `unverified` |
 | 无 `previousTxid` | `valid`，`revisionNo=1` |
-| 自引用（`txid` 等于 `previousTxid` 或 `rootTxid`） | `invalid` |
+| 自引用：`previousTxid` 非空且 `txid` 等于 `previousTxid` 或 `rootTxid` | `invalid` |
 | 父版或根缺失、父/根作者为空、路径深度超过 512 | `incomplete` |
 | 作者不一致、根不一致、根自身有前版、路径成环 | `invalid` |
 | 父版关系不是 `valid` | 继承父版状态 |
 | 同根有效节点出现多个叶子 | 整组 `conflict`，`latestKnownTxid=null`，`branches` 为按字典序的叶子 |
 
-只有一个叶子时 `latestKnownTxid` 为该叶子；分支不以时间或交易 ID 决定胜者，读侧保留各版本。`incomplete` 只表示当前覆盖不足，不阻止写入；写侧按 §5.1.3 先拒绝后继与多叶子，再用 `requireValid` 拦 `invalid`。上述取值为读模型字符串，不是产品状态；产品命名与编号见[领域设计 §6.5](领域设计-Content-v0.1.0-20261203-1315.md#65-修订关系结论)。
+只有一个叶子时 `latestKnownTxid` 为该叶子；分支不以时间或交易 ID 决定胜者，读侧保留各版本。`incomplete` 只表示当前覆盖不足，不阻止写入；写侧按 §5.1.3 只把可判定有效的行计为后继，再用 `requireValid` 拦 `invalid`。
+
+- **自引用边界**：自引用只在 `previousTxid` 非空时判定；首版 `rootTxid` 等于自身 `txid` 是正常值，不判 `invalid`。
+- **读侧 `unverified` 不可达**：已落库内容行都带 `identity_key`（写侧归属命中后才写入），正常读数据不会产生 `unverified`；该分支只可能来自历史/异常行或读侧防御映射（golden `read-unattributed`），结果映射为 202，不是 200。
+- **取值映射**：`valid`／`incomplete`／`conflict`／`unverified` 分别对应[领域设计 §6.5](领域设计-Content-v0.1.0-20261203-1315.md#65-修订关系结论)的完整、缺失、历史并行、未验证四种对外结论；`invalid` 是协议或关系不合法（读侧 422、写侧 422 `INVALID_REVISION`），不属于四种关系结论。上述取值为读模型字符串，不是产品状态；`OQ-07`（§11 Q-06）未关闭前不得把五个字符串当作最终产品取值。
 
 #### 5.3.6 proof 与链上观测
 
@@ -440,6 +452,7 @@ POST /api/v1/transactions/sync
 #### 5.3.8 coverage、meta 与 nextCursor
 
 - `coverage` 表示读取覆盖不完整，不声称全量历史；字段顺序为 `status`、`scope`、`provider`、`observedAt`、`historyComplete`、`recentWindowComplete`、`checkpoint`，当前固定为 `incomplete`、`mainnet`、`verified-transactions`、本次读取时间、`false`、`false`、`null`。
+- `coverage` 固定 `incomplete` 意味着该提示对任何响应都为真，不是本次读取的缺口判定；前端只能当提示，不能当发布门禁（由前端实现设计负责），后端不据此改变状态码。
 - `meta` 键序为 `requestId`、`network`、`respondedAt`、`source`、`observedAt`、`scope`、`coverage`；`source` 为 `verified-transactions`，`network` 为 `main`。
 - `nextCursor` 是 base64url（无填充）JSON，载荷为 `binding`、`scope`、`firstObservedAt`、`txid`；`binding` 为 `author:<bapId>` 或 `root:<rootTxid>`。解码时校验绑定、`scope=mainnet`、时间可解析、`txid` 为 64 位十六进制，任一不满足返回 400 `INVALID_CURSOR`。`ContentCursor` 必须能解码旧版游标，编码字节不要求与旧版逐字节相同。
 
@@ -447,13 +460,18 @@ POST /api/v1/transactions/sync
 
 | 条件 | HTTP | 说明 |
 | --- | --- | --- |
-| 行不存在 | 404 | `{txid, status: not-found}`；无回退查询 |
-| 关系 `invalid` | 422 | 协议或修订关系非法，返回 `{data, meta}` |
-| 作者为空或关系 `incomplete` | 202 | 只表示作者未归属或关系不完整，不表示链上确认中 |
-| 关系 `conflict`、`unverified` 或 `valid` | 200 | `conflict` 时 `latestKnownTxid=null`，版本各自可读 |
+| 行不存在或 `rootTxid` 为空 | 404 | `{txid, status: not-found}`；无回退查询；空根不可读见 §5.3.2 |
+| 关系 `invalid` | 422 | 协议或修订关系非法；返回完整 `View` 与 `{data, meta}`，不是错误信封 |
+| 作者为空（`authorBapId=null`） | 202 | 对应 `revision.status=unverified`；正常写路径不产生此类行，只来自历史/异常数据或读侧防御映射 |
+| 关系 `incomplete` 且作者非空 | 202 | 已归属但关系不完整；`latestKnownTxid` 可能因同根存在唯一有效叶子而非空（§5.3.5）。不得因 202 隐藏作者或 `authorDisplay`，也不得单凭状态码禁止修订 |
+| 关系 `conflict` 或 `valid` | 200 | `conflict` 时 `latestKnownTxid=null`，版本各自可读 |
 | `txid`、`authorBapId`、`limit`、游标非法 | 400 | `INVALID_IDENTIFIER`／`INVALID_LIMIT`／`INVALID_CURSOR` |
 | 链上证据不可用或复算不符 | 502 | `UPSTREAM_UNAVAILABLE`／`TXID_MISMATCH` |
 | 存储读取失败 | 503 | `STORAGE_UNAVAILABLE` |
+
+- **202 的两种来源**：读侧 202 可能来自未归属（`data.authorBapId=null`，`data.revision.status=unverified`）或关系不完整（`data.authorBapId` 非空，`data.revision.status=incomplete`）。前端用 `authorBapId` 与 `revision.status` 区分，**不得把 202 一律当未归属**，也不得据此一律隐藏作者资料或一律禁止修订；`incomplete` 且 `revision.latestKnownTxid` 非空表示当前已知唯一最新版，放行判断以领域设计 §6.5 的关系结论与作者归属为准。202 不等于链上确认中，也不表示发布失败。
+- **信封**：读侧 200／202／404／422 使用 `{data, meta}`，400／502／503 使用 `{error, meta}`；422 是关系结论，不因状态码改用错误信封，golden `read-invalid-revision` 固定该行为（§6.2）。
+- **空根**：`rootTxid` 为空的行在单条、versions 与作者列表中都不返回；写入路径首版已保证 `rootTxid` 非空，该情况只来自历史或异常数据。
 
 与旧模型的边界：内容行不存在时 404，不回退同步记录、旧集合或请求参数；`identityTxids`、`projectionStatus`、`operationId`、同步回执字段均不返回；链上 `networkAccepted`／`confirmations` 是观测，不替代钱包广播回执。
 
@@ -464,6 +482,7 @@ POST /api/v1/transactions/sync
 - `@ACC-09` 修改产生新版本、旧版可读 → 新 `txid` 独立行；旧 `txid` 仍可单条读取；versions 按 `rootTxid` 返回同根版本。
 - `@REL-04` 缺失前版不能成为唯一最新 → 关系 `incomplete`，不声称唯一最新，发布继续按已知最新放行。
 - `@REL-04` 竞争后继保留为并行 → 两版本都保留，不选主，关系为 `conflict`。
+- 读侧 202 的两类来源 → 未归属行（`authorBapId=null`）与已归属但关系 `incomplete`；后端不改状态码，前端按 §5.3.9 区分展示。
 
 ## 6. 接口设计
 
@@ -474,7 +493,7 @@ POST /api/v1/transactions/sync
 | Content | content 内容读侧 | 单条内容读取 | GET | `/api/v1/contents/{txid}` | 路径参数 `txid` | `{data: View, meta}`；404 为 `NotFound` | 无；链上证据实时只读 | 是；安全方法 | 路径、状态码、字段与顺序冻结；`operationId=readContent`、`x-fid=F-API-06` |
 | Content | content 内容读侧 | 作者内容列表 | GET | `/api/v1/contents` | 查询参数 `authorBapId`、`limit`、`cursor` | `{data: {items, nextCursor}, meta}` | 无 | 是；安全方法 | 冻结；`operationId=listContents`、`x-fid=F-API-07` |
 | Content | content 内容读侧 | 修订版本列表 | GET | `/api/v1/contents/{txid}/versions` | 路径参数 `txid`；查询参数 `limit`、`cursor` | `{data: {items, nextCursor, revision}, meta}` | 无 | 是；安全方法 | 冻结；`operationId=readContentVersions`、`x-fid=F-API-08` |
-| Transaction | transaction 交易写侧 | 同步钱包已广播的签名交易（内容路由） | POST | `/api/v1/transactions/sync` | JSON 三键 `bapId`／`txid`／`rawTx`；请求头 `Idempotency-Key` | `{data: {bapId, txid, status}, meta}` | 写 `bsocial_tx_record`；内容路由唯一写入发生在该请求内 | `txid` 单键；200／409 幂等语义不变 | 路径、三键、既有状态码不变；新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；`operationId=syncSignedTransaction`、`x-fid=F-ID-02` |
+| Transaction | transaction 交易写侧 | 同步钱包已广播的签名交易（内容路由） | POST | `/api/v1/transactions/sync` | JSON 三键 `bapId`／`txid`／`rawTx`；请求头 `Idempotency-Key` | `{data: {bapId, txid, status}, meta}` | 写 `bsocial_tx_record`；内容路由每次请求至多一条写语句 | `txid` 单键；顺序重放 200／归属冲突 409；并发同 `txid` 不承诺后到者 200／409 | 路径、三键、既有状态码不变；新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；`operationId=syncSignedTransaction`、`x-fid=F-ID-02` |
 | — | transaction 交易写侧 | 交易证据读取 | GET | `/api/v1/transactions/{txid}/proof` | — | — | — | — | 本文不实现；属 Identity 实现设计新增能力，代码未落地，另立任务 |
 
 完整请求／响应字段、nullable、示例与字段约束以代码注解生成的 OpenAPI 为准（见 §6.3），本文只保留全景清单。内容读侧 200 响应 `data` 的字段顺序由 `ContentDtos` record 顺序与 11 份 golden 锁定，本文不重复字段表。
@@ -489,7 +508,7 @@ POST /api/v1/transactions/sync
 | 400 | `INVALID_TRANSACTION` | `rawTx` 形态不符 | 既有 |
 | 404 | — | 内容行不存在（`{data: not-found}`，不是错误信封） | 既有 |
 | 409 | `OPERATION_CONFLICT` | `txid` 已属于其他 `bapId` | 既有 |
-| 409 | `REVISION_CONFLICT` | 前版已有后继；同根已知有效节点为多叶子（历史并行版本），冻结新修订 | **扩展** |
+| 409 | `REVISION_CONFLICT` | 前版已有可判定有效的后继；同根已知有效节点为多叶子（历史并行版本），冻结新修订 | **扩展** |
 | 422 | `INVALID_PROTOCOL` | 协议字段、字段数或输出布局不符 | 既有 |
 | 422 | `SIGNATURE_INVALID` | AIP 验签失败 | 既有 |
 | 422 | `INVALID_REVISION` | 修订关系为 `invalid` 或 legacy 字段不符 | 既有 |
@@ -500,26 +519,37 @@ POST /api/v1/transactions/sync
 | 502 | `UPSTREAM_UNAVAILABLE`、`TXID_MISMATCH` | 链上证据服务不可用或坏响应；证据交易复算不符 | 既有 |
 | 503 | `STORAGE_UNAVAILABLE` | 数据库读取或写入失败 | 既有 |
 
-- 两个扩展错误码只由同步入口返回，均不可重试（`retryable=false`、`field=null`），不改变读侧状态码。`ApiResponses.error` 以状态码计算 `retryable`（≥500 为 true），409／422 自动为 `false`，无需新增映射代码。
-- 400／409／422／502／503 走 `{error, meta}`，`error` 键序为 `code`、`retryable`、`field`；404／202 走 `{data, meta}`。
+**信封按端点拆分**：
+
+| 入口 | 状态码 | 信封 |
+| --- | --- | --- |
+| 内容读侧三条 GET | 200／202／404／422 | `{data, meta}` |
+| 内容读侧三条 GET | 400／502／503 | `{error, meta}` |
+| 同步入口内容路由 | 200／201／202 | `{data, meta}` |
+| 同步入口内容路由 | 400／409／422／503 | `{error, meta}` |
+
+- 读侧 422 是关系 `invalid` 的读取结论，仍返回完整 `View` 与 `meta`；golden `read-invalid-revision`（422，`data` 信封）与前端 API-C2 的页面分支按此对齐，不因状态码 422 改用错误信封。
+- 同步入口 409／422 是请求被拒，返回 `{error, meta}`；`error` 键序为 `code`、`retryable`、`field`。两个扩展错误码只由同步入口返回，均 `retryable=false`、`field=null`，不改变读侧状态码。`ApiResponses.error` 以状态码计算 `retryable`（≥500 为 true），409／422 自动为 `false`，无需新增映射代码。
+- 读侧 404 为 `{data: not-found}`，202 为 `{data: ...}`，都不是错误信封。`BE-08` 的验收期望按本表拆分（读侧 422 走 data、同步 409／422 走 error），由验收清单另行同步，不在本设计复制执行项。
 - 不新增其他错误码，不返回 PENDING、`operationId` 或 storage receipt；429 `ASSET_QUOTA_EXCEEDED` 只属于头像路由。
 - 非法 `authorBapId` 返回 400 `INVALID_IDENTIFIER`，不返回 500；由 `list-invalid-author` golden 与 `ContentControllerTest` 固化。
 
 ### 6.3 契约登记与兼容
 
 - 契约事实源是 `metanet4j-ownword` 的 `@Operation`／`@Parameter`／`@ApiResponses`／`@Tag` 与 `@OwnWordApi` 注解，运行期由 springdoc 生成，不手写 OpenAPI。生成说明与已知缺口见[OpenAPI 生成说明](../../contracts/openapi/ownword-generated-v0.4.0-README.md)。
-- 当前生成快照[ownword-generated-v0.4.0-20261126-1800.yaml](../../contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml)未包含两个扩展错误码，且与当前注解不完全一致（如 `x-side-effect` 仍描述已移除的缓存）；实现完成时必须重新生成并把 409／422 新分支登记到 `@ApiResponses`，不得手改 YAML。
+- 当前生成快照[ownword-generated-v0.4.0-20261126-1800.yaml](../../contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml)未包含两个扩展错误码，也没有登记既有 409 `OPERATION_CONFLICT`（同步入口 `@ApiResponses` 目前只声明 200／201／202／400／422／429／503），且与当前注解不完全一致（如 `x-side-effect` 仍描述已移除的缓存）。实现完成时必须重新生成：同步入口补既有 409 `OPERATION_CONFLICT` 与新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；读侧注解保持现有状态码。不得手改 YAML，契约注册与断言由验收清单另行补。
+- `contentDigest` 的算法与编码不在响应 schema 中自描述：当前为正文原始字节的 SHA-256 小写十六进制（64 位），空值仅可能来自历史行并原样返回 `null`。前端与第三方按此约定校验，不在后端重复产品事实。
 - 接口冻结由 11 份 golden 逐字段锁定：`read-ok`、`read-unattributed`、`read-incomplete`、`read-invalid-revision`、`read-not-found`、`read-invalid-identifier`、`list-page`、`list-invalid-cursor`、`versions-ok`、`versions-not-found`、`list-invalid-author`；内容读侧变化必须保持 golden 逐字节不变。
-- 同步入口的 200／201／202／409 `OPERATION_CONFLICT` 与三键请求保持不变；只扩展两个错误分支与前端的错误识别，不改变成功响应形状。
+- 同步入口的 200／201／202／409 `OPERATION_CONFLICT` 与三键请求保持不变；顺序重放语义不变，并发同 `txid` 不承诺后到者状态；只扩展两个错误分支与前端的错误识别，不改变成功响应形状。
 
 ## 7. 数据一致性、幂等与事务
 
 ### 7.1 txid 幂等
 
 - 幂等键只有 `txid`，由 `bsocial_tx_record.tx_id` 主键承载；不保存同步记录、`operationId` 映射或待完成状态。
-- 幂等检查先于协议解析与修订校验：同一 `bapId` 重放返回 200，不同 `bapId` 返回 409 `OPERATION_CONFLICT`，均不重新执行解析、归属与单线检查。
+- 幂等检查先于协议解析与修订校验：顺序重放同一 `bapId` 返回 200，不同 `bapId` 返回 409 `OPERATION_CONFLICT`，均不重新执行解析、归属与单线检查。重放只比 `txid` 与 `identity_key`，不比对 `rawTx`：同一 `txid` 携带不同 `rawTx` 且作者相同时仍 200、不写库；作者不同时 409。
 - 202 不落库，因此重放会重新解析与归属；归属后可用时可能由 202 变为 201，不视为状态回退。
-- 并发重放由幂等预检与主键兜底；先写入者成功，后到者按行归属返回 200 或 409。重放不按 `rawTx` 比较，也不新增请求去重表。
+- **并发同 txid**：两个请求可能都通过预检，先写入者 201；后到者插入遇到 `tx_id` 主键冲突时映射 503，若预检时已看到行则返回 200。因此不承诺“后到者 200／409”；客户端把 503 当可重试，同一 `txid` 重试在预检看到行后返回 200。要把后到者收敛为确定的 200／409，需要改为 `ON CONFLICT` 或捕获重复键后按归属判定，列为独立实现任务（D-16），不写成已具备。重放不新增请求去重表。
 
 ### 7.2 单线检查的非原子边界
 
@@ -528,10 +558,10 @@ POST /api/v1/transactions/sync
 - 并行版本产生后：读侧按 `conflict` 保留各版本、不选主；写侧后续修订按第 2、3 步冻结；不做选主、合并或删除（D-05）。
 - 不加 advisory lock、不提升隔离级别、不加部分唯一索引；如需并发保证，必须先改产品结论并单独评审。
 
-### 7.3 单表单行 upsert 与事务边界
+### 7.3 单表单行写入与事务边界
 
-- 投影写入是一次单表单行 upsert，主键 `tx_id`；未命中插入整行，命中只更新 `block`，`data` 不可变。
-- ownword 不开启事务、不持有 SQL；事务由 store-sql 的写方法提供，业务层只提交 store 调用。数据库失败在同步入口映射 503。
+- 投影写入是单表单行写入，主键 `tx_id`；未命中插入整行，命中且 `block` 非空时只更新 `block`，`data` 不可变。实现为“查询后插入/更新”的两步调用，不是原子 upsert。
+- 内容写路径没有 `@Transactional`，也没有多语句业务事务或回滚边界；原子性来自单条 INSERT／UPDATE 与 `tx_id` 主键。ownword 不持有 SQL，经 `BsocialService.saveOrUpdateBsocialTx` 提交 store 调用；数据库失败（含并发重复键）在同步入口映射 503。
 - 内容行与修订关系没有第二份副本：修订关系由同根行实时计算，可重建；不维护修订指针表或缓存表。
 
 ### 7.4 锁与唯一约束
@@ -540,7 +570,7 @@ POST /api/v1/transactions/sync
 | --- | --- | --- |
 | 应用锁 | 不使用 | 无本地锁、无分布式锁、无 advisory lock |
 | 数据库唯一约束 | 仅主键 `tx_id` 与既有唯一索引 | 不为“一个前版最多一个后继”加唯一约束 |
-| 事务隔离 | 数据库默认 | 不提升隔离级别 |
+| 事务隔离 | 数据库默认 | 不提升隔离级别；内容写路径没有业务事务，单条语句自动提交 |
 | 幂等 | `tx_id` 主键 + 入口预检 | 不保存幂等键表 |
 | 一致性 | 最终一致 | 投影由原交易重建，读侧不信任旧缓存 |
 
@@ -557,19 +587,21 @@ POST /api/v1/transactions/sync
 | --- | --- | --- | --- | --- |
 | D-01 | 版本线 | 同一篇文章只允许一条版本线，一个前版最多一个后继，不允许 `v2a`／`v2b` | [核心认知 · Content](核心认知-Content.md#75-contentrevision) §6.1、§7.5；[领域设计](领域设计-Content-v0.1.0-20261203-1315.md#22-可写聚合与不可写投影) §2.2、§7.5；2026-12-03 产品裁决 | 写侧新增第 2、3 步与 409；历史并行冻结新修订；不涉及表结构 |
 | D-02 | 后到设备 | 顺序场景下基于旧版的发布被拒绝；草稿保留、刷新到最新版后由用户重新应用，不自动合并 | 核心认知 §7.5；[验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md) §3；[前端实现设计](../../frontend/content/实现设计-Content-v0.1.0-20261203-1315.md) | 后端只返回 409；前端须在签名前拦截，否则作者可能已广播并付费 |
-| D-03 | 并发边界 | 不考虑两个设备几乎同时发布；不加数据库唯一约束，只在应用层检查；极端并发可能产生并行版本 | [领域设计](领域设计-Content-v0.1.0-20261203-1315.md#75-并发与多设备修订) §7.5；验收清单 §8 已知边界 | 检查与写入非原子；不承诺并发单线；产生并行版本后冻结 |
+| D-03 | 并发边界 | 不考虑两个设备几乎同时发布；不加数据库唯一约束，只在应用层检查；极端并发可能产生并行版本；同一 `txid` 并发由主键兜底，不承诺后到者 200／409（D-16） | [领域设计](领域设计-Content-v0.1.0-20261203-1315.md#75-并发与多设备修订) §7.5；验收清单 §8 已知边界；§7.1 | 检查与写入非原子；不承诺并发单线；产生并行版本后冻结 |
 | D-04 | legacy 三字段 | 继续接受 `ownword.revision`／`ownword.rootTxid`／`ownword.previousTxid` 作为新修订输入；显式、临时例外，不新增、不扩展，迁移关闭后失效 | 核心认知 §7.5、§10.3、§12；[共有核心认知](../核心认知-共有.md#55-链上协议与互通性) §5.5；`content.feature` legacy 场景 | 与共有 §5.5 全局规则字面冲突，登记待维护人同步；实现只解析、不扩展 |
 | D-05 | 历史并行版本 | 保留可读、冻结新修订；不选主、不合并、不删除 | 核心认知 §7.5；领域设计 §6.5；`content.feature` 竞争后继场景 | 读侧返回 `conflict`、`latestKnownTxid=null`；写侧第 3 步拒绝 |
-| D-06 | 覆盖不完整 | 不阻止发布；按“当前已知最新版”判断；发现前版已有后继时拒绝 | 核心认知 §7.5；领域设计 §6.5；验收清单 `BE-07` | 缺口回落到 `requireValid`；不把 `incomplete` 写成冲突 |
-| D-07 | 无变化与过期 | 正文相同 422 `REVISION_UNCHANGED`；前版已有后继 409 `REVISION_CONFLICT` | 核心认知 §11 第 10、11 项；`content.feature` `@ACC-10`、`@ACC-11` | 两个契约扩展错误码；只在同步入口返回，不改变读侧 |
+| D-06 | 覆盖不完整 | 不阻止发布；按“当前已知最新版”判断；第 2 步只把可判定有效的行计为后继，发现后继时拒绝 | 核心认知 §7.5；领域设计 §6.5；验收清单 `BE-07` | 无法判定的后继行不按 409，回落到 `requireValid`；不把 `incomplete` 写成冲突 |
+| D-07 | 无变化与过期 | 正文相同 422 `REVISION_UNCHANGED`；前版已有可判定有效的后继 409 `REVISION_CONFLICT`；两者同时命中时按第 1 步返回 422 | 核心认知 §11 第 10、11 项；`content.feature` `@ACC-10`、`@ACC-11` | 两个契约扩展错误码；只在同步入口返回；读侧 422 仍为 data 信封；过期且正文未变时前端文案须同时提示刷新 |
 | D-08 | 版本身份 | `txid` 是唯一版本身份；`revisionNo` 是派生展示与判定序号，不是协议字段 | 核心认知 §7.5；领域设计 §5.1 | 读侧以 `txid` 定位；客户端不得用 `revisionNo` 拼接入口或去重 |
 | D-09 | 展示归属 | 版本展示归前端；后端只提供 `revision`／`versions` 数据 | 核心认知 §7.5、§11；前端实现设计 §5.3.1、§5.3.2 | 不新增展示接口、字段或“最新版”路由 |
 | D-10 | 交付口径 | P0–P4 已实现（183/0/1、E2E 64/64）；单线、无变化与两个错误码只有设计 | §1.3 证据；验收清单 §1 | 文档不得把设计写成已实现或已验收 |
 | D-11 | 运行模式 | 只有 `live` 一种，作用域固定 `mainnet`；不存在模拟分支 | [实现设计-Identity-单一模式与简化存储](../identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) §4；[存储设计](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md) | 不保存同步记录、操作记录或 `operationId` |
 | D-12 | 唯一事实源 | 内容与头像共用 `bsocial_tx_record`；`data` 保存完整 `BsocialDto`，生成列只作查询投影 | 存储设计 §3.3、§4；核心认知 §7.4 | 只写 `data`，不双写生成列；无表记录即无内容 |
 | D-13 | 代码结构 | 内容按 `web`／`app`／`domain`／`port`／`persist` 分层，SQL 只在 `metanet4j-store-sql` | [代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md) §1、§2、§7；`ArchitectureRulesTest` 18/18 | 写侧校验落在 app／domain，不新增端口或第二套写路径 |
-| D-14 | 投影写入 | 单表单行 upsert，不新增锁、事务、索引或唯一约束 | 存储设计 §5.4、§6；代码结构设计 §7 | 重放只更新 `block`，`data` 不可变 |
-| D-15 | 契约扩展 | 只新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`，其他路径、字段与错误码不变 | 核心认知 §11；`content.feature`；验收清单 §3 | OpenAPI 需重新生成；前端需识别新码；回滚后新码消失 |
+| D-14 | 投影写入 | 单表单行写入（先查后 INSERT 或只更新 `block`），无业务事务；不新增锁、索引或唯一约束 | 代码事实：`PostgresBsocialService.saveOrUpdateBsocialTx`、`BsocialTxRecordStore`；存储设计 §6（`@Transactional` 描述仅覆盖 BAP 写仓储，差异见 §11 Q-14） | 每次请求至多一条写语句；`data` 不可变；并发重复键映射 503 |
+| D-15 | 契约扩展 | 只新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`，其他路径、字段与错误码不变；信封按端点拆分（D-17） | 核心认知 §11；`content.feature`；验收清单 §3；§6.2 | OpenAPI 需重新生成并补登既有 409 与新增 409／422；前端需识别新码；回滚后新码消失 |
+| D-16 | 并发同 txid | 顺序重放 200；并发同 `txid` 可能 201 + 200 或 201 + 503，客户端把 503 当可重试；不承诺后到者 200／409 | 代码事实：`TransactionSyncApi.alreadyApplied` 与 `saveOrUpdateBsocialTx` 的预检／写入非原子；§7.1 | 若要求后到者 200／409，需改 `ON CONFLICT` 或捕获重复键后按归属判定，单列实现任务；本轮不改实现 |
+| D-17 | 错误信封 | 读侧 200／202／404／422 为 `{data,meta}`、400／502／503 为 `{error,meta}`；同步侧 200／201／202 为 `{data,meta}`、400／409／422／503 为 `{error,meta}` | 代码事实：`ContentController.respond` 与 `ApiResponses`；golden `read-invalid-revision`；§6.2 | 读侧 422 不改为 error 信封；`BE-08` 验收期望由验收清单按入口拆分；不新增错误码 |
 
 ## 9. 影响面
 
@@ -579,10 +611,10 @@ POST /api/v1/transactions/sync
 | --- | --- | --- |
 | 前端发布／修订流程 | 需识别 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；需在打开编辑与签名前检查；未实现时后端仍会拒绝但作者可能已付费 | P0 |
 | 前端阅读／版本历史 | 读侧字段、顺序、状态码不变；`revision`／`versions` 已提供展示所需数据 | 无 |
-| 同步入口调用方 | 成功响应与 200／201／202／409 `OPERATION_CONFLICT` 不变；新增两个拒绝分支 | 需按契约实现 |
+| 同步入口调用方 | 成功响应与 200／201／202／409 `OPERATION_CONFLICT` 不变；顺序重放 200；并发同 `txid` 可能 503，需按可重试处理；新增两个拒绝分支 | 需按契约实现 |
 | 其他公开读取方 | 三条 GET 路径、字段与状态码不变 | 无 |
-| OpenAPI 生成快照 | 当前快照未含两个新错误码，且与当前注解不一致；实现后必须重新生成（见 §6.3） | 需同步 |
-| E2E 与测试工程 | 需要 stale／no-op／conflict fixture 与新增断言 | 测试依赖 |
+| OpenAPI 生成快照 | 当前快照未含两个新错误码，也未登记既有 409 `OPERATION_CONFLICT`，且与当前注解不一致；实现后必须重新生成（见 §6.3） | 需同步 |
+| E2E 与测试工程 | 需要 stale／no-op／conflict fixture、ACC-09 联合断言（写侧修订 + 旧版可读 + versions 两版）与并发同 `txid` 用例 | 测试依赖 |
 
 ### 9.2 数据、配置与回滚
 
@@ -591,7 +623,7 @@ POST /api/v1/transactions/sync
 | 数据 | 不新增表／列／索引；被拒绝的修订不写 `bsocial_tx_record`；已写入的新修订与旧版同列同形状 | 无 schema 回滚；已写入行保持可读；未写入行无需清理 |
 | 配置 | 无新增运行模式或配置项；测试环境沿用 JDK 25、隔离 Maven 仓库与 PostgreSQL `bap_user` | 移除测试环境变量即可，不影响生产路径 |
 | 代码 | 回滚到 P4 提交 `ee7c690` 后旧代码可继续读同表同列数据；单线校验与两个错误码消失 | 前端需同时回退错误识别；已发布内容不受影响 |
-| 契约 | 新增两个错误码；路径、字段与旧错误码不变 | 回滚后前端不再识别新码；已拒绝请求无数据需清理 |
+| 契约 | 新增两个错误码；信封按端点拆分；路径、字段与旧错误码不变 | 回滚后前端不再识别新码；已拒绝请求无数据需清理 |
 | 已发布内容 | 旧版本按 `txid` 固定可读；历史并行版本继续可读 | 不迁移、不删除 |
 
 ### 9.3 P0 级阻塞
@@ -613,9 +645,9 @@ POST /api/v1/transactions/sync
 
 | 需求编号 | 验收项 | 后端实现点 | 当前状态 |
 | --- | --- | --- | --- |
-| `@ACC-07` | 钱包拒绝保留草稿并取消发布 | 不在后端范围；后端不参与草稿与取消 | 不可由本设计验证 |
-| `@ACC-08` | 已接收未挖矿可显示 Published + pending | 单条读取 200；`proof.networkAccepted`／`confirmations` 未观测为 `null` | 读侧已实现；真实链上观测未验证 |
-| `@ACC-09` | 修改产生新版本、旧版可读 | 新 `tx_id` 一行、旧行不可变、versions 同根聚合 | 已实现（P2–P4；E2E CT-03/07/08、RD-05/06/09） |
+| `@ACC-07` | 钱包拒绝保留草稿并取消发布 | 不在后端范围；后端不参与草稿与取消 | 不可由本设计验证（清单补 §11 第 7 项执行位） |
+| `@ACC-08` | 已接收未挖矿可显示 Published + pending | 单条读取 200；`proof.networkAccepted`／`confirmations` 按实时观测返回，未观测为 `null` | 读侧已实现；真实链上观测未验证。产品状态与 Confirmation pending 展示不在后端响应字段，需前端与清单断言（清单补 §11 第 8 项） |
+| `@ACC-09` | 修改产生新版本、旧版可读 | 写侧新 `tx_id` 一行、旧行不可变；读侧旧 `txid` 单条 200、versions 同根返回两版 | 部分已实现：`FIX-CT-REVISION`（201，写侧修订）与 `FIX-CT-POST` 旧版单条读有既有 E2E；versions 两版与旧版不变的联合断言需新增 E2E（清单补 §11 第 9 项执行位） |
 | `@ACC-10` | 旧版后继发布被拒绝 | §5.1.3 第 2 步 → 409 `REVISION_CONFLICT`，0 行新增；前版与后继保持可读，草稿由前端保留 | 设计未实现 |
 | `@ACC-11` | 正文未变化不产生版本 | §5.1.3 第 1 步 → 422 `REVISION_UNCHANGED`，0 行新增；原版本保持可读 | 设计未实现 |
 | `@REL-03` | 未归属内容不作为身份作品 | 同步 202 不落库；按 `txid` 读 404；作者列表不返回 | 已实现 |
@@ -628,13 +660,15 @@ POST /api/v1/transactions/sync
 | `BE-03` | 历史并行冻结 | §5.1.3 第 3 步 | 设计未实现 |
 | `BE-04` | 正文无变化 | §5.1.3 第 1 步 | 设计未实现 |
 | `BE-05` | legacy 兼容例外 | §5.2.3；不新增、不扩展字段 | 已实现 |
-| `BE-06` | 幂等与冲突 | §7.1；同 `txid` 200、换 BAP 409 | 已实现 |
-| `BE-07` | 覆盖不完整 | `incomplete` 不拒绝；无法判断时回落 `requireValid` | 已实现；单线检查须保持 |
-| `BE-08` | 错误信封 | §6.2；409／422 为 `{error, meta}`，新码 `retryable=false`、`field=null` | 信封机制已实现；新码未实现 |
+| `BE-06` | 幂等与冲突 | §7.1；顺序重放同 `txid` 200、换 BAP 409；并发同 `txid` 不承诺后到者 200／409 | 已实现（顺序语义）；并发边界见 §7.1 |
+| `BE-07` | 覆盖不完整 | §5.1.3；`incomplete` 不拒绝；无法判断时回落 `requireValid`；第 2 步只统计可判定有效的行 | 已实现（`requireValid`）；第 2 步过滤为设计 |
+| `BE-08` | 错误信封 | §6.2；按入口拆分：读侧 422 为 `{data, meta}`，同步 400／409／422／503 为 `{error, meta}`；新码 `retryable=false`、`field=null` | 信封机制已实现；新码未实现；验收期望由清单按入口同步 |
 | `BE-09` | 无 DDL 变更 | §4.5；无 SQL／DDL 改动 | 设计已遵守（无变更） |
-| `BE-10` | 读侧不回归 | 11 份 golden 逐字节不变 | 已实现（`ContentContractSnapshotTest` 11/11） |
+| `BE-10` | 读侧不回归 | 11 份 golden 逐字节不变（含 `read-invalid-revision` 的 422 + data 信封） | 已实现（`ContentContractSnapshotTest` 11/11） |
 | `BE-11` | 架构与静态 | 分层规则、`ArchitectureRulesTest`、Checkstyle | 已实现基线（18/18、0）；实现完成后需重跑 |
-| `BE-12` | 文档／契约同步 | 本文、领域设计、评审报告、`content.feature` 与错误码表 | 文档已同步；OpenAPI 重新生成与共有措辞同步未完成 |
+| `BE-12` | 文档／契约同步 | 本文、领域设计、评审报告、`content.feature` 与错误码表 | 文档已同步；OpenAPI 重新生成（含既有 409）与共有措辞同步未完成；清单侧 BE-08、ACC-09 期望与 §11 第 7／8／9 项执行位待补 |
+
+§11 第 7／8／9 项的后端可执行断言：第 7 项（钱包拒绝保留草稿）不在后端范围，后端不产生可断言结果；第 8 项可断言同步后单条读取 200 且 `proof.networkAccepted`／`confirmations` 按观测返回，产品 `Published` 与“Confirmation pending”不在后端响应字段，需前端与清单断言；第 9 项可断言新 `txid` 201 且 `bsocial_tx_record` 新增一行、旧 `txid` 单条 200、versions 返回同根两版。执行位与通过状态由验收清单登记，本文只固定断言。
 
 ### 10.3 验证用例与断言
 
@@ -642,25 +676,36 @@ POST /api/v1/transactions/sync
 
 | 层 | 用例 | 断言 |
 | --- | --- | --- |
-| app 单测 | 前版已有同作者后继 | 409 `REVISION_CONFLICT`；`projections.apply` 0 次 |
+| app 单测 | 前版已有同作者、可判定有效的后继 | 409 `REVISION_CONFLICT`；`projections.apply` 0 次 |
 | app 单测 | 正文摘要与前版相同 | 422 `REVISION_UNCHANGED`；不写投影 |
+| app 单测 | 前版有后继且正文未变（同内容与后继同时命中） | 422 `REVISION_UNCHANGED`，不是 409；不写投影 |
 | app 单测 | 同根历史两叶子后再修订 | 409 `REVISION_CONFLICT`；不写投影 |
 | app 单测 | 前版行或根行缺失 | 放行并写入（201）；读侧关系为 `incomplete`，不伪造冲突 |
 | app 单测 | 首版、无 `previousTxid` | 不受新增检查影响；仍按原路径写入 |
-| app 单测 | 既有 `invalid` 关系 | 422 `INVALID_REVISION` 保持；顺序在新增检查之后 |
-| 同步入口 | 已应用 `txid` 重放 | 仍返回 200／409，不重新执行单线检查 |
+| app 单测 | 既有 `invalid` 关系 | 422 `INVALID_REVISION` 保持 |
+| app 单测 | 历史 `invalid` 行引用同一前版 | 该行不计后继，当前修订仍 201 写入；不因脏行冻结 |
+| app 单测 | 候选后继行关系为 `incomplete`／`unverified` | 不返回 409；回落 `requireValid`（仅 `invalid` 才 422） |
+| 读用例 | `rootTxid` 为空 | 单条与 versions 均 404；作者列表不返回该行 |
+| 读用例 | 自引用与首版根 | `previousTxid` 非空且 `txid` 等于 `rootTxid` 或 `previousTxid` → `invalid`／422；首版 `rootTxid=txid` → 200 |
+| 读用例 | 202 两种来源 | `authorBapId=null` → `revision.status=unverified`；`authorBapId` 非空且关系 `incomplete` → 202，作者资料不隐藏 |
+| 同步入口 | 已应用 `txid` 顺序重放 | 仍返回 200／409，不重新执行单线检查 |
+| 同步入口 | 并发同 `txid` | 最终至多一行；状态集合为 201 + 200／503；503 同 `txid` 重试后 200；不承诺后到者 200／409 |
 | 控制器 | 两个新错误码映射 | 状态 409／422，`{error, meta}`，`retryable=false`、`field=null` |
-| 契约快照 | 内容读侧 11 份 golden | 不因写侧变化重录；读侧状态与字段顺序不变 |
+| 控制器 | 信封按入口拆分 | 读侧 422 返回 `{data, meta}`；同步 409／422 返回 `{error, meta}`；与 golden `read-invalid-revision` 一致 |
+| PostProtocol 单测 | legacy 字段取值 | `ownword.revision` 不是 `"1"`、root／previous 不是 64 位小写十六进制 → 422 `INVALID_REVISION` |
+| 契约单测 | `contentDigest` | 等于正文原始字节的 SHA-256 小写十六进制；正文非空；历史空值读侧原样为 `null` |
+| 契约快照 | 内容读侧 11 份 golden | 不因写侧变化重录；读侧状态、字段顺序与信封不变 |
 | E2E 现有 fixture | `FIX-CT-REVISION`（22 字段，前版为根，正文与前版不同，前版无其他后继） | 保持 201 `applied`，证明 legacy 字段继续被接受 |
 | E2E | 基于已有后继的旧版发布 | 409 `REVISION_CONFLICT`；`bsocial_tx_record` 0 行新增；旧版本仍可读 |
 | E2E | 与前版正文相同的交易 | 422 `REVISION_UNCHANGED`；0 行新增；不产生新版本 |
 | E2E | 历史两并行版本后的第三个修订 | 409 `REVISION_CONFLICT`；0 行新增；三个旧版本读 200 |
+| E2E | `@ACC-09` 联合断言（新增） | `FIX-CT-POST` + `FIX-CT-REVISION` 后：新 `txid` 201、旧 `txid` 单条 200、versions 含两版、`bsocial_tx_record` 两行 |
 
 ### 10.4 不验收边界
 
 - 真实链上 `proof` 200 的正常分支与 `blockTime`：本机无链服务，只覆盖 `null`／502 分支。
 - 公开媒体读取、Revision 公开协议迁移、历史并行版本的选主／合并／删除、跨设备草稿同步。
-- 两个设备几乎同时发布的原子保证、多内容输出、输出乱序与同一 `txid` 并发重放的穷举验证。
+- 两个设备几乎同时发布的原子保证、同一 `txid` 并发后到者的固定状态集合（只验证最终一行与 201＋200/503，不做重放顺序穷举）、多内容输出与输出乱序。
 - 主网发布确认与钱包广播回执；前端门禁与浏览器检查按验收清单 §5、§7.2 单独执行。
 
 ## 11. 待确认与负责人
@@ -669,17 +714,18 @@ POST /api/v1/transactions/sync
 | --- | --- | --- | --- | --- |
 | Q-01 | Revision 公开协议迁移：目标协议、字段映射、第三方解析与测试向量 | Content 与 Contracts | 未关闭 | 关闭后 legacy 例外失效，写侧移除 22 字段输入；见[核心认知 §12](核心认知-Content.md#12-待确认) |
 | Q-02 | 公开媒体读取：受支持 MIME、编码、载荷获取与不可用状态 | Content 与 Indexer | 未关闭 | 读侧只处理 `text/markdown`；其他 MIME 内容不进入可读投影 |
-| Q-03 | 历史覆盖定义：checkpoint、覆盖范围与故障注入样例 | Content 与 Chain Query | 未关闭 | `coverage` 固定 `incomplete`，不能声称全链最新 |
+| Q-03 | 历史覆盖定义：checkpoint、覆盖范围与故障注入样例 | Content 与 Chain Query | 未关闭 | `coverage` 固定 `incomplete`，不能声称全链最新；该提示对任何响应恒真，只作提示（§5.3.8） |
 | Q-04 | `PUBLISHED` 是否允许因 reorg 或证据失效回退 | 核心认知维护人 | 未关闭 | 观测降级时只保留状态并标注未知，不自动改业务状态 |
 | Q-05 | 发布时间、首次观测时间与区块时间的语义分工 | 核心认知维护人 | 未关闭 | `firstObservedAt` 是同步时间，`blockTime` 恒 `null` |
-| Q-06 | 修订关系结论的产品命名与编号（`OQ-07`） | 核心认知维护人 | 未关闭 | 读侧仍返回实现字符串 `valid`／`invalid`／`incomplete`／`unverified`／`conflict` |
+| Q-06 | 修订关系结论的产品命名与编号（`OQ-07`） | 核心认知维护人 | 未关闭 | 读侧仍返回实现字符串 `valid`／`invalid`／`incomplete`／`unverified`／`conflict`；与领域四种结论的映射见 §5.3.5，关闭前不作最终验收基线 |
 | Q-07 | Content 事件编号与事件 schema | 核心认知维护人与 Contracts | 未关闭 | 跨上下文只按 `txid` 幂等，无稳定订阅事件 |
 | Q-08 | 历史并行版本的解决流程：选主、合并、删除或长期冻结 | 产品与设计 | 未排期 | 只冻结新修订并保留可读 |
 | Q-09 | 跨设备草稿同步与协作编辑是否进入后续范围 | 设计方 | 未关闭 | 本期单 origin 单写者；后到设备拒绝依赖前端检查 |
-| Q-10 | 共有 §5.5 与 Content §7.5 legacy 例外的措辞同步 | 核心认知维护人 | 部分：Content 分册已登记，共有分册 §5.5 仍写“不得依赖” | 实现按已登记例外继续；措辞统一前不得声称协议合规 |
-| Q-11 | 两个设备几乎同时发布的原子保证 | 产品与设计 | 已关闭（2026-12-03）：不纳入保证 | 只在应用层检查，极端并发产生并行版本为已知边界 |
+| Q-10 | 共有 §5.5 与 Content §7.5 legacy 例外的措辞同步 | 核心认知维护人 | 未关闭：Content 分册已登记；共有 §5.5 仍为全局禁令，未登记例外 | 实现按已登记例外继续；措辞统一前不得声称协议合规或第三方互通 |
+| Q-11 | 两个设备几乎同时发布的原子保证，以及同一 `txid` 并发后到者语义 | 产品与设计 | 已关闭（2026-12-03；并发同 `txid` 于 2026-12-04 复核）：不纳入原子保证；顺序重放 200，并发可能 201 + 200／503，客户端可重试，不承诺后到者 200／409 | 只在应用层检查；极端并发产生并行版本与同 `txid` 503 均为已知边界（D-16） |
 | Q-12 | 内容是否纳入 v0.1.0 产品验收与交付范围 | 版本清单维护人 | 已定：不在 v0.1.0 Identity-only 交付范围 | 本文不为产品验收提供通过证据 |
 | Q-13 | 多输出内容交易是否需要专门验收 | 产品与测试 | 未排期 | 当前每条交易只支持一个内容输出 |
+| Q-14 | 平台存储设计 §5.4 把 `bsocial_tx_record` 写语义描述为“主键 upsert”，并笼统写“事务边界在 store-sql” | 存储设计维护人与后端实现 | 未关闭 | `PostgresBsocialService.saveOrUpdateBsocialTx` 是查询 + INSERT／只更新 `block`，无事务注解；本文按代码事实描述（§5.2.4、§7.3），该文档修正前不得把 §5.4 当作内容写事务依据 |
 
 ## 12. 依据
 
@@ -689,4 +735,4 @@ POST /api/v1/transactions/sync
 - 存储：[平台 PostgreSQL 存储实现](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md) §3.3、§3.4、§4、§5.4、§6；[DDL](../../../../backend-worktree/ownword-identity-refactor/doc/DDL-平台PostgreSQL-v0.6.0-20261201-2100.sql)。
 - 验收与评审：[验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)、[content.feature](../../contracts/acceptance/content.feature)、[Content 设计评审报告](评审报告-Content-v0.1.0-20261203-1328.md)、[OpenAPI 生成说明](../../contracts/openapi/ownword-generated-v0.4.0-README.md)。
 - 上下文与版本：[上下文映射](../上下文映射-20261117-175100.md)、[子域清单](../子域清单.md)、[v0.1.0 版本清单](../../versions/v0.1.0.yaml)。
-- 代码证据：`content/web/ContentController.java`、`content/app/ReadContentUseCaseImpl.java`、`content/app/SyncContentUseCaseImpl.java`、`content/app/ContentCursor.java`、`content/domain/PostProtocol.java`、`content/domain/ContentRelations.java`、`content/persist/SqlContentReader.java`、`content/persist/SqlContentProjectionRepository.java`、`identity/persist/SqlAuthorProfileReader.java`、`transaction/TransactionSyncApi.java`。
+- 代码证据：`content/web/ContentController.java`、`content/app/ReadContentUseCaseImpl.java`、`content/app/SyncContentUseCaseImpl.java`、`content/app/ContentCursor.java`、`content/domain/PostProtocol.java`、`content/domain/ContentRelations.java`、`content/persist/SqlContentReader.java`、`content/persist/SqlContentProjectionRepository.java`、`identity/persist/SqlAuthorProfileReader.java`、`transaction/TransactionSyncApi.java`；写侧平台实现 `metanet4j-component-bsocial` 的 `PostgresBsocialService.saveOrUpdateBsocialTx`，存储层 `metanet4j-store-sql` 的 `BsocialTxRecordStore`、`BsocialQueryMapper.xml`、`BsocialTxRecordMapper.xml`。
