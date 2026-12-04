@@ -1879,6 +1879,35 @@
         "v0.2.0 过时内容设计已于 2026-12-03 清理，历史追溯 Git。",
         "2026-12-03 同步：核心认知新增验收 10/11；content.feature 增加 @ACC-10/@ACC-11；验收清单映射与核心认知、两个实现设计新章节一致。"
       ]
+    },
+    {
+      "id": "content-design-review-20261204",
+      "name": "Content 设计文档与前端技能审查",
+      "status": "needs-review",
+      "goal": "从验收、状态/数据一致性、事务/功能符合性三轴审查 Content 核心认知、领域设计、前后端实现设计、BDD、验收清单与前端实现设计技能，输出可执行修复项与需裁决项。",
+      "scope": "只读审查现有文档与代码；产出评审报告；不改设计结论、不实现、不运行测试。",
+      "dependencies": [
+        "content-revision-single-line-v010",
+        "content-revision-acceptance-checklist-v010",
+        "frontend-design-doc-writing-standard"
+      ],
+      "doneCriteria": [
+        "三轴审查结论与证据齐全，P0/P1/P2 分级",
+        "覆盖前端、后端、跨端，区分可直接修与需裁决",
+        "结论写入评审报告与入口，不把设计/未执行写成通过",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/domain/content/评审报告-Content设计审查-20261204-0759.md",
+      "implementationStatus": "review-only",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "三路并行只读审查：验收覆盖 3 个 P0；状态/一致性 2 个 P0；事务/功能符合性 1 个 P0，合并去重为 4 个 P0。",
+        "共 18 个 P1，覆盖 422 信封、事务/并发幂等、legacy 同步状态、前端 202/incomplete、回读终态、验收基线与环境等。",
+        "审查基线 c60b984；未运行测试/构建/服务；相对链接 0 悬空。",
+        "结论：文档结构与决策覆盖完整，但当前不能作为实现验收基线；需先裁决状态机、incomplete/202、事务/并发边界。"
+      ]
     }
   ]
 }

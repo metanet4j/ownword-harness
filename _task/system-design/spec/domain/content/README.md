@@ -9,6 +9,7 @@
 | [Content 领域设计](领域设计-Content-v0.1.0-20261203-1315.md) | needs-review | 七维领域设计：目的、结构、功能、关系、属性、状态、边界；含 §11 第 7~11 项验收映射与 11 项待确认事项 |
 | [Content 实现设计（读取与投影）](实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) | needs-review | 同步写侧的内容投影，以及单条、作者列表、修订版本三条读侧路径；记录当前实现状态，不代表已验收 |
 | [Content 设计评审报告](评审报告-Content-v0.1.0-20261203-1328.md) | needs-review | 四份设计的交叉核对；2 个 P0、5 个 P1、3 个 P2，含 2026-12-03 用户裁决、未验证范围与下一步 |
+| [Content 设计审查报告](评审报告-Content设计审查-20261204-0759.md) | needs-review | 验收、状态/一致性、事务/功能符合性三轴审查；4 个 P0、18 个 P1、P2；实现前需裁决状态机、incomplete/202、事务/并发 |
 | [Content BDD 草案](../../contracts/acceptance/content.feature) | needs-review | 10 个设计级场景；legacy 场景改为已登记的兼容例外；`@requires-revision-protocol` 阻塞项不作通过证据 |
 | [Content 代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md) | needs-review | `metanet4j-ownword` 中 Content 的分层、端口与持久化落位；只定义结构，不新增产品能力 |
 | [核心认知 · Content](核心认知-Content.md) | 事实来源 | `Content`、`ContentRevision`、`REL-03`、`REL-04`、状态、界限、验收与待确认 |
