@@ -1,0 +1,64 @@
+<!-- @dsCard group="身份" height=440 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Identifier — ownword</title>
+</head>
+<body class="ow-demo">
+  <div class="ow-stack" style="max-width:420px">
+    <div class="ow-identifier">
+      <div class="ow-identifier-top">
+        <span class="ow-eyebrow">BAP ID</span>
+        <span class="ow-identifier-feedback" role="status" data-feedback></span>
+      </div>
+      <div class="ow-identifier-value">
+        <code data-bap>2FfJxP9rMWqeBZQ3KxL2wZsLbS7xw8bVpD</code>
+        <button class="ow-btn ow-btn--secondary" type="button" data-copy aria-label="Copy full BAP ID">Copy</button>
+      </div>
+    </div>
+
+    <div class="ow-identifier ow-identifier--failed">
+      <div class="ow-identifier-top">
+        <span class="ow-eyebrow">BAP ID</span>
+        <span class="ow-identifier-feedback" role="status">Couldn't copy</span>
+      </div>
+      <div class="ow-identifier-value">
+        <code>2FfJxP9rMWqeBZQ3KxL2wZsLbS7xw8bVpD</code>
+        <button class="ow-btn ow-btn--secondary" type="button" aria-label="Copy full BAP ID">Copy</button>
+      </div>
+    </div>
+
+    <div class="ow-identifier ow-identifier--full">
+      <div class="ow-identifier-top">
+        <span class="ow-eyebrow">Publication TxID</span>
+        <span class="ow-identifier-feedback" role="status"></span>
+      </div>
+      <div class="ow-identifier-value" style="align-items:flex-start">
+        <code>7e3a91c4b8602fd59a6c4381de0752fb9014c8e6a3d5720b19f84e6c2a5037dd</code>
+        <button class="ow-btn ow-btn--secondary" type="button" aria-label="Copy publication TxID">Copy</button>
+      </div>
+    </div>
+
+    <p class="ow-caption">示例值为原型 fixture，不构成真实链上数据。复制反馈固定在标签右侧，不改变高度。</p>
+  </div>
+  <script>
+    (function () {
+      var button = document.querySelector('[data-copy]');
+      var feedback = document.querySelector('[data-feedback]');
+      if (!button || !feedback) return;
+      button.addEventListener('click', async function () {
+        var value = document.querySelector('[data-bap]').textContent;
+        try {
+          await navigator.clipboard.writeText(value);
+          feedback.textContent = 'Copied';
+        } catch (error) {
+          feedback.textContent = "Couldn't copy";
+          feedback.closest('.ow-identifier').classList.add('ow-identifier--failed');
+        }
+        setTimeout(function () { feedback.textContent = ''; }, 6000);
+      });
+    })();
+  </script>
+</body>
+</html>

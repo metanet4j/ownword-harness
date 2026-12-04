@@ -1,0 +1,192 @@
+/* ownword — generated from tokens.json */
+:root, [data-theme="light"] {
+  --s2-background-base-color: #ffffff; /* 页面背景与正文所在层；两种主题的基准面。 */
+  --s2-background-layer-1-color: #f8f8f8; /* 内凹或次级区块：应用主体背景、侧栏、列表底。 */
+  --s2-background-layer-2-color: #ffffff; /* 抬升层：卡片、弹层、偏好面板。 */
+  --s2-gray-25: #ffffff; /* 输入框底色、Primary 按钮文字色；按 S2 语义与 base 分开取用。 */
+  --s2-gray-100: #e9e9e9; /* Secondary 按钮底色、头像底、quiet 按钮 hover 底。 */
+  --s2-gray-200: #e1e1e1; /* 分隔线、卡片与弹层的 1px 边框。 */
+  --s2-gray-300: #dadada; /* 输入框默认 2px 边框（S2 1.6.0 绑定值）；对比 1.4:1，见 README 待核实。 */
+  --s2-gray-400: #c6c6c6; /* 输入框 hover 边框、卡片浮起边框、禁用内容色。 */
+  --s2-gray-500: #8f8f8f; /* 需要 3:1 的控件边界与强分隔（3.2:1 / 3.7:1）。 */
+  --s2-gray-600: #717171; /* 品牌地平线、低对比装饰线；不用于正文。 */
+  --s2-gray-900: #131313; /* 输入框聚焦边框、Identity 主文字；浅色主题下与品牌墨色同值。 */
+  --s2-neutral-content-color-default: #292929; /* 正文与标题文字；用于 base、layer-1、layer-2（≥13.6:1）。 */
+  --s2-neutral-subdued-content-color-default: #505050; /* 次级文字：说明、帮助、元信息；用于 base 与 layer-1、layer-2（≥7.8:1）。 */
+  --s2-neutral-background-color-default: #292929; /* Primary 实心按钮填充（中性深色）；其上文字用 s2-gray-25（≥13.6:1）。 */
+  --s2-neutral-background-color-hover: #131313; /* Primary 按钮 hover / focus 填充。 */
+  --s2-accent-content-color-default: #3b63fb; /* 链接、选中文字与强调图标；用于 base 与 layer（4.8:1 / 5.4:1）。 */
+  --s2-accent-background-color-default: #3b63fb; /* accent 实心按钮填充；其上文字用 s2-white（4.8:1 / 4.5:1）。 */
+  --s2-accent-background-color-hover: #274dea; /* accent 按钮 hover / focus 填充（5.3:1 起）。 */
+  --s2-accent-subtle-background-color-default: #e5f0fe; /* 选中态、身份标识与浅强调块底色；其上用 s2-blue-1100 或正文色。 */
+  --s2-blue-100: #f5f9ff; /* aria-pressed 选中按钮的底色（S2 原型绑定值）。 */
+  --s2-blue-1100: #1d3ecf; /* aria-pressed 选中按钮的文字色；与 blue-100 搭配 7.5:1。 */
+  --s2-blue-500: #8ebbfc; /* 头像内环（45% 混合）、品牌辅助图形；不用于正文。 */
+  --s2-positive-color-900: #05834e; /* 成功状态图标；文字仅用于 base/layer（4.8:1），在浅色状态底上只作图标（≥3.9:1）。 */
+  --s2-positive-subtle-background-color-default: #d7f7e1; /* 成功状态块背景；文字用 s2-neutral-content-color-default，图标用 positive 色。 */
+  --s2-negative-color-900: #d73220; /* 错误、危险与取消状态图标；文字仅用于 base/layer（4.8:1）。 */
+  --s2-negative-background-color-default: #d73220; /* negative 实心按钮填充；用于放弃修改等不可逆动作，其上文字用 s2-white（4.8:1）。 */
+  --s2-negative-background-color-hover: #b72818; /* negative 按钮 hover / focus 填充。 */
+  --s2-negative-subtle-background-color-default: #ffebe8; /* 错误状态块背景；文字用 s2-neutral-content-color-default（≥10.1:1）。 */
+  --s2-notice-color-900: #c24e00; /* 提醒、处理中状态图标；文字仅用于 base/layer（4.8:1）。 */
+  --s2-notice-subtle-background-color-default: #ffecd0; /* 提醒/处理中状态块背景；文字用 s2-neutral-content-color-default。 */
+  --s2-focus-indicator-color: #4b75ff; /* 键盘焦点环；2px 实线、offset 2px，在 base/layer 上 3.7–4.2:1。 */
+  --s2-disabled-content-color: #c6c6c6; /* 禁用文字与图标；不承载信息，仅表示不可用（S2 禁用态 1.4:1，豁免对比要求）。 */
+  --s2-disabled-background-color: #e9e9e9; /* 禁用控件底色。 */
+  --s2-disabled-border-color: #dadada; /* 禁用控件边框。 */
+  --s2-white: #ffffff; /* accent / negative 填充按钮文字与反白图形；固定白色，不随主题变化。 */
+  --ownword-blue-900: #3b63fb; /* 穹印主标固定蓝（S2 Blue 900）；品牌资产导出色，不随主题变化。 */
+  --ownword-ink-900: #131313; /* 单色标志与压印固定墨色（S2 Gray 900）；不随主题变化。 */
+  --ownword-paper: #ffffff; /* 反白标志与纸张底；固定色，不随主题变化。 */
+}
+[data-theme="dark"] {
+  --s2-background-base-color: #111111;
+  --s2-background-layer-1-color: #1b1b1b;
+  --s2-background-layer-2-color: #222222;
+  --s2-gray-25: #111111;
+  --s2-gray-100: #2c2c2c;
+  --s2-gray-200: #323232;
+  --s2-gray-300: #393939;
+  --s2-gray-400: #444444;
+  --s2-gray-500: #6d6d6d;
+  --s2-gray-600: #8a8a8a;
+  --s2-gray-900: #f2f2f2;
+  --s2-neutral-content-color-default: #dbdbdb;
+  --s2-neutral-subdued-content-color-default: #afafaf;
+  --s2-neutral-background-color-default: #dbdbdb;
+  --s2-neutral-background-color-hover: #f2f2f2;
+  --s2-accent-content-color-default: #5681ff;
+  --s2-accent-background-color-default: #4069fd;
+  --s2-accent-background-color-hover: #345bf8;
+  --s2-accent-subtle-background-color-default: #0c2175;
+  --s2-blue-100: #0e173f;
+  --s2-blue-1100: #7ca9fc;
+  --s2-blue-500: #1a3ac3;
+  --s2-positive-color-900: #099d59;
+  --s2-positive-subtle-background-color-default: #003326;
+  --s2-negative-color-900: #fc432e;
+  --s2-negative-background-color-default: #df3422;
+  --s2-negative-background-color-hover: #cd2e1d;
+  --s2-negative-subtle-background-color-default: #571107;
+  --s2-notice-color-900: #e06400;
+  --s2-notice-subtle-background-color-default: #501b00;
+  --s2-focus-indicator-color: #4069fd;
+  --s2-disabled-content-color: #444444;
+  --s2-disabled-background-color: #2c2c2c;
+  --s2-disabled-border-color: #393939;
+}
+:root {
+  --font-sans: "adobe-clean-spectrum-vf", "Adobe Clean Spectrum VF", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "adobe-clean-spectrum-srf-vf", "Adobe Clean Spectrum Serif", Georgia, "Songti SC", "SimSun", serif;
+  --font-mono: "source-code-pro", "Source Code Pro", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-han: adobe-clean-han-simplified-c, source-han-simplified-c, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --s2-spacing-25: 1px; /* 发丝级内边：图标与文字基线微调。 */
+  --s2-spacing-50: 2px; /* 焦点环与控件之间的间隙（S2 gap）。 */
+  --s2-spacing-75: 4px; /* 图标与文字、紧邻元素。 */
+  --s2-spacing-85: 6px; /* 标签内边、字段内部间距。 */
+  --s2-spacing-100: 8px; /* 控件间距、按钮内 gap。 */
+  --s2-spacing-200: 12px; /* 按钮内边距、表单行间距。 */
+  --s2-spacing-300: 16px; /* 卡片内边距、区块间距。 */
+  --s2-spacing-350: 20px; /* 面板内边距。 */
+  --s2-spacing-400: 24px; /* 卡片/区块内边距、移动端页面边距。 */
+  --s2-spacing-500: 32px; /* 主要区块间距。 */
+  --s2-spacing-600: 40px; /* 品牌页区块间距。 */
+  --s2-spacing-700: 48px; /* 桌面页面边距（app main padding）。 */
+  --s2-spacing-800: 64px; /* 大区块分隔。 */
+  --s2-spacing-900: 80px; /* 品牌页纵向节奏。 */
+  --s2-spacing-1000: 96px; /* 首屏留白上限。 */
+  --s2-corner-radius-small-default: 4px; /* 小标签、勾选框。 */
+  --s2-corner-radius-medium-default: 8px; /* 输入框、次级卡片。 */
+  --s2-corner-radius-large-default: 10px; /* 弹层内卡片。 */
+  --s2-corner-radius-extra-large-default: 16px; /* 身份卡、偏好面板、Modal。 */
+  --s2-corner-radius-pill: 9999px; /* S2 按钮、状态标签、钱包连接胶囊。 */
+  --s2-overlay-shadow: 0 12px 48px rgba(0, 0, 0, 0.14); /* 偏好设置与浮层面板（来源 app.css .preferences）；深色主题仅作轻微分离。 */
+}
+.brand-display {
+  font-family: var(--font-serif);
+  font-size: 58px;
+  line-height: 66px;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  line-height: 50px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.display-sm {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.heading-1 {
+  font-family: var(--font-sans);
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.heading-2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.75;
+  font-weight: 400;
+}
+.body-small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+.hint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 650;
+}
+.identifier {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.body-zh {
+  font-family: var(--font-han);
+  font-size: 16px;
+  line-height: 1.85;
+  font-weight: 400;
+}
+.heading-zh {
+  font-family: var(--font-han);
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 600;
+}

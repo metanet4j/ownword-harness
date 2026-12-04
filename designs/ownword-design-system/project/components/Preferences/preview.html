@@ -1,0 +1,36 @@
+<!-- @dsCard group="钱包与偏好" height=340 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Preferences — ownword</title>
+</head>
+<body class="ow-demo">
+  <section class="ow-prefs" aria-label="Preferences">
+    <h2>Preferences</h2>
+    <p class="ow-prefs-label">Language</p>
+    <div class="ow-seg" data-seg="locale">
+      <button class="ow-btn ow-btn--secondary" type="button" aria-pressed="true">English</button>
+      <button class="ow-btn ow-btn--secondary" type="button" aria-pressed="false">中文</button>
+    </div>
+    <p class="ow-prefs-label">Theme</p>
+    <div class="ow-seg" data-seg="theme">
+      <button class="ow-btn ow-btn--secondary" type="button" aria-pressed="true">Light</button>
+      <button class="ow-btn ow-btn--secondary" type="button" aria-pressed="false">Dark</button>
+    </div>
+    <p class="ow-caption">Language and appearance stay on this device.</p>
+    <button class="ow-btn ow-btn--quiet" type="button">Close</button>
+  </section>
+  <script>
+    document.querySelectorAll('[data-seg]').forEach(function (group) {
+      group.addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        group.querySelectorAll('button').forEach(function (item) {
+          item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-25T10:14:01+08:00"
+  },
+  "title": "ownword",
+  "namespace": "OwnWord",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Logos"
+  ],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "ownword-mark.svg",
+        "ownword-small.svg",
+        "ownword-mono.svg",
+        "ownword-reverse.svg"
+      ],
+      "files": {
+        "ownword-mark.svg": {
+          "name": "ownword-mark.svg",
+          "blob": "6818cf89128b353dd96464555bbb08ab",
+          "size": 201,
+          "type": "image/svg+xml"
+        },
+        "ownword-small.svg": {
+          "name": "ownword-small.svg",
+          "blob": "ce9e937c34728a5705f0413662f19e2b",
+          "size": 196,
+          "type": "image/svg+xml"
+        },
+        "ownword-mono.svg": {
+          "name": "ownword-mono.svg",
+          "blob": "2ed340df7c3c523378e725a4309157b5",
+          "size": 201,
+          "type": "image/svg+xml"
+        },
+        "ownword-reverse.svg": {
+          "name": "ownword-reverse.svg",
+          "blob": "fe6b2822b893d37d99fe61b1e23b5ae1",
+          "size": 201,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "haodev",
+    "at": "2026-11-25T10:14:01+08:00",
+    "via": "DeepSeek Harness",
+    "note": "从 OwnWord v0.1 设计文档、品牌 SVG 与绑定 Spectrum S2 1.6.0 Token 建立"
+  }
+}

@@ -1,0 +1,67 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ownword — cover</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--s2-background-base-color);
+    color: var(--s2-neutral-content-color-default);
+    font-family: var(--font-sans);
+    overflow: hidden;
+  }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .brand { fill: var(--ownword-blue-900); }
+  .tint { fill: var(--s2-accent-subtle-background-color-default); }
+  .ink { fill: var(--s2-neutral-content-color-default); }
+  .paper { fill: var(--ownword-paper); }
+  .arc { fill: none; stroke: var(--ownword-paper); }
+  .rx { rx: var(--s2-corner-radius-extra-large-default); }
+  .words { position: absolute; left: 24px; bottom: 24px; max-width: 440px; }
+  .name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 100px;
+    line-height: .92;
+    font-weight: 500;
+    letter-spacing: -.055em;
+    color: var(--s2-neutral-content-color-default);
+  }
+  .tag {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--s2-neutral-subdued-content-color-default);
+  }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 480 288" width="480" height="288">
+      <!--
+        blocks      brand 288×288 slab bleeding top, right and bottom · accent-subtle 176×240 · content 176×112 — ≈30% of 960×288
+        arrangement one tall slab with two satellites to its left, 16px gutters, bottoms near one line
+        pattern     dome + horizon from 穹印: three paper arcs at 116/84/52 radii over a 16px gap, then a 12px horizon bar — 4 shapes
+        scales      sides in spacing-100/400 multiples (8/24); corners radius-extra-large (16px); arc strokes 16/13/10px
+      -->
+      <rect class="tint rx" x="0" y="24" width="176" height="240"/>
+      <rect class="ink rx" x="0" y="176" width="176" height="112"/>
+      <rect class="brand" x="192" y="0" width="288" height="288"/>
+      <path class="arc" d="M220 200a116 116 0 0 1 232 0" stroke-width="16"/>
+      <path class="arc" d="M252 200a84 84 0 0 1 168 0" stroke-width="13"/>
+      <path class="arc" d="M284 200a52 52 0 0 1 104 0" stroke-width="10"/>
+      <rect class="paper" x="220" y="216" width="232" height="12" rx="2"/>
+    </svg>
+  </div>
+  <div class="words">
+    <h1 class="name">ownword</h1>
+    <p class="tag">Own your identity. Own your words.</p>
+  </div>
+</div>
+</body>
+</html>
