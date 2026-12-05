@@ -87,7 +87,7 @@ DB 断言覆盖：CREATE 投影字段（`inscriptionId=origin=currentOutpoint`�
 
 - [11-create-detail-sigma.png](../../../evidence/artifact-v010-sigma-20261206/shots/11-create-detail-sigma.png)：CREATE 201 后的详情，creator/BAP ID、PNG 预览、编号待核实。
 - [12-ownership-pending.png](../../../evidence/artifact-v010-sigma-20261206/shots/12-ownership-pending.png)：Ownership 标签显示待核实。
-- 上一轮：`01-artifacts-gate.png`、`06-detail-image.png`、`07-lookup-unverified.png`、`08-detail-320.png`、`10-artifacts-dark-zh.png` 在 [artifact-v010-20261205](../evidence/artifact-v010-20261205/shots/)。
+- 上一轮：`01-artifacts-gate.png`、`06-detail-image.png`、`07-lookup-unverified.png`、`08-detail-320.png`、`10-artifacts-dark-zh.png` 在 [artifact-v010-20261205](../../../evidence/artifact-v010-20261205/shots/)。
 
 ## 7. 外部阻塞与未验证
 
