@@ -4,7 +4,7 @@
 
 | 目录 | 当前入口 | 状态 |
 | --- | --- | --- |
-| OpenAPI | [ownword-generated-v0.4.0-20261126-1800.yaml](openapi/ownword-generated-v0.4.0-20261126-1800.yaml) | **needs-review**：代码注解生成的当前 HTTP 表面，10 条路由；schema 粒度、错误信封与过滤器级 403/413 仍为已知缺口，见[生成说明](openapi/ownword-generated-v0.4.0-README.md) |
+| OpenAPI | [Artifact v0.1.0 快照](openapi/ownword-generated-v0.1.0-artifact-20261205.yaml) | **needs-review**：代码注解生成的 14 条路由（Artifact 7 条），见[生成说明](openapi/ownword-generated-v0.1.0-artifact-README.md)；[v0.4.0 历史快照](openapi/ownword-generated-v0.4.0-20261126-1800.yaml) 保留为 10 条路由对照 |
 | Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 38 个场景（Outline 含 8 行映射）、支撑域 18 个、Artifact 3 个（含 OwnWord Binding 与转移失效设计场景）；均尚未接入执行框架。Artifact 的实施验收见[验收清单](acceptance/验收清单-Artifact-v0.1.0-20261205.md)，场景扩充属后续工作 |
 | Artifact | [Artifact 契约入口](artifact/README.md) | **frozen v1（2026-12-05）**：7 条 API、错误码/`fid`、OwnWord Binding v1、4 表持久化契约与内容读取；实施中 |
 | Upstream | [Yours 与 1sat 接入依据](upstream/接入依据-Yours与1sat-20261118-164032.md) | **needs-review**：外部接口、鉴权与固定版本源码证据；不等同于 OwnWord 已批准 HTTP 契约 |
