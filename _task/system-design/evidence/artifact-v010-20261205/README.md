@@ -4,7 +4,7 @@
 
 ## 环境
 
-- 后端 `metanet4j-component` 分支 `feature/artifact-v0.1.0-component`，实现提交 `8502afd`，DDL 提交 `47920f7`。
+- 后端 `metanet4j-component` 分支 `feature/artifact-v0.1.0-component`，实现提交 `f523df1`，DDL 提交 `47920f7`。
 - 前端 `ownword-web` 分支 `feature/artifact-v0.1.0-web`，实现提交 `9ad64bb`。
 - API：新构建 jar 在 `127.0.0.1:18081`；PostgreSQL `bap_user`；内容夹具 `127.0.0.1:18082`。
 - 前端：生产构建 `next start` 在 `127.0.0.1:5051`，`OWNWORD_API_URL=http://127.0.0.1:18081`。
