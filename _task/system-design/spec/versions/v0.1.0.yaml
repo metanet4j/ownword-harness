@@ -4,8 +4,8 @@ status: needs-review
 approvedForRelease: false
 observedOn: "2026-12-02"
 
-# Identity-only target. Content, Artifact, Relationship, Explorer are out of scope.
-# Theme/i18n in prd/v0.1 are UI baseline, not Identity business scope.
+# v0.1.0 target includes Identity and Artifact design; Content, Relationship and Explorer remain out of scope.
+# Theme/i18n in prd/v0.1 are UI baseline, not business scope.
 # v0.4.0 target was removed on 2026-12-02; v0.1.0 is the only maintained target.
 
 # 产品由设计文档与原型共同组成；两者冲突时停止实施并向用户报告，不静默择一。
@@ -22,8 +22,9 @@ specification:
   core: _task/system-design/spec/domain/核心认知-共有.md
   domainCores:
     - _task/system-design/spec/domain/identity/核心认知-Identity.md
+    - _task/system-design/spec/domain/artifact/核心认知-Artifact.md
     - _task/system-design/spec/domain/supporting/核心认知-支撑域.md
-  prd: _task/system-design/spec/prd/v0.1/设计文档v0.1.md # v0.1 Identity-only PRD; target label v0.1.0
+  prd: _task/system-design/spec/prd/v0.1/设计文档v0.1.md # v0.1.0 PRD; Artifact 行为补充见 artifactBehavior
   contextMap: _task/system-design/spec/domain/上下文映射-20261117-175100.md
   supportingDomain: _task/system-design/spec/domain/supporting/领域设计-支撑域-20261118-141904.md
   supportingUpstream: _task/system-design/spec/contracts/upstream/接入依据-Yours与1sat-20261118-164032.md
@@ -33,8 +34,23 @@ specification:
   identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md
   identityBackend: _task/system-design/spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md
   identityImplementation: _task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md
+  artifactDomain: _task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md
+  artifactBackend: _task/system-design/spec/backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md
+  artifactFrontend: _task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md
+  artifactImplementation: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md
+  artifactBehavior: _task/system-design/spec/prd/v0.3.0/设计文档v0.3.0-20260918-215142.md # 历史 PRD 命名，按 v0.1.0 Artifact 行为依据复用
   contract: _task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml
   acceptance: _task/system-design/spec/contracts/acceptance/
+
+designBaseline:
+  # 2026-12-05 Artifact 设计取证时点；四仓均在 dev，Artifact 实现尚未开始。
+  observedOn: "2026-12-05"
+  repositories:
+    spec: {branch: dev, commit: 5dd7ce60d8bee220ae965ed1bc7dc461727d3dde}
+    prototype: {branch: dev, commit: 7e093a09913ea1f194f94ed562e9a1ae4e2f0db9}
+    frontend: {branch: dev, commit: 58923283f5f7b7239fee864dfa762ac879f627a8}
+    backend: {branch: dev, commit: 280ecfe5fd149f230cfdbcf0414809327dca95d7}
+  artifactImplementation: not-started
 
 artifacts:
   prototype:
@@ -43,7 +59,7 @@ artifacts:
     observedCommit: 9723962368f408be553628d5a38b15ad3f042035
     # master 的合并提交 50d08e2 已合入 dev 的 v0.4.0-r6；master 树与 9723962 一致。
     productTarget: v0.1.0
-    implementationEvidence: identity-only-prd-v0.1
+    implementationEvidence: identity-and-artifact-design-v0.1.0
     review: needs-review
     productionVerified: false
   frontend:
@@ -61,7 +77,7 @@ artifacts:
     observedCommit: 2fb0f467b2bdd3570b9958022dd014b5192f2dcd
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: identity-only-v0.1.0-design-implemented
+    implementationEvidence: identity-implemented; artifact-design-only
     review: needs-review
     productionVerified: false
   otherBackendDependencies:
@@ -133,7 +149,7 @@ referenceEvidence:
   productionDependencyLock: pending
 
 # Identity and supporting gates inherited from earlier targets and still open.
-# Content and Artifact gates are outside this Identity-only target.
+# Content gates remain outside this target; Artifact is in design scope but has its own open gates.
 releaseGates:
   - id: production-wallet-sdk-lock-and-execution-recovery
     status: open
@@ -141,6 +157,15 @@ releaseGates:
   - id: transaction-and-ordinal-query-main-chain-reorg
     status: open
     source: _task/system-design/spec/domain/supporting/README.md
+  - id: artifact-number-and-binding-contract
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
+  - id: artifact-signature-verifier-and-attribution
+    status: open
+    source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md#13-待确认与负责人
+  - id: artifact-storage-ddl-approval
+    status: open
+    source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md#13-待确认与负责人
   - id: user-review
     status: open
     source: _task/system-design/feature_list.json

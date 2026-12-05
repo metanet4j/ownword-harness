@@ -439,7 +439,7 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 
 ### 直接设计依据
 
-- [Artifact v0.3.0 设计文档](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：A01–A09、BDD 场景、生产依赖与模拟边界。
+- [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：A01–A09、BDD 场景、生产依赖与模拟边界。
 - 原型产品事实：`designs/own-word-prototype-pick` 的 [artifact-model.js](../../../../../designs/own-word-prototype-pick/artifact-model.js)、[artifact.jsx](../../../../../designs/own-word-prototype-pick/artifact.jsx)、[artifact-components.jsx](../../../../../designs/own-word-prototype-pick/artifact-components.jsx)、[artifact-compose.jsx](../../../../../designs/own-word-prototype-pick/artifact-compose.jsx)、[artifact-detail.jsx](../../../../../designs/own-word-prototype-pick/artifact-detail.jsx)、[artifact-find.jsx](../../../../../designs/own-word-prototype-pick/artifact-find.jsx)、[artifact-operations.jsx](../../../../../designs/own-word-prototype-pick/artifact-operations.jsx)、[artifact-transfer.jsx](../../../../../designs/own-word-prototype-pick/artifact-transfer.jsx)、[copy.js](../../../../../designs/own-word-prototype-pick/copy.js) 的 Artifact 文案与 [app.jsx](../../../../../designs/own-word-prototype-pick/app.jsx) 的路由、导航与身份页摘要。
 - [共有核心认知](../核心认知-共有.md) §4、§5.4、§5.5、§6.3、§9、§10.1、§10.5.2：[Identity 核心认知](../identity/核心认知-Identity.md) §6.4、§6.6、§7.10、§9.2.4；[Content 核心认知](../content/核心认知-Content.md) 的实体与状态写法参照。
 - [支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) §3、§6.2、§7、§10：编号查询、Ordinal 查询、未知语义与能力缺口。

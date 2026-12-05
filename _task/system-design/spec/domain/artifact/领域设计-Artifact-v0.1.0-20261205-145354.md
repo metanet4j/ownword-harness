@@ -1,10 +1,10 @@
-# Artifact 领域设计（OwnWord v0.3.0）
+# Artifact 领域设计（OwnWord v0.1.0）
 
 > 状态：needs-review。本文按七维组织目的、结构、功能、关系、属性、状态、边界，并附验收映射、待确认与依据；七维齐全、无占位章节，但仍是待评审草案；文中引用的 `OQ-AR-*` 在「待确认」一节给出拥有方、关闭证据与未关闭影响。
 > 定位：本文是 `SD-03` Artifact 的唯一领域设计；一个领域一个上下文，不按执行端拆模型（[共有核心认知 §5.1.2](../核心认知-共有.md#512-限界上下文)）。术语、实体与属性、关系、业务状态、事件与不变量由[核心认知 · Artifact](核心认知-Artifact.md)与[核心认知 · 共有](../核心认知-共有.md)定义，两文件保留原 `§a.b` 编号；本文只回答为什么这样、谁来编排、失败怎么办、范围到哪，不复制核心定义表。
-> 产品目标：`v0.3.0`（Identity Artifact / Inscription Number / Identity Signature / Binding），依据 [v0.3.0 设计文档](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)；本域不在当前 `v0.1.0` Identity-only 目标内（[子域清单](../子域清单.md)）。
-> 事实来源优先级：核心认知（共有 + Artifact）> [Artifact 原型](../../../../../designs/own-word-prototype-pick/artifact-model.js)（产品事实）> v0.3.0 PRD > [Identity 领域设计](../identity/领域设计-Identity-v0.1.0-20261126-150643.md)与 Content 领域设计（结构参照）> [支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) > 最新分支代码（实现基线）> `reference`（协议事实）。
-> 基线：设计取证时点为 2026-12-05；四仓均在 `dev`：根仓库 `ownword` `5dd7ce60`、原型 `own-word-prototype-pick` `7e093a09`（v0.4.0-r6 载体中的 v0.3.0 Artifact 模块）、前端 `ownword-web` `58923283`、后端 `metanet4j-component` `280ecfe5`；取证时最新 dev 仍无 Artifact 业务代码。
+> 产品目标：`v0.1.0`（Artifact / Inscription Number / Identity Signature / Binding），属于当前 `v0.1.0` 交付范围；行为依据为 [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)。
+> 事实来源优先级：核心认知（共有 + Artifact）> [Artifact 原型](../../../../../designs/own-word-prototype-pick/artifact-model.js)（产品事实）> Artifact 历史 PRD（原 v0.3.0）> [Identity 领域设计](../identity/领域设计-Identity-v0.1.0-20261126-150643.md)与 Content 领域设计（结构参照）> [支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) > 最新分支代码（实现基线）> `reference`（协议事实）。
+> 基线：设计取证时点为 2026-12-05；四仓均在 `dev`：根仓库 `ownword` `5dd7ce60`、原型 `own-word-prototype-pick` `7e093a09`（v0.4.0-r6 载体中的 Artifact 模块）、前端 `ownword-web` `58923283`、后端 `metanet4j-component` `280ecfe5`；取证时最新 dev 仍无 Artifact 业务代码。
 > 实现状态：**当前无 Artifact 业务实现**。前端页面路由只有 identity、content、read，另有 app/api 同源代理；后端 `metanet4j-ownword` 只有 identity、content、transaction 包；编号查询（SUP-10）、Binding 公开验证契约与普通转移的身份签名封装均未闭环（[核心认知 §12 第 1、4、5、9 条](核心认知-Artifact.md#12-待确认)）。本文一律按目标结构书写，不表示已实现、已接入或已验证。
 > 环境与仓库：运行位置、部署与代码仓库安排见[职责结构](../../职责结构.md)；接口形状见 [Contracts](../../contracts/README.md)；代码映射见 Frontend / Backend 实现设计。本文不写 HTTP 路径、类名、表名、DTO 字段与组件。
 
@@ -172,7 +172,7 @@
 
 ### 1.2 支撑的产品目标
 
-v0.3.0 的目标是“以 Inscription Number 作为可记忆数字 ID，让他人找到当前关联的 BAP Identity，并判断它是否已分配、是否稳定、当前关联谁、是否仍可使用”（[PRD §1](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md#1-版本目标)）。本域把它落成两条产品主张：**可记忆数字 ID** 与**可验证关联**。功能定义见[核心认知 §6.1](核心认知-Artifact.md#61-mvp)，本文只写各功能怎样服务这两条主张：
+Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆数字 ID，让他人找到当前关联的 BAP Identity，并判断它是否已分配、是否稳定、当前关联谁、是否仍可使用”（[PRD §1](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md#1-版本目标)）。本域把它落成两条产品主张：**可记忆数字 ID** 与**可验证关联**。功能定义见[核心认知 §6.1](核心认知-Artifact.md#61-mvp)，本文只写各功能怎样服务这两条主张：
 
 - `F-AR-01` 库存：把“当前数字 ID、其他钱包持有、关联历史”分开计数，是数字 ID 可记忆性的入口；读取失败与空库存分别表达。
 - `F-AR-02` 创建：内容与名称经 Review 冻结、由钱包逐笔签名上链，产生可独立验证的资产；创建不表示编号已分配或已关联（`AR-16`）。
@@ -881,7 +881,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 ## 验收映射
 
-需求权威沿用核心认知的 `§a.b` 编号与 [PRD v0.3.0](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) 的场景编号；本文只写领域规则到用例、场景的映射与当前状态。状态列区分设计级与未执行，不表示已通过、已实现或已验证。
+需求权威沿用核心认知的 `§a.b` 编号与 [Artifact 历史 PRD（原 v0.3.0）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) 的场景编号；本文只写领域规则到用例、场景的映射与当前状态。状态列区分设计级与未执行，不表示已通过、已实现或已验证。
 
 ### PRD A01–A09 与 X01–X05
 
@@ -970,7 +970,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 - [核心认知 · Artifact](核心认知-Artifact.md) §6.1、§6.7、§7.6、§7.7、§7.12、§7.13、§8、§9.4、§10.4、§11、§12；[核心认知 · 共有](../核心认知-共有.md) §3、§4、§5.1、§5.1.1、§5.1.2、§5.3、§5.4、§5.5、§6.3、§9、§10.1、§10.5。
 - [Identity 核心认知](../identity/核心认知-Identity.md) §6.4、§6.6、§9.2；[Identity 领域设计](../identity/领域设计-Identity-v0.1.0-20261126-150643.md) §五–§七、验收映射与待确认（状态、属性与 OQ 写法参照）；[Content 核心认知](../content/核心认知-Content.md)（实体与状态写法参照）。
 - [支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md) §4、§6.1、§6.2、§7、§8、§10：执行与提交状态、链状态归一化、Ordinal 查询与能力缺口。
-- [PRD v0.3.0](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) §2、§4、§5、§6、§8：A01–A09、BDD 场景、生产依赖与模拟边界。
+- [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) §2、§4、§5、§6、§8：A01–A09、BDD 场景、生产依赖与模拟边界。
 - [ADR-002 交易执行归属钱包](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md#决策)：执行、签名与私钥边界。
 - [artifact.feature](../../contracts/acceptance/artifact.feature)、[Contracts 入口](../../contracts/README.md)：BDD 现状、API 形状与事件 schema 归属。
 - [子域清单](../子域清单.md) §2–§5、[上下文映射](../上下文映射-20261117-175100.md)、[职责结构](../../职责结构.md)：`SD-03` 定位、上下文边界、协作方向与运行安排。

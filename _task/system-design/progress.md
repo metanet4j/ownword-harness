@@ -1,22 +1,23 @@
 # 当前进展
 
-当前事项为 `artifact-core-domain-implementation-design-v030`，状态 needs-review：2026-12-05 完成 Artifact 核心认知升级、七维领域设计、后端代码结构设计与前端实现设计。两路独立复核的 8 个 P0 已全部关闭，P1 已修复或转为带负责人的契约/待裁决项；仍需用户复核并裁决 Binding 阶段范围与详情图片预览偏差。范围与证据见[feature_list.json](feature_list.json)与[评审报告](spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md)。
+当前事项为 `artifact-core-domain-implementation-design-v010`，状态 needs-review：2026-12-05 完成 Artifact 核心认知升级、七维领域设计、后端实现设计/代码结构设计与前端实现设计。两路独立复核的 8 个 P0 已全部关闭，P1 已修复或转为带负责人的契约/待裁决项；仍需用户复核并裁决 Binding 阶段范围与详情图片预览偏差。范围与证据见[feature_list.json](feature_list.json)与[评审报告](spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md)。
 
 ## Artifact 核心认知、领域设计与前后端实现设计（2026-12-05）
 
-用户目标：基于 Artifact 原型、参考 Identity 文档集，完成核心认知、领域设计、前后端实现设计；本轮只做设计，不写业务代码，代码基线用最新 `dev`。产品目标沿用 `v0.3.0`，不并入当前 `v0.1.0` Identity-only 目标。
+用户目标：基于 Artifact 原型、参考 Identity 文档集，完成核心认知、领域设计、前后端实现设计；本轮只做设计，不写业务代码，代码基线用最新 `dev`。产品目标为当前 `v0.1.0`，Artifact 属于 v0.1.0 设计范围；行为依据为历史 PRD（原 v0.3.0 命名）。
 
 - **核心认知**：[核心认知-Artifact](spec/domain/artifact/核心认知-Artifact.md) 454 行；补齐 `F-AR-01..08`、`E-AR`/`V-AR`/`Q-AR`/`EV-AR`、`REL-06/07/08` + `REL-AR-01..03`、§9.4 六类状态、§10.4 `AR-01..20`、§11 验收（保留 2/4/5/12–15，新增 28–42）、§12 第 1、4–9 条。
-- **领域设计**：[领域设计-Artifact-v0.3.0](spec/domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md) 989 行；七维齐全，结论为本域没有可写业务聚合，Binding 在公开契约关闭前只是可重建投影；含 `D-AR-01..16`、17 个端口、A01–A09 验收映射与 `OQ-AR-01..12`。
-- **后端设计**：[代码结构设计-Artifact-v0.3.0](spec/backend/artifact/代码结构设计-Artifact-v0.3.0-20261205-145354.md) 562 行；目标 `artifact` 包、6 条 proposed API、4 张提议表、12 个 OQ、验收映射与测试 seam；明确当前 0 类/0 路由/0 表/0 测试。
-- **前端设计**：[实现设计-Artifact-v0.3.0](spec/frontend/artifact/实现设计-Artifact-v0.3.0-20261205-145354.md) 956 行；10 条路由、13 个端口、6 条 API 消费、草稿/图片/Journal、A01–A09 流程、验收映射与 `OQ-FE-AR-01..12`。
+- **领域设计**：[领域设计-Artifact-v0.1.0](spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md) 989 行；七维齐全，结论为本域没有可写业务聚合，Binding 在公开契约关闭前只是可重建投影；含 `D-AR-01..16`、17 个端口、A01–A09 验收映射与 `OQ-AR-01..12`。
+- **后端实现设计**：[实现设计-Artifact-读写与投影-v0.1.0](spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md) 458 行；覆盖同步/观测/查找/投影/重建、3 张 active 表 + 1 张 deferred 表、幂等/错误映射、验收矩阵与 `OQ-BE-AR-01..12`。
+- **后端代码结构**：[代码结构设计-Artifact-v0.1.0](spec/backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) 564 行；目标 `artifact` 包、6 条 proposed API、3 张 active 表 + 1 张 deferred 表、12 个 OQ、验收映射与测试 seam；明确当前 0 类/0 路由/0 表/0 测试。
+- **前端设计**：[实现设计-Artifact-v0.1.0](spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md) 958 行；10 条路由、13 个端口、6 条 API 消费、草稿/图片/Journal、A01–A09 流程、验收映射与 `OQ-FE-AR-01..12`。
 - **两路复核**：[评审报告](spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md) 记录一致性复核（4 P0/12 P1）与工程可行性复核（4 P0/9 P1）。P0 8/8 已修：错误码 400/422 冲突、同步响应缺 `status`、202 业务投影/观测诊断混用、编号当前结论取错、同步请求缺资产标识、签名证据链不可实施、Contracts 冻结未进阶段、Binding ACTIVE 自相矛盾。P1 已修或登记：编号全名/可达性、FAILED 映射、投影状态、观测 6/4 值映射、契约“权威”降为草案、OQ 映射、EV-ID-08 方向、phase 枚举、身份页注入影响、迁移表、held 组、影响面/回滚、TYPE_ONLY 偏差、network/scope、binding_id、error.details、IndexedDB seam、test vector 口径等。
 - **关键收敛**：同步请求增加 `inscriptionId?/origin?/outpoint?` 与 `OrdinalQueryPort`；新增 pending `ArtifactSignatureVerifier`（未关闭前恒 UNKNOWN→202，禁止用 AIP-only `identitySignature` 冒充）；Binding 写入 deferred，BIND/REMOVE/TRANSFER 恒 202；`artifact_binding` 不建/不写；前端 Current 设置/移除门禁关闭；`held` 改为 `listOutputs + 1sat` 适配；详情链上图片按 TYPE_ONLY 降级并登记偏差。
-- **入口与索引**：`domain/artifact`、`backend/artifact`、`frontend/artifact` README，`spec/README`、`domain/README`、`子域清单`、`contracts/README`、`职责结构`、`上下文映射`、PRD v0.3.0 链接已同步。
+- **入口与索引**：`domain/artifact`、`backend/artifact`、`frontend/artifact` README，`spec/README`、`domain/README`、`子域清单`、`contracts/README`、`职责结构`、`上下文映射`、Artifact 历史 PRD（原 v0.3.0 命名）链接已同步。
 - **基线**：四仓均在 `dev`：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`；最新 dev 无 Artifact 业务代码、路由、表、测试。
-- **校验**：四份交付与评审报告相对链接/锚点 0 悬空，表格列数一致，代码围栏/PlantUML 成对；未执行构建、测试、E2E、浏览器、OpenAPI 生成或真实链上调用。
-- **未决**：Binding 公开契约关闭前的阶段范围；详情链上图片 TYPE_ONLY 偏差；编号 API、Binding 协议、普通转移身份签名、ArtifactSignatureVerifier、Ordinal 上游可用性、4 张表 DDL；`artifact.feature` 仍 2 个设计级场景。
-- **唯一下一步**：用户复核四份设计与评审报告，裁决两项范围问题；通过后再进入 Contracts 冻结与实施评审。未复核前保持 needs-review。
+- **校验**：五份交付与评审报告相对链接/锚点 0 悬空，表格列数一致，代码围栏/PlantUML 成对；未执行构建、测试、E2E、浏览器、OpenAPI 生成或真实链上调用。
+- **未决**：Binding 公开契约关闭前的阶段范围；详情链上图片 TYPE_ONLY 偏差；编号 API、Binding 协议、普通转移身份签名、ArtifactSignatureVerifier、Ordinal 上游可用性、3 张 active 表 + 1 张 deferred 表 DDL；`artifact.feature` 仍 2 个设计级场景。
+- **唯一下一步**：用户复核五份设计与评审报告，裁决两项范围问题；通过后再进入 Contracts 冻结与实施评审。未复核前保持 needs-review。
 
 ## Content 实现落地与验收（2026-12-04）
 

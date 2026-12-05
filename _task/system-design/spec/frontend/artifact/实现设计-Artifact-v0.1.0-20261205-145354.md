@@ -1,12 +1,12 @@
-# Frontend Artifact v0.3.0 实现设计（工作台 / 创建 / 详情 / 数字 ID / Current / 转移 / 无效关联 / 查找）
+# Frontend Artifact v0.1.0 实现设计（工作台 / 创建 / 详情 / 数字 ID / Current / 转移 / 无效关联 / 查找）
 
-> 状态：needs-review。本文是 v0.3.0 Artifact 的**前端目标实现设计**，不代表已实现、已接入或已验证；人工复核前不标记完成。
-> 定位：只写前端如何消费、呈现、失败与验收，不重定义产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)），不重写领域规则（[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md)），不改写接口形状（[后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.3.0-20261205-145354.md)）。
-> 产品事实来源：核心认知 §6.1 / §6.7 / §7.6 / §7.7 / §7.12 / §9.4 / §10.4 / §11 / §12；领域设计 §2–§7 与「验收映射」「待确认」；[PRD v0.3.0](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) §3–§6；原型 `v0.4.0-r6` 载体中的 v0.3.0 Artifact 模块。
-> 契约来源：后端 Artifact 代码结构设计 §8（`F-API-AR-01`~`06` 共 6 条）。**6 条端点全部为 proposed**：后端当前无 Artifact 包、无 Artifact 路由、无 Artifact 表、无 Artifact 测试，前端不得把它们写成已可调用。
+> 状态：needs-review。本文是 v0.1.0 Artifact 的**前端目标实现设计**，不代表已实现、已接入或已验证；人工复核前不标记完成。
+> 定位：只写前端如何消费、呈现、失败与验收，不重定义产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)），不重写领域规则（[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)），不改写接口形状（[后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)）。
+> 产品事实来源：核心认知 §6.1 / §6.7 / §7.6 / §7.7 / §7.12 / §9.4 / §10.4 / §11 / §12；领域设计 §2–§7 与「验收映射」「待确认」；[Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) §3–§6；原型 `v0.4.0-r6` 载体中的 Artifact 模块。
+> 契约来源：后端 Artifact 读写与投影实现设计 §7 与代码结构设计 §8（`F-API-AR-01`~`06` 共 6 条）。**6 条端点全部为 proposed**：后端当前无 Artifact 包、无 Artifact 路由、无 Artifact 表、无 Artifact 测试，前端不得把它们写成已可调用。
 > 基线（取证时点 2026-12-05 15:56–16:00，四仓均在 `dev`，`git rev-parse HEAD` 实测）：根仓库 `ownword` `5dd7ce6`、原型 `designs/own-word-prototype-pick` `7e093a0`、前端 `frontend/ownword-web` `5892328`、后端 `backend/metanet4j-component` `280ecfe`。开工时若最新 `dev` 已变化，以最新 `dev` 为准。
 > 当前实现状态：**无 Artifact 前端代码**。`app/` 只有 `identity` / `content` / `read` / `api` 四组路由，无 `/artifacts`；`app/providers.tsx` 只组合 `IdentityProvider → ContentProvider`，无 Artifact Provider；`lib/` 只有 `content` / `domain` / `wallet`，无 `lib/artifact`；`app/api/[...path]/route.ts` 的 `allowed` 正则不含任何 Artifact 路径；`app` 与 `lib` 内检索 `artifact` 为 0 命中。本文全部为目标。
-> 原型载体：`designs/own-word-prototype-pick`（`v0.4.0-r6`，`7e093a0`）中的 **v0.3.0 Artifact 模块**（`artifact.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact-detail.jsx`、`artifact-find.jsx`、`artifact-operations.jsx`、`artifact-transfer.jsx`、`artifact-model.js`、`copy.js`）。原型使用确定性模拟数据，不证明钱包、索引或主网能力。
+> 原型载体：`designs/own-word-prototype-pick`（`v0.4.0-r6`，`7e093a0`）中的 **Artifact 模块**（`artifact.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact-detail.jsx`、`artifact-find.jsx`、`artifact-operations.jsx`、`artifact-transfer.jsx`、`artifact-model.js`、`copy.js`）。原型使用确定性模拟数据，不证明钱包、索引或主网能力。
 > 视觉与组件：沿用现有 Spectrum S2 绑定（`@react-spectrum/s2`，与 `app/providers.tsx` 同版本），不新增第二套设计系统。本文不写变更历史。
 
 ## 1. 目标与范围
@@ -94,9 +94,10 @@
 | --- | --- |
 | [核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md) | `F-AR-01`~`08`、`AR-A*` / `AR-B*` / `V-AR*` / `Q-AR*` 字段语义、§9.4 状态集合、`AR-01`~`20`、§11 验收、§12 待确认 |
 | [共享核心认知](../../domain/核心认知-共有.md) | §4 全局不变量、§5.5 协议与互通、§6.3 统一高影响操作流、§10.1 安全与权限、§10.5 UI 与无障碍 |
-| [Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md) | §2 结构（无可写聚合）、§3 用例与 A01–A09 编排、§4.3 端口、§5.4 本地对象字段约束、§6 三层状态与迁移责任、§7 边界、`OQ-AR-01`~`12` |
-| [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.3.0-20261205-145354.md) | §8.1 六条路由、§8.2 状态码与错误码、§8.3 错误码清单、§8.6 信封与边界；**契约草案来源**（全部 proposed，Contracts 冻结前不视为契约） |
-| [PRD v0.3.0](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) | §3 全局规则落点、§4 页面与交互、§5 模拟边界、§6 BDD（A01–A09、X01–X05） |
+| [Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md) | §2 结构（无可写聚合）、§3 用例与 A01–A09 编排、§4.3 端口、§5.4 本地对象字段约束、§6 三层状态与迁移责任、§7 边界、`OQ-AR-01`~`12` |
+| [后端 Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md) | 读/写/观测流程、202/201 语义、幂等与错误映射、验收矩阵；**行为契约草案来源** |
+| [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) | §8.1 六条路由、§8.2 状态码与错误码、§8.3 错误码清单、§8.6 信封与边界；**端点/字段草案来源**（全部 proposed，Contracts 冻结前不视为契约） |
+| [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) | §3 全局规则落点、§4 页面与交互、§5 模拟边界、§6 BDD（A01–A09、X01–X05） |
 | 原型 `v0.4.0-r6` 的 Artifact 模块 | 信息架构、四标签、Review/结果布局、`NumberStatus` 表达、文案键 |
 | [Frontend Identity 实现设计](../identity/实现设计-Identity-v0.1.0-20261202-165946.md) | 文档结构、端口/模块写法、会话与 epoch、Journal、错误码到页面分类、验收映射写法 |
 | [Frontend Content 实现设计](../content/实现设计-Content-v0.1.0-20261203-1315.md) | 路由白名单写法、门禁顺序、写锁状态、HTTP 消费与 202 分流、Journal 幂等与 `syncStatus` |
@@ -931,16 +932,17 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 
 - [核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)：`F-AR-01`~`08`、`AR-A*` / `AR-B*` / `V-AR*` / `Q-AR*`、§8 关系、§9.4 状态、§10.4 界限、§11 验收、§12 待确认。
 - [共享核心认知](../../domain/核心认知-共有.md) §4、§5.5、§6.3、§9、§10.1、§10.5。
-- [Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md)：§2 结构、§3.1–§3.5 用例与证据边界、§4.3 端口、§5.4 本地对象字段、§6 三层状态与迁移责任、§7 边界、`OQ-AR-01`~`12`。
+- [Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)：§2 结构、§3.1–§3.5 用例与证据边界、§4.3 端口、§5.4 本地对象字段、§6 三层状态与迁移责任、§7 边界、`OQ-AR-01`~`12`。
 - [Identity 核心认知](../../domain/identity/核心认知-Identity.md) §6.4、§6.6、§9.2：身份签名、归属判定与结果边界。
 - [支撑域设计](../../domain/supporting/领域设计-支撑域-20261118-141904.md) §6–§8、§10：执行与提交状态、链状态归一化、Ordinal 查询与能力缺口。
-- [PRD v0.3.0](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：§3 全局规则落点、§4 页面与交互、§5 模拟边界、§6 BDD、§8 生产能力依赖。
+- [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：§3 全局规则落点、§4 页面与交互、§5 模拟边界、§6 BDD、§8 生产能力依赖。
 - [子域清单](../../domain/子域清单.md)：`SD-03` 定位与实现状态。
 - [上下文映射](../../domain/上下文映射-20261117-175100.md)：本域与 Wallet / Transaction / Chain Query / Identity / Explorer 的协作方向。
 
 ### 12.2 契约与实现依据
 
-- [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.3.0-20261205-145354.md)：§8 六条路由、状态码、错误码、幂等与覆盖来源；§6 查询模型；§8.6 信封与边界。**契约草案来源**（proposed，Contracts 冻结前不视为契约）。
+- [后端 Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)：读/写/观测流程、表与索引、幂等/错误映射、验收矩阵。**行为契约草案来源**。
+- [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)：§8 六条路由、状态码、错误码、幂等与覆盖来源；§6 查询模型；§8.6 信封与边界。**端点/字段草案来源**（proposed，Contracts 冻结前不视为契约）。
 - [Contracts 入口](../../contracts/README.md) 与 [artifact.feature](../../contracts/acceptance/artifact.feature)：信封与证据语义、2 个设计级场景。
 - [ADR-002 交易执行归属钱包](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)：执行、签名与私钥边界。
 - [Frontend Identity 实现设计](../identity/实现设计-Identity-v0.1.0-20261202-165946.md)：文档结构与端口/会话/Journal 写法主参照。

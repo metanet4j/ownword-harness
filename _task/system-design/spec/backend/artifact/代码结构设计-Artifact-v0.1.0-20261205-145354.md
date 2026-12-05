@@ -1,11 +1,13 @@
-# Artifact 代码结构设计（OwnWord v0.3.0）
+# Artifact 代码结构设计（OwnWord v0.1.0）
 
 > 状态：needs-review。本文是**目标代码结构**，不代表已实现、已接入或已验证；人工复核前不标记完成。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内**新增 Artifact 上下文**（`web/app/domain/port/persist/adapter`），并在 `metanet4j-store-sql` 内新增 Artifact 表与窄接口；不修改 identity/content/transaction 现有类与 HTTP 契约。
-> 定位：只写落包、落类、依赖方向、端口、契约边界与测试 seam；不写产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)）、不写领域规则正文（[领域设计](../../domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md)）、不写接口最终形状（[Contracts](../../contracts/README.md)）。
-> 依据：核心认知 Artifact §6.1/§6.7/§7.6/§7.7/§7.12/§7.13/§9.4/§10.4/§12 与[共有核心认知](../../domain/核心认知-共有.md) §4/§5.1/§5.2/§5.3/§5.5/§10.1；[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md) §2.1–§2.6、§3、§4.3、§6.2、§7；[支撑域设计](../../domain/supporting/领域设计-支撑域-20261118-141904.md) §4–§7、§8、§10；[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)（分层/端口/DTO/seam 主参照）；[Content 代码结构设计](../content/代码结构设计-Content-v0.1.0-20261203-122935.md)（PostgreSQL 与 SQL 分层参照）；[平台 PostgreSQL 存储设计](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（表布局、DDL 手工执行、SQL 归属）；[ADR-002](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)；[contracts/acceptance/artifact.feature](../../contracts/acceptance/artifact.feature)、[OpenAPI 入口](../../contracts/openapi/README.md)。
+> 定位：只写落包、落类、依赖方向、端口、契约边界与测试 seam；不写产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)）、不写领域规则正文（[领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)）、不写接口最终形状（[Contracts](../../contracts/README.md)）。
+> 依据：核心认知 Artifact §6.1/§6.7/§7.6/§7.7/§7.12/§7.13/§9.4/§10.4/§12 与[共有核心认知](../../domain/核心认知-共有.md) §4/§5.1/§5.2/§5.3/§5.5/§10.1；[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md) §2.1–§2.6、§3、§4.3、§6.2、§7；[支撑域设计](../../domain/supporting/领域设计-支撑域-20261118-141904.md) §4–§7、§8、§10；[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)（分层/端口/DTO/seam 主参照）；[Content 代码结构设计](../content/代码结构设计-Content-v0.1.0-20261203-122935.md)（PostgreSQL 与 SQL 分层参照）；[平台 PostgreSQL 存储设计](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（表布局、DDL 手工执行、SQL 归属）；[ADR-002](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)；[contracts/acceptance/artifact.feature](../../contracts/acceptance/artifact.feature)、[OpenAPI 入口](../../contracts/openapi/README.md)。
 > 基线（取证时点 2026-12-05 15:41–15:55，四仓均在 `dev`，`git rev-parse HEAD` 实测）：根仓库 `ownword` `5dd7ce60`、原型 `designs/own-word-prototype-pick` `7e093a09`、前端 `frontend/ownword-web` `58923283`、后端 `backend/metanet4j-component` `280ecfe5`。
 > 当前实现状态：**无 Artifact 业务代码**。`metanet4j-ownword/src/main/java/com/metanet4j/ownword` 下只有 `OwnWordApplication` 与 `common`(12 文件)/`content`(25)/`identity`(52)/`transaction`(6)，源码检索 `artifact` 在排除 Maven `artifactId` 后零命中；无 Artifact 路由（`OpenApiContractTest.EXPECTED_PATHS` 仍 7 条）、无 Artifact 表（平台 8 张表无 `artifact_*`）、无 Artifact 测试类、无 `artifact` 包。本文全部为目标。
+
+> 读写行为、表/索引与验收矩阵见[Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)。
 > 环境：`JAVA_HOME=~/.sdkman/candidates/java/25.0.4.1-tem`，Maven `3.9.16`（`-s ~/.m2/metanet4j-settings.xml`）。本文不写文档变更历史。
 
 ## 1. 分层与依赖规则
@@ -177,7 +179,7 @@ com.metanet4j.ownword.artifact
 
 ## 4. 领域结构映射
 
-本域**没有可写业务聚合**（[领域设计 §2.1](../../domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md#21-明确结论本域没有可写业务聚合)）：资产事实来自链上，Binding 公开契约未关闭，编号只能观测。下表只做“领域结构 → 代码落点”映射，不复制定义表。
+本域**没有可写业务聚合**（[领域设计 §2.1](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md#21-明确结论本域没有可写业务聚合)）：资产事实来自链上，Binding 公开契约未关闭，编号只能观测。下表只做“领域结构 → 代码落点”映射，不复制定义表。
 
 | 领域结构 | 领域设计编号 | 目标代码落点 | 关键约束 | 当前状态 |
 | --- | --- | --- | --- | --- |
@@ -376,7 +378,7 @@ com.metanet4j.ownword.artifact
 
 - 成功 `{data, meta}`、错误 `{error{code, retryable, field}, meta}`；`retryable = status >= 500` 固定；`meta` 键序固定，Artifact 只追加 `scope`/`coverage`；不引入第二套信封或第二套 DTO。
 - **错误详情（proposed）**：409 `ARTIFACT_BINDING_CONFLICT` 与 422 `ARTIFACT_ELIGIBILITY_FAILED` 需要向前端提供冲突对象/资格原因。建议只对 Artifact 扩展 `error.details`，形状至少 `{reason?: string, conflict?: {bapId?, origin?, inscriptionId?}}`；Contracts 冻结前前端只显示 `error.code`/`error.field`，不得依赖未冻结字段。该扩展与 `OQ-BE-AR-10` 一起裁决。
-- POST 沿用 `RequestBoundary`：`Origin` 白名单（`OWNWORD_ALLOWED_ORIGINS`）与 6 MiB 上限；`F-API-AR-04`/`F-API-AR-06` 受其约束。`rawTx` 以十六进制字符串传输，体积约为二进制交易的 2 倍；6 MiB body 约容纳 3 MiB 二进制交易。v0.3.0 的 2 MiB 图片交易（约 2.0–2.1 MiB 二进制约 4.2 MiB hex + JSON）接近上限，50 MiB 单笔铭文则远超；该口径与铭文上限冲突，登记 `OQ-BE-AR-02`。
+- POST 沿用 `RequestBoundary`：`Origin` 白名单（`OWNWORD_ALLOWED_ORIGINS`）与 6 MiB 上限；`F-API-AR-04`/`F-API-AR-06` 受其约束。`rawTx` 以十六进制字符串传输，体积约为二进制交易的 2 倍；6 MiB body 约容纳 3 MiB 二进制交易。v0.1.0 的 2 MiB 图片交易（约 2.0–2.1 MiB 二进制约 4.2 MiB hex + JSON）接近上限，50 MiB 单笔铭文则远超；该口径与铭文上限冲突，登记 `OQ-BE-AR-02`。
 - 公开响应不回传授权材料原文、内部原因原文、账户标识与存储细节（领域 §7.5）；`proof` 只给引用与验证结论。
 - 读侧不实时查链：详情与库存只读投影/索引，链上不可用不影响读取（返回 `coverage=UNKNOWN` 而非 502）；只有 `F-API-AR-03`/`F-API-AR-06` 与写侧同步会触达上游，其失败映射 502。
 
