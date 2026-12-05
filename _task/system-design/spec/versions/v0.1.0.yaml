@@ -75,7 +75,7 @@ artifacts:
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
     branch: feature/artifact-v0.1.0-component
-    observedCommit: 47920f7
+    observedCommit: f523df1
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
     implementationEvidence: artifact-v0.1.0-implemented; tests 373/0/0/1; checkstyle 0
