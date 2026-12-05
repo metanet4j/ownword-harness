@@ -151,7 +151,7 @@ OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。�
 | `bapId` | 操作 BAP ID，完整原值 |
 | `origin` | Artifact 的 1Sat Origin 定位键 |
 | `inscriptionId` | Artifact 的 Inscription ID；与 Origin 并存但不得互推 |
-| `outpoint` | 本次交易创建的 Artifact 新 1-sat 输出 `txid_vout` |
+| `outpoint` | 本次交易花费的 Artifact 当前 1-sat 输出 `txid_vout`；新 1-sat 输出由交易派生，不写入载荷，避免哈希自引用 |
 | `signature` | BAP 身份签名，覆盖上述 canonical 载荷；不覆盖整笔交易 |
 
 **当前归属规则**

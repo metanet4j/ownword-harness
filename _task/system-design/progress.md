@@ -1,6 +1,16 @@
 # 当前进展
 
-当前事项为 `artifact-core-domain-implementation-design-v010`，状态 needs-review：2026-12-05 完成 Artifact 核心认知升级、七维领域设计、后端实现设计/代码结构设计与前端实现设计。两路独立复核的 8 个 P0 已全部关闭，P1 已修复或转为带负责人的契约项；grilling 已确认 Q1–Q14（OwnWord Binding 上链、编号不阻塞、v0.1.0 不含 Transfer、图片可预览），仍需人工复核与 Contracts 冻结。范围与证据见[feature_list.json](feature_list.json)与[评审报告](spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md)。
+当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
+
+## Artifact v0.1.0 实现与验收（2026-12-05）
+
+- 契约：`spec/contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md`（frozen v1）、入口 README、验收清单与 DDL；`outpoint` 自引用问题冻结为“本次花费的当前 outpoint”，核心 §7.14 已同步。
+- 后端：`artifact/{domain,port,persist,adapter,app,web}`，7 条 API、4 表、`OwnWordBindingVerifier`（43 测试）、`PendingArtifactSignatureVerifier`、内容读取；OpenAPI 7→14，架构规则 24/24，Checkstyle 0，全量 373/0/0/1。
+- 前端：`lib/artifact/*`、10 条路由、`ArtifactProvider`、14 组件、代理放行、草稿/图片/Journal；typecheck/lint/build 0，`npm test` 270（247/23/0），live Artifact 144/144，test-gate 270/270（0 skip），verify:tailwind 0 warning。
+- E2E：18081 新构建 + PostgreSQL，受控 HTTP/DB 28/28；4 表计数 2/2/1/1；证据 `.tmp/artifact-v0.1.0/e2e/`。
+- 浏览器：门禁、查找 202、详情四标签/PNG/320px/深色中文截图 `.tmp/artifact-v0.1.0/shots/`；A03/A06/A08 受钱包能力门禁，A07 禁用。
+- 未验证：真实钱包 inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网；`verify:data-rac` 依赖已连接钱包的 identity/editor 屏幕，未通过。
+- 下一步：人工复核实现与证据；通过后按后端/前端/根仓库分别提交，更新 `versions/v0.1.0.yaml`。
 
 ## OwnWord Binding 决策更新（2026-12-05 grilling）
 

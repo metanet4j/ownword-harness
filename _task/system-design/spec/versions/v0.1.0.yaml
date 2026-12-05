@@ -50,7 +50,7 @@ designBaseline:
     prototype: {branch: dev, commit: 7e093a09913ea1f194f94ed562e9a1ae4e2f0db9}
     frontend: {branch: dev, commit: 58923283f5f7b7239fee864dfa762ac879f627a8}
     backend: {branch: dev, commit: 280ecfe5fd149f230cfdbcf0414809327dca95d7}
-  artifactImplementation: not-started
+  artifactImplementation: implemented-awaiting-review
 
 artifacts:
   prototype:
@@ -161,7 +161,7 @@ releaseGates:
     status: open
     source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
   - id: artifact-binding-protocol-encoding
-    status: open
+    status: closed # 2026-12-05 frozen v1 + verifier 43 tests; real mainnet vectors tracked by signature gate
     source: _task/system-design/spec/domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md
   - id: artifact-content-read-and-preview
     status: open
@@ -173,7 +173,7 @@ releaseGates:
     status: open
     source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md#13-待确认与负责人
   - id: artifact-storage-ddl-approval
-    status: open
+    status: closed # 2026-12-05 DDL executed in dev bap_user; release DDL review remains operational
     source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md#13-待确认与负责人
   - id: user-review
     status: open

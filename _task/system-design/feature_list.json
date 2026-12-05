@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "artifact-core-domain-implementation-design-v010",
+  "activeItem": "artifact-v010-implementation",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -1970,6 +1970,55 @@
         "受限内容读取端点的字节上限、格式/解码与恶意内容 fixtures 待实现（OQ-AR-06）。",
         "Transfer 下放 v0.1.1：普通转移身份签名、新鲜输出与关联重验待闭环（OQ-AR-03）。",
         "4 张 PostgreSQL 表与 DDL 待平台存储负责人裁决（OQ-BE-AR-01）。"
+      ]
+    },
+    {
+      "id": "artifact-v010-implementation",
+      "name": "Artifact v0.1.0 前后端功能实现与验收",
+      "status": "needs-review",
+      "goal": "在从 dev 建立的隔离 worktree 中实现 OwnWord v0.1.0 Artifact 功能：后端 7 条 API、4 张 artifact_* 表、OwnWord Binding 验证器、受限内容读取；前端 10 条路由与 A01–A09（Transfer 关闭）；完成 Contracts 冻结、单测/契约/架构测试、HTTP+DB E2E、前端测试门禁与浏览器验证。",
+      "scope": "后端 metanet4j-component（metanet4j-ownword、metanet4j-store-sql）与前端 ownword-web；spec/contracts 新增 Artifact 冻结稿与验收清单；feature_list.json、progress.md、session-handoff.md。不改原型、reference；不实现 Transfer、真实钱包 inscribe/SIGMA、编号索引器与主网广播。",
+      "dependencies": [
+        "用户 2026-12-05 确认：全量 v0.1.0 范围、授权直接冻结 Contracts、接受模拟钱包/本地夹具/真实 HTTP+DB E2E 的验收口径",
+        "Artifact 核心认知、领域设计、后端实现设计/代码结构设计、前端实现设计与 OwnWord Binding 决策记录",
+        "Artifact 历史 PRD（原 v0.3.0）与 designs/own-word-prototype-pick A01–A09 原型",
+        "四仓 dev 基线：根 55285bf、原型 7e093a0、前端 5892328、后端 280ecfe",
+        "PostgreSQL bap_user、JDK 25 + Maven 3.9.16 隔离仓库、前端 npm 环境"
+      ],
+      "doneCriteria": [
+        "Contracts 冻结稿落地：OwnWord Binding 编码 v1、7 条 API、错误码/fid、4 张表 DDL、内容读取上限；设计文档与实现一致",
+        "后端 artifact/domain、port、persist、7 条 API、Binding 验证器、内容读取实现；clean test 0 失败、Checkstyle 0、ArchitectureRulesTest 全绿、OpenAPI 7→14",
+        "前端 10 条路由、Provider、端口、代理放行与本地草稿/图片/Journal 实现；typecheck/lint/build/test 与 verify 门禁 0 失败",
+        "HTTP+DB E2E 覆盖 7 条 API、幂等/错误映射、投影与观测；Java/Python 测试工程证据归档",
+        "浏览器验证覆盖 A01–A09 可执行路径与 320px/中英/主题；未执行项如实列明",
+        "验收报告、feature_list.json、progress.md、session-handoff.md 更新；按仓库独立提交，人工复核前不标记 done",
+        "真实钱包 inscribe/SIGMA、编号索引器、内容源、主网广播等外部依赖登记为阻塞，不写成通过"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "backend/metanet4j-component（metanet4j-ownword、metanet4j-store-sql）；frontend/ownword-web；_task/system-design/spec/contracts/artifact；_task/backend-worktree/artifact-v0.1.0；_task/fronted-worktree/artifact-v0.1.0",
+      "implementationStatus": "implemented-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "2026-12-05 用户确认四项：范围全量、授权直接冻结、接受模拟依赖验收、worktree 布局按建议；后续明确要求使用子代理并行推进。",
+        "worktree：后端 `_task/backend-worktree/artifact-v0.1.0/metanet4j-component` 分支 `feature/artifact-v0.1.0-component` @ 280ecfe；前端 `_task/fronted-worktree/artifact-v0.1.0/ownword-web` 分支 `feature/artifact-v0.1.0-web` @ 5892328。",
+        "任务台账：后端新增 `AGENTS.md`、`doc/计划-Artifact后端实现-20261205.md`、`feature_list.json`（7 个功能项，active=artifact-contracts-ddl）、`progress.md`、`session-handoff.md`；前端 `feature_list.json` 新增 feat-010 并切换 activeFeature。",
+        "后端基线：`mvn -o -pl metanet4j-ownword clean test` = 202 tests / 0 failures / 0 errors / 1 skipped，exit 0；日志 `.tmp/artifact-v0.1.0/baseline-ownword-only-test.log`。带 `-am` 会跑上游模块测试并因 MongoDB 未启动失败，不作为基线。",
+        "前端基线：typecheck/lint/build exit 0；`npm test` 126 tests / 103 pass / 0 fail / 23 skip；verify:tailwind exit 0；verify:data-rac exit 1（沙箱无法创建 agent-browser socket，环境问题，待复核）。",
+        "并行子代理：contracts-writer（契约/DDL/验收清单）、backend-domain（domain 值与策略）、frontend-lib（数据层/代理/测试）已派发。",
+        "后端实现：artifact domain 19 类/9 测试、port 6 接口、persist 6 实现、store-sql 4 表与窄接口、OwnWordBindingVerifier 43 测试、7 条 API 与内容读取；ownword 全量 `clean test` 373/0/0/1（基线 202），Checkstyle 0，ArchitectureRulesTest 24/24，OpenAPI 7→14。",
+        "前端实现：`lib/artifact/*` 8 模块、10 条路由、ArtifactProvider、14 组件、代理放行、草稿/图片/Journal；typecheck/lint/build 0，`npm test` 270（247/23/0），live API Artifact 144/144，test-gate 270/270（0 skip），verify:tailwind 5051 构建 0 warning。",
+        "E2E：18081 新构建 + PostgreSQL，受控 HTTP/DB 28/28；4 表计数 projection=2/number=2/binding=1/operation=1；证据 `.tmp/artifact-v0.1.0/e2e/`。",
+        "浏览器：`/artifacts` 门禁、查找 165=202、详情四标签/PNG 预览/320px/深色+中文截图 `.tmp/artifact-v0.1.0/shots/01–10`；A03/A06/A08 写路径受钱包能力门禁，A07 禁用。",
+        "验收报告：`spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md`；未验证：真实钱包 inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网；`verify:data-rac` 依赖钱包环境未通过。",
+        "未提交：后端/前端/根仓库改动待人工复核后按仓库提交；不标记 done。"
+      ],
+      "nextStep": "人工复核实现、契约、验收报告与证据；确认后按仓库提交并更新 v0.1.0 清单；真实钱包/编号源/主网继续登记为阻塞。",
+      "pendingDecisions": [
+        "真实编号索引器（SUP-10）与 Ordinal 上游不可用，编号/ownership 观测按 pending 降级。",
+        "钱包 inscribe/SIGMA 与 BAP 签名能力未接入，创建与 Binding 前端按 capability gate 关闭。",
+        "内容源按可配置基址与本地夹具验证，真实 OrdFS 可用性未验证。",
+        "Transfer 按 v0.1.1 排期。"
       ]
     }
   ]

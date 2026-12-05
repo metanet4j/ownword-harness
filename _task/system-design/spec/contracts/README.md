@@ -5,7 +5,8 @@
 | 目录 | 当前入口 | 状态 |
 | --- | --- | --- |
 | OpenAPI | [ownword-generated-v0.4.0-20261126-1800.yaml](openapi/ownword-generated-v0.4.0-20261126-1800.yaml) | **needs-review**：代码注解生成的当前 HTTP 表面，10 条路由；schema 粒度、错误信封与过滤器级 403/413 仍为已知缺口，见[生成说明](openapi/ownword-generated-v0.4.0-README.md) |
-| Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 38 个场景（Outline 含 8 行映射）、支撑域 18 个、Artifact 3 个（含 OwnWord Binding 与转移失效设计场景）；均尚未接入执行框架。Artifact 设计级验收映射见[领域设计验收映射](../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md#验收映射)，场景扩充属后续工作 |
+| Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 38 个场景（Outline 含 8 行映射）、支撑域 18 个、Artifact 3 个（含 OwnWord Binding 与转移失效设计场景）；均尚未接入执行框架。Artifact 的实施验收见[验收清单](acceptance/验收清单-Artifact-v0.1.0-20261205.md)，场景扩充属后续工作 |
+| Artifact | [Artifact 契约入口](artifact/README.md) | **frozen v1（2026-12-05）**：7 条 API、错误码/`fid`、OwnWord Binding v1、4 表持久化契约与内容读取；实施中 |
 | Upstream | [Yours 与 1sat 接入依据](upstream/接入依据-Yours与1sat-20261118-164032.md) | **needs-review**：外部接口、鉴权与固定版本源码证据；不等同于 OwnWord 已批准 HTTP 契约 |
 
 开发规则：
@@ -15,7 +16,7 @@
 3. `identitySignature=valid`、`networkAccepted`、`indexCoverage` 必须保留各自证据语义，不能合并为成功布尔值。
 4. 用户授权、签名、广播、同步、公共链上可发现性是不同阶段；测试和合同不把模拟成功当成主网事实。
 5. 本人身份动作与授权委托 Wallet/SDK；公共 `IdentityResolution=unknown` 不单独否决钱包已有动作。已知冲突、钱包能力不明和原执行未决先恢复；不新增 OwnWord Root 控制型初始化许可 API。
-6. OwnWord Binding 是用户 2026-12-05 裁决的 OwnWord 独有链上协议（[决策记录](../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)），不是公开标准；其字节编码、版本、验证器与 7 条 Artifact API 仍为 proposed，需本目录冻结后才可实施。Transfer 不在 v0.1.0 范围。
+6. OwnWord Binding 是用户 2026-12-05 裁决的 OwnWord 独有链上协议（[决策记录](../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)），不是公开标准；字节编码、版本、验证器与 7 条 Artifact API 已由[Artifact 契约冻结稿](artifact/Contracts-Artifact-v0.1.0-20261205.md)冻结为 v1。Transfer 不在 v0.1.0 范围。
 7. 公开身份、内容与关系读取必须应用[Identity 核心认知 §9.2.5](../domain/identity/核心认知-Identity.md#925-身份可用性)的可用性与[§9.2.6](../domain/identity/核心认知-Identity.md#926-身份销毁)的销毁结论：停用或未知时返回显式不可用，销毁时返回已验证销毁结果，均不得返回 404、空列表或未发布；本期可用性通过受控数据维护生效，不定义管理端路由，用户端不得持有维护凭据。
 8. 所有进入业务模型的链上数据必须按[Identity 核心认知 §6.6](../domain/identity/核心认知-Identity.md#66-全部链上业务数据的身份归属)归属到唯一 BAP ID；契约只返回归属结果与证据，不以付款地址、owner、creator、Binding 或自报 `bapId` 代替身份签名。
 
