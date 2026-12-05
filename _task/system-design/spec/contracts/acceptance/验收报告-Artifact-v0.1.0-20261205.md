@@ -69,7 +69,7 @@
 
 ## 5. 浏览器证据
 
-截图在 `.tmp/artifact-v0.1.0/shots/`：
+截图副本在[证据目录](../../../evidence/artifact-v010-20261205/)，原始文件在 `.tmp/artifact-v0.1.0/shots/`：
 
 - `01-artifacts-gate.png`：`/artifacts` 未连接门禁与创建引导。
 - `06-detail-image.png`：详情四标签、编号 `165`/`NUMBER_STABLE`、关联身份、PNG 图片预览、Transfer 禁用。

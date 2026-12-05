@@ -1,0 +1,160 @@
+{
+  "total": 28,
+  "pass": 28,
+  "fail": 0,
+  "results": [
+    {
+      "case": "health 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "case": "detail 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "case": "detail number stable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "detail association ACTIVE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "detail content type only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "detail ownership verified",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "detail proofRefs bind",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "detail missing 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "detail invalid 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "inventory 200 current",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "inventory meta coverage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "inventory invalid 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "by-number 202 unverified",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "by-number leading zero 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "content png 200",
+      "ok": true,
+      "detail": [
+        200,
+        "image/png",
+        70
+      ]
+    },
+    {
+      "case": "content nosniff",
+      "ok": true,
+      "detail": "nosniff"
+    },
+    {
+      "case": "content svg 415",
+      "ok": true,
+      "detail": 415
+    },
+    {
+      "case": "number observation 202",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "number previous kept",
+      "ok": true,
+      "detail": {
+        "numberStatus": "NUMBER_STABLE",
+        "inscriptionNumber": "165",
+        "confirmations": 6,
+        "ownershipStatus": null,
+        "observedAt": "2023-11-14T22:13:21Z"
+      }
+    },
+    {
+      "case": "ownership observation 202",
+      "ok": true,
+      "detail": 202
+    },
+    {
+      "case": "observation invalid kind 400",
+      "ok": true,
+      "detail": 400
+    },
+    {
+      "case": "sync create 202",
+      "ok": true,
+      "detail": [
+        202,
+        "evidence-pending"
+      ]
+    },
+    {
+      "case": "sync replay 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "case": "sync conflict 409",
+      "ok": true,
+      "detail": 409
+    },
+    {
+      "case": "operation get 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "case": "operation missing 404",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "case": "transfer 422",
+      "ok": true,
+      "detail": 422
+    },
+    {
+      "case": "idempotency mismatch 400",
+      "ok": true,
+      "detail": 400
+    }
+  ]
+}
