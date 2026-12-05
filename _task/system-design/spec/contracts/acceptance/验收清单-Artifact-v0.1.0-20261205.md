@@ -3,7 +3,7 @@
 > 2026-12-05 实施结果：自动化门禁、真实 API 测试、HTTP/DB E2E 与浏览器只读路径见[验收报告](验收报告-Artifact-v0.1.0-20261205.md)；本清单仍是验收定义，执行结果不回填为设计事实。
 > 状态：**needs-review，全部未执行**。本清单定义“应该验证什么、从哪里验证、需要什么前提”，不预填通过结果；实际执行与证据只写入测试报告与任务台账。
 > 基线：契约冻结稿 2026-12-05；后端 `feature/artifact-v0.1.0-component` @ `280ecfe`；前端 `feature/artifact-v0.1.0-web` @ `5892328`；根仓库契约落盘前 `55285bf`；原型 `7e093a0`。基线只表示文档与代码起点，不表示 Artifact 已实现。
-> 依据：[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) §11、[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)、[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)、[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md) §12、[后端代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) §10.2、[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md) §9、[artifact.feature](artifact.feature)、[DDL](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql)。
+> 依据：[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) §11、[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)、[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)、[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md) §12、[后端代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) §10.2、[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md) §9、[artifact.feature](artifact.feature)、[DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。
 
 ## 1. 验收目标与范围
 
@@ -346,7 +346,7 @@ HTTP/DB E2E 与浏览器验证按既有测试工程执行；证据统一写 `.tm
 ## 7. 依据
 
 - 产品与领域：[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) §7.14、§9.4、§11、§12；[决策记录](../../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)。
-- 契约与数据：[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)；[DDL](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql)；[artifact.feature](artifact.feature)。
+- 契约与数据：[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)；[DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)；[artifact.feature](artifact.feature)。
 - 设计与实现：[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)；[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)；[后端代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)；[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md)。
 - 任务与基线：[后端任务计划](../../../../backend-worktree/artifact-v0.1.0/doc/计划-Artifact后端实现-20261205.md)；[后端任务状态](../../../../backend-worktree/artifact-v0.1.0/feature_list.json)。
 

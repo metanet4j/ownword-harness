@@ -9,7 +9,7 @@
 | --- | --- |
 | [Contracts-Artifact-v0.1.0-20261205.md](Contracts-Artifact-v0.1.0-20261205.md) | 冻结稿：7 条 API、信封与错误码、OwnWord Binding v1、4 表持久化契约、内容读取、外部依赖 |
 | [验收清单-Artifact-v0.1.0-20261205.md](../acceptance/验收清单-Artifact-v0.1.0-20261205.md) | A01–A09、核心 §11 与 `artifact.feature` 的用例映射、依赖分类与放行条件；状态全部未执行 |
-| [DDL-Artifact-v0.1.0.sql](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql) | 可执行 PostgreSQL DDL：4 张 `artifact_*` 表、全部索引与 `CHECK`、注释、手工执行与回滚说明 |
+| [DDL-Artifact-v0.1.0.sql](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql) | 可执行 PostgreSQL DDL：4 张 `artifact_*` 表、全部索引与 `CHECK`、注释、手工执行与回滚说明 |
 
 ## 与核心认知、后端设计的关系
 
@@ -67,7 +67,7 @@
 
 1. 先读[核心认知 §7.14、§9.4、§11](../../domain/artifact/核心认知-Artifact.md)，确认产品事实。
 2. 再读[冻结稿](Contracts-Artifact-v0.1.0-20261205.md) §2–§6，按 7 条 API 与 Binding v1 实现。
-3. 数据层读冻结稿 §7 与 [DDL](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql)。
+3. 数据层读冻结稿 §7 与 [DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。
 4. 验收读[清单](../acceptance/验收清单-Artifact-v0.1.0-20261205.md)；状态列只表示设计与执行依赖，不表示通过。
 
 ## 外部依赖

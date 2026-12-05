@@ -3,7 +3,7 @@
 > 状态：**frozen v1**（2026-12-05）。用户已授权直接冻结；本文是后端 P2/P3 与前端契约门禁的进入条件。语义变更须出新版本，笔误订正不得改变接口形状。
 > 范围：7 条 Artifact API、统一信封与错误码、`fid`、OwnWord Binding v1 编码与验证、4 张表的持久化契约、受限内容读取、外部依赖登记。
 > 权威关系：业务事实以[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)为准；接口形状、错误码、链上编码以本文为准；后端与前端实现设计若与本文冲突，按缺陷修正设计或本文。生成后的 OpenAPI 由代码注解产出，是 schema 机读形态；生成物与本文不一致同样按缺陷处理。
-> 下游：[入口说明](README.md)、[验收清单](../acceptance/验收清单-Artifact-v0.1.0-20261205.md)、[可执行 DDL](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql)、[BDD 场景](../acceptance/artifact.feature)。
+> 下游：[入口说明](README.md)、[验收清单](../acceptance/验收清单-Artifact-v0.1.0-20261205.md)、[可执行 DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)、[BDD 场景](../acceptance/artifact.feature)。
 
 ## 1. 冻结边界
 
@@ -830,7 +830,7 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 
 ### 7.4 DDL 与执行
 
-可执行 DDL 在[DDL-Artifact-v0.1.0.sql](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql)。手工执行，应用不建表、不改表、不引入 Flyway；执行前需平台存储负责人裁决（`OQ-BE-AR-01`）。DDL 只新增 4 张 `artifact_*` 表，不修改既有 8 张表，不建外键。
+可执行 DDL 在[DDL-Artifact-v0.1.0.sql](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。手工执行，应用不建表、不改表、不引入 Flyway；执行前需平台存储负责人裁决（`OQ-BE-AR-01`）。DDL 只新增 4 张 `artifact_*` 表，不修改既有 8 张表，不建外键。
 
 ### 7.5 与既有表的关系
 
@@ -877,4 +877,4 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 - 核心与决策：[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) §7.14、§9.4、§11；[决策记录：OwnWord Binding 协议](../../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)。
 - 领域与实现：[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)；[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)；[后端代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) §7、§8；[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md) §5。
 - 代码事实：`ApiResponses` 的 `{data,meta}`/`{error,meta}` 与 `meta` 键序；`RequestBoundary` 的 6 MiB 与 `Origin` 白名单；`AipHelper.verifySign(signAddress, signatureBase64, byte[] messageBytes)`；`BapId.derive`；`metanet4j-bsv-sdk` 的 `PublicKey`/`Signature` 与 `Transaction.preimage`。
-- 契约资产：[artifact.feature](../acceptance/artifact.feature)；[Contracts 入口](../README.md)；[DDL](../../../../backend-worktree/artifact-v0.1.0/doc/DDL-Artifact-v0.1.0.sql)。
+- 契约资产：[artifact.feature](../acceptance/artifact.feature)；[Contracts 入口](../README.md)；[DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。
