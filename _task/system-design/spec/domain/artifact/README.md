@@ -1,18 +1,23 @@
 # Artifact 领域入口
 
-> 不属于当前 v0.1.0 Identity-only 目标。**独立领域设计尚未完成/评审**，本 README 仅是导航和缺口说明，不把产品原型当成正式后端契约。
+> 状态：needs-review。Artifact 是 `SD-03` 核心域，产品目标为 `v0.3.0`；不属于当前 `v0.1.0` Identity-only 交付范围。本入口不把原型或实现设计当成生产契约。
 
-## 当前依据
+## 当前设计
 
-- [Artifact 核心认知](核心认知-Artifact.md)与[共有核心认知](../核心认知-共有.md)：产品事实与领域术语的唯一来源；跨领域规则见共有分册。
-- [现有相关设计](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：历史需求和实现依据。
-- [Context Map](../上下文映射-20261117-175100.md)：上下文协作关系。
-- [当前版本清单](../../versions/v0.1.0.yaml)：当前目标进度；本域不在 v0.1.0 交付范围。
+- [Artifact 核心认知](核心认知-Artifact.md)：术语、功能 `F-AR-01..08`、实体/属性 `E-AR`/`AR-A`/`AR-B`、值对象与查询 `V-AR`/`Q-AR`、关系 `REL-06/07/08`、状态 §9.4、界限 `AR-01..20`、验收 §11 与待确认 §12 的唯一事实来源。
+- [Artifact 领域设计（v0.3.0，needs-review）](领域设计-Artifact-v0.3.0-20261205-145354.md)：七维领域设计；本域没有可写业务聚合，Binding 在公开验证契约关闭前只是可重建投影；含 `D-AR-01..16`、端口、三层状态、A01–A09 验收映射与 `OQ-AR-01..12`。
+- [后端代码结构设计（v0.3.0，needs-review）](../../backend/artifact/代码结构设计-Artifact-v0.3.0-20261205-145354.md)：目标包结构、能力类、端口、4 张提议表、6 条 proposed API、测试 seam；当前无 Artifact 业务代码。
+- [前端实现设计（v0.3.0，needs-review）](../../frontend/artifact/实现设计-Artifact-v0.3.0-20261205-145354.md)：路由、页面状态、端口、HTTP 消费、本地草稿/图片/Journal、A01–A09 流程与验收映射；当前无 Artifact 前端代码。
 
-## 已核实的范围与实现缺口
+产品与行为依据：
 
-v0.3.0 规定创建、编号、Origin、Binding、转移和查询的原型行为；现有后端完整链上 Binding 契约尚待验证。
+- [Artifact v0.3.0 PRD](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：A01–A09、BDD 与生产依赖。
+- 原型 `designs/own-word-prototype-pick`（`dev` @ `7e093a0`）：`artifact-model.js`、`artifact*.jsx` 与 `copy.js` 的产品行为与视觉事实；原型使用确定性模拟，不证明生产链上能力。
+- [共有核心认知](../核心认知-共有.md)、[Identity 核心认知](../identity/核心认知-Identity.md)、[支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) §7、[上下文映射](../上下文映射-20261117-175100.md)、[子域清单](../子域清单.md)。
 
-**实现前必须核实**：current binding 的双向唯一、持有人授权、转移后的失效和 Inscription Number 查询能力均不得从原型 fixture 推断。
+## 范围与实现缺口
 
-当前不可凭空生成新的领域字段、API 或正式验收结果；后续新增带时间戳的领域设计文件并在本入口引用。审批前保持 needs-review。
+- 原型与 PRD 覆盖创建、编号、Current/Binding、详情/Proof、转移、无效关联恢复与数字 ID 查找；**当前最新 `dev` 分支没有 Artifact 业务代码**（后端无 `artifact` 包，前端无 `/artifacts` 路由）。
+- 编号查询（`SUP-10`）、Binding 公开验证契约与普通转移的身份签名封装均未闭环，按[核心认知 §12](核心认知-Artifact.md#12-待确认)与[领域设计 OQ](领域设计-Artifact-v0.3.0-20261205-145354.md#待确认oq-ar)保持待核实，不虚构端点、字段或生产契约。
+- 后端 6 条 API、4 张表与前端路由均为 proposed/设计级；实现前不得把设计文档写成已实现、已通过或已验收。
+- 人工复核前保持 needs-review；发布与验收状态以[版本清单](../../versions/v0.1.0.yaml)和 `feature_list.json` 为准。

@@ -8,11 +8,13 @@
 2. [PRD v0.1](prd/v0.1/设计文档v0.1.md)：当前 v0.1.0 目标的产品范围与原型验收，覆盖 Wallet 与 Identity；v0.4.0 PRD 属历史资料，历史版本见 [PRD 目录](prd/)。
 3. [领域设计入口](domain/README.md)：引用核心认知的模型和状态，描述聚合归属、上下文责任、用例编排、端口与验收映射；由各领域实现共同遵循。子域与上下文的对照见[子域清单](domain/子域清单.md)。
 4. [契约入口](contracts/README.md)：当前 API、协议验证的契约状态和 BDD 验收映射。
-5. [前端仓库实现入口](frontend/identity/README.md)和[后端仓库实现入口](backend/identity/README.md)：领域用例如何在各自代码仓库中实施、验证和恢复；Content 结构重构的后端设计见 [backend/content](backend/content/README.md)（不在 v0.1.0 交付范围）。
+5. [前端仓库实现入口](frontend/identity/README.md)和[后端仓库实现入口](backend/identity/README.md)：领域用例如何在各自代码仓库中实施、验证和恢复；Content 结构重构的后端设计见 [backend/content](backend/content/README.md)，Artifact 的前后端实现设计见 [frontend/artifact](frontend/artifact/README.md) 与 [backend/artifact](backend/artifact/README.md)（均不在 v0.1.0 交付范围）。
 6. [架构决策](decisions/README.md)与[统一版本清单](versions/v0.1.0.yaml)：明确决策、待决问题及交付进度。
 7. [职责结构](职责结构.md)：设计方、代码模块与 reference 的定位、子仓库职责和事实归属。
 
 Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域设计](domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[前端实现设计](frontend/content/实现设计-Content-v0.1.0-20261203-1315.md)、[后端代码结构设计](backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)；评审结论见[Content 设计评审报告](domain/content/评审报告-Content-v0.1.0-20261203-1328.md)与[Content 设计审查报告](domain/content/评审报告-Content设计审查-20261204-0759.md)（§9.1 记录实现状态），验收草案见 [content.feature](contracts/acceptance/content.feature)（15 个设计级场景；`ACC-09` 第三方互通迁移后单独验收，不阻塞本轮），验收执行清单与状态见[Content 修订单线与签名前检查验收清单](contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)（`BE-01`～`BE-17`、`FE-01`～`FE-22`；状态列区分通过层级/部分验证/未执行；19 个前端既有失败已修复）。本轮后端实现提交 `b9aa262`、前端 `0506ad2`（含 `532b43a`/`7fb08e5`）；后端 HTTP/DB E2E 11 批 81/81、前端真实 API 61/61 已通过。主网验证、OpenAPI 持久化生成、不同作者并发固定 201+409、第三方协议与部分浏览器场景仍未执行，故文档仍为 needs-review，不代表内容功能已验收。
+
+Artifact 当前设计（不属于 v0.1.0 Identity-only 交付范围，产品目标 `v0.3.0`）：[核心认知](domain/artifact/核心认知-Artifact.md)、[七维领域设计](domain/artifact/领域设计-Artifact-v0.3.0-20261205-145354.md)、[前端实现设计](frontend/artifact/实现设计-Artifact-v0.3.0-20261205-145354.md)、[后端代码结构设计](backend/artifact/代码结构设计-Artifact-v0.3.0-20261205-145354.md)、[评审报告](domain/artifact/评审报告-Artifact设计-20261205-163449.md)；入口见 [domain/artifact](domain/artifact/README.md)。状态均为 needs-review；最新 `dev` 无 Artifact 业务代码，6 条 API、4 张表与全部页面为设计目标，编号查询（SUP-10）、Binding 公开验证契约与普通转移身份签名仍未闭环。验收映射见领域设计「验收映射」；`artifact.feature` 仍只有 2 个设计级场景，扩充属 Contracts 后续工作。
 
 ## 版本原则
 
@@ -29,6 +31,7 @@ Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域�
 
 - [Identity v0.1.0 PRD](prd/v0.1/设计文档v0.1.md)与[Frontend Identity v0.1.0 实现设计](frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)对应当前身份闭环；旧真实集成设计已于 2026-12-02 删除，历史见 Git。
 - Content 当前设计见[frontend/content](frontend/content/README.md)与[backend/content](backend/content/README.md)；v0.2.0 两份内容设计已于 2026-12-03 清理，历史追溯 Git；真实钱包扩展、公共历史及主网发布仍有门禁。
+- Artifact 当前设计见[domain/artifact](domain/artifact/README.md)、[frontend/artifact](frontend/artifact/README.md)与[backend/artifact](backend/artifact/README.md)；2026-12-05 完成核心认知、七维领域设计与前后端实现设计，均为 needs-review；最新 `dev` 无 Artifact 业务代码，编号与 Binding 公开契约、普通转移身份签名仍未闭环。
 - [Frontend Tailwind-first 迁移计划](frontend/Tailwind迁移计划-20261202-180433.md)：OwnWord 自写 UI 样式迁移到 Tailwind utility，S2 控件保留官方实现；待 review。
 - 历史 PRD（[Artifact v0.3.0](prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)、[公开主页 v0.4.0](prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)）以原型为主，生产链上契约不能从样例推断。
 - 原型仓库、前端仓库和后端组件仓库为独立 Git 仓库；提交关系及当前核查值见[版本清单](versions/v0.1.0.yaml)，不使用根仓库 HEAD 冒充全部工程状态。
@@ -43,4 +46,4 @@ Content 当前设计（不属于 v0.1.0 Identity-only 交付范围）：[领域�
 
 支撑域入口按领域语义、上游接入依据、钱包实现和 Java 实现分层导航；HTTP 路径、凭据与源码取证归 Contracts，跨仓库调用与代码示例归各自实现设计。版本含义与发布快照遵循[统一版本规则](versions/README.md)。
 
-**当前待评审**：v0.1.0 Identity-only 目标与清单、重命名后的简化设计文档、Identity 领域边界（已合并前后端设计）、身份本地可用性（停用/启用）、协议销毁（DESTROYED）、全链业务数据身份归属与数据维护边界、Binding 公共协议和 Mainnet 验收缺口。v0.4.0 清单已删除，相关文档只作历史资料。设计编写完成不自动将任何任务标为 `done`。
+**当前待评审**：v0.1.0 Identity-only 目标与清单、重命名后的简化设计文档、Identity 领域边界（已合并前后端设计）、身份本地可用性（停用/启用）、协议销毁（DESTROYED）、全链业务数据身份归属与数据维护边界、Binding 公共协议和 Mainnet 验收缺口；Artifact 的核心认知、七维领域设计与前后端实现设计（2026-12-05，needs-review，协议闭环前不代表可实施契约）。v0.4.0 清单已删除，相关文档只作历史资料。设计编写完成不自动将任何任务标为 `done`。
