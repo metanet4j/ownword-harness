@@ -1,0 +1,125 @@
+{
+  "runId" : "artifact-last",
+  "language" : "java",
+  "layer" : "http",
+  "endpoint" : "/api/v1/artifact-operations/sync",
+  "base" : "http://127.0.0.1:18081",
+  "startedAt" : "2026-12-06T01:10:07+08:00",
+  "cases" : [ {
+    "id" : "FIX-AR-CREATE-RAW",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 277
+  }, {
+    "id" : "FIX-AR-CREATE-EF",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 92
+  }, {
+    "id" : "FIX-AR-CREATE-BEEF",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 121
+  }, {
+    "id" : "FIX-AR-BIND-RAW",
+    "status" : "PASS",
+    "httpStatus" : 202,
+    "failures" : [ ],
+    "durationMs" : 25
+  }, {
+    "id" : "FIX-AR-BIND-EF",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 134
+  }, {
+    "id" : "FIX-AR-BIND-BEEF",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 110
+  }, {
+    "id" : "FIX-AR-BIND-BAD-OWNER",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 64
+  }, {
+    "id" : "FIX-AR-REMOVE-RAW",
+    "status" : "PASS",
+    "httpStatus" : 202,
+    "failures" : [ ],
+    "durationMs" : 27
+  }, {
+    "id" : "FIX-AR-REMOVE-EF",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 94
+  }, {
+    "id" : "FIX-AR-REMOVE-BEEF",
+    "status" : "PASS",
+    "httpStatus" : 201,
+    "failures" : [ ],
+    "durationMs" : 97
+  }, {
+    "id" : "FIX-AR-BIND-STALE",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 19
+  }, {
+    "id" : "FIX-AR-TRANSFER",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 13
+  }, {
+    "id" : "FIX-AR-CREATE-NO-SIGMA",
+    "status" : "PASS",
+    "httpStatus" : 202,
+    "failures" : [ ],
+    "durationMs" : 23
+  }, {
+    "id" : "FIX-AR-CREATE-BAD-SIG",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 62
+  }, {
+    "id" : "FIX-AR-CREATE-BAD-ADDR",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 17
+  }, {
+    "id" : "FIX-AR-CREATE-BAD-VIN",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 16
+  }, {
+    "id" : "FIX-AR-CREATE-DUP-TAPE",
+    "status" : "PASS",
+    "httpStatus" : 422,
+    "failures" : [ ],
+    "durationMs" : 21
+  }, {
+    "id" : "FIX-AR-BIND-DUP",
+    "status" : "PASS",
+    "httpStatuses" : [ 201, 409 ],
+    "failures" : [ ],
+    "durationMs" : 142
+  } ],
+  "summary" : {
+    "total" : 18,
+    "loaded" : 18,
+    "passed" : 18,
+    "failed" : 0,
+    "errors" : 0
+  },
+  "finishedAt" : "2026-12-06T01:10:07+08:00"
+}

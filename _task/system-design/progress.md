@@ -2,6 +2,16 @@
 
 当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
 
+## Artifact v0.1.0 SIGMA/EF/BEEF 与 Yours parity（2026-12-06）
+
+- 决策：CREATE 身份签名采用 SIGMA；`rawTx` 接受 raw/EF/BEEF；BIND/REMOVE 从 EF/BEEF prevout 验 owner 花费；Yours 锁定 templates 0.0.44/@bsv/sdk 2.8.11 做脚本/结构/双向验签。
+- 后端：`ArtifactTransactionDecoder`、`SigmaArtifactSignatureVerifier`、CREATE 201 投影、BIND/REMOVE 201、409/422 details.reason、replaced_by；413/0/0/1、Checkstyle 0；提交 `dba541b`。
+- test-java：18 条真实交易 fixture、HTTP 18/18、DB 7/7、自检 65/65；提交 `d519e08`（分支 `feature/artifact-v010-e2e`，未推送）。
+- parity：1/1、19/19 checks；脚本 199B/314B 逐字节一致、结构一致、Node/Java 双向验签通过；原 11/11 对照不回归。
+- 读侧/浏览器：CREATE 201 详情/库存/查找/内容通过，截图 `evidence/artifact-v010-sigma-20261206/shots/`。
+- 未闭环：真实钱包 UI inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网；前端写入口保持门禁。
+- 下一步：人工复核后更新版本清单与推送；不把外部阻塞写成通过。
+
 ## Artifact v0.1.0 实现与验收（2026-12-05）
 
 - 契约：`spec/contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md`（frozen v1）、入口 README、验收清单与 DDL；`outpoint` 自引用问题冻结为“本次花费的当前 outpoint”，核心 §7.14 已同步。

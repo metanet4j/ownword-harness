@@ -1,91 +1,103 @@
 # Artifact v0.1.0 验收报告
 
-> 日期：2026-12-05。状态：**实现完成，自动化门禁通过，待人工复核**；不标记产品 `done`。
-> 范围：OwnWord v0.1.0 Artifact 后端 7 条 API、4 张表、OwnWord Binding 验证器、受限内容读取；前端 10 条路由与 A01–A09（Transfer 关闭）。
-> 事实来源：[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)、[验收清单](验收清单-Artifact-v0.1.0-20261205.md)、[核心认知](../../domain/artifact/核心认知-Artifact.md)、[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)、[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md)。
+> 日期：2026-12-06。状态：**实现与自动化验收通过，待人工复核**；不标记产品 `done`。
+> 范围：OwnWord v0.1.0 Artifact 后端 7 条 API、4 张表、OwnWord Binding 验证器、CREATE SIGMA 验证器、raw/EF/BEEF 交易格式、受限内容读取；前端 10 条路由与 A01–A09（Transfer 关闭）；test-java 真实交易 E2E 与 Yours 1Sat parity。
+> 事实来源：[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)、[验收清单](验收清单-Artifact-v0.1.0-20261205.md)、[核心认知](../../domain/artifact/核心认知-Artifact.md)、[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)、[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md)、[交易格式与 SIGMA 决策](../../domain/artifact/决策记录-Artifact交易格式与SIGMA-v0.1.0-20261205.md)。
 
 ## 1. 基线与环境
 
 | 项 | 值 |
 | --- | --- |
-| 后端 | `metanet4j-component` 分支 `feature/artifact-v0.1.0-component`，基线 `280ecfe` |
-| 前端 | `ownword-web` 分支 `feature/artifact-v0.1.0-web`，基线 `5892328` |
-| 契约 | `Contracts-Artifact-v0.1.0-20261205.md`（frozen v1）；核心 §7.14 已同步 `outpoint` 措辞 |
+| 后端 | `metanet4j-component` 分支 `feature/artifact-v0.1.0-component`，实现提交 `dba541b`，基线 `280ecfe` |
+| 前端 | `ownword-web` 分支 `feature/artifact-v0.1.0-web`，实现提交 `9ad64bb`，状态提交 `a33569f`，基线 `5892328` |
+| 测试工程 | `iteration-tests-java` 分支 `feature/artifact-v010-e2e`，提交 `d519e08`（本地，不推送） |
+| 契约 | `Contracts-Artifact-v0.1.0-20261205.md`；`outpoint` 自引用已修正；raw/EF/BEEF 与 SIGMA 已冻结 |
 | 数据库 | PostgreSQL 18.7 `bap_user`；4 张 `artifact_*` 表已执行 DDL |
 | 后端运行 | 新构建 `metanet4j-ownword-0.2.0.jar`，`127.0.0.1:18081`，`/health` 200 |
 | 前端运行 | 生产构建 `next start` `127.0.0.1:5051`，`OWNWORD_API_URL=http://127.0.0.1:18081` |
-| 内容夹具 | 本地受控内容源 `127.0.0.1:18082`，`artifact.png` 96×96 |
+| 内容夹具 | 本地受控内容源 `127.0.0.1:18082`，PNG 96×96 |
+| Yours 参考 | `@1sat/actions` 0.0.235、`@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11（Yours `bun.lock`） |
 | 工具链 | JDK 25.0.4.1、Maven 3.9.16、Node 24、隔离仓库 `~/.m2/metanet4j` |
 
 ## 2. 自动化门禁
 
 | 检查 | 命令 | 结果 | 证据 |
 | --- | --- | --- | --- |
-| 后端全量单测 | `mvn -o -pl metanet4j-ownword clean test` | **373 tests / 0 failures / 0 errors / 1 skipped，exit 0** | `.tmp/artifact-v0.1.0/backend-final-test.log` |
-| 基线对照 | 同命令（实现前） | 202/0/0/1；新增 171 条实际执行、0 新增失败 | `.tmp/artifact-v0.1.0/baseline-ownword-only-test.log` |
-| Checkstyle | `mvn -o -pl metanet4j-ownword verify -DskipTests` | **0 violations，exit 0** | `.tmp/artifact-v0.1.0/checkstyle.log` |
-| 架构规则 | `ArchitectureRulesTest` | **24/24**，新增 Artifact 6 条 | `backend-full-test.log` |
-| OpenAPI 契约 | `OpenApiContractTest` | 7→14 路由、Artifact tag、`x-api-panorama` 14 行，通过 | `backend-full-test.log` |
-| store-sql 单测 | `mvn -o -pl metanet4j-store-sql clean test -DexcludedGroups=integration,external` | **56/56**（artifact 30） | 后端任务 `progress.md` |
-| store-sql PG 集成 | `mvn -o -pl metanet4j-store-sql test -Dgroups=integration` | **30/30**（artifact 7） | 同上 |
-| HTTP/DB E2E | 受控实例 18081 + PostgreSQL | **28/28 通过，0 失败** | `.tmp/artifact-v0.1.0/e2e/e2e.log`、`e2e-results.json` |
-| DDL | `bap_user` 执行 `DDL-Artifact-v0.1.0.sql` | 4 表、16 索引（含约束索引）、0 外键；重复执行无新增 | `doc/DDL-Artifact-v0.1.0.sql` |
-| 前端类型 | `npm run typecheck` | exit 0 | 前端任务 `progress.md` |
-| 前端 lint | `npm run lint` | exit 0（仅既有 `capture-phase6b.mjs` warning） | 同上 |
-| 前端构建 | `SWC_NATIVE_BINDING_CACHE=... npm run build` | exit 0，`/artifacts/[[...screen]]` 产出 | 同上 |
-| 前端单测 | `npm test` | **270 tests / 247 pass / 23 skip / 0 fail** | `fe-test-final.log` |
-| 真实 API 测试 | `OWNWORD_API_TEST_URL=http://127.0.0.1:18081 npm test`（Artifact 范围） | **144/144，0 skip** | `artifact-live.log` |
-| 测试门禁 | `OWNWORD_API_TEST_URL=... npm run verify:test-gate` | **270/270，0 fail / 0 skip** | `test-gate.log` |
-| Tailwind 门禁 | `OWNWORD_ACCEPTANCE_URL=http://127.0.0.1:5051 npm run verify:tailwind` | exit 0，0 warning | `verify-tw-5051.log` |
-| data-rac | `node scripts/verify/check-data-rac.mjs --base-url http://127.0.0.1:5051` | **exit 1**：identity/editor 屏幕依赖已连接钱包与编辑器，环境不可用；欢迎等 3/8 通过 | `data-rac.log`，未写成通过 |
+| 后端全量单测 | `mvn -o -pl metanet4j-ownword clean test` | **413 / 0 失败 / 0 错误 / 1 跳过** | [backend-test.log](../../../evidence/artifact-v010-sigma-20261206/backend-test.log) |
+| 基线对照 | 实现前 | 202/0/0/1；新增 211 条实际执行 | 任务台账 |
+| Checkstyle | `mvn -o -pl metanet4j-ownword verify -DskipTests` | **0 违规** | [checkstyle.log](../../../evidence/artifact-v010-sigma-20261206/checkstyle.log) |
+| 架构规则 | `ArchitectureRulesTest` | **24/24**（含 Artifact 6 条） | 后端测试日志 |
+| OpenAPI 契约 | `OpenApiContractTest` | 7→14 路由、Artifact tag、14 行 panorama，通过 | 后端测试日志 |
+| store-sql 单测 / PG 集成 | `clean test` / `-Dgroups=integration` | **56/56**、**30/30** | 后端任务台账 |
+| HTTP E2E（真实交易） | test-java `artifact_v010`，raw/EF/BEEF | **18/18 通过** | [http-results.json](../../../evidence/artifact-v010-sigma-20261206/http-results.json) |
+| DB 断言 | `pg-find` 7 条 | **7/7 通过** | [db-results.json](../../../evidence/artifact-v010-sigma-20261206/db-results.json) |
+| Java 自检 | `./init.sh`（含 parity Java 验签） | **65 / 0 失败 / 0 跳过** | 测试工程 |
+| Yours parity | `tools/reference-compare/run-artifact.sh` | **1/1 PASS，19/19 checks**；脚本/结构/双向验签通过 | [parity-report.json](../../../evidence/artifact-v010-sigma-20261206/parity-report.json) |
+| DDL | `bap_user` 执行 `DDL-Artifact-v0.1.0.sql` | 4 表、16 索引、0 外键；重复执行无新增 | `metanet4j-store-sql/src/main/resources/ddl/` |
+| 前端类型 / lint / 构建 | 三条命令 | 全部 exit 0 | 前端任务台账 |
+| 前端单测 | `npm test` | **270 / 247 通过 / 23 跳过 / 0 失败** | 前端任务台账 |
+| 真实 API Artifact | `OWNWORD_API_TEST_URL=... npm test` | **144/144，0 跳过** | 前端任务台账 |
+| 前端测试门禁 | `verify:test-gate` | **270/270，0 失败 / 0 跳过** | 前端任务台账 |
+| Tailwind 门禁 | `OWNWORD_ACCEPTANCE_URL=5051 npm run verify:tailwind` | exit 0，0 warning | 前端任务台账 |
+| data-rac | `check-data-rac.mjs --base-url 5051` | **exit 1**：identity/editor 屏幕依赖已连接钱包与编辑器；欢迎等 3/8 通过，未写成通过 | 前端任务台账 |
 
-## 3. HTTP/DB E2E 覆盖
+## 3. test-java 真实交易 E2E
 
-| 端点 | 覆盖 | 结果 |
-| --- | --- | --- |
-| `GET /health` | 200 | 通过 |
-| `GET /artifacts/{id}` | 200 四层字段、编号 6 值、关联、ownership、proofRefs；404；400 | 通过 |
-| `GET /artifact-inventory` | 200 current/history/coverage；400 非法 BAP | 通过 |
-| `GET /artifacts/by-number/{n}` | 202 `UNVERIFIED` + stage；400 前导零 | 通过 |
-| `GET /artifacts/{id}/content` | 200 PNG + `nosniff`；415 SVG；70/199 字节夹具 | 通过 |
-| `POST /artifacts/{id}/observations` | NUMBER 202 + 上次成功结果；OWNERSHIP 202；400 非法 kind | 通过 |
-| `POST /artifact-operations/sync` | CREATE 202；同键同 txid 200；同键换 txid 409；TRANSFER 422；幂等键不匹配 400；非 CREATE 缺 inscriptionId 400 | 通过 |
-| `GET /artifact-operations/{id}` | 200；404 | 通过 |
-| DB 断言 | `projection=2`、`number=2`、`binding=1`、`operation=1`；4 表与索引存在 | 通过 |
+`tasks/artifact_v010` 用 `metanet4j-sdk` 构造真实签名交易，不 mock 签名/哈希：
 
-## 4. A01–A09
+| 场景 | 结果 |
+| --- | --- |
+| CREATE raw / EF / BEEF | 三种编码均 **201 registered**；同键重放 200；投影写入且幂等 |
+| CREATE 无 SIGMA | **202 evidence-pending**，不写投影 |
+| CREATE 签名篡改 / 地址不匹配 / vin 越界 / 多段 tape | **422**，原因分别为 `SIGMA_SIGNATURE_INVALID`、`SIGMA_ADDRESS_MISMATCH`、`SIGMA_VIN_MISMATCH`、`SIGMA_TAPE_COUNT`，不写投影 |
+| BIND raw | **202 evidence-pending**（无 prevout），不写 ACTIVE |
+| BIND EF / BEEF | **201 registered**；新 ACTIVE、旧 ACTIVE 转 `HISTORICAL/REPLACED`；投影 outpoint 更新 |
+| BIND 错误 owner 花费签名 | **422 `OWNER_SPEND_INVALID`** |
+| BIND stale outpoint | **422 `STALE_OUTPOINT`** |
+| BIND 并发重复 ACTIVE | 一个 **201**、一个 **409 `DUPLICATE_ACTIVE`** |
+| REMOVE raw | **202 evidence-pending**，关联不变 |
+| REMOVE EF / BEEF | **201 registered**；当前关联转 `HISTORICAL/REMOVED`，资产不删除 |
+| TRANSFER | **422 `TRANSFER_NOT_IN_V010`**，不写 owner/关联 |
+
+DB 断言覆盖：CREATE 投影字段（`inscriptionId=origin=currentOutpoint`、contentUri=Inscription ID、owner/creator、PENDING/PARTIAL）、operation 的 `registered`/`evidence-pending`/`signature_verified`、binding 的 ACTIVE/HISTORICAL/REPLACED/REMOVED、`replaced_by`、当前 outpoint、双向唯一索引、负例零写入与既有 8 表不变。
+
+## 4. Yours 1Sat parity
+
+- 版本按 Yours `bun.lock` 锁定：`@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11；原 11 项 Identity/Content 对照仍 **11/11 IDENTICAL**。
+- CREATE 铭文输出脚本：签名字段归一化后，脚本前缀 199 B 与完整脚本 314 B **逐字节一致**。
+- 交易结构：输入 outpoint、输出顺序/金额/脚本、OP_RETURN 位置、1-sat 输出一致。
+- 双向验签：Node 用 Java 的 `messageHash`/签名验证通过；Java `ArtifactParityNodeSignatureTest` 用 `ArtifactSigma.verify` 验证 Node 签名通过。
+- Binding 是 OwnWord 独有协议，Yours 无对照物；只对齐 P2PKH 花费、1 sat 重锁、OP_RETURN 位置，不声称 Binding 与 Yours 互通。
+
+## 5. A01–A09
 
 | 场景 | 状态 | 证据 / 说明 |
 | --- | --- | --- |
-| A01 工作台 | 已实现、只读门禁可验证 | `/artifacts` 未连接门禁截图；库存 200/400/503 分支由 API + UI 测试覆盖；`held` 依赖钱包 `listOutputs`，能力门禁 |
-| A02 创建草稿 | 已实现、UI/单测验证 | 草稿按 bapId 隔离、保存代数、图片校验、Review 快照；浏览器未走完整创建（钱包 `inscribe` 未接入） |
-| A03 Review/签名/创建 | 部分：Review 与 202/422 分支完成 | 后端 CREATE 202（签名 verifier pending）；钱包 inscribe/SIGMA 不可用，未执行真实创建 |
-| A04 详情与 Proof | 已实现、浏览器验证 | 四标签、图片预览、404≠链上不存在、320px/深色/中文截图 |
-| A05 编号追踪 | 已实现、202 降级验证 | 6 值组件、5/6 文案、上次结果；编号源 pending，仅 `NUMBER_UNVERIFIED` 可达 |
-| A06 Current/Bind | 部分：资格/双唯一/Review 完成 | Binding 验证器 43 测试通过；E2E 无 prevout/Ordinal 上游，BIND 走 202；真实 Current 成功路径未执行 |
-| A07 转移 | v0.1.1 | 入口禁用并标 “Transfers open in v0.1.1”；不验收 |
-| A08 无效关联 | 部分：移除 Review 与只改关联文案完成 | OwnWord 双签依赖钱包能力，真实移除未执行 |
-| A09 数字 ID 查找 | 已实现、浏览器验证 | `165`/`#165` 规范化、202 待核实、六类结果、旧代次丢弃 |
+| A01 工作台 | 已实现 | `/artifacts` 门禁、三组计数、空/错/覆盖分支；`held` 依赖钱包 `listOutputs` 能力门禁 |
+| A02 创建草稿 | 已实现 | 草稿按 bapId 隔离、保存代数、图片校验、Review 快照；真实钱包 `inscribe` 未接入 |
+| A03 Review/签名/创建 | **后端 201 已闭环；前端钱包门禁** | test-java CREATE raw/EF/BEEF 201；前端钱包缺 `inscribe`/SIGMA，入口显示暂不可用 |
+| A04 详情与 Proof | 已实现 | 四标签、creator、PNG 预览、PENDING ownership、404≠链上不存在；320px/深色/中文截图 |
+| A05 编号追踪 | 已实现、202 降级 | 6 值组件、5/6 文案、上次结果；编号源 pending，仅 `NUMBER_UNVERIFIED` 可达 |
+| A06 Current/Bind | **后端 201 已闭环；前端钱包门禁** | BIND EF/BEEF 201、替换历史、409 重复；前端 Bind Review 受钱包能力门禁 |
+| A07 转移 | v0.1.1 | 入口禁用并标 “Transfers open in v0.1.1” |
+| A08 无效关联 | **后端 REMOVE 201 已闭环；前端钱包门禁** | REMOVE EF/BEEF 201、`HISTORICAL/REMOVED`；前端 Remove Review 受钱包能力门禁 |
+| A09 数字 ID 查找 | 已实现 | `165`/`#165` 规范化、202 待核实、六类结果、旧代次丢弃；浏览器验证 |
 
-## 5. 浏览器证据
+## 6. 浏览器证据
 
-截图副本在[证据目录](../../../evidence/artifact-v010-20261205/)，原始文件在 `.tmp/artifact-v0.1.0/shots/`：
+- [11-create-detail-sigma.png](../../../evidence/artifact-v010-sigma-20261206/shots/11-create-detail-sigma.png)：CREATE 201 后的详情，creator/BAP ID、PNG 预览、编号待核实。
+- [12-ownership-pending.png](../../../evidence/artifact-v010-sigma-20261206/shots/12-ownership-pending.png)：Ownership 标签显示待核实。
+- 上一轮：`01-artifacts-gate.png`、`06-detail-image.png`、`07-lookup-unverified.png`、`08-detail-320.png`、`10-artifacts-dark-zh.png` 在 [artifact-v010-20261205](../evidence/artifact-v010-20261205/shots/)。
 
-- `01-artifacts-gate.png`：`/artifacts` 未连接门禁与创建引导。
-- `06-detail-image.png`：详情四标签、编号 `165`/`NUMBER_STABLE`、关联身份、PNG 图片预览、Transfer 禁用。
-- `07-lookup-unverified.png`：查找 `165` 返回「Number pending verification」，不提供身份跳转。
-- `08-detail-320.png`：320px 详情，文档 `scrollWidth=320`；标签行可横向滚动，History 标签首屏被截断（记录为视觉遗留）。
-- `10-artifacts-dark-zh.png`：深色 + 中文界面。
+## 7. 外部阻塞与未验证
 
-## 6. 外部阻塞与未验证
-
-- 真实钱包 `inscribe`、SIGMA/AIP 创建签名、BAP 签名与 owner 花费签名未接入；创建与 Binding 的链上执行未验证。
+- 真实钱包 UI 的 `inscribe`/SIGMA 与 BAP/owner 双签能力未接入：前端创建/Bind/Remove 入口按能力门禁关闭；test-java 已用固定测试密钥闭环后端。
 - 编号源（SUP-10）无生产接口：编号 6 值仅 `NUMBER_UNVERIFIED` 可达，查找恒 202。
-- Ordinal 上游与内容生产源未配置：ownership 与 BIND 走 202；内容读取用本地夹具验证。
+- Ordinal 与内容生产源未配置：ownership 与 BIND 的 prevout 由 EF/BEEF 夹具提供；真实上游可用性未验证。
 - 主网广播、确认、重组与真实交易向量未执行。
 - `artifact_transfer`、重铭刻/Burn、OpNS 名称、市场与 Explorer 不在本轮范围。
 - `verify:data-rac` 环境依赖未满足，不能记为通过。
 
-## 7. 结论
+## 8. 结论
 
-实现覆盖 7 条 API、4 张表、Binding v1 验证器、内容读取与 A01–A09 可执行路径；自动化门禁、真实 API 测试、HTTP/DB E2E 与浏览器只读路径均通过。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，按阻塞登记，不写成通过。下一步：人工复核代码、契约与证据，确认后按仓库提交并更新版本清单。
+7 条 API、4 张表、OwnWord Binding、CREATE SIGMA、raw/EF/BEEF 与前端 A01–A09 可执行路径已实现；后端 413/0/0/1、Checkstyle 0、HTTP E2E 18/18、DB 7/7、Java 65/65、前端 270/0、真实 API 144/144、test-gate 270/270、Yours parity 1/1（19 checks）均通过。真实钱包 UI、编号源、Ordinal/内容生产源与主网未闭环，按阻塞登记。下一步：人工复核代码、契约、parity 与证据；通过后按仓库提交/推送策略收口，并更新 `v0.1.0` 清单。

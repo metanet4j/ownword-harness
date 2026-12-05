@@ -51,7 +51,7 @@ designBaseline:
     prototype: {branch: dev, commit: 7e093a09913ea1f194f94ed562e9a1ae4e2f0db9}
     frontend: {branch: dev, commit: 58923283f5f7b7239fee864dfa762ac879f627a8}
     backend: {branch: dev, commit: 280ecfe5fd149f230cfdbcf0414809327dca95d7}
-  artifactImplementation: implemented-awaiting-review
+  artifactImplementation: implemented-e2e-verified-awaiting-review
 
 artifacts:
   prototype:
@@ -75,10 +75,17 @@ artifacts:
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
     branch: feature/artifact-v0.1.0-component
-    observedCommit: f523df1
+    observedCommit: dba541b
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: artifact-v0.1.0-implemented; tests 373/0/0/1; checkstyle 0
+    implementationEvidence: artifact-v0.1.0-implemented; SIGMA/EF/BEEF; tests 413/0/0/1; checkstyle 0; HTTP E2E 18/18; parity 1/1
+    review: needs-review
+    productionVerified: false
+  artifactE2e:
+    repository: local/iteration-tests-java
+    branch: feature/artifact-v010-e2e
+    observedCommit: d519e08
+    implementationEvidence: 18 real signed fixtures; HTTP 18/18; DB 7/7; init 65/65; Yours parity 1/1 (19 checks)
     review: needs-review
     productionVerified: false
   otherBackendDependencies:
@@ -171,7 +178,7 @@ releaseGates:
     status: open
     source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
   - id: artifact-signature-verifier-and-attribution
-    status: open
+    status: closed # 2026-12-06 SIGMA verifier + creator=BapId.derive implemented; 413 tests + parity bidirectional verify
     source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md#13-待确认与负责人
   - id: artifact-storage-ddl-approval
     status: closed # 2026-12-05 DDL executed in dev bap_user; release DDL review remains operational

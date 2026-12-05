@@ -1,0 +1,353 @@
+{
+  "schema": "ownword.artifact-parity/1",
+  "generatedAt": "2026-12-05T17:02:33.678Z",
+  "tool": {
+    "runtime": "bun 1.3.13",
+    "templates": "0.0.44",
+    "bsvSdk": "2.8.11",
+    "locked": {
+      "templates": "0.0.44",
+      "bsvSdk": "2.8.11"
+    },
+    "versionsMatch": true
+  },
+  "vectorsPath": "/home/haodev/ownword/_task/iteration-tests-java/tasks/artifact_v010/fixtures/artifact-parity.json",
+  "outDir": "/home/haodev/ownword/_task/iteration-tests-java/.tmp/reference-compare/artifact",
+  "status": "passed",
+  "counts": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "vectors": [
+    {
+      "id": "FIX-AR-CREATE-EF",
+      "status": "passed",
+      "contentType": "image/png",
+      "content": {
+        "bytes": 70,
+        "sha256": "56ebd680b9b3078347d88ea26b25dc2f8b620cefe3fd4e9426a157b5223e9aae"
+      },
+      "anchor": "511b302c7d4af9f5478e3cf529ff29b9961768585cdc40fa1e9bc96f1ec5122f:0",
+      "vin": 0,
+      "script": {
+        "scriptBytes": 314,
+        "scriptSha256": "45523174e82181e25a3ca43823afea5f0cbb8ec90fda2ba552af459f66c695a1",
+        "prefixBytes": 199,
+        "prefixSha256": "859764c5250fa97885903601d9447793286a3550655217e0bafff1e719a9f1d0",
+        "builtPrefixBytes": 199,
+        "builtPrefixSha256": "859764c5250fa97885903601d9447793286a3550655217e0bafff1e719a9f1d0",
+        "prefixMatch": true,
+        "normalizedMatch": true,
+        "separator": "pipe",
+        "separatorExpected": "pipe",
+        "tapeOffset": 199,
+        "normalizedSha256": "0e5dcc6ac3232c2bc963eb839d9799565999ff76a300693118274721fce10adb",
+        "builtNormalizedSha256": "0e5dcc6ac3232c2bc963eb839d9799565999ff76a300693118274721fce10adb",
+        "normalizedBytes": 314,
+        "builtNormalizedBytes": 314,
+        "firstDiff": null,
+        "normalizedFirstDiff": null,
+        "fixturePrefix": null,
+        "builtPrefix": null,
+        "prefixFileJava": "scripts/1-FIX-AR-CREATE-EF.prefix.java.hex",
+        "prefixFileNode": "scripts/1-FIX-AR-CREATE-EF.prefix.node.hex",
+        "normalizedFileJava": "scripts/1-FIX-AR-CREATE-EF.normalized.java.hex",
+        "normalizedFileNode": "scripts/1-FIX-AR-CREATE-EF.normalized.node.hex",
+        "owner": {
+          "address": "1PitScNLyp2HCygzadCh7FveTnfmpPbfp8",
+          "source": "fixture"
+        },
+        "map": {
+          "app": "ownword",
+          "type": "ord",
+          "name": "artifact-e2e-v010"
+        }
+      },
+      "sigma": {
+        "tapeCount": 1,
+        "separator": "pipe",
+        "algorithm": "BSM",
+        "address": "1HtFHz3q4fuhJj7paJAvtaNGmMbPnXRCa4",
+        "vin": 0,
+        "vinText": "0",
+        "signatureBytes": 65,
+        "signatureHeader": 31,
+        "inputHash": "c513c9aeafd0fcd0246f0977191abd14095b6a9c853996d12b1d418340400a31",
+        "dataHash": "859764c5250fa97885903601d9447793286a3550655217e0bafff1e719a9f1d0",
+        "messageHash": "2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6",
+        "dataHashMatchesPrefix": true,
+        "recovered": true,
+        "recovery": 0,
+        "templateVerify": {
+          "called": true,
+          "result": true,
+          "instances": 1,
+          "reason": "called"
+        },
+        "nodeVerifiesJava": true,
+        "error": null
+      },
+      "structure": {
+        "executed": true,
+        "raw": {
+          "present": true,
+          "txid": "12010568602f4334c2a61a5cda7b1b34c0857d103b03046f6d257a09e6c76da7",
+          "version": 1,
+          "lockTime": 0,
+          "inputs": [
+            {
+              "txid": "511b302c7d4af9f5478e3cf529ff29b9961768585cdc40fa1e9bc96f1ec5122f",
+              "vout": 0,
+              "scriptBytes": 107
+            }
+          ],
+          "outputs": [
+            {
+              "index": 0,
+              "satoshis": 1,
+              "scriptBytes": 314,
+              "scriptSha256": "45523174e82181e25a3ca43823afea5f0cbb8ec90fda2ba552af459f66c695a1"
+            },
+            {
+              "index": 1,
+              "satoshis": 98999,
+              "scriptBytes": 25,
+              "scriptSha256": "57e84004d254b5ae58f67425abbc30a4c8dce1c0565abe33eb477294c9f955e5"
+            }
+          ]
+        },
+        "ef": {
+          "present": true,
+          "txid": "12010568602f4334c2a61a5cda7b1b34c0857d103b03046f6d257a09e6c76da7",
+          "version": 1,
+          "lockTime": 0,
+          "inputs": [
+            {
+              "txid": "511b302c7d4af9f5478e3cf529ff29b9961768585cdc40fa1e9bc96f1ec5122f",
+              "vout": 0,
+              "scriptBytes": 107
+            }
+          ],
+          "outputs": [
+            {
+              "index": 0,
+              "satoshis": 1,
+              "scriptBytes": 314,
+              "scriptSha256": "45523174e82181e25a3ca43823afea5f0cbb8ec90fda2ba552af459f66c695a1"
+            },
+            {
+              "index": 1,
+              "satoshis": 98999,
+              "scriptBytes": 25,
+              "scriptSha256": "57e84004d254b5ae58f67425abbc30a4c8dce1c0565abe33eb477294c9f955e5"
+            }
+          ]
+        },
+        "beef": {
+          "present": true,
+          "txid": "12010568602f4334c2a61a5cda7b1b34c0857d103b03046f6d257a09e6c76da7",
+          "version": 1,
+          "lockTime": 0,
+          "inputs": [
+            {
+              "txid": "511b302c7d4af9f5478e3cf529ff29b9961768585cdc40fa1e9bc96f1ec5122f",
+              "vout": 0,
+              "scriptBytes": 107
+            }
+          ],
+          "outputs": [
+            {
+              "index": 0,
+              "satoshis": 1,
+              "scriptBytes": 314,
+              "scriptSha256": "45523174e82181e25a3ca43823afea5f0cbb8ec90fda2ba552af459f66c695a1"
+            },
+            {
+              "index": 1,
+              "satoshis": 98999,
+              "scriptBytes": 25,
+              "scriptSha256": "57e84004d254b5ae58f67425abbc30a4c8dce1c0565abe33eb477294c9f955e5"
+            }
+          ]
+        },
+        "txid": "12010568602f4334c2a61a5cda7b1b34c0857d103b03046f6d257a09e6c76da7",
+        "txidMatch": true,
+        "inputOutpointMatch": true,
+        "outputsMatch": true,
+        "encodingsConsistent": true,
+        "primaryEncoding": "raw",
+        "inscriptionOutputIndex": 0,
+        "inscriptionOutputSatoshis": 1,
+        "inscriptionOutputScriptMatch": true,
+        "inscriptionOutputExactMatch": true,
+        "oneSatOutputs": [
+          0
+        ],
+        "opReturnOffsets": [
+          115
+        ],
+        "opReturnByOutput": [
+          {
+            "outputIndex": 0,
+            "offsets": [
+              115
+            ]
+          }
+        ],
+        "opReturnOutputIndex": 0,
+        "opReturnOutputIndexes": [
+          0
+        ],
+        "errors": []
+      },
+      "nodeSignature": {
+        "status": "passed",
+        "reason": null,
+        "address": "1HtFHz3q4fuhJj7paJAvtaNGmMbPnXRCa4",
+        "compactSignatureBase64": "ILk5bKN9I/BJWKEw5C/PIwqJqQTJpm8iVLygbsyNU8TOJQL021oBzdTqsbJYL+SDk0ibJzBdwVm0Nyy7HeuDA4s=",
+        "messageHashHex": "2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6",
+        "vin": 0,
+        "nodeSignedScriptHex": "0063036f72645109696d6167652f706e67004689504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154785e63d0cfbff71f0004c9027ca005cef70000000049454e44ae4260826876a914f93ec34e9e34a8f8ff7d600cdad83047b1bcb45c88ac6a223150755161374b36324d694b43747373534c4b79316b683536575755374d745552350353455403617070076f776e776f72640474797065036f7264046e616d651161727469666163742d6532652d76303130017c055349474d410342534d2231487446487a3371346675684a6a3770614a417674614e476d4d62506e58524361344120b9396ca37d23f04958a130e42fcf230a89a904c9a66f2254bca06ecc8d53c4ce2502f4db5a01cdd4eab1b2582fe48393489b27305dc159b4372cbb1deb83038b0130",
+        "signatureBytes": 65,
+        "signatureHeader": 32,
+        "selfVerify": true,
+        "matchesJavaMessageHash": true,
+        "addressMatchesJava": true,
+        "signedScriptFile": "node-signed-1-FIX-AR-CREATE-EF.hex",
+        "error": null
+      },
+      "bidirectional": {
+        "nodeVerifiesJava": true,
+        "javaVerifiesNode": "pending-java",
+        "messageHash": "2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6",
+        "nodeSignatureStatus": "passed",
+        "nodeMessageHash": "2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6",
+        "messageHashMatch": true,
+        "addressMatchesJava": true
+      },
+      "checks": [
+        {
+          "id": "fixture.content-sha256",
+          "ok": true,
+          "detail": "content sha256=56ebd680b9b3078347d88ea26b25dc2f8b620cefe3fd4e9426a157b5223e9aae"
+        },
+        {
+          "id": "fixture.content-length",
+          "ok": true,
+          "detail": "content 70 B"
+        },
+        {
+          "id": "fixture.anchor",
+          "ok": true,
+          "detail": "511b302c7d4af9f5478e3cf529ff29b9961768585cdc40fa1e9bc96f1ec5122f:0"
+        },
+        {
+          "id": "sigma.tape",
+          "ok": true,
+          "detail": "1 段 pipe tape @199"
+        },
+        {
+          "id": "sigma.creator-address",
+          "ok": true,
+          "detail": "SIGMA 地址=1HtFHz3q4fuhJj7paJAvtaNGmMbPnXRCa4"
+        },
+        {
+          "id": "sigma.separator",
+          "ok": true,
+          "detail": "分隔符=pipe（前缀含 OP_RETURN）"
+        },
+        {
+          "id": "fixture.prefix-consistent",
+          "ok": true,
+          "detail": "scriptPrefixHex 等于 scriptHex 去掉 SIGMA tape 的字节"
+        },
+        {
+          "id": "script.prefix",
+          "ok": true,
+          "detail": "前缀逐字节一致（199 B，sha256 859764c5250fa97885903601d9447793286a3550655217e0bafff1e719a9f1d0）"
+        },
+        {
+          "id": "script.normalized",
+          "ok": true,
+          "detail": "地址/签名占位后逐字节一致（314 B）"
+        },
+        {
+          "id": "sigma.signature",
+          "ok": true,
+          "detail": "BSM 验签通过（recovery=0，messageHash=2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6）"
+        },
+        {
+          "id": "sigma.vin",
+          "ok": true,
+          "detail": "vin=0"
+        },
+        {
+          "id": "tx.txid",
+          "ok": true,
+          "detail": "raw txid=12010568602f4334c2a61a5cda7b1b34c0857d103b03046f6d257a09e6c76da7"
+        },
+        {
+          "id": "tx.inscription-output",
+          "ok": true,
+          "detail": "铭文输出 index=0"
+        },
+        {
+          "id": "tx.inscription-id",
+          "ok": true,
+          "detail": "inscriptionId=12010568602f4334c2a61a5cda7b1b34c0857d103b03046f6d257a09e6c76da7_0"
+        },
+        {
+          "id": "tx.inscription-1sat",
+          "ok": true,
+          "detail": "铭文输出金额为 1 sat"
+        },
+        {
+          "id": "tx.input",
+          "ok": true,
+          "detail": "input[0]=511b302c7d4af9f5478e3cf529ff29b9961768585cdc40fa1e9bc96f1ec5122f:0 与 anchorOutpoint 一致"
+        },
+        {
+          "id": "tx.encodings",
+          "ok": true,
+          "detail": "raw/其余编码结构一致（ef,beef）"
+        },
+        {
+          "id": "sigma.template-verify",
+          "ok": true,
+          "detail": "Sigma.verifyTransaction 通过"
+        },
+        {
+          "id": "node.signature",
+          "ok": true,
+          "detail": "Node SIGMA 自验通过（address=1HtFHz3q4fuhJj7paJAvtaNGmMbPnXRCa4，messageHash=2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6）"
+        }
+      ],
+      "skipped": [],
+      "errors": []
+    }
+  ],
+  "notes": [
+    "owner 缺省取 SIGMA tape 的签名地址；MAP 缺省为 { app, type:\"ord\", name }，可用 vectors.map 覆盖。",
+    "SIGMA 地址与 65 字节签名归一化为等长零占位；分隔符、SIGMA/BSM、vin 与脚本前缀不参与占位。",
+    "Node 验证 Java SIGMA；vectors 提供 creatorPrivateKeyHex 时 Node 侧对同一 messageHash 生成 SIGMA，报告 nodeSignature 供 Java 反向验证。",
+    "无 creatorPrivateKeyHex 时 nodeSignature.status=skipped，不生成签名、不伪造通过。"
+  ],
+  "vectorCount": 1,
+  "nodeSignature": {
+    "status": "passed",
+    "reason": null,
+    "address": "1HtFHz3q4fuhJj7paJAvtaNGmMbPnXRCa4",
+    "compactSignatureBase64": "ILk5bKN9I/BJWKEw5C/PIwqJqQTJpm8iVLygbsyNU8TOJQL021oBzdTqsbJYL+SDk0ibJzBdwVm0Nyy7HeuDA4s=",
+    "messageHashHex": "2adda8378f08b404c1a285100271c8ef013d1b28929ea23938c98ddcbc78bdf6",
+    "vin": 0,
+    "nodeSignedScriptHex": "0063036f72645109696d6167652f706e67004689504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154785e63d0cfbff71f0004c9027ca005cef70000000049454e44ae4260826876a914f93ec34e9e34a8f8ff7d600cdad83047b1bcb45c88ac6a223150755161374b36324d694b43747373534c4b79316b683536575755374d745552350353455403617070076f776e776f72640474797065036f7264046e616d651161727469666163742d6532652d76303130017c055349474d410342534d2231487446487a3371346675684a6a3770614a417674614e476d4d62506e58524361344120b9396ca37d23f04958a130e42fcf230a89a904c9a66f2254bca06ecc8d53c4ce2502f4db5a01cdd4eab1b2582fe48393489b27305dc159b4372cbb1deb83038b0130",
+    "signatureBytes": 65,
+    "signatureHeader": 32,
+    "selfVerify": true,
+    "matchesJavaMessageHash": true,
+    "addressMatchesJava": true,
+    "signedScriptFile": "node-signed-1-FIX-AR-CREATE-EF.hex",
+    "error": null
+  }
+}

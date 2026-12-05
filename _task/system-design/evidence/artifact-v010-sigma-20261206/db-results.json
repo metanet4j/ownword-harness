@@ -1,0 +1,74 @@
+{
+  "runId" : "artifact-last-db",
+  "language" : "java",
+  "startedAt" : "2026-12-06T01:10:13+08:00",
+  "postgres" : {
+    "url" : "jdbc:postgresql://127.0.0.1:5432/bap_user",
+    "database" : "bap_user"
+  },
+  "cases" : [ {
+    "id" : "ARV-DB-01",
+    "req" : "ARV-CREATE-01/02/03",
+    "title" : "CREATE 201 投影：身份、内容、owner、创建者与覆盖口径",
+    "status" : "PASS",
+    "checks" : 17,
+    "failures" : [ ],
+    "durationMs" : 85
+  }, {
+    "id" : "ARV-DB-02",
+    "req" : "ARV-CREATE-01/04/05",
+    "title" : "CREATE 201 操作记录 SIGNATURE_VERIFIED；202 只登记待核实；422 不写业务投影",
+    "status" : "PASS",
+    "checks" : 10,
+    "failures" : [ ],
+    "durationMs" : 14
+  }, {
+    "id" : "ARV-DB-03",
+    "req" : "ARV-BIND-02/ARV-REMOVE-02",
+    "title" : "BIND 替换写 HISTORICAL/REPLACED；REMOVE 写 HISTORICAL/REMOVED；ACTIVE 无结束字段",
+    "status" : "PASS",
+    "checks" : 8,
+    "failures" : [ ],
+    "durationMs" : 11
+  }, {
+    "id" : "ARV-DB-04",
+    "req" : "ARV-BIND-02/ARV-REMOVE-02",
+    "title" : "BIND/REMOVE 成功后 current_outpoint 前进到交易唯一 1-sat 输出，origin 不变",
+    "status" : "PASS",
+    "checks" : 5,
+    "failures" : [ ],
+    "durationMs" : 7
+  }, {
+    "id" : "ARV-DB-05",
+    "req" : "ARV-BIND-04",
+    "title" : "并发重复 ACTIVE 只保留一条；双向唯一与授权唯一索引存在",
+    "status" : "PASS",
+    "checks" : 8,
+    "failures" : [ ],
+    "durationMs" : 25
+  }, {
+    "id" : "ARV-DB-06",
+    "req" : "ARV-CREATE-02/03/04/05/ARV-BIND-01/03",
+    "title" : "计数：raw 202 不新增关联、EF/BEEF 各一条、重放不增加、负例不新增投影",
+    "status" : "PASS",
+    "checks" : 9,
+    "failures" : [ ],
+    "durationMs" : 9
+  }, {
+    "id" : "ARV-DB-07",
+    "req" : "ARV-DB-07",
+    "title" : "既有 8 表结构不变；Artifact 4 表不建外键、不改既有列",
+    "status" : "PASS",
+    "checks" : 5,
+    "failures" : [ ],
+    "durationMs" : 16
+  } ],
+  "finishedAt" : "2026-12-06T01:10:14+08:00",
+  "summary" : {
+    "total" : 7,
+    "loaded" : 7,
+    "passed" : 7,
+    "failed" : 0,
+    "errors" : 0
+  }
+}

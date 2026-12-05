@@ -1997,7 +1997,7 @@
       "prdVersion": "v0.1.0",
       "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
       "output": "backend/metanet4j-component（metanet4j-ownword、metanet4j-store-sql）；frontend/ownword-web；_task/system-design/spec/contracts/artifact；_task/backend-worktree/artifact-v0.1.0；_task/fronted-worktree/artifact-v0.1.0",
-      "implementationStatus": "implemented-awaiting-review",
+      "implementationStatus": "implemented-e2e-verified-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "2026-12-05 用户确认四项：范围全量、授权直接冻结、接受模拟依赖验收、worktree 布局按建议；后续明确要求使用子代理并行推进。",
@@ -2012,9 +2012,14 @@
         "浏览器：`/artifacts` 门禁、查找 165=202、详情四标签/PNG 预览/320px/深色+中文截图 `.tmp/artifact-v0.1.0/shots/01–10`；A03/A06/A08 写路径受钱包能力门禁，A07 禁用。",
         "验收报告：`spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md`；未验证：真实钱包 inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网；`verify:data-rac` 依赖钱包环境未通过。",
         "未提交：后端/前端/根仓库改动待人工复核后按仓库提交；不标记 done。",
-        "提交：后端 `8502afd` + DDL `47920f7`（`feature/artifact-v0.1.0-component`）；前端 `9ad64bb` + 状态 `a33569f`（`feature/artifact-v0.1.0-web`）；根仓库契约/证据/状态提交见 Git 历史。"
+        "提交：后端 `8502afd` + DDL `47920f7`（`feature/artifact-v0.1.0-component`）；前端 `9ad64bb` + 状态 `a33569f`（`feature/artifact-v0.1.0-web`）；根仓库契约/证据/状态提交见 Git 历史。",
+        "2026-12-06 第二轮：后端新增 `ArtifactTransactionDecoder`（raw/EF/BEEF）与 `SigmaArtifactSignatureVerifier`（SIGMA tape、三段哈希、BSM 验签、creator=BapId.derive）；CREATE raw/EF/BEEF 201 并写投影；BIND/REMOVE 从 EF/BEEF prevout 验 owner 花费并写关联；raw 无 prevout 保持 202；409/422 带 details.reason；`replaced_by` 落库。ownword 413/0/0/1，Checkstyle 0。提交 `dba541b`。",
+        "test-java `tasks/artifact_v010`：18 条真实签名 fixture（CREATE ord+SIGMA、BIND/REMOVE OwnWord Binding）与 raw/EF/BEEF；HTTP 18/18、PG 断言 7/7、`./init.sh` 65/65 全通过；提交 `d519e08`（分支 `feature/artifact-v010-e2e`，未推送）。",
+        "Yours parity：锁定 `@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11；脚本前缀 199B/归一化脚本 314B 逐字节一致，交易结构一致，Node/Java 双向 SIGMA 验签通过；parity 1/1、19/19 checks；原 11/11 Identity/Content 对照不回归。",
+        "读侧/浏览器：CREATE 201 后详情 200（creator、PNG、ownership PENDING、history 2）、库存 current+history、查找 202、内容 200；截图 `evidence/artifact-v010-sigma-20261206/shots/11-12`。",
+        "仍未闭环：真实钱包 UI inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网广播与确认；前端写入口保持能力门禁。"
       ],
-      "nextStep": "人工复核实现、契约、验收报告与证据；确认后按仓库提交并更新 v0.1.0 清单；真实钱包/编号源/主网继续登记为阻塞。",
+      "nextStep": "人工复核实现、SIGMA/EF/BEEF 契约、Yours parity 与证据；通过后更新版本清单并决定推送；真实钱包、编号源、主网继续登记为阻塞。",
       "pendingDecisions": [
         "真实编号索引器（SUP-10）与 Ordinal 上游不可用，编号/ownership 观测按 pending 降级。",
         "钱包 inscribe/SIGMA 与 BAP 签名能力未接入，创建与 Binding 前端按 capability gate 关闭。",

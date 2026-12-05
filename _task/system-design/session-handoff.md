@@ -1,6 +1,6 @@
 # 当前交接
 
-当前事项 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 Artifact v0.1.0 后端 7 条 API、4 表、OwnWord Binding v1 验证器、内容读取，前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、Checkstyle 0、架构 24/24，前端 270（247/23/0）、live 144/144、test-gate 270/270，HTTP/DB E2E 28/28。真实钱包、编号源、Ordinal/内容生产源与主网未闭环；实现待人工复核后提交。证据见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)、[feature_list.json](feature_list.json)与[progress.md](progress.md)。此前 `frontend-tailwind-first-migration-plan` 仍为 needs-review/blocked，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，见[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。
+当前事项 `artifact-v010-implementation`，状态 needs-review：2026-12-06 完成 CREATE SIGMA、raw/EF/BEEF、BIND/REMOVE 201 与 Yours 1Sat parity。后端 413/0/0/1、Checkstyle 0；test-java HTTP 18/18、DB 7/7、自检 65/65；parity 1/1（19/19 checks，脚本/结构/双向验签）；前端 270（247/23/0）、live 144/144、test-gate 270/270；读侧与浏览器复验通过。真实钱包 UI inscribe/SIGMA、编号源、Ordinal/内容生产源与主网仍未闭环；实现待人工复核后推送。证据见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)、[SIGMA 证据](evidence/artifact-v010-sigma-20261206/README.md)、[feature_list.json](feature_list.json)与[progress.md](progress.md)。此前 `frontend-tailwind-first-migration-plan` 仍为 needs-review/blocked，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，见[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。
 
 ## Artifact 设计状态（2026-12-05）
 
