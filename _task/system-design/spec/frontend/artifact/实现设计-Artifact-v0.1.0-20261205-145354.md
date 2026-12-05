@@ -3,7 +3,7 @@
 > 状态：needs-review。本文是 v0.1.0 Artifact 的**前端目标实现设计**，不代表已实现、已接入或已验证；人工复核前不标记完成。
 > 定位：只写前端如何消费、呈现、失败与验收，不重定义产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)），不重写领域规则（[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)），不改写接口形状（[后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)）。
 > 产品事实来源：核心认知 §6.1 / §6.7 / §7.6 / §7.7 / §7.12 / §9.4 / §10.4 / §11 / §12；领域设计 §2–§7 与「验收映射」「待确认」；[Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) §3–§6；原型 `v0.4.0-r6` 载体中的 Artifact 模块。
-> 契约来源：后端 Artifact 读写与投影实现设计 §7 与代码结构设计 §8（`F-API-AR-01`~`07` 共 7 条）。**7 条端点全部为 proposed**：后端当前无 Artifact 包、无 Artifact 路由、无 Artifact 表、无 Artifact 测试，前端不得把它们写成已可调用。
+> 契约来源：后端 Artifact 读写与投影实现设计 §7 与代码结构设计 §8（`F-API-AR-01`~`07` 共 7 条）。Contracts 已冻结 v1（2026-12-05），接口形状、状态码与错误码以[契约冻结稿](../../contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md)为准。
 > 基线（取证时点 2026-12-05 15:56–16:00，四仓均在 `dev`，`git rev-parse HEAD` 实测）：根仓库 `ownword` `5dd7ce6`、原型 `designs/own-word-prototype-pick` `7e093a0`、前端 `frontend/ownword-web` `5892328`、后端 `backend/metanet4j-component` `280ecfe`。开工时若最新 `dev` 已变化，以最新 `dev` 为准。
 > 当前实现状态：**无 Artifact 前端代码**。`app/` 只有 `identity` / `content` / `read` / `api` 四组路由，无 `/artifacts`；`app/providers.tsx` 只组合 `IdentityProvider → ContentProvider`，无 Artifact Provider；`lib/` 只有 `content` / `domain` / `wallet`，无 `lib/artifact`；`app/api/[...path]/route.ts` 的 `allowed` 正则不含任何 Artifact 路径；`app` 与 `lib` 内检索 `artifact` 为 0 命中。本文全部为目标。
 > 原型载体：`designs/own-word-prototype-pick`（`v0.4.0-r6`，`7e093a0`）中的 **Artifact 模块**（`artifact.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact-detail.jsx`、`artifact-find.jsx`、`artifact-operations.jsx`、`artifact-transfer.jsx`、`artifact-model.js`、`copy.js`）。原型使用确定性模拟数据，不证明钱包、索引或主网能力。
@@ -63,12 +63,13 @@
 
 | 依赖 | 当前状态 | 对本期前端的约束 | 关闭证据 |
 | --- | --- | --- | --- |
-| 7 条后端 Artifact API（`F-API-AR-01`~`07`） | **proposed，未实现** | 全部读/写调用按「契约 proposed」实现并在功能门禁后关闭；后端未上线时页面显示「暂不可用（等待后端契约）」 | 后端路由落地 + 后端 OpenAPI 契约测试同步 + 真实响应样例 |
+| 7 条后端 Artifact API（`F-API-AR-01`~`07`） | **Contracts frozen v1**；后端实现以交付仓库为准 | 前端按冻结稿消费；后端不可用或契约门禁未通过时显示「暂不可用」 | 后端路由落地 + 后端 OpenAPI 契约测试同步 + 真实响应样例 |
 | 钱包 Ordinal 持仓（`listOutputs` + `1sat` basket） | CWI 方法表含 `listOutputs`（28 方法），1Sat `getOrdinals` 即 `listOutputs` + `1sat` basket；OwnWord 尚未封装为 `WalletArtifactPort.listOrdinals` | 新增 `listOutputs` 适配与能力位；`held` 组使用钱包返回的 metadata（不声称完整历史）；仅适配缺失/调用失败时显示「钱包持仓暂不可用」 | 实际运行钱包版本能力核对 + 最小调用样例 + fixtures |
 | 钱包 `inscribe`（创建执行） | 前端零命中；`@1sat/actions` 仅接入 `computeBapId/createContext/executeTrackedAction` 等底层，高层 `inscribe` 未接入 | 创建页 Review 可完成，但「签名并创建」按钮走 capability gate 禁用并说明原因 | 受支持的钱包 Action 或 SDK 封装 + 真实样例 |
-| 钱包 SIGMA / 普通转移身份签名 | `signWithBAP` 仅重铭刻可用，普通转移返回 `sign-with-bap-requires-inscription` | 转移不得显示「身份签名已验证」；不得用重铭刻绕过；只演示要求达到的行为 | 协议内可验证覆盖的真实转移样例 |
+| 创建签名（后端） | 后端已支持 SIGMA 创建签名验证；编码与 201/202/422 边界已冻结 | 前端不据此打开创建入口；只消费 `registered`/`evidence-pending`/422，不显示「签名已验证」 | 后端 SIGMA 201 响应样例 + test-java 证据；前端门禁仍按钱包能力 |
+| 钱包 SIGMA / 普通转移身份签名 | 钱包 `inscribe`/SIGMA 签名能力仍未接入 OwnWord；`signWithBAP` 仅重铭刻可用，普通转移返回 `sign-with-bap-requires-inscription` | 创建与转移入口保持 capability gate；不得用重铭刻绕过；不得本地构造 SIGMA tape 或显示未经证实的签名结果 | 钱包高层 `inscribe`/SIGMA 实际调用样例 + 真实签名 |
 | 编号查询 API（SUP-10） | 无生产接口；后端 `InscriptionNumberQuery` 为 pending，恒返回未核实 | 编号源未接入时 `NUMBER` 观测恒走 202，当前结论保持最近成功（初始 `NUMBER_UNVERIFIED`），6 值分支待源关闭后可达；查找恒走 202 待核实；不得本地发号 | 编号与 Inscription ID / Origin 对应、确认数、重组、未找到与服务错误样例 |
-| OwnWord Binding 协议 | 已由用户裁决上链，编码/验证器待 Contracts 冻结；后端 `OwnWordBindingVerifier` | Current/Bind/Remove 按协议实现；前端不本地写 `ACTIVE`，不宣称公开标准；协议未冻结前只做类型/分支预置 | 协议编码、验证器、真实交易向量与双唯一样例 |
+| OwnWord Binding 协议 | 已由用户裁决上链，编码已冻结；验证器与真实向量待完成；后端 `OwnWordBindingVerifier` | Current/Bind/Remove 按协议实现；前端不本地写 `ACTIVE`，不宣称公开标准 | 协议验证器、真实交易向量与双唯一样例 |
 | S2 绑定版本 | 沿用现有 `@react-spectrum/s2` 绑定 | 不升级、不平行引入第二套组件库 | 与 `app/providers.tsx` 同版本，`verify:tailwind` 通过 |
 | 真实 API 联调 | 需 `OWNWORD_API_TEST_URL`；未配置时 node:test 会 skip | 未执行、跳过与设计级断言都不写成通过；`npm run verify:test-gate` 要求 0 skip | 配置上游后 `npm test` 无 skip + 真实响应断言 |
 
@@ -97,7 +98,7 @@
 | [共享核心认知](../../domain/核心认知-共有.md) | §4 全局不变量、§5.5 协议与互通、§6.3 统一高影响操作流、§10.1 安全与权限、§10.5 UI 与无障碍 |
 | [Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md) | §2 结构（无可写聚合）、§3 用例与 A01–A09 编排、§4.3 端口、§5.4 本地对象字段约束、§6 三层状态与迁移责任、§7 边界、`OQ-AR-01`~`12` |
 | [后端 Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md) | 读/写/观测流程、202/201 语义、幂等与错误映射、验收矩阵；**行为契约草案来源** |
-| [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) | §8.1 七条路由、§8.2 状态码与错误码、§8.3 错误码清单、§8.6 信封与边界；**端点/字段草案来源**（全部 proposed，Contracts 冻结前不视为契约） |
+| [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) | §8.1 七条路由、§8.2 状态码与错误码、§8.3 错误码清单、§8.6 信封与边界；**端点/字段来源**；Contracts 已冻结，字段以冻结稿为准 |
 | [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) | §3 全局规则落点、§4 页面与交互、§5 模拟边界、§6 BDD（A01–A09、X01–X05） |
 | 原型 `v0.4.0-r6` 的 Artifact 模块 | 信息架构、四标签、Review/结果布局、`NumberStatus` 表达、文案键 |
 | [Frontend Identity 实现设计](../identity/实现设计-Identity-v0.1.0-20261202-165946.md) | 文档结构、端口/模块写法、会话与 epoch、Journal、错误码到页面分类、验收映射写法 |
@@ -121,7 +122,7 @@
 | 后端 `held` 字段缺失 vs PRD 的三组计数 | 后端 `ArtifactInventoryView` 不含钱包持有字段 | 三组由前端合并：`current` / `associationHistory` 取后端，`held` 取钱包；钱包不可用时该组显示「暂不可用」并单独计数不清零 |
 | 后端新增受限内容读取（仅静态 PNG/JPEG） | 详情给 `contentType`/`contentUri`，内容经 `F-API-AR-07` 读取 | 静态 PNG/JPEG 内联预览；HTML/SVG/脚本/动图仍 `TYPE_ONLY`；不拼接外部 URL |
 | 代理当前只允许 `transactions/sync` 为 POST | 写侧需要两个新 POST | 三处同改（正则 / 查询键 / 方法门禁）；未改前请求被 404 拦截，功能必须门禁不可用 |
-| 7 条 API 为 proposed | 文档齐备但代码为零 | 前端按 proposed 契约实现类型与分支，但对外标「契约 proposed」；后端未上线时功能门禁关闭并给出可重试说明，不伪造成功 |
+| 7 条 API 已冻结 | 前端实现状态以仓库为准 | 前端按冻结稿实现类型与分支；后端不可用时功能门禁关闭并给出可重试说明，不伪造成功 |
 
 ## 3. 路由与页面状态
 
@@ -309,13 +310,13 @@ app/artifacts/*（页面与组件）
 
 ### 5.1 通用约定
 
-7 条端点全部为 proposed（后端设计 §8.1）。前端按本节实现类型与分支，但整体位于契约门禁之后（§4.4）：后端未上线时功能不可用，前端不提供本地替代。请求与响应字段以后端设计 §8 为准，本节只写前端用途、状态码分流、文案与重试。
+7 条端点已冻结（Contracts v1）。前端按本节实现类型与分支，但整体位于契约门禁之后（§4.4）：后端不可用时功能不可用，前端不提供本地替代。请求与响应字段以冻结稿与后端实现设计为准，本节只写前端用途、状态码分流、文案与重试。
 
 信封在 7 条端点一致：成功 `{data, meta}`；错误 `{error{code, retryable, field}, meta}`。`meta` 键序固定 `requestId`、`network`、`respondedAt`、`source`、`observedAt`，Artifact 追加 `scope`、`coverage`；`retryable` 由后端给出（`status >= 500`），前端不重算、不覆盖。
 
 | 通用项 | 前端处理 |
 | --- | --- |
-| 错误分类 | 只按 `error.code` 映射文案与分支；不解析错误文本、不读未契约字段、不由状态码猜业务原因。409/422 的冲突对象/资格原因依赖后端 proposed `error.details`；Contracts 冻结前只显示 `code`/`field`，不以猜测补细节 |
+| 错误分类 | 只按 `error.code` 映射文案与分支；不解析错误文本、不读未契约字段、不由状态码猜业务原因。409/422 的冲突对象/资格原因依赖冻结的 `error.details`；只消费 `reason`/`conflict`，不以猜测补细节 |
 | `coverage` | 取值 `COMPLETE` / `PARTIAL` / `UNKNOWN` / `CONFLICT`；`UNKNOWN` 与「空结果」分别表达，不折叠为「没有」 |
 | `meta.source`、`meta.observedAt` | 详情、编号区与查找结果展示来源与观测时点；来源不可用时两者为 `null`，不拿响应时间冒充观测时间 |
 | `meta.scope`、`meta.network` | 只作展示与排查；不参与权限或资格判定 |
@@ -844,6 +845,8 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | 43 | OwnWord Binding 双签/重锁/转移失效 | `OwnWordBindingVerifier`、`WalletExecutionPort` | 设计级（未执行） |
 | 44 | 编号未分配仍可建立 Current | `eligibility`、`/bind`、`NumberStatus` | 设计级（未执行） |
 
+创建相关的后端结论——CREATE SIGMA 201、raw/EF/BEEF、Yours parity、BIND/REMOVE 201——由[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md) §4、§12 与 test-java `artifact_v010` 承接，不作为前端打开创建入口的依据。前端仍按钱包 `inscribe`/SIGMA 能力与契约门禁判断；后端返回 202 时只显示待核实，返回 201 也不显示「签名已验证」或「已关联」。
+
 ### 9.3 `artifact.feature` 现状
 
 | 场景 | 前端覆盖 | 缺口 | 状态 |
@@ -894,7 +897,8 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 | --- | --- | --- |
 | 类型与构建 | 四条命令退出码为 0 | 未执行（无 Artifact 代码，且本次仅产出文档） |
 | 单测 | 新增 `tests/artifact-*.test.mts` 全绿；既有 21 个测试文件不回归 | 未执行 |
-| 真实 API | 配置 `OWNWORD_API_TEST_URL` 后真实响应断言通过，且 `verify:test-gate` 为 0 skip | 不可执行（后端 7 条端点未实现） |
+| 真实 API | 配置 `OWNWORD_API_TEST_URL` 后真实响应断言通过，且 `verify:test-gate` 为 0 skip | 不可执行（后端 Create 201/EF/BEEF 证据未取得） |
+| 后端 SIGMA/parity | CREATE SIGMA 201、raw/EF/BEEF、Yours parity、BIND/REMOVE 201 | 由后端单测与 test-java 承接；不改变前端门禁，不计前端通过 |
 | 浏览器 | 桌面与 320px、中英、浅深主题、键盘走查 | 未执行 |
 | 设计系统 | 不新增依赖、不引入第二套 token，`verify:tailwind` 通过 | 未执行 |
 
@@ -925,7 +929,7 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 - 回滚范围：删除 `app/artifacts/**`、`app/artifacts-app.tsx`、`app/artifacts-state.tsx`、`lib/artifact/**`，撤销 `providers.tsx` 的 `ArtifactProvider`，撤销 `MyIdentityScreen.tsx` 的 Current 摘要区块，撤销代理三处规则，撤销 `copy.ts` 的 `artifact*` 键，撤回 `lib/domain/types.ts` 的 Artifact `kind`/能力位、`lib/domain/journal.ts` 的 Artifact 冲突分支、`lib/wallet/contracts.ts`/adapter 的 Ordinal 能力声明，删除 `tests/artifact-*.test.mts` 并恢复钱包 28 方法测试基线。
 - 不动既有数据：`identity` / `content` / `read` 的本地库、服务端投影与钱包适配全部保留；`ownword-artifact-drafts`、`ownword-artifact-images` 随代码弃用即可，**不清空用户已在本地保存的草稿**，后续由明确的产品动作清理。
 - Journal 中已写入的 `artifact-*` 记录在回滚后为未知 `kind`：恢复逻辑必须忽略未知 `kind` 并不报错，不删除记录（恢复材料不是投影）。
-- 成对发布：前端按 proposed 契约实现，后端未上线时由契约门禁关闭功能。**不得只发布前端就宣称 Artifact 可用**；也不得为了让页面「看起来可用」而打开本地兜底、样例编号或模拟提交。
+- 成对发布：前端按冻结契约实现，后端不可用时由契约门禁关闭功能。**不得只发布前端就宣称 Artifact 可用**；也不得为了让页面「看起来可用」而打开本地兜底、样例编号或模拟提交。
 
 ## 11. 待确认（OQ-FE-AR）
 
@@ -965,7 +969,7 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 ### 12.2 契约与实现依据
 
 - [后端 Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)：读/写/观测流程、表与索引、幂等/错误映射、验收矩阵。**行为契约草案来源**。
-- [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)：§8 六条路由、状态码、错误码、幂等与覆盖来源；§6 查询模型；§8.6 信封与边界。**端点/字段草案来源**（proposed，Contracts 冻结前不视为契约）。
+- [后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)：§8 六条路由、状态码、错误码、幂等与覆盖来源；§6 查询模型；§8.6 信封与边界。**端点/字段来源**（Contracts 已冻结，以冻结稿为准）。
 - [Contracts 入口](../../contracts/README.md) 与 [artifact.feature](../../contracts/acceptance/artifact.feature)：信封与证据语义、3 个设计级场景。
 - [ADR-002 交易执行归属钱包](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)：执行、签名与私钥边界。
 - [Frontend Identity 实现设计](../identity/实现设计-Identity-v0.1.0-20261202-165946.md)：文档结构与端口/会话/Journal 写法主参照。
@@ -978,4 +982,4 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 
 - 四仓基线（取证时点 2026-12-05 15:56–16:00，均在 `dev`）：根仓库 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`。
 - 前端当前无 Artifact 实现：无 `/artifacts` 路由、无 Artifact Provider、无 `lib/artifact`、代理白名单无 Artifact 路径、`app`/`lib` 内 `artifact` 检索 0 命中。
-- 本文全部为**目标设计、未实现**；7 条 API 为 proposed，编号查询（SUP-10）与普通转移身份签名（v0.1.1）仍未闭环；OwnWord Binding 协议已裁决，编码/验证器待冻结。本文不复制核心认知与领域设计的定义表，只引用编号与章节。
+- 本文全部为**目标设计、未实现**；7 条 API 已冻结，编号查询（SUP-10）与普通转移身份签名（v0.1.1）仍未闭环；OwnWord Binding 编码已冻结，验证器与真实向量待完成。本文不复制核心认知与领域设计的定义表，只引用编号与章节。

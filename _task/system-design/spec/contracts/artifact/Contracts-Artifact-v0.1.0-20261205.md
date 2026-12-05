@@ -1,9 +1,9 @@
 # Artifact 前后端契约冻结稿（OwnWord v0.1.0）
 
 > 状态：**frozen v1**（2026-12-05）。用户已授权直接冻结；本文是后端 P2/P3 与前端契约门禁的进入条件。语义变更须出新版本，笔误订正不得改变接口形状。
-> 范围：7 条 Artifact API、统一信封与错误码、`fid`、OwnWord Binding v1 编码与验证、4 张表的持久化契约、受限内容读取、外部依赖登记。
+> 范围：7 条 Artifact API、统一信封与错误码、`fid`、OwnWord Binding v1 编码与验证、CREATE SIGMA 编码与验证、交易 raw/EF/BEEF 三格式、4 张表的持久化契约、受限内容读取、外部依赖登记。
 > 权威关系：业务事实以[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)为准；接口形状、错误码、链上编码以本文为准；后端与前端实现设计若与本文冲突，按缺陷修正设计或本文。生成后的 OpenAPI 由代码注解产出，是 schema 机读形态；生成物与本文不一致同样按缺陷处理。
-> 下游：[入口说明](README.md)、[验收清单](../acceptance/验收清单-Artifact-v0.1.0-20261205.md)、[可执行 DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)、[BDD 场景](../acceptance/artifact.feature)。
+> 下游：[入口说明](README.md)、[验收清单](../acceptance/验收清单-Artifact-v0.1.0-20261205.md)、[可执行 DDL](../../../../backend-worktree/artifact-v0.1.0/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)、[BDD 场景](../acceptance/artifact.feature)。
 
 ## 1. 冻结边界
 
@@ -14,7 +14,9 @@
 | API | `F-API-AR-01`～`F-API-AR-07` 的 method、path、请求字段、响应字段、成功与错误状态码、幂等键、上游触达 |
 | 信封 | 成功 `{data, meta}`、错误 `{error{code, retryable, field, details?}, meta}`；`meta` 追加 `scope`、`coverage` |
 | 错误 | 状态码与错误码的对应、`error.details` 形状、202 的表达方式、过滤器级 403/413 的既有差异 |
-| Binding | OwnWord Binding v1 的 OP_RETURN 载荷、canonical JSON、BAP 签名、owner 花费签名、验证顺序、失败映射、最新顺序、UNBIND |
+| Binding | OwnWord Binding v1 的 OP_RETURN 载荷、canonical JSON、BAP 签名、owner 花费签名、验证顺序、失败映射、最新顺序、UNBIND；prevout 从 EF/BEEF 取得 |
+| CREATE | SIGMA tape 位置与字段、`inputHash`/`dataHash`/`messageHash`、BSM compact 验签、creator 派生、201/202/422 边界、201 投影字段 |
+| 交易格式 | `rawTx` 的 raw、EF（BRC-30）、BEEF（BRC-62）识别与 prevout 提取；请求键集不变 |
 | 持久化 | `artifact_projection`、`artifact_number_observation`、`artifact_binding`、`artifact_operation` 的列、主键、唯一与部分唯一索引、`CHECK` |
 | 内容 | 仅 `image/png`、`image/jpeg`，≤ 2 MiB，文件头与解码检查，`nosniff`，失败状态码 |
 | 依赖 | 编号源、创建签名 verifier、钱包能力、Ordinal/内容源、主网与真实交易向量的阻塞登记 |
@@ -24,7 +26,7 @@
 | 项 | 处理 |
 | --- | --- |
 | Artifact 转移（Transfer） | v0.1.1；本文只保留 `kind=TRANSFER` 的 422 拒绝和 `INVALID_ADDRESS` 预留码 |
-| 钱包 `inscribe`、SIGMA/AIP 创建签名、BAP 签名与 owner 花费签名的实现 | 由 Wallet Adapter/前端承接；能力缺失时入口门禁关闭，后端不代签 |
+| 钱包 `inscribe`、SIGMA/AIP 签名生成、BAP 签名与 owner 花费签名的实现 | 签名生成与交易执行由 Wallet Adapter/前端承接；后端只验证 SIGMA tape 与花费签名，不代签；能力缺失时入口门禁关闭 |
 | Inscription Number 索引器与 `SUP-10` 接口 | 未接入；相关端点按 202 降级，本文不虚构端点 |
 | 主网广播、主网确认与真实交易向量 | 本轮不验证；E2E 使用本地夹具与受控实例 |
 | 管理端维护、缓存刷新、分页 | 不定义；Artifact 的 7 条路由均不分页 |
@@ -57,9 +59,21 @@
 | `bapId` | Base58，解码后恰为 20 字节 | 用 `BapId` 的既有校验；长度不超过 64 字符 |
 | `operationId` | UUID v4 小写，`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$` | 由客户端生成；一旦提交不得更换 |
 | `number` | 十进制字符串 | `0`，或 `1`～`9` 开头的 1～78 位数字；`#` 由前端剥离；前导零、负数、小数、科学计数法、分隔符判 400 |
-| `rawTx` | 小写十六进制，偶数长度 | 完整已签交易；不接受 `0x` 前缀或 base64 |
+| `rawTx` | 小写十六进制，偶数长度 | 完整已签交易；接受 raw、EF（BRC-30）、BEEF（BRC-62）三种编码；不接受 `0x` 前缀或 base64；服务端按格式识别，解析失败 422 |
 
 `number` 的 `0` 是合法编号（首个铭文）；`78` 位上限覆盖超出安全整数范围的编号。后端按字符串处理，不转 `Number`。
+
+`rawTx` 的格式识别（不增加请求字段）：
+
+| 格式 | 识别 | prevout |
+| --- | --- | --- |
+| BEEF | 前 4 字节为 `01 00 BE EF`（BRC-62 v1）或 `02 00 BE EF`（v2） | 解出的目标交易输入 `sourceTransaction.outputs[sourceOutputIndex]` 提供金额与 scriptPubKey |
+| EF | 4 字节版本之后为 `00 00 00 00 00 EF`（BRC-30） | EF 输入段自带金额与 scriptPubKey，解析后写入对应输入的 `sourceTransaction` |
+| raw | 其余合法交易字节 | 无 prevout；只有 BIND/REMOVE 的花费验签因此走 202 |
+
+- 请求体仍只有 §4.4 的 8 个键，不出现 `format`、`contentType` 或 EF/BEEF 子结构；客户端不得依赖字段提示格式。
+- 识别只用于选择解析器；`txid` 一律按解出的交易本体重算，不含 EF/BEEF 容器字节。格式可识别但解析失败按 422 `ARTIFACT_PROTOCOL_INVALID`，`reason=RAW_TX_INVALID`；无法归入三种格式同样 422。
+- EF/BEEF 的 prevout 只作为验签材料，不作为 owner、Origin 或金额的最终事实；仍按 §6.2、§6.11 与投影交叉校验。
 
 ### 2.3 信封
 
@@ -120,7 +134,7 @@
 
 错误信封的 `meta`：`source=null`、`observedAt=null`、`coverage=UNKNOWN`；`network`、`scope` 照常给出。
 
-202 的 `coverage` 取该结论的实际覆盖，无法确定时为 `UNKNOWN`。写侧 201 只表示“该操作可写的投影已写”，其 `coverage` 通常为 `PARTIAL`，不得宣称编号、ownership 或关联已完整核实。
+202 的 `coverage` 取该结论的实际覆盖，无法确定时为 `UNKNOWN`。写侧 201 只表示“该操作可写的投影已写”：CREATE 201 固定 `PARTIAL`；BIND/REMOVE 201 取投影与关联证据的实际覆盖，不得宣称编号、ownership 或关联已完整核实。
 
 ### 2.5 空值、未知与数组
 
@@ -232,7 +246,7 @@
 | 字段 | 类型 | 语义 |
 | --- | --- | --- |
 | `contentType` | string \| null | 铭文原始 MIME；缺失为 `null` |
-| `contentUri` | string \| null | 内容读取引用；只作服务端读取来源，客户端不得直接访问或拼接 |
+| `contentUri` | string \| null | 受控内容源读取引用；CREATE 201 为 Inscription ID 原值；只作服务端读取来源，客户端不得直接访问或拼接 |
 
 #### 4.0.6 `ObservationMeta`
 
@@ -412,10 +426,10 @@ Header：
 | `kind` | string | 是 | `CREATE` / `BIND` / `REMOVE` / `TRANSFER`；`TRANSFER` 在 v0.1.0 返回 422 |
 | `bapId` | string | 是 | 操作 BAP ID |
 | `txid` | string | 是 | 64 位小写十六进制；必须等于 `rawTx` 重算结果 |
-| `rawTx` | string | 是 | 完整已签交易十六进制；偶数长度、小写；不存原文 |
+| `rawTx` | string | 是 | 完整已签交易十六进制；偶数长度、小写；接受 raw/EF/BEEF，服务端按 §2.2 识别；不存原文 |
 | `inscriptionId` | string \| 省略 | 条件 | `BIND`/`REMOVE` 必填；`CREATE` 可省略，由 `rawTx` 派生 |
 | `origin` | string \| 省略 | 否 | 可选交叉校验；出现时必须与投影和 `rawTx` 一致 |
-| `outpoint` | string \| 省略 | 否 | 可选交叉校验；出现时必须等于本次 1-sat 输出 |
+| `outpoint` | string \| 省略 | 否 | 可选交叉校验；出现时必须等于本次交易花费的 Artifact 当前 1-sat 输出 `O` |
 
 v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID_REQUEST`。请求体上限 6 MiB，超出由过滤器返回 413 `REQUEST_TOO_LARGE`。
 
@@ -424,9 +438,11 @@ v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID
 | 状态 | `data.status` | 触发 |
 | --- | --- | --- |
 | 200 | `replayed` | 同 `operationId` 同内容重放；或同一 BIND 交易已按 `authorization_ref` 登记 |
-| 201 | `registered` | 新操作登记且可写投影已写：CREATE 资产投影；BIND 新关联行（当前或历史）；REMOVE 结束当前关联 |
-| 202 | `unattributed` | CREATE 归属无唯一结论，只登记操作，不写资产投影 |
-| 202 | `evidence-pending` | 证据未齐、来源不可用、Binding 双签/顺序未决、verifier 未启用；只登记操作，不写业务结论 |
+| 201 | `registered` | CREATE：SIGMA tape 完整、验签与 creator 派生通过、创建投影写入成功；BIND：EF/BEEF prevout 可得，owner 花费签名、Binding 签名、重锁与顺序通过，新关联行写入成功；REMOVE：同样验证通过且当前关联结束 |
+| 202 | `unattributed` | 保留给无法由任何受支持签名路径给出归属的 CREATE；v0.1.0 SIGMA 路径不使用，SIGMA 地址派生不成立的完整证据按 422 |
+| 202 | `evidence-pending` | CREATE 的 SIGMA tape、地址、签名或 vin 缺失/不完整；BIND/REMOVE 使用 raw 无 prevout，或 EF/BEEF 的 prevout 不齐；证据未决；只登记操作，不写业务结论 |
+
+CREATE 201 的投影字段固定见 §6.11.4；BIND/REMOVE 的 prevout 来源见 §6.2.2。
 
 错误：
 
@@ -438,18 +454,18 @@ v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID
 | 409 | `ARTIFACT_OPERATION_CONFLICT` | 同 `operationId` 换内容；或同一资产/同一 BAP ID 有未终结操作 |
 | 409 | `ARTIFACT_BINDING_CONFLICT` | 写入时 `ACTIVE` 双向唯一索引冲突（并发竞争），保留已有对象 |
 | 413 | `REQUEST_TOO_LARGE` | 过滤器：请求体超过 6 MiB；无 `field`、无 `details` |
-| 422 | `ARTIFACT_PROTOCOL_INVALID` | ord 信封、单聪输出、载荷、声明一致性失败 |
+| 422 | `ARTIFACT_PROTOCOL_INVALID` | raw/EF/BEEF 解析、ord 信封、单聪输出、SIGMA tape 结构、载荷、声明一致性失败 |
 | 422 | `ARTIFACT_ELIGIBILITY_FAILED` | `ORIGIN_INVALID` 或 `NOT_OWNER`；只有证据齐全且结论确定时使用 |
-| 422 | `ARTIFACT_SIGNATURE_INVALID` | BAP 签名或 owner 花费签名确定无效 |
+| 422 | `ARTIFACT_SIGNATURE_INVALID` | CREATE 的 SIGMA 签名、签名地址派生或 vin 确定不成立；BIND/REMOVE 的 BAP 签名或 owner 花费签名确定无效 |
 | 422 | `ARTIFACT_OPERATION_UNSUPPORTED` | `kind=TRANSFER` 不在 v0.1.0 范围 |
 | 422 | `INVALID_ADDRESS` | 预留；v0.1.0 无 `target`，不产生该码 |
 | 502 | `UPSTREAM_UNAVAILABLE` | Ordinal/证据上游硬失败 |
 | 503 | `STORAGE_UNAVAILABLE` | 本地存储写入失败；不显示完成；可用同一 `operationId` 与同一 `txid` 重试，不得换键 |
 
-- 201 只表示“该操作可写的投影已写”，不表示编号已分配、编号稳定、Current 已公开可验证或交易已确认。
-- 202 不写资产、关联或 ownership 业务结论；前端只查询原操作。
+- 201 只表示“该操作可写的投影已写”，不表示编号已分配、编号稳定、Current 已公开可验证或交易已确认；CREATE 201 的 `ownership_status=PENDING`、`coverage=PARTIAL` 也按此理解。
+- 202 不写资产、关联或 ownership 业务结论；前端只查询原操作。CREATE 的 SIGMA 材料缺失与 BIND/REMOVE 的 prevout 缺失都属于“材料未齐”，不得判 422。
 - 409 保留已有对象；不覆盖、不换键逃逸。
-- 422 是“修正后可重试”的拒绝，不是系统失败。
+- 422 是“修正后可重试”的拒绝，不是系统失败；只有材料齐全且签名、地址、vin、双签、重锁或声明确定不成立时才使用。
 - `meta.source` 写 `storage`；`meta.observedAt` 取操作最近证据观测时点，未观测为 `null`。
 
 ### 4.5 `F-API-AR-05` 操作查询
@@ -570,7 +586,7 @@ v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID
 
 | 业务码 | 端点 | `data` 表达 |
 | --- | --- | --- |
-| `ARTIFACT_ATTRIBUTION_UNKNOWN` | 04 CREATE | `status=unattributed`，`evidenceState` 取未终结值之一（`NOT_OBSERVED`/`EVIDENCE_RECEIVED`/`EVIDENCE_INCOMPLETE`/`UNKNOWN`），`conclusion=null` |
+| `ARTIFACT_ATTRIBUTION_UNKNOWN` | 04 CREATE | `status=unattributed`，`evidenceState` 取未终结值之一（`NOT_OBSERVED`/`EVIDENCE_RECEIVED`/`EVIDENCE_INCOMPLETE`/`UNKNOWN`），`conclusion=null`；v0.1.0 SIGMA 路径不产生，保留兼容 |
 | `ARTIFACT_EVIDENCE_PENDING` | 04 | `status=evidence-pending`，`evidenceState` 取未终结值之一（`NOT_OBSERVED`/`EVIDENCE_RECEIVED`/`EVIDENCE_INCOMPLETE`/`UNKNOWN`），`conclusion=null` |
 | `ARTIFACT_EVIDENCE_PENDING` | 03 | `result=UNVERIFIED`，`observation.coverage=UNKNOWN` |
 | `ARTIFACT_EVIDENCE_PENDING` | 06 | `written=false`，`numberStatus=NUMBER_UNVERIFIED` 或 `ownershipStatus=PENDING`，`previous` 填上次成功 |
@@ -634,12 +650,14 @@ v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID
 
 | 错误码 | `reason` 取值 |
 | --- | --- |
-| `ARTIFACT_PROTOCOL_INVALID` | `RAW_TX_INVALID`、`TXID_MISMATCH`、`PAYLOAD_MISSING`、`PAYLOAD_PREFIX_INVALID`、`PAYLOAD_TOO_LARGE`、`VERSION_UNSUPPORTED`、`JSON_INVALID`、`FIELD_SET_INVALID`、`FIELD_ORDER_INVALID`、`FIELD_TYPE_INVALID`、`PAYLOAD_OUTPUT_COUNT`、`ARTIFACT_INPUT_MISSING`、`MULTIPLE_ARTIFACT_INPUTS`、`STALE_OUTPOINT`、`NOT_ONE_SAT`、`ONE_SAT_OUTPUT_COUNT`、`OWNER_SCRIPT_UNSUPPORTED`、`OWNER_CHANGED`、`OUTPOINT_MISMATCH`、`INSCRIPTION_MISMATCH`、`ORIGIN_MISMATCH`、`BAPID_MISMATCH`、`UNKNOWN_ACTION` |
+| `ARTIFACT_PROTOCOL_INVALID` | `RAW_TX_INVALID`、`RAW_TX_FORMAT_UNSUPPORTED`、`TXID_MISMATCH`、`PAYLOAD_MISSING`、`PAYLOAD_PREFIX_INVALID`、`PAYLOAD_TOO_LARGE`、`VERSION_UNSUPPORTED`、`JSON_INVALID`、`FIELD_SET_INVALID`、`FIELD_ORDER_INVALID`、`FIELD_TYPE_INVALID`、`PAYLOAD_OUTPUT_COUNT`、`ARTIFACT_INPUT_MISSING`、`MULTIPLE_ARTIFACT_INPUTS`、`STALE_OUTPOINT`、`NOT_ONE_SAT`、`ONE_SAT_OUTPUT_COUNT`、`OWNER_SCRIPT_UNSUPPORTED`、`OWNER_CHANGED`、`OUTPOINT_MISMATCH`、`INSCRIPTION_MISMATCH`、`ORIGIN_MISMATCH`、`BAPID_MISMATCH`、`UNKNOWN_ACTION`、`SIGMA_TAPE_COUNT`、`SIGMA_ALGORITHM_UNSUPPORTED` |
 | `ARTIFACT_ELIGIBILITY_FAILED` | `ORIGIN_INVALID`、`NOT_OWNER` |
-| `ARTIFACT_SIGNATURE_INVALID` | `SIGNATURE_MISSING`、`SIGNATURE_INVALID`、`SIGNER_MISMATCH`、`OWNER_SPEND_INVALID` |
+| `ARTIFACT_SIGNATURE_INVALID` | `SIGNATURE_MISSING`、`SIGNATURE_INVALID`、`SIGNER_MISMATCH`、`OWNER_SPEND_INVALID`、`SIGMA_SIGNATURE_INVALID`、`SIGMA_ADDRESS_MISMATCH`、`SIGMA_VIN_MISMATCH` |
 | `ARTIFACT_OPERATION_CONFLICT` | `IDEMPOTENCY_KEY_REUSED`、`UNRESOLVED_OPERATION` |
 | `ARTIFACT_BINDING_CONFLICT` | `DUPLICATE_ACTIVE` |
 | `ARTIFACT_OPERATION_UNSUPPORTED` | `TRANSFER_NOT_IN_V010` |
+
+`SIGMA_TAPE_COUNT`、`SIGMA_ALGORITHM_UNSUPPORTED` 与 `SIGMA_*` 签名原因只在材料齐全、结构或值确定不成立时出现；SIGMA tape 缺失、push 不完整或 prevout 缺失属于 202 `evidence-pending`，没有 `error.code` 与 `details.reason`。
 
 ### 5.5 资格原因到 HTTP 的映射
 
@@ -666,6 +684,8 @@ v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID
 不含 `field`、`details`、`scope`、`coverage`。这是既有实现的差异，Artifact 不改写过滤器行为；契约消费方必须容忍缺失键。
 
 ## 6. OwnWord Binding v1
+
+> §6.1–§6.10 为 OwnWord 独有的 Binding 协议；§6.11 为 CREATE 交易的 SIGMA 创建签名。两者都上链，但用途不同：Binding 表达身份与 Artifact 的当前关联，SIGMA 表达创建者的身份归属。
 
 ### 6.1 协议标识与版本
 
@@ -698,6 +718,13 @@ v0.1.0 不接受 `target`；任何额外键（包括 `target`）→ 400 `INVALID
 - 新当前 outpoint `O' = txid_vout` 由交易本身和唯一 1-sat 输出派生，验证通过后写入投影，不需要出现在载荷里；
 - 这与核心认知 §7.14 “协议只承载 `bapId` 与 Artifact 当前 outpoint 的关联”的语义一致，只修正字段表中的“新输出”措辞；
 - 核心认知 §7.14 字段表已同步该措辞；它不改变协议语义，不阻塞实现。
+
+#### 6.2.2 prevout 来源
+
+- EF 与 BEEF 必须能提供每个输入的 prevout（金额 + scriptPubKey）。解析后，`O` 的 prevout 取该输入 `sourceTransaction.outputs[sourceOutputIndex]`；owner 花费签名按 §6.6 的 BIP143 preimage 验证。
+- `rawTx` 为 raw 时不带 prevout；BIND/REMOVE 仍返回 202 `evidence-pending`，只登记操作，不写 `ACTIVE`、不结束关联，也不判 422。
+- EF/BEEF 被识别但 prevout 不齐、`sourceTransaction` 缺失或金额/脚本无法读取，同样 202；prevout 齐备但 owner 花费签名确定无效，422 `ARTIFACT_SIGNATURE_INVALID`、`reason=OWNER_SPEND_INVALID`。
+- prevout 只用于验签与交叉校验，不能替代投影 `current_outpoint`、Origin 或 ownership 观测；绑定成功后新 `current_outpoint` 仍由交易唯一的 1-sat 输出派生。
 
 ### 6.3 OP_RETURN 载荷
 
@@ -797,6 +824,93 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 - v1 验证器至少需要：合法 BIND、合法 UNBIND、字段顺序错误、字段缺失、版本不支持、签名缺失、签名损坏、`signer` 与 `bapId` 不匹配、owner 花费签名错误、`O` 非 1 sat、`O'` 改变 owner、`O` 已不是当前 outpoint、载荷 `outpoint` 与花费输入不一致、较新 BIND 替换、较早 BIND 不替换、UNBIND 结束、顺序不可判定。
 - 向量必须来自可复现的构造脚本或真实交易；样例地址、txid、签名不得写成主网事实。真实交易向量关闭前，验证器只能标记为设计级/夹具级。
 
+### 6.11 CREATE SIGMA 创建签名
+
+CREATE 的身份签名采用 SIGMA，与 Yours/1Sat 的 `inscribe` 输出形态一致。验证只回答“该创建交易是否由声明的 BAP ID 签名”，不证明现实身份，也不改变 owner、Origin 或编号。
+
+#### 6.11.1 tape 位置与字段
+
+铭文输出的锁定脚本尾部追加一段 SIGMA tape：
+
+```text
+<separator> push("SIGMA") push("BSM") push(address) push(compactSig65) push(vinDecimal)
+```
+
+| 项 | 约束 |
+| --- | --- |
+| 位置 | 铭文输出 scriptPubKey 的尾部；前面是 ord 信封与可选 MAP 等后缀，中间不得再有 SIGMA tape |
+| 分隔符 | 输出脚本不含 `OP_RETURN` 时用 `OP_RETURN`（`0x6a`）；含 `OP_RETURN` 时用 push 单字节 `0x7c` |
+| `SIGMA` | push ASCII 5 字节 `53 49 47 4d 41` |
+| 算法 | push ASCII `BSM`；v0.1.0 只接受 BSM，其他算法 422 `SIGMA_ALGORITHM_UNSUPPORTED` |
+| `address` | push 主网 Base58Check P2PKH 签名地址的 UTF-8 字节 |
+| `compactSig65` | push 恰 65 字节 compact BSM 签名：1 字节头（27～34）+ 32 字节 `r` + 32 字节 `s` |
+| `vin` | push 十进制 ASCII 的输入下标；必须小于交易输入数 |
+| 数量 | CREATE 恰好一段完整 tape；多段 422 `SIGMA_TAPE_COUNT` |
+
+分隔符与 tape 不属于被签名的脚本前缀。输出含 `OP_RETURN` 时选 `|`，否则选 `OP_RETURN`；这与 1Sat 的 `appendSigmaPlaceholder`/`sealSigma` 规则一致。
+
+#### 6.11.2 哈希与签名验证
+
+| 名称 | 计算 |
+| --- | --- |
+| `outpointBytes` | `vin` 对应输入的 source txid 32 字节 + vout 小端 4 字节 |
+| `inputHash` | `SHA256(outpointBytes)` |
+| `scriptPrefix` | 铭文输出脚本去掉“分隔符 + SIGMA tape”后的字节 |
+| `dataHash` | `SHA256(scriptPrefix)` |
+| `messageHash` | `SHA256(inputHash \|\| dataHash)`，两段各 32 字节 |
+| `sig` | 对 `messageHash` 的 BSM compact 签名；验证时把 65 字节转 Base64 后调用 `AipHelper.verifySign(address, sigBase64, messageHash)` |
+
+- `AipHelper.verifySign` 按 BSM 约定加 `Bitcoin Signed Message:\n` 前缀并做 compact 公钥恢复；等价于先 `BSM.magicHash(messageHash)` 再直接验签。
+- `address` 必须是主网 Base58Check P2PKH；`BapId.derive(address)` 必须等于请求 `bapId`，否则 422 `SIGMA_ADDRESS_MISMATCH`。
+- `vin` 越界 → 422 `SIGMA_VIN_MISMATCH`；签名恢复失败、头字节越界或派生地址不匹配 → 422 `SIGMA_SIGNATURE_INVALID`。
+- CREATE 不需要 prevout；SIGMA 验证只用交易输入 outpoint。EF/BEEF 的 prevout 供 BIND/REMOVE 使用。
+- 实现参照：`@1sat/templates` 的 `Sigma.computeInputHash/computeDataHash/computeMessageHash`、`@1sat/actions` 的 `sigma.ts`、`metanet4j-sdk` 的 `Sigma` 与 `AipHelper`。字节序以这三处一致的取法为准，不在本契约另立第二套。
+
+#### 6.11.3 结果边界
+
+| 结果 | 条件 | 写入 |
+| --- | --- | --- |
+| 201 `registered` | tape 完整；算法为 BSM；地址、65 字节签名、vin 齐全；验签通过；`BapId.derive(address)==bapId`；ord 信封与 1-sat 输出成立；创建投影写入成功 | `artifact_operation` + `artifact_projection` |
+| 202 `evidence-pending` | SIGMA tape 缺失、push 不完整、地址/签名/vin 缺字段；或 1-sat 输出不是可解析 P2PKH，owner 无法取得 | 只登记 `artifact_operation`，不写投影，不判失败 |
+| 422 `ARTIFACT_SIGNATURE_INVALID` | 材料齐全但签名无效、地址无法派生或派生结果不等于 `bapId`、vin 越界 | 不写投影；操作记录可按 §4.4 保留拒绝结论 |
+| 422 `ARTIFACT_PROTOCOL_INVALID` | 多段 tape、算法不是 BSM、ord 信封/单聪输出/声明不一致、EF/BEEF 解析失败 | 不写投影 |
+
+- 材料“缺失/不完整”与“齐全但确定不成立”必须分开；前者只能 202，后者才 422。
+- 201 只表示创建投影已写，不表示编号已分配、ownership 已核实或 Current 已建立。
+
+#### 6.11.4 201 投影写入口径
+
+| 字段 | 写入值 |
+| --- | --- |
+| `inscription_id` | `txid_vout`，vout 为 ord 信封所在输出 |
+| `origin` | 同 `inscription_id`；v0.1.0 创建即 Origin 起点 |
+| `current_outpoint` | 同 `inscription_id` |
+| `content_type` | ord 信封声明的 MIME |
+| `content_uri` | Inscription ID 原值；由服务端受控内容源解析，不存外部 URL |
+| `owner` | 铭文 1-sat 输出的 P2PKH 地址；非 P2PKH 时按 202，不写占位地址 |
+| `creator_bap_id` | SIGMA 签名地址经 `BapId.derive` 得到的 BAP ID；不用 owner、AIP-only 签名或自报字段补 |
+| `status` | `CREATED` |
+| `ownership_status` | `PENDING`；未做 OWNERSHIP 观测前不写 `VERIFIED` |
+| `coverage` | `PARTIAL` |
+| `created_at` / `observed_at` | 创建交易的证据观测时点；无区块时间证据时取本次证据观测时点，不取草稿或响应时间 |
+| `ordinal_number` / `current_sequence` / `inscription_name` / `map_name` | 只有证据能确定时才写，否则 `null` |
+
+`meta.coverage` 同步为 `PARTIAL`；`meta.source` 为 `storage`。201 不写编号、Binding 或 `VERIFIED` ownership。
+
+#### 6.11.5 Yours 1Sat 对照与互通边界
+
+- 参考版本锁定：`@1sat/actions` 0.0.235、`@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11（`bun.lock` 解析值）。该版本只用于对照，不表示 OwnWord 运行时已接入。
+- CREATE 一致性：同一内容、同一密钥锚点下，铭文输出脚本在归一化签名字段（签名地址与 65 字节签名替换为等长占位）后逐字节一致；输入 outpoint、输出顺序/金额/脚本、OP_RETURN 位置与 1-sat 输出一致。
+- Node 与 Java 双向验签：Node 侧用锁定版本生成/验证 SIGMA，Java 侧用 `metanet4j-sdk` 的 `Sigma`/`AipHelper` 验证，两个方向都必须通过同一 `messageHash`。
+- Binding 是 OwnWord 独有协议，没有 Yours 对照物。只要求 BIND/REMOVE 的 1Sat 形态一致：P2PKH 花费、1 sat 重锁、OP_RETURN 位置；不得声称 Binding 与 Yours 互通或要求 Yours 解析 `OWB1|`。
+
+#### 6.11.6 测试向量
+
+- 正例：合法 CREATE tape（含 `OP_RETURN` 与不含 `OP_RETURN` 两种分隔符）、raw/EF/BEEF 三种编码、Node/Java 双向验签。
+- 反例：tape 缺失、push 不完整、地址不匹配、签名篡改、签名长度不是 65、头字节越界、vin 越界、算法不是 BSM、多段 tape、EF/BEEF 解析失败。
+- 对照：Yours 锁定版本生成的 CREATE 与 Java 生成的 CREATE 在归一化签名字段后逐字节一致；同一交易的 raw/EF/BEEF 解析出相同 txid 与输出。
+- 夹具地址、txid 与签名必须标注为夹具，不得写成主网事实。
+
 ## 7. 持久化契约
 
 ### 7.1 表与主键
@@ -821,16 +935,18 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 
 - `artifact_projection.status` 只允许 `CREATED`；`DRAFT`/`CREATING`/`CANCELLED`/`FAILED`/`UNKNOWN` 是前端操作态，不写服务端投影。
 - `artifact_projection.ownership_status` 取 4 值；`artifact_number_observation.number_status` 取 6 值；`artifact_binding.state` 取 3 值；`artifact_operation.evidence_state` 取 7 值；`artifact_operation.registration_status` 取 `registered`/`evidence-pending`/`unattributed`。
+- CREATE 201 固定写 `ownership_status=PENDING`、`coverage=PARTIAL`；`owner` 取铭文 1-sat 输出 P2PKH 地址，`creator_bap_id` 取 SIGMA 签名地址经 `BapId.derive` 的结果；两者都不能反向推导 Binding 或身份关联。
+- `content_uri` 存 Inscription ID 原值，作为服务端受控内容源引用；不存外部 URL、不把 `contentUri` 交给浏览器直接请求。
 - `artifact_operation.conclusion` 取 5 值或 `null`；`rejection_code` 取本文冻结错误码或 `null`。
 - `artifact_binding.state='ACTIVE'` 蕴含 `evidence_verified=1`；`ACTIVE` 行不得有 `ended_at`、`end_reason`、`replaced_by`。
 - `artifact_binding` 的 `INVALID` 行不补造 `started_at`/`ended_at`；结束原因只在确认结束时写入。
-- `artifact_operation.signature_verified` 只由创建签名 verifier 输出；verifier 未关闭时保持 0，不得用 AIP-only 结果置 1。
+- `artifact_operation.signature_verified` 只由 `SigmaArtifactSignatureVerifier` 的 `VERIFIED` 结论置 1；`UNKNOWN`/素材缺失保持 0，不得用 AIP-only 结果置 1。BIND/REMOVE 的 owner 花费签名由 `OwnWordBindingVerifier` 结论决定，不写入该列。
 
 本契约相对后端结构设计 §7 的列与索引清单补齐三项，DDL 与冻结稿一致：`artifact_operation.registration_status`（GET 回填 `data.status` 的持久形态）、`uq_artifact_projection_current_outpoint`（一个当前输出只对应一个资产）、`uq_artifact_binding_authorization`（同一绑定交易只对应一条关联）。三项只约束投影与去重，不新增业务状态或第二套状态机。
 
 ### 7.4 DDL 与执行
 
-可执行 DDL 在[DDL-Artifact-v0.1.0.sql](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。手工执行，应用不建表、不改表、不引入 Flyway；执行前需平台存储负责人裁决（`OQ-BE-AR-01`）。DDL 只新增 4 张 `artifact_*` 表，不修改既有 8 张表，不建外键。
+可执行 DDL 在[DDL-Artifact-v0.1.0.sql](../../../../backend-worktree/artifact-v0.1.0/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。手工执行，应用不建表、不改表、不引入 Flyway；执行前需平台存储负责人裁决（`OQ-BE-AR-01`）。DDL 只新增 4 张 `artifact_*` 表，不修改既有 8 张表，不建外键。
 
 ### 7.5 与既有表的关系
 
@@ -844,7 +960,7 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 - 字节上限 2,097,152 字节（2 MiB）；超过返回 413 `CONTENT_TOO_LARGE`。
 - PNG 文件头为 `89 50 4E 47 0D 0A 1A 0A`；JPEG 文件头为 `FF D8 FF`，并要求可解码为静态图像。文件头或解码失败返回 415 `UNSUPPORTED_CONTENT_TYPE`。
 - 响应必须带 `X-Content-Type-Options: nosniff`；不得省略、不得改为 `sniff`。
-- 只返回受控内容源读取的字节；不跟随外部重定向，不把 `contentUri` 直接暴露给浏览器作为请求地址。
+- 只返回受控内容源读取的字节；不跟随外部重定向，不把 `contentUri` 直接暴露给浏览器作为请求地址。CREATE 201 的 `contentUri` 是 Inscription ID 原值，内容读取器按部署配置解析，不把它当外部 URL。
 - 内容读取失败不改变 Origin、编号、ownership 或 Binding 判定；前端显示类型与占位。
 - 不缓存到 IndexedDB/localStorage；HTTP 缓存由 `Cache-Control: private, max-age=300` 表达。
 
@@ -853,14 +969,15 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 | 编号 | 依赖 | 当前状态 | 影响 | 关闭责任 |
 | --- | --- | --- | --- | --- |
 | `DEP-AR-01` | Inscription Number 源（`SUP-10`） | pending | `F-API-AR-03` 恒 202；`F-API-AR-06` 的 NUMBER 恒 202，6 值中只有 `NUMBER_UNVERIFIED` 可达 | metanet4j Indexer；`OQ-BE-AR-03` |
-| `DEP-AR-02` | 创建签名 verifier（SIGMA/AIP + creator 归属） | pending | CREATE 只走 202 `unattributed`/`evidence-pending`；不写资产投影 | Wallet Adapter、Identity、本仓；`OQ-BE-AR-11` |
-| `DEP-AR-03` | 钱包 `inscribe`、SIGMA、BAP 签名、owner 花费签名 | 未接入 | 创建与 Binding 的前端入口门禁关闭；无真实交易 | 前端/Wallet Adapter；决策记录 §5 |
+| `DEP-AR-02` | 创建签名 verifier：`SigmaArtifactSignatureVerifier`（SIGMA tape + creator 派生） | 设计已关闭；实现与真实向量待完成 | 验证器未落地前 CREATE 仍走 202 `evidence-pending`；不得用 AIP-only 结果代替 | 本仓 + 测试工程；`OQ-BE-AR-11` |
+| `DEP-AR-03` | 钱包 `inscribe`、SIGMA 签名生成、BAP 签名、owner 花费签名 | 未接入 | 创建与 Binding 的前端入口门禁关闭；无真实交易；后端只验证不代签 | 前端/Wallet Adapter；决策记录 §5 |
 | `DEP-AR-04` | Ordinal 查询上游（OrdFS/1sat 等） | pending | ownership 观测、Binding 输入/outpoint、最新顺序无法判定时走 202/502 | Chain Query/运维；`OQ-BE-AR-12` |
 | `DEP-AR-05` | 内容源（OrdFS/1Sat） | 未验证 | `F-API-AR-07` 只按夹具验证；真实可用性未证明 | 本仓 + 前端；`OQ-BE-AR-08` |
 | `DEP-AR-06` | 主网 | 未接入 | 无主网广播、确认与真实交易向量；E2E 只到本地受控实例 | 发布前联调 |
 | `DEP-AR-07` | OwnWord Binding 真实交易向量 | 未取得 | 验证器只能做夹具级验证，不能声称主网兼容 | 本仓 + Contracts；`OQ-BE-AR-04` |
 | `DEP-AR-08` | 4 张表 DDL 评审与执行 | 未执行 | 7 条 API 无表可写；`artifact_*` 仅存在于本文件与 DDL | 平台存储负责人；`OQ-BE-AR-01` |
 | `DEP-AR-09` | 创建与操作的 Identity 可用性/销毁门禁 | 未接入 | 写侧只能 fail-closed；creator 只按已有证据显示 | Identity；`OQ-BE-AR-06` |
+| `DEP-AR-10` | Yours 1Sat 对照基线：`@1sat/actions` 0.0.235、`@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11 | 版本已锁定；对照夹具未取得 | 无法证明 CREATE 脚本与交易结构逐字节一致；Node/Java 双向验签未执行 | 测试工程 + Contracts；`OQ-BE-AR-14` |
 
 阻塞项的验收状态只能是“未执行（外部阻塞）”，不得写成通过；模拟钱包、夹具交易与本地数据库结果分别记录。
 
@@ -874,7 +991,8 @@ OWB1|{"action":"BIND","bapId":"<BAP ID>","inscriptionId":"<txid_vout>","origin":
 
 ## 11. 依据
 
-- 核心与决策：[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) §7.14、§9.4、§11；[决策记录：OwnWord Binding 协议](../../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)。
+- 核心与决策：[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) §6.1、§7.12、§7.14、§9.4、§11；[决策记录：OwnWord Binding 协议](../../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)；[决策记录：Artifact 交易格式与 SIGMA](../../domain/artifact/决策记录-Artifact交易格式与SIGMA-v0.1.0-20261205.md)。
 - 领域与实现：[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)；[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)；[后端代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md) §7、§8；[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md) §5。
-- 代码事实：`ApiResponses` 的 `{data,meta}`/`{error,meta}` 与 `meta` 键序；`RequestBoundary` 的 6 MiB 与 `Origin` 白名单；`AipHelper.verifySign(signAddress, signatureBase64, byte[] messageBytes)`；`BapId.derive`；`metanet4j-bsv-sdk` 的 `PublicKey`/`Signature` 与 `Transaction.preimage`。
-- 契约资产：[artifact.feature](../acceptance/artifact.feature)；[Contracts 入口](../README.md)；[DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。
+- 代码事实：`ApiResponses` 的 `{data,meta}`/`{error,meta}` 与 `meta` 键序；`RequestBoundary` 的 6 MiB 与 `Origin` 白名单；`AipHelper.verifySign(signAddress, signatureBase64, byte[] messageBytes)`；`BapId.derive`；`metanet4j-bsv-sdk` 的 `Transaction.fromHexEF/fromHexBEEF/toHexEF/toHexBEEF`、`PublicKey`/`Signature` 与 `Transaction.preimage`。
+- SIGMA 与 Yours：[1Sat Sigma 模板](../../../../../reference/1sat-sdk/packages/templates/src/bitcom/sigma.ts)、[1Sat SIGMA action](../../../../../reference/1sat-sdk/packages/actions/src/signing/sigma.ts)、[Java Sigma](../../../../../backend/metanet4j-sdk/src/main/java/com/metanet4j/sdk/sigma/Sigma.java)、[Yours 依赖版本](../../../../../reference/yours-wallet-main/yours-wallet-main/package.json)、[Yours 交易格式解析](../../../../../reference/yours-wallet-main/yours-wallet-main/src/utils/tools.ts)。参考版本不等于生产已接入版本。
+- 契约资产：[artifact.feature](../acceptance/artifact.feature)；[Contracts 入口](../README.md)；[DDL](../../../../backend-worktree/artifact-v0.1.0/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。
