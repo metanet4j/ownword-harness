@@ -40,6 +40,7 @@ specification:
   artifactImplementation: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md
   artifactBehavior: _task/system-design/spec/prd/v0.3.0/设计文档v0.3.0-20260918-215142.md # 历史 PRD 命名，按 v0.1.0 Artifact 行为依据复用
   contract: _task/system-design/spec/contracts/openapi/ownword-generated-v0.4.0-20261126-1800.yaml
+  artifactContract: _task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md
   acceptance: _task/system-design/spec/contracts/acceptance/
 
 designBaseline:
@@ -64,20 +65,20 @@ artifacts:
     productionVerified: false
   frontend:
     repository: metanet4j/ownword-web
-    branch: feature/ownword-v0.1.0
-    observedCommit: 04bb12766f4f565fd39d042e3d37b20e979bee10
+    branch: feature/artifact-v0.1.0-web
+    observedCommit: 9ad64bb
     packageVersion: 0.1.0
-    observationStatus: previously-recorded-SHA-current-checkout-not-present
-    implementationEvidence: v0.1.0-locally-tested
+    observationStatus: local-worktree-verified-not-pushed
+    implementationEvidence: artifact-v0.1.0-implemented; typecheck/lint/build 0; tests 270; live Artifact 144/144
     review: needs-review
     productionVerified: false
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
-    branch: feature/ownword-identity-code-structure
-    observedCommit: 2fb0f467b2bdd3570b9958022dd014b5192f2dcd
+    branch: feature/artifact-v0.1.0-component
+    observedCommit: 8502afd
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: identity-implemented; artifact-design-only
+    implementationEvidence: artifact-v0.1.0-implemented; tests 373/0/0/1; checkstyle 0
     review: needs-review
     productionVerified: false
   otherBackendDependencies:
