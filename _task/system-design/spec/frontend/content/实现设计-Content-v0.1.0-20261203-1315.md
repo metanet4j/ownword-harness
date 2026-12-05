@@ -1,6 +1,6 @@
 # Frontend Content v0.1.0 实现设计（工作台 / 发布 / 阅读 / 修订）
 
-> 状态：已实现待复核（2026-12-04；`0506ad2`，含 `532b43a`、`7fb08e5`）。打开编辑与签名前检查、发布与同步重试、本地快照 Proof、Bitails 外链、正文/历史展示与契约对齐均已落地；技术验证见 §1.6。真实 API 测试以受控后端 `b9aa262` 运行，test-gate 记录 61/61（0 失败、0 跳过），typecheck/lint/build 退出 0；后端 HTTP/DB E2E 已执行 81/81（测试工程 `cd756e9`、`34583e4`）。浏览器证据使用隔离测试钱包的 production 构建，不能声称主网发布；并行 conflict、同步失败与取消弹窗等浏览器场景仍未构造，主网广播与确认未验证。本文不声称已通过产品验收。
+> 状态：已实现待复核（2026-12-05；`0506ad2`，含 `532b43a`、`7fb08e5`）。打开编辑与签名前检查、发布与同步重试、本地快照 Proof、Bitails 外链、正文/历史展示与契约对齐均已落地；技术验证见 §1.6。真实 API 测试以受控后端 `b9aa262` 运行，test-gate 记录 83/83（0 失败、0 跳过），typecheck/lint/build 退出 0；后端 HTTP/DB E2E 已执行 81/81（测试工程 `cd756e9`、`34583e4`）。浏览器证据使用隔离测试钱包的 production 构建，不能声称主网发布；并行 conflict、同步失败与取消弹窗等浏览器场景仍未构造，主网广播与确认未验证。本文不声称已通过产品验收。
 > 范围：前端 Content 的实现设计，覆盖内容工作台、修订、发布、公开阅读与版本历史。后端写侧单线校验、投影、错误信封与三条读侧路径以后端实现设计为权威，本文只写前端职责。
 > 产品事实：`Content`、`ContentRevision` 的字段、关系、状态、协议边界与验收以[核心认知 · Content](../../domain/content/核心认知-Content.md)与[共有核心认知](../../domain/核心认知-共有.md)为准，本文不重定义。
 > 基线：`frontend/ownword-web`，设计基线 `feature/ownword-v0.2.0` @ `6f9bcca`（checkout `/home/haodev/ownword/frontend/ownword-web`）；本轮实现提交 `0506ad2`（含 `532b43a`、`7fb08e5`，当前 `dev`，未 push）。基线行为只在 §1.4 用于差距判定，不作为本文目标。
@@ -74,7 +74,7 @@
 
 ### 1.4 当前代码基线与目标差距
 
-以下差距在 `6f9bcca` 代码与当前后端（含[验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)的 BE 清单）上核实。`G-01`～`G-07` 是契约与门禁差距，前端不修则发布与恢复不可用；`G-08`～`G-15` 是修订行为差距。表格保留基线差距与目标行为的对照；各项已在 `0506ad2`（含 `532b43a`、`7fb08e5`）实现，当前执行结果见 §1.6。
+以下差距在 `6f9bcca` 代码与当前后端（含[验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)的 BE 清单）上核实。`G-01`～`G-07` 是契约与门禁差距，前端不修则发布与恢复不可用；`G-08`～`G-15` 是修订行为差距。表格保留基线差距与目标行为的对照；各项已在 `0506ad2`（含 `532b43a`、`7fb08e5`；最终 HEAD `14e1142`，含性能 `3273c20`、架构 `03ad0a6`、Content 拆分 `93cfd28`/`bb059bd`/`1d1b62a`、Identity 拆分 `59c7ba5`/`14e1142`）实现，当前执行结果见 §1.6。
 
 | 编号 | 差距项 | 基线行为（代码位置） | 目标行为 |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@
 | G-14 | 历史排序 | 只按 `revisionNo` 降序（`app/content-history.tsx`） | 版本号降序，同号按服务端同步时间降序；并行条目加标记 |
 | G-15 | 测试断言 | 断言四字段同步、`broadcast-mock`、`isolated-complete`、旧路由（`tests/content-api.test.mts`、`tests/content-publish.test.mts`）；基线 `6f9bcca` 有 19 个既有失败 | 改为三字段、单一模式、新错误码与 Journal 恢复；19 个既有失败修到当前 live 契约，不恢复 mock、不改写为无条件通过；`npm test` 0 失败、0 跳过；真实 API 用例显式提供 `OWNWORD_API_TEST_URL` 并同样全绿 |
 
-15 项差距的修复已随 `0506ad2`（含 `532b43a`、`7fb08e5`）落地；契约与门禁 7 项与修订/展示 8 项的实现状态与执行证据见 §1.6。并行 conflict 与部分浏览器场景未执行，主网未验证，不视为通过。
+15 项差距的修复已随 `0506ad2`（含 `532b43a`、`7fb08e5`；最终 HEAD `14e1142`，含性能 `3273c20`、架构 `03ad0a6`、Content 拆分 `93cfd28`/`bb059bd`/`1d1b62a`、Identity 拆分 `59c7ba5`/`14e1142`）落地；契约与门禁 7 项与修订/展示 8 项的实现状态与执行证据见 §1.6。并行 conflict 与部分浏览器场景未执行，主网未验证，不视为通过。
 
 ### 1.5 核心决策摘要
 
@@ -117,8 +117,8 @@
 | 检查 | 结果 | 证据 |
 | --- | --- | --- |
 | typecheck / lint / build | 均退出 0；lint 0 error、1 条既有 warning（`scripts/verify/capture-phase6b.mjs` 未使用变量） | 工作区根 `.tmp/e2e-content-run/evidence/` 的 `typecheck.log`、`lint.log`、`build.log` |
-| 真实 API 测试 | test-gate 61/61，0 失败、0 跳过；受控后端 `b9aa262`（前端仓库记录为 8080） | 同目录 `test-gate-final3.log`、`test-final3.log`；前端 `tests/content-api.test.mts`、`tests/content-publish.test.mts` |
-| 无 live 环境 | 38 通过、0 失败、23 跳过；跳过项为真实 API 用例，不计通过 | 同目录 `test-no-live-final3.log` |
+| 真实 API 测试 | test-gate 83/83，0 失败、0 跳过；受控后端 `b9aa262`（前端仓库记录为 8080） | 同目录 `test-gate-final3.log`、`test-final3.log`；前端 `tests/content-api.test.mts`、`tests/content-publish.test.mts` |
+| 无 live 环境 | 60 通过、0 失败、23 跳过；跳过项为真实 API 用例，不计通过 | 同目录 `test-no-live-final3.log` |
 | 浏览器 | production 构建 + 隔离测试钱包：工作台、编辑、Review、发布成功与草稿清理、正文最新版与历史链接、版本历史（含三版）、签名前 stale 停签、`?version`、390px/深色/中文；新增 final 截图 | 工作区根 `.tmp/e2e-content-run/shots/final-*.png`；页面页脚显示“广播模拟” |
 | 后端 HTTP/DB E2E | 已执行：11 批 81/81、0 失败、0 跳过；覆盖 409/422、历史并行、ACC-09、同 TxID 并发 `[200,201]`、去链 proof | 工作区根 `.tmp/test-evidence/20261204-2005-content-revision-final/`；测试工程 `iteration-tests-java` `cd756e9`、`iteration-tests-python` `34583e4`；前端 UI 浏览器场景不由该批次覆盖 |
 | 未构造的浏览器场景 | 并行 `conflict`、同步失败重试、取消弹窗、409/422 未收录交互 | 逻辑由 Node 单测与真实 API 测试覆盖，浏览器项未执行；签名前 stale 停签已有 final 截图 |
@@ -730,7 +730,7 @@
 | 4. “查看链上交易”固定打开 `https://bitails.io/tx/{txid}` 新标签，不调第三方 API、不写回 | §1.4 G-13、§5.3.1、D-26 | `FE-20` | 符合 |
 | 5. 共有 §5.5 已登记 Content 三字段 legacy 临时例外；仅迁移关闭前、不扩展、迁移后失效 | §5.2、D-20 | `FE-12`、`@REL-04` legacy 场景 | 符合 |
 | 6. 不做回读比较，删除 `readback-mismatch`/`readbackVerified` 等第二套状态；OwnWord 写入成功即信任 | §4.5、§4.6、§5.2、§7.3、D-22 | `FE-16`、`FE-17` | 符合 |
-| 7. 19 个既有测试失败修到当前 live 契约；不恢复 mock、不改写为无条件通过；验收 0 失败全绿 | §1.4 G-15、§10.3、D-29 | `FE-13` | 符合；已执行（test-gate 61/61、typecheck/lint/build 退出 0） |
+| 7. 19 个既有测试失败修到当前 live 契约；不恢复 mock、不改写为无条件通过；验收 0 失败全绿 | §1.4 G-15、§10.3、D-29 | `FE-13` | 符合；已执行（test-gate 83/83、typecheck/lint/build 退出 0） |
 | 8. 所有链上交易按 TxID 全局幂等；同一 TxID 不产生第二份记录；并发不得把 503 当正常结果 | §1.1、§4.5、§7.3、D-28 | `FE-21`、`@ACC-12` | 符合；前端测试覆盖；后端 E2E 同作者并发 `[200,201]`、DB 1 行，不同作者固定 201+409 未稳定构造 |
 | 9. 发布验收不要求链上确认/第三方证据；链上查询失败不阻塞发布/读取 | §1.1、§1.3、§5.3.1、§10.4、D-18、D-24 | `FE-19`、`@ACC-08` | 符合 |
 | 10. 页面不显示内部关系名称，只显示“第 N 版/并行/历史不完整/历史版本”；OQ-07 关闭为内部枚举 | §1.3、§4.4、§5.3.1、§5.3.2、D-27 | `FE-22` | 符合 |
@@ -744,7 +744,7 @@
 | 页面与调用方 | `app/content-app.tsx`、`content-state.tsx`、`content-publication.tsx`、`content-revision.tsx`、`content-reader.tsx`、`content-history.tsx`、`app/content/[[...screen]]/page.tsx`、`app/read/[txid]/page.tsx`、`app/api/[...path]/route.ts` | 按 §5 流程改造；页面路由与白名单保持，不新增旧恢复路由；正文页按 `displayTxid` 重新取正文；结果页增加已发布写入子状态与确认缺失展示；正文页增加 Bitails 外链 |
 | 契约 | 新增 409 `REVISION_CONFLICT`、422 `REVISION_UNCHANGED`；同步请求三字段、响应三字段；旧恢复路由移除；单条 202 语义按 `authorBapId` 与 `revision.status` 分流；读侧不再依赖 502；同 TxID 并发以后端 200/409 为准 | 与后端同批发布；回滚需前后端成对，单回滚前端会恢复四字段同步并再次不可用 |
 | 本地数据 | `Draft` schema 不变；`ReviewSnapshot`、`RevisionCheck` 只在内存且每次进入重算；Journal 增加 `publishedAtBroadcast` 与 `syncStatus`、`syncAttempt`、`syncErrorCode`；旧模拟记录保留 | 无本地数据迁移；旧模拟记录只读展示，不重新广播；已发布写入失败保留原交易与草稿并重试 |
-| 测试 | `tests/content.test.mts`、`tests/content-api.test.mts`、`tests/content-publish.test.mts`、`tests/api.test.mts` 中的旧契约断言；基线 `6f9bcca` 的 19 个既有失败 | 随三字段、单模式、新错误码、202/incomplete、Proof 本地快照与 TxID 幂等修正；19 个既有失败已修复，test-gate 61/61、0 失败、0 跳过；后端 E2E 81/81 另行覆盖 HTTP/DB 契约 |
+| 测试 | `tests/content.test.mts`、`tests/content-api.test.mts`、`tests/content-publish.test.mts`、`tests/api.test.mts` 中的旧契约断言；基线 `6f9bcca` 的 19 个既有失败 | 随三字段、单模式、新错误码、202/incomplete、Proof 本地快照与 TxID 幂等修正；19 个既有失败已修复，test-gate 83/83、0 失败、0 跳过；后端 E2E 81/81 另行覆盖 HTTP/DB 契约 |
 | 发布与回滚 | 前端与后端同批；后端回滚到旧写侧前必须同时回滚前端 | 已发布内容行同列同形状，回滚不清理数据；已写入的新修订保持可读 |
 | 已知不可逆 | 检查通过后到广播前出现新版本；或检查被绕过时作者可能已广播并付费，后端拒绝不退款；广播成功后交易不能撤回 | 保留原交易与草稿，显示 TxID，按同一 txid 查询与重试写入；不自动重发、不伪造成功；链上交易由 Bitails 外链查看 |
 
@@ -765,7 +765,7 @@
 
 验收以[Content 修订单线与签名前检查验收清单](../../contracts/acceptance/验收清单-Content修订单线与签名前检查-20261203-1813.md)的前端清单 `FE-01`～`FE-22`、[content.feature](../../contracts/acceptance/content.feature)的 15 个设计级场景与[核心认知 §11](../../domain/content/核心认知-Content.md#11-可验证验收)第 7～12 项为准。Given/When/Then、通过判据与执行结果归验收清单与验收报告，本文只保留引用、设计落点与设计级观察点，不复制场景正文或执行记录。
 
-前端设计基线固定为 `frontend/ownword-web` 的 `feature/ownword-v0.2.0` @ `6f9bcca`；本轮实现提交为 `0506ad2`（含 `532b43a`、`7fb08e5`）。19 个既有失败已按当前 live 契约修复，test-gate 记录 61/61、0 失败、0 跳过；跳过、未执行、浏览器未构造与主网未验证项都不计为通过。
+前端设计基线固定为 `frontend/ownword-web` 的 `feature/ownword-v0.2.0` @ `6f9bcca`；本轮实现提交为 `0506ad2`（含 `532b43a`、`7fb08e5`；最终 HEAD `14e1142`，含性能 `3273c20`、架构 `03ad0a6`、Content 拆分 `93cfd28`/`bb059bd`/`1d1b62a`、Identity 拆分 `59c7ba5`/`14e1142`）。19 个既有失败已按当前 live 契约修复，test-gate 记录 83/83、0 失败、0 跳过；跳过、未执行、浏览器未构造与主网未验证项都不计为通过。
 
 ### 10.2 覆盖矩阵
 
@@ -793,7 +793,7 @@
 | `FE-10` 正文页最新版 | §5.3.1 | 旧链接显示最新版并提示；`?version` 只读同根；正文无版本号；时间用 `firstObservedAt`；展示正文必须按 `displayTxid` 读取，失败显示加载失败 | 已实现（前端测试 + 浏览器最新版/历史链接） |
 | `FE-11` 无唯一最新 | §5.3.1 | 展示最近同步的一版并提示；无法确定时提示“无法确定最近同步版本”，不声称最新 | 已实现（前端测试） |
 | `FE-12` 契约对齐与恢复入口 | §1.4、§5.4、§6、§2.2 | 三字段同步；不校验旧响应字段；旧路由 404；门禁口径统一；legacy 三字段修订仍可发布；恢复无 accepted 回执只走专用入口 | 已实现（前端测试 + 真实 API） |
-| `FE-13` 前端门禁 | §10.3 | 基线 `6f9bcca`；typecheck、lint、build 通过；19 个既有失败修到 live 契约；`npm test` 0 失败、0 跳过；真实 API 用例 0 失败、0 跳过 | 通过（test-gate 61/61；typecheck/lint/build 退出 0） |
+| `FE-13` 前端门禁 | §10.3 | 基线 `6f9bcca`；typecheck、lint、build 通过；19 个既有失败修到 live 契约；`npm test` 0 失败、0 跳过；真实 API 用例 0 失败、0 跳过 | 通过（test-gate 83/83；typecheck/lint/build 退出 0） |
 | `FE-14` 浏览器检查 | §10.3 | 桌面与 390px、中英文、浅色与深色；状态不只靠颜色；`role="alert"` | 部分执行：final 截图覆盖 reader 正文与折叠签名/链上记录、三版本历史、签名前 stale 停签、390px 深色中文；并行 conflict、同步失败与取消弹窗未构造 |
 | `FE-15` 钱包取消 | §5.4、§4.8 | `CANCELLED`；重新打开或编辑回 `DRAFT`；可再次发布；无替代交易 | 已实现（前端测试）；浏览器取消弹窗未构造 |
 | `FE-16` 已发布与确认展示 | §4.6、§5.2、§5.3.1 | 钱包广播 accepted 即显示已发布；同步 200/201 为写入成功；确认缺失显示 `-` 或省略；不声称已挖矿、不展示确认数 | 已实现（前端测试 + 浏览器发布成功） |
@@ -819,7 +819,7 @@ npm run build
 npm test
 ```
 
-设计基线提交固定为 `6f9bcca`；实现提交为 `0506ad2`（含 `532b43a`、`7fb08e5`）。19 个既有失败已在当前 live 契约下修复：不恢复 mock、不改写为无条件通过；通过判据是 `npm test` 0 失败、0 跳过，不是“0 新增失败”。有可用后端时显式提供地址，真实 API 用例同样要求 0 失败、0 跳过：
+设计基线提交固定为 `6f9bcca`；实现提交为 `0506ad2`（含 `532b43a`、`7fb08e5`；最终 HEAD `14e1142`，含性能 `3273c20`、架构 `03ad0a6`、Content 拆分 `93cfd28`/`bb059bd`/`1d1b62a`、Identity 拆分 `59c7ba5`/`14e1142`）。19 个既有失败已在当前 live 契约下修复：不恢复 mock、不改写为无条件通过；通过判据是 `npm test` 0 失败、0 跳过，不是“0 新增失败”。有可用后端时显式提供地址，真实 API 用例同样要求 0 失败、0 跳过：
 
 ```bash
 OWNWORD_API_TEST_URL=http://127.0.0.1:8080 \
@@ -832,7 +832,7 @@ OWNWORD_API_TEST_URL=http://127.0.0.1:8080 \
 **本轮结果（2026-12-04）**：
 
 - typecheck、lint、build 退出 0；lint 0 error、1 条既有 warning（`scripts/verify/capture-phase6b.mjs`）。
-- 真实 API：受控后端 `b9aa262` @8080，test-gate 61/61、0 失败、0 跳过；无 live 环境时 38 通过、0 失败、23 跳过，跳过项为真实 API 用例，不计通过。
+- 真实 API：受控后端 `b9aa262` @8080，test-gate 83/83、0 失败、0 跳过；无 live 环境时 60 通过、0 失败、23 跳过，跳过项为真实 API 用例，不计通过。
 - 浏览器：production 5041 + 隔离测试钱包 5048，新增 final 截图见工作区根 `.tmp/e2e-content-run/shots/final-*.png`；覆盖工作台、编辑、Review、发布成功与草稿清理、正文最新版/历史链接、三版本历史、签名前 stale 停签、`?version`、390px/深色/中文。页脚显示“广播模拟”，不能据此声称主网发布。
 - 后端 HTTP/DB E2E：`20261204-2005-content-revision-final` 11 批 81/81、0 失败、0 跳过，覆盖 409/422、历史并行、ACC-09、同 TxID 并发与去链 proof；测试工程 `iteration-tests-java` `cd756e9`、`iteration-tests-python` `34583e4`。
 - 未执行：并行 `conflict`、同步失败重试与取消弹窗浏览器场景；主网广播、接收与确认。`final-reader-proof-desktop-light.png` 为 404 空页，Proof 字段展开态未留证。
@@ -856,7 +856,7 @@ OWNWORD_API_TEST_URL=http://127.0.0.1:8080 \
 | Revision 公开协议迁移（目标协议、字段映射、第三方解析、测试向量） | 未关闭；不阻塞本轮 | Content 与 Contracts | 迁移关闭前只接受既有三字段，不新增、不扩展；迁移关闭后单独验收第三方互通，关闭前不声称已互通 |
 | 公开媒体读取（格式、MIME、编码、载荷、归属、不可用状态） | 未关闭 | Content 与 Indexer | 阅读端媒体节点按源码文本展示；关闭前不提供媒体发布入口 |
 | Proof/确认的本地快照结构与异步补写 | 读侧已落地（后端 E2E `RD-11`）；异步补写未开始 | Chain Query 与 Content | 读取只返回本地已有值，`networkAccepted`/`confirmations`/`blockTime`/`observation` 当前恒为 `null`，显示 `-` 或省略；真实链上值未验证；补写任务不得阻塞读取 |
-| 前端基线 `6f9bcca` 的 19 个既有测试失败 | 已关闭（2026-12-04） | 前端实现与测试任务 | 已按 live 契约修复，test-gate 61/61、0 失败、0 跳过；无 live 环境时 23 项真实 API 用例跳过，不计通过 |
+| 前端基线 `6f9bcca` 的 19 个既有测试失败 | 已关闭（2026-12-04） | 前端实现与测试任务 | 已按 live 契约修复，test-gate 83/83、0 失败、0 跳过；无 live 环境时 23 项真实 API 用例跳过，不计通过 |
 | 跨浏览器草稿行为 | 未验证 | 前端实现 | 只在 Chromium 验证；不把单浏览器结果外推，支持范围在验收报告说明 |
 | 并行冲突、同步失败与取消的浏览器场景 | 未执行 | 前端实现 | 逻辑由 Node 单测与真实 API 测试覆盖；签名前 stale 停签已有 final 截图，其余浏览器场景未构造，不计通过 |
 | 主网发布/确认与第三方协议 | 未执行 | 发布任务与 Contracts | 后端 HTTP/DB E2E 已执行 81/81；隔离测试钱包的模拟广播不能作为主网广播、接收或确认证据；第三方 Revision 协议迁移后单独验收 |
