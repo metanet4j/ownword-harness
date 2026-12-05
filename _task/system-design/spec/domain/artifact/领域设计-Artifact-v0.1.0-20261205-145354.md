@@ -5,7 +5,7 @@
 > 产品目标：`v0.1.0`（Artifact / Inscription Number / Identity Signature / Binding），属于当前 `v0.1.0` 交付范围；行为依据为 [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)。
 > 事实来源优先级：核心认知（共有 + Artifact）> [Artifact 原型](../../../../../designs/own-word-prototype-pick/artifact-model.js)（产品事实）> Artifact 历史 PRD（原 v0.3.0）> [Identity 领域设计](../identity/领域设计-Identity-v0.1.0-20261126-150643.md)与 Content 领域设计（结构参照）> [支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) > 最新分支代码（实现基线）> `reference`（协议事实）。
 > 基线：设计取证时点为 2026-12-05；四仓均在 `dev`：根仓库 `ownword` `5dd7ce60`、原型 `own-word-prototype-pick` `7e093a09`（v0.4.0-r6 载体中的 Artifact 模块）、前端 `ownword-web` `58923283`、后端 `metanet4j-component` `280ecfe5`；取证时最新 dev 仍无 Artifact 业务代码。
-> 实现状态：**当前无 Artifact 业务实现**。前端页面路由只有 identity、content、read，另有 app/api 同源代理；后端 `metanet4j-ownword` 只有 identity、content、transaction 包；编号查询（SUP-10）、Binding 公开验证契约与普通转移的身份签名封装均未闭环（[核心认知 §12 第 1、4、5、9 条](核心认知-Artifact.md#12-待确认)）。本文一律按目标结构书写，不表示已实现、已接入或已验证。
+> 实现状态：**当前无 Artifact 业务实现**。前端页面路由只有 identity、content、read，另有 app/api 同源代理；后端 `metanet4j-ownword` 只有 identity、content、transaction 包；编号查询（SUP-10）与普通转移的身份签名封装仍未闭环；OwnWord Binding 协议已由 2026-12-05 用户裁决（[决策记录](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)），编码、验证器与真实交易向量待实现（[核心认知 §12 第 1、4、5、9 条](核心认知-Artifact.md#12-待确认)）。本文一律按目标结构书写，不表示已实现、已接入或已验证。
 > 环境与仓库：运行位置、部署与代码仓库安排见[职责结构](../../职责结构.md)；接口形状见 [Contracts](../../contracts/README.md)；代码映射见 Frontend / Backend 实现设计。本文不写 HTTP 路径、类名、表名、DTO 字段与组件。
 
 ## 定义引用表
@@ -137,7 +137,7 @@
 | 产品生命周期 | `DRAFT / CREATING / CREATED / CANCELLED / FAILED / UNKNOWN` | [§9.4.1](核心认知-Artifact.md#941-artifact-产品生命周期) |
 | 编号状态 | `NUMBER_PENDING / NUMBER_RESOLVING / NUMBER_ASSIGNED / NUMBER_STABLE / NUMBER_REORGED / NUMBER_UNVERIFIED` | [§9.4.2](核心认知-Artifact.md#942-编号状态) |
 | Binding 系统状态 | `ACTIVE / HISTORICAL / INVALID`，`UNBOUND` 为派生聚合状态 | [§9.4.3](核心认知-Artifact.md#943-binding-系统状态) |
-| Binding 用户状态与资格原因 | Not Used / Current / Historical / Unavailable；7 类资格原因 | [§9.4.4](核心认知-Artifact.md#944-binding-用户状态与关联资格) |
+| Binding 用户状态与资格原因 | Not Used / Current / Historical / Unavailable；5 类资格原因 | [§9.4.4](核心认知-Artifact.md#944-binding-用户状态与关联资格) |
 | ownership 核实分层 | `VERIFIED / PENDING / TRANSFER_PENDING / ORIGIN_INVALID` | [§9.4.5](核心认知-Artifact.md#945-ownership-与核实分层) |
 | 结果边界与操作异常 | 结果分离、部分成功、未知与账户切换的处理边界 | [§9.4.6](核心认知-Artifact.md#946-结果边界与操作异常) |
 
@@ -146,7 +146,7 @@
 | 编号 | 含义 | 核心锚点 |
 | --- | --- | --- |
 | 第 1 条 | metanet4j 编号 API（编号解析、按编号查找、Origin 与输出追踪、确认数与重组）未定 | [§12](核心认知-Artifact.md#12-待确认) |
-| 第 4 条 | Binding 的公开验证契约：授权、双向唯一与转移后失效的可公开验证方式 | [§12](核心认知-Artifact.md#12-待确认) |
+| 第 4 条 | OwnWord Binding 协议编码、版本、canonical 载荷与验证器 | [§12](核心认知-Artifact.md#12-待确认) |
 | 第 5 条 | 普通 Ordinal 转移没有携带 BAP 身份签名的封装 | [§12](核心认知-Artifact.md#12-待确认) |
 | 第 6 条 | 库存来源与覆盖：钱包持仓、公共索引或两者组合 | [§12](核心认知-Artifact.md#12-待确认) |
 | 第 7 条 | 内容预览安全与内容读取的成文契约 | [§12](核心认知-Artifact.md#12-待确认) |
@@ -183,7 +183,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 - `F-AR-07` 移除/替换：关联失效后恢复身份页可用状态，资产、身份与历史不被删除（[§9.4.4](核心认知-Artifact.md#944-binding-用户状态与关联资格)）。
 - `F-AR-08` 查找：任何人用数字串找回资产与当前关联身份；全程按字符串处理，先定位资产再核验 Binding（`AR-18`）。
 
-三个边界决定了“支撑到什么程度”：创建成功、编号分配、编号稳定与设为 Current 是**四个独立结果**，各自反馈（[§6.7](核心认知-Artifact.md#67-结果边界)）；编号稳定阈值 6 个确认是产品策略而非链上保证（[§9.4.2](核心认知-Artifact.md#942-编号状态)）；Binding 的公开可验证方式尚未闭环（[§12 第 4 条](核心认知-Artifact.md#12-待确认)），在此之前“可验证关联”只到本域的资格判定、双向唯一与可重放证据引用为止，不能宣称公开可验证。
+三个边界决定了“支撑到什么程度”：创建成功、编号分配、编号稳定与设为 Current 是**四个独立结果**，各自反馈（[§6.7](核心认知-Artifact.md#67-结果边界)）；编号稳定阈值 6 个确认是产品策略而非链上保证（[§9.4.2](核心认知-Artifact.md#942-编号状态)）；OwnWord Binding 协议已由 2026-12-05 用户裁决（[决策记录](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)）为上链的 OwnWord 独有协议；“可验证关联”指 OwnWord 按该协议验证，其他客户端不保证理解，不能宣称公开标准。
 
 ### 1.3 投入深度与明确不追求
 
@@ -195,7 +195,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 - 不自建链上协议、私有字段或私有 Action；需要新语义时先由上游公开规范定义（[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)）。
 - 不构造、签名或广播交易，不持有 Private Key、Seed Phrase 或 WIF，不请求用户输入密钥；执行归 Wallet（[ADR-002](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md#决策)、[§10.4.1](核心认知-Artifact.md#1041-安全与权限)）。
 - 不持有资产所有权，不代替钱包管理资产，不把平台记录当作持有证明（`AR-19`）。
-- 不把本地 Binding 记录当作公开事实；公开验证契约关闭前它只是可重建投影或索引（[§12 第 4 条](核心认知-Artifact.md#12-待确认)、[§10.4.4](核心认知-Artifact.md#1044-平台责任)）。
+- 不把本地 Binding 记录当作公开标准；协议编码未冻结前它只是可重建投影或索引（[§12 第 4 条](核心认知-Artifact.md#12-待确认)、[§10.4.4](核心认知-Artifact.md#1044-平台责任)）。
 - 不把 Inscription Number 当资产主键，不由编号反推 Inscription ID、Origin 或身份（`AR-18`）。
 - 不本地发号、不预估编号、不按时间或高度差推测编号与确认数（`AR-06`、`AR-07`）。
 - 不把 creator、signer、owner、钱包持仓或路由参数推导成关联身份（`AR-11`、`AR-17`）；归属由 Identity 的 `V-ID-06` 判定。
@@ -230,7 +230,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 
 因此本域只有四类结构：操作结构（意图、Review、Journal、门禁、查询代次）、编辑态（草稿、图片）、可重建投影（库存、详情、编号观测、可选 Binding 索引）与派生判定（资格、查找状态、预览安全），外加证据引用（Proof、转移证据）。
 
-若未来确实需要可写聚合，唯一候选是 Binding 索引，且写权边界必须是：只由已验证的公开证据重放写入、可全量重建、不作为对外事实源、不承载授权或所有权语义。该结论需 `OQ-AR-02` 关闭后重新裁决，本文不预置、不作为默认实现方向。
+若未来确实需要可写聚合，唯一候选是 Binding 索引，且写权边界必须是：只由已验证的 OwnWord Binding 证据重放写入、可全量重建、不作为公开标准事实源、不承载授权或所有权语义。本文不预置可写聚合，Binding 仍按链上协议 + 索引投影实现。
 
 ### 2.2 结构清单
 
@@ -258,7 +258,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | `D-AR-07` | `ArtifactDetailProjection` | 读模型 | 详情四层（内容、持有、Proof、历史）、编号观测与关联结束原因 | 服务端 | 证据引用与观测 | [`Q-AR-03`](核心认知-Artifact.md#712-值对象证据与查询模型) |
 | `D-AR-08` | `BindingProjection` | 读模型（可选索引投影） | 按 `bapId + origin` 的关联索引、结束原因与公开证据引用，可全量重建 | 服务端 | Binding 证据与操作结果 | [`E-AR-02`](核心认知-Artifact.md#77-identitynftbinding)、`AR-04` |
 | `D-AR-09` | `NumberObservationProjection` | 读模型 | 按 `inscriptionId` 的最近成功观测、上次结果与时点、来源与覆盖 | 服务端 | `V-AR-01`、编号来源 | [`§7.12`](核心认知-Artifact.md#712-值对象证据与查询模型)、`AR-06` |
-| `D-AR-10` | `ArtifactEligibility` | 派生判定 | 关联资格结论与 7 类原因；不写回 Binding 状态 | 两端复用同一判定 | Origin、ownership、编号状态、现有 Binding | [`V-AR-02`](核心认知-Artifact.md#712-值对象证据与查询模型)、`AR-05` |
+| `D-AR-10` | `ArtifactEligibility` | 派生判定 | 关联资格结论与 5 类原因；不写回 Binding 状态 | 两端复用同一判定 | Origin、ownership、现有 Binding | [`V-AR-02`](核心认知-Artifact.md#712-值对象证据与查询模型)、`AR-05` |
 | `D-AR-11` | `NumberLookupState` | 派生查询阶段 | 查找阶段（定位资产、核实关联、结论）与当前结论 | 客户端 | `Q-AR-01` 与查询代次 | [`Q-AR-01`](核心认知-Artifact.md#712-值对象证据与查询模型)、`AR-14` |
 | `D-AR-12` | `ContentPreviewView` | 派生值 | 内联预览或仅类型，附检查结论与失败原因 | 服务端给结论、客户端渲染 | `V-AR-04` | [`V-AR-04`](核心认知-Artifact.md#712-值对象证据与查询模型)、`AR-10` |
 | `D-AR-13` | `ArtifactProof` | 证据引用 | 创建、关联、转移各交易的证据引用；不复制原交易正文 | 服务端 | Transaction、Chain Query、Identity | [`V-AR-03`](核心认知-Artifact.md#712-值对象证据与查询模型)、`AR-11` |
@@ -273,13 +273,13 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | 部分 | 稳定性 | 处理方式 |
 | --- | --- | --- |
 | 编号状态判定与稳定阈值 6 个确认 | 内核稳定、阈值为产品策略 | 判定逻辑留在 §3.2 策略内，阈值按参数传入；页面不自行计时变成稳定（[§9.4.2](核心认知-Artifact.md#942-编号状态)） |
-| 关联资格原因集合（7 类）与双向唯一规则 | 稳定 | 留在 `ArtifactEligibility`（`D-AR-10`）与 `BindingProjection` 判定内（`AR-04`、`AR-05`） |
+| 关联资格原因集合（5 类）与双向唯一规则 | 稳定 | 留在 `ArtifactEligibility`（`D-AR-10`）与 `BindingProjection` 判定内（`AR-04`、`AR-05`） |
 | Current 切换保留历史、移除只改关联 | 稳定 | 留在操作编排与投影写入顺序内（`AR-04`） |
 | 操作相位、`operationId` 唯一性、Review 冻结 | 稳定 | 留在操作结构（`D-AR-01`~`D-AR-03`、`D-AR-15`） |
 | 库存来源组合（钱包持仓、公共索引或两者） | 待确认（`OQ-AR-05`） | 由端口参数与覆盖字段表达；读取失败不显示为空库存（`AR-20`） |
 | 编号查询来源、覆盖与重组样例 | 待确认（`OQ-AR-01`） | 策略内按观测携带的来源与覆盖判定，未决保持待核实（`AR-06`） |
 | 内容预览白名单与解码检查强度 | 待确认（`OQ-AR-06`） | 结论结构固定，白名单与检查项在实现侧按契约配置（`AR-10`） |
-| Binding 公开验证契约与摘要形状 | 待确认（`OQ-AR-02`） | 只读端口，未核验时组合视图降级，不写入为 `ACTIVE` |
+| OwnWord Binding 协议编码/版本/验证器 | 待实现（`OQ-AR-02`） | 协议语义已裁决；字节编码与验证器由实现设计/Contracts 冻结，不写入未核验 `ACTIVE` |
 | 恢复引用与 Wallet Action 返回材料 | 待确认（`OQ-AR-07`） | 按实际取得材料降级，不重建交易；缺材料表达未知（`AR-15`） |
 | 事件 schema 与错误码 | 待确认（Contracts） | 本文只给语义与幂等键，schema 由 Contracts 定义 |
 
@@ -295,7 +295,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 ### 2.6 聚合边界说明
 
 - **`BapNFT` 不是可写聚合。** 它没有需要与关联、编号同时保证一致的本地不变量：资产身份由 Inscription ID 决定且不可变，编号与 owner 由外部观测回填（`AR-01`、`AR-16`）；把它建成聚合会把“某次观测”误当成写权，并让投影重建变成事实重写。
-- **Binding 索引不是权威。** `BindingProjection` 只承载双向唯一校验所需的索引与结束原因；`ACTIVE` 是否成立取决于资格证据与公开可验证性，而公开契约未关闭（`OQ-AR-02`）。投影写入成功不能对外宣称“关联已公开成立”，读取失败也不能反推关联失效（`AR-20`）。
+- **Binding 索引从链上协议重建。** `BindingProjection` 只承载双向唯一校验所需的索引与结束原因；`ACTIVE` 由 OwnWord Binding 交易、双签名与最新顺序验证后写入，不由数据库写入自证。投影重建不改变链上事实，读取失败也不能反推关联失效（`AR-20`）。
 - **投影可重建。** 重建输入是证据引用（`D-AR-13`）、编号观测（`D-AR-09`）与上游操作结果；重建按 `inscriptionId`、`bapId + origin` 幂等覆盖，重建期间保留旧投影并标待核实，不清除 `OperationJournal`（恢复材料不是投影）。
 - **操作结构与业务事实的区别。**
 
@@ -316,11 +316,11 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | --- | --- | --- | --- | --- | --- | --- |
 | `F-AR-01` | `ListArtifactInventory`（查询） | 工作台打开、账户变化（OwnWord 客户端） | 门禁 → 库存 → 关联索引 → 投影组合 → 回读 | `WalletArtifactPort`、`ArtifactProjectionReader`、`IdentityAvailabilityReader` | `Q-AR-02` 三组分别计数，附来源、覆盖与时点 | 拒绝：身份不可用或已销毁，只显示原因；读取失败：错误与重试，不显示空库存；未知：标待核实并保留上次结果 |
 | `F-AR-02` | `CreateArtifact`（命令） | 创建页 Review 确认（OwnWord 客户端 + Wallet） | 门禁 → 草稿校验 → Review 冻结 → 逐笔钱包授权与身份签名 → 登记 Journal → 同步 → 证据观测 → 投影 → 回读；默认关联为独立子操作 | `WalletExecutionPort`、`TransactionEvidenceReader`、`ChainObservationReader`、`ArtifactProjectionRepository` | 资产可读（Inscription ID、内容、creator）；创建与关联结果分别反馈 | 拒绝：名称或图片不合法、身份不可用；取消：保留草稿；未知：只查原操作；部分成功：资产已建、关联失败或取消，只重试关联 |
-| `F-AR-03` | `SetCurrentArtifact`（命令） | 选择器、详情或身份页入口 | 门禁 → 库存 → 资格判定 → Review 冻结（旧/新 Current）→ 逐笔签名 → Journal → 同步 → 关联索引写入 → 回读 | `WalletOrdinalPort`、`ArtifactEligibility`、`BindingProjection`、`IdentityAttributionReader` | 新 Binding `ACTIVE`、原 `ACTIVE` 转 `HISTORICAL`；重复设置当前资产不触发授权；**`OQ-AR-02` 关闭前不写 `ACTIVE`，只到资格审查与 202 待核实，入口按门禁关闭** | 拒绝：7 类资格原因；取消：保留原 Current；未知：禁止再次设置与转移；并发变化：旧 Review 失效并重新校验 |
+| `F-AR-03` | `SetCurrentArtifact`（命令） | 选择器、详情或身份页入口 | 门禁 → 库存 → 资格判定 → Review 冻结（旧/新 Current）→ OwnWord Binding 交易（OP_RETURN + 花费重锁 + BAP/owner 双签）→ Journal → 同步 → 关联索引写入 → 回读 | `WalletOrdinalPort`、`ArtifactEligibility`、`OwnWordBindingVerifier`、`BindingProjection`、`IdentityAttributionReader` | 新 Binding `ACTIVE`、原 `ACTIVE` 转 `HISTORICAL`；重复设置当前资产不触发授权；编号未分配不阻塞 | 拒绝：5 类资格原因（Origin、ownership、非 owner、双向唯一、未决操作）；取消：保留原 Current；未知：禁止再次设置与转移；并发变化：旧 Review 失效并重新校验 |
 | `F-AR-04` | `GetArtifactDetail`（查询） | 详情路由、列表项、查找结果跳转 | 读取投影 → 组合编号、关联、内容、持有与历史 → 回读 | `ArtifactProjectionReader`、`NumberObservationProjection`、`ArtifactContentReader` | `Q-AR-03` 四层可分开展示，标识与来源齐全 | 无关联时明确“当前没有关联身份”；读取失败或 404 显示未知与重试；内容无法预览只显示类型 |
 | `F-AR-05` | `ObserveInscriptionNumber`（命令：只读上游 + 登记观测） | 详情刷新、库存与查找阶段、重放任务 | 门禁 → 读取资产与观测引用 → 编号查询 → 状态判定 → 写观测投影 → 发布 `EV-AR-02` → 回读 | `InscriptionNumberQuery`（pending）、`ChainObservationReader`、`NumberStatePolicy` | 6 值状态之一，附编号、确认数、来源与时点 | 来源不可用：`UNVERIFIED` 并保留上次结果；重组：`REORGED`；未入块：`PENDING`；失败不写稳定值或空编号冒充事实 |
-| `F-AR-06` | `TransferArtifact`（命令） | 详情“持有”标签、转移页 Review | 门禁 → 库存 → 新鲜输出与接收地址校验 → Review 冻结 → 逐笔签名 → Journal → 同步 → 转移观测 → ownership 与关联重验 → 投影 → 回读 | `WalletOrdinalPort`、`WalletExecutionPort`、`OrdinalQueryPort`、`OwnershipVerificationPolicy`、`BindingProjection` | 转移已确认、outpoint 与 owner 更新；关联重验结果独立表达 | 拒绝：地址无效、输出过期、非当前控制者、资格不足；未知：禁止再次转移与设 Current，只查原操作；只有花费签名不广播 |
-| `F-AR-07` | `RemoveOrReplaceBinding`（命令） | 失效关联入口、详情关联区 | 门禁 → 读取失效原因 → Review 冻结（只改关联）→ 逐笔签名 → Journal → 同步 → 关联索引写入（`HISTORICAL` 或替换）→ 回读 | `WalletExecutionPort`、`BindingProjection`、`IdentityDestructionReader` | `ACTIVE` 转 `HISTORICAL` 并记录结束原因与时点；身份页回到无 Current 或替换为已验证资产；**`OQ-AR-02` 关闭前不写关联记录，只到 202 待核实，入口按门禁关闭** | 拒绝：资产或身份不可用；取消：保持原 Current；未知：只查原操作；服务临时不可用显示待核实并允许重试，不冒充永久失效 |
+| `F-AR-06` | `TransferArtifact`（命令；**v0.1.0 不交付，下放 v0.1.1**） | 详情“持有”标签、转移页 Review | 门禁 → 库存 → 新鲜输出与接收地址校验 → Review 冻结 → 逐笔签名 → Journal → 同步 → 转移观测 → ownership 与关联重验 → 投影 → 回读 | `WalletOrdinalPort`、`WalletExecutionPort`、`OrdinalQueryPort`、`OwnershipVerificationPolicy`、`BindingProjection` | 转移已确认、outpoint 与 owner 更新；关联重验结果独立表达 | 拒绝：地址无效、输出过期、非当前控制者、资格不足；未知：禁止再次转移与设 Current，只查原操作；只有花费签名不广播 |
+| `F-AR-07` | `RemoveOrReplaceBinding`（命令） | 失效关联入口、详情关联区 | 门禁 → 读取失效原因 → Review 冻结（只改关联）→ OwnWord UNBIND 或替换 BIND 交易 → Journal → 同步 → 关联索引写入（`HISTORICAL` 或替换）→ 回读 | `WalletExecutionPort`、`OwnWordBindingVerifier`、`BindingProjection`、`IdentityDestructionReader` | `ACTIVE` 转 `HISTORICAL` 并记录结束原因与时点；身份页回到无 Current 或替换为已验证资产 | 拒绝：资产或身份不可用；取消：保持原 Current；未知：只查原操作；服务临时不可用显示待核实并允许重试，不冒充永久失效 |
 | `F-AR-08` | `FindArtifactByNumber`（查询） | 查找页输入（客户端） | 输入规范化 → 查询代次 → 定位资产 → 核验 Origin 与当前 `ACTIVE` → 组合结果 | `InscriptionNumberQuery`（pending）、`ArtifactProjectionReader`、`BindingProjection` | `Q-AR-01` 六类结果之一，附阶段与来源 | 输入无效：提示修正，前导零给规范形式；确定未找到与服务错误分开；来源不可用：待核实；旧响应不得覆盖新查询 |
 | `—` | `GateArtifactOperation`（门禁） | 意图创建、Review 确认与提交前（两端各自判定） | 读取身份可用性与销毁 → 检查冲突操作（同 BAP ID 或同资产的未知结果）→ 生成门禁结论 | `IdentityAvailabilityReader`、`IdentityDestructionReader`、`OperationJournalPort` | 允许进入下一步，或带原因码的拒绝 | 拒绝：不可用、已销毁、冲突操作；未知：读取失败按 fail-closed；快照过期必须重读 |
 | `—` | `ResumeArtifactOperation`（恢复） | 启动、刷新、账户恢复 | 读取 Journal → 按原引用或 TxID 查询 → 更新相位 → 必要时回读投影 | `OperationJournalPort`、`TransactionEvidenceReader`、`ChainObservationReader` | 原操作结果已知，或明确保持未知 | 无恢复材料时不得重建交易；不得用新账户继续旧提交；未知不得写成失败 |
@@ -335,7 +335,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | 服务 | 判定输入 | 判定内容 | 输出 | 失败语义 |
 | --- | --- | --- | --- | --- |
 | 编号状态判定 `NumberStatePolicy` | `V-AR-01` 观测、链上归属与确认数、稳定阈值参数 | 6 值编号状态与原因；阈值是产品策略 | `AR-A03` 取值 | 来源不可用 → `UNVERIFIED` 并保留上次结果；主链归属未知不计算稳定；检测到重组 → `REORGED` |
-| 关联资格判定 `BindingEligibilityPolicy` | Origin 可解析性、ownership 核实、编号状态、现有 `ACTIVE` 集合、冲突操作 | 7 类资格原因与结论 | `V-AR-02` | 任一输入未知 → 不可关联但可重试，不解释为永久失效，也不写回 Binding 状态 |
+| 关联资格判定 `BindingEligibilityPolicy` | Origin 可解析性、ownership 核实、现有 `ACTIVE` 集合、冲突操作 | 5 类资格原因与结论；编号状态不参与 | `V-AR-02` | 任一输入未知 → 不可关联但可重试，不解释为永久失效，也不写回 Binding 状态 |
 | Binding 双向唯一判定 `BindingUniquenessPolicy` | 候选 `bapId + origin`、现有 `ACTIVE` 集合 | 是否冲突、需替换的对象 | 允许 / `DUPLICATE_ACTIVE` | 索引不可读 → 拒绝并保持原 Current，不做乐观替换 |
 | ownership 核实 `OwnershipVerificationPolicy` | 新鲜 `WalletOutput`、公共输出观测、期望 outpoint 与 Origin | 四值核实分层 | `AR-A18` 取值 | 未知不等于不持有；输出过期 → `PENDING` 并阻止转移与资格放行 |
 | 内容预览安全 `ContentPreviewPolicy` | contentType、内容字节、文件头与解码检查 | `INLINE_IMAGE` 或 `TYPE_ONLY` 及原因 | `V-AR-04` | 解码失败 → `TYPE_ONLY`，不替换用户内容；只影响预览，不改 Origin 与资格 |
@@ -365,7 +365,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | A03 Review、签名与创建（`F-AR-02` 后半） | 门禁 → 库存 → Review 冻结 → 逐笔签名（创建，可选默认关联）→ Journal → 同步 → 观测 → 投影 → 回读 | 创建与默认关联分别有结论；编号未分配时只可查看资产 | 取消、签名无效、归属不匹配、部分成功、结果未知 | 钱包签名不证明网络接收；接收不证明编号已分配或已关联 |
 | A04 详情与 Proof（`F-AR-04`） | 读取详情投影 → 组合编号、关联、内容、持有与历史 → 回读 | 四层可分开展示；无关联时明确说明 | 投影缺失、内容读取失败、404 | 详情读取不证明 ownership；编号状态不证明关联有效 |
 | A05 编号追踪（`F-AR-05`） | 读取观测 → 编号查询 → 状态判定 → 写观测投影与历史 → 发布 `EV-AR-02` | 5/6 确认边界正确；重组先降级再重解析；Inscription ID 不变 | 来源不可用、重组、索引未回填 | 确认数只针对铭文交易；转移确认数不可替代 |
-| A06 多 Artifact 与 Current（`F-AR-03`） | 门禁 → 库存 → 资格 → Review（旧/新 Current）→ 逐笔签名 → Journal → 同步 → 关联索引 → 回读 | 新 `ACTIVE` 唯一、旧转 `HISTORICAL`、历史保留 | 资格不足、并发变化、旧 Review 失效、取消或未知 | 签名不证明 Binding 公开有效；关联建立不证明编号稳定 |
+| A06 多 Artifact 与 Current（`F-AR-03`） | 门禁 → 库存 → 资格 → Review（旧/新 Current）→ 逐笔签名 → Journal → 同步 → 关联索引 → 回读 | 新 `ACTIVE` 唯一、旧转 `HISTORICAL`、历史保留 | 资格不足、并发变化、旧 Review 失效、取消或未知 | 签名不证明 Binding 是公开标准；关联建立不证明编号稳定 |
 | A07 转移（`F-AR-06`） | 门禁 → 库存 → 新鲜输出与地址校验 → Review → 逐笔签名 → Journal → 同步 → 转移观测 → ownership 与关联重验 → 回读 | 转移确认、outpoint 与 owner 更新、关联重验结果独立 | 输出过期、地址无效、只有花费签名、结果未知 | 转移接收不证明关联已失效；原关联不证明接收者身份 |
 | A08 无效关联（`F-AR-07`） | 门禁 → 读取失效原因 → Review（只改关联）→ 逐笔签名 → Journal → 同步 → 关联索引 → 回读 | `ACTIVE` 转 `HISTORICAL`，资产、身份与 Proof 保留 | 服务暂时不可用、身份不可用、取消或未知 | 关联结束不证明资产失效；临时不可用不等于永久失效 |
 | A09 查找（`F-AR-08`） | 输入规范化 → 查询代次 → 定位资产 → 核验 Origin 与当前 `ACTIVE` → 组合结果 | 六类结果分别表达；`165` 与 `#165` 一致 | 输入无效、来源不可用、重组、旧响应 | 找到资产不证明有关联；未找到不证明编号不存在 |
@@ -374,7 +374,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 
 | 结果类别 | 判定条件 | 本域处理 | 保留材料 | 禁止动作 |
 | --- | --- | --- | --- | --- |
-| 规则拒绝（资格） | 7 类资格原因任一成立，或地址、输出、接收者校验失败 | 不进入 Review 与钱包；给出原因与可修正动作（替换、移除、刷新输出、重试核实） | 原 Current、资产引用、原因与观测时点 | 不生成替代关联，不改写原 Binding，不显示为已取消或已失败 |
+| 规则拒绝（资格） | 5 类资格原因任一成立，或地址、输出、接收者校验失败 | 不进入 Review 与钱包；给出原因与可修正动作（替换、移除、刷新输出、重试核实） | 原 Current、资产引用、原因与观测时点 | 不生成替代关联，不改写原 Binding，不显示为已取消或已失败 |
 | 输入拒绝（本地） | 名称、图片、查找输入不合法 | 就地提示修正；纯本地步骤不产生操作记录 | 原草稿内容、上次保存成功版本 | 不宣称已保存、不进入 Review、不发起钱包授权 |
 | 取消（`Cancelled`） | 钱包明确拒绝或用户中止，且确认未提交 | 结束本次尝试，资产与关联保持原状 | Review 快照、钱包操作引用、草稿 | 不显示为系统失败，不自动重发，不改原始 Current |
 | 结果未知 | 超时、丢回执、刷新、Adapter 无法判定 | 进入未知相位，只查询原操作与投影回读 | `operationId`、钱包引用、TxID 或原材料、同步状态 | 不再次签名，不创建第二笔，不改 `operationId` 逃逸幂等 |
@@ -448,14 +448,14 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | Wallet | 上游（授权、签名、执行） | 客户-供应商 + 防腐层 | Wallet Adapter 归一化库存、输出、执行结果、拒绝与未知 | 钱包能力或返回材料变化只影响意图映射与恢复材料，不改资格与编号规则 |
 | Transaction | 上游（证据）；同时下游消费门禁 | 客户-供应商 + 发布语言 | `TransactionEvidenceReader`；门禁结论供其接收新操作前校验 | 原交易材料缺失时保持未决，不自行接收；门禁变化影响新操作准入 |
 | Chain Query | 上游（观测） | 遵奉者 + 防腐层 | `OrdinalQueryPort`、`ChainObservationReader`；归一化覆盖、未知与 reorg 语义 | 确认数、reorg、Origin 语义变化只影响判定参数，不改 `inscriptionId` 与投影键 |
-| Identity | 上游（归属、可用性、销毁）；下游只读（Binding 摘要） | 客户-供应商 | `IdentityAttributionReader`、`IdentityAvailabilityReader`、`IdentityDestructionReader`；`ArtifactBindingReadPort` 对外提供摘要 | 归属结论变化影响 creator 展示与门禁；Binding 契约（`OQ-AR-02`）变化影响组合视图，不改身份投影 |
+| Identity | 上游（归属、可用性、销毁）；下游只读（Binding 摘要） | 客户-供应商 | `IdentityAttributionReader`、`IdentityAvailabilityReader`、`IdentityDestructionReader`；`ArtifactBindingReadPort` 对外提供摘要 | 归属结论变化影响 creator 展示与门禁；OwnWord Binding 协议版本变化影响组合视图，不改身份投影 |
 | Explorer | 下游只读 | 发布语言 | `ArtifactProjectionReader` 的只读投影、来源与覆盖 | 投影字段或错误语义变化影响组合读取，不产生写路径 |
 | Content | 无直接业务依赖 | 分离 | 无端口；只在 Identity 归属与 Explorer 组合层相交 | 内容变化不影响数字 ID、Origin 与关联判定 |
 | Relationship | 无直接业务依赖 | 分离 | 无端口 | 关系变化不影响本域 |
 | Contracts | 契约关系 | 共享契约 | 错误码、事件 schema、幂等键以 Contracts 为准 | 契约变化需同步适配实现，不改变领域语义 |
 | 重建与修复任务 | 上游触发 | 客户-供应商 | 直接调用投影仓储与 `ReconcileArtifactEvidence` | 任务策略变化影响重建与修复节奏，不改判定规则 |
 
-本域的公开关联事实由 `EV-AR-03` 发布；[Identity 核心认知](../identity/核心认知-Identity.md)以 `EV-ID-08` 引用同一事实，编号归属待 `OQ-AR-08` 裁决（§6.6）。公开验证契约关闭前，该事件只作内部投影事实，不得表述为链上可验证。
+本域的公开关联事实由 `EV-AR-03` 发布；[Identity 核心认知](../identity/核心认知-Identity.md)以 `EV-ID-08` 引用同一事实，编号归属待 `OQ-AR-08` 裁决（§6.6）。OwnWord 协议编码未冻结前，该事件只作设计级事实，不得表述为已上链可验证。
 
 ### 4.3 端口与失败语义
 
@@ -473,15 +473,15 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | `IdentityAttributionReader` | Identity | 入 | 读取 `V-ID-06` 归属结论，用于 creator 与操作身份展示 | 无证据返回 `UNATTRIBUTED` 或 `UNKNOWN`，不返回默认身份 | 设计级 |
 | `IdentityAvailabilityReader` | Identity | 入 | 门禁与公开读取前读取身份可用性 | 停用或未知即拒绝写操作，缓存不作权威 | 设计级 |
 | `IdentityDestructionReader` | Identity | 入 | 门禁前读取已核实销毁结论 | 未决按未知拒绝，不由缺失推断销毁 | 设计级 |
-| `BindingEvidenceReader` | 公开验证器或索引（协议未定） | 入 | 读取可公开验证的关联授权与双向唯一证据 | 契约未关闭时只返回本地索引摘要并标未核验 | **pending**（`OQ-AR-02`） |
+| `OwnWordBindingVerifier` | 本域适配（OwnWord 协议验证器） | 本地 | 解析 OP_RETURN Binding 载荷、校验 BAP 签名、owner 花费/重锁、Origin/outpoint、最新顺序与 UNBIND | 载荷/签名/顺序不成立返回无效；来源不可用返回未知，不写 `ACTIVE` | 设计级（协议编码待冻结） |
 | `ArtifactProjectionReader` | 本域 | 出 | 供 Explorer、Identity 与查找读取库存、详情与查找结论 | 读取失败返回未知与覆盖，不返回空结果冒充不存在 | 设计级 |
 | `ArtifactProjectionRepository` | 本域（持久化） | 本地 | 读写与重建投影，按 `inscriptionId`、`bapId + origin` 幂等 | 写入失败保留原投影；重建不清除恢复材料 | 设计级 |
 | `ArtifactBindingReadPort` | 本域 | 出 | 供 Identity、Explorer 只读当前有效 Binding 摘要 | 未核验摘要降级表达；不伪造 `ACTIVE` | 设计级 |
 | `OperationJournalPort` | 本域（本地） | 本地 | 保存与恢复 `operationId`、意图相位、钱包引用与 TxID 或原材料 | 无材料时表达未知，不制造 TxID 或引用 | 设计级 |
-| `ArtifactContentReader` | 内容源（OrdFS 等） | 出 | 读取内容字节与类型，供预览安全判定与展示 | 不可读显示类型与占位，不替换用户内容 | 设计级 |
+| `ArtifactContentReader` | 内容源（OrdFS 等） | 出 | 读取内容字节与类型，供受限内容读取与静态 PNG/JPEG 预览 | 不可读/不支持类型显示类型与占位；不内联 HTML/SVG/脚本 | 设计级（v0.1.0 落地） |
 | `DomainEventPublisher` | 本域（消息） | 出 | 发布 `EV-AR-01`~`EV-AR-05` | 消费方按原 TxID 或 `operationId` 幂等重放；发布失败重试，不改业务结论 | 设计级 |
 
-Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md#8-上下文端口与实现导航)，本文只声明本域使用哪些操作；`InscriptionNumberQuery` 的接口路径与返回结构尚未确定（SUP-10），`BindingEvidenceReader` 依赖尚未形成的公开验证契约，两者均标 pending，实现前不得写成可调用事实。跨上下文 API 形状见 [Contracts](../../contracts/README.md)；领域端口不表示已部署同名 Java 类或 HTTP 路由。
+Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设计-支撑域-20261118-141904.md#8-上下文端口与实现导航)，本文只声明本域使用哪些操作；`InscriptionNumberQuery` 的接口路径与返回结构尚未确定（SUP-10）；`OwnWordBindingVerifier` 的协议字节编码、版本与验证器由实现设计/Contracts 冻结。跨上下文 API 形状见 [Contracts](../../contracts/README.md)；领域端口不表示已部署同名 Java 类或 HTTP 路由。
 
 ### 4.4 分层依赖
 
@@ -536,7 +536,7 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 | 持有输出 | `Outpoint` | UTXO、output id、地址 | 是 `txid_vout`，不是地址，也不是编号 |
 | 当前关联 | `Current` | 默认、主、已绑定、已拥有 | Current 是 Binding 用户状态，与钱包持仓无关 |
 | 历史关联 | `Historical` | 已删除、失效、旧记录 | 只表示关联已结束并保留原因与时点，不表示资产失效 |
-| 派生资格 | `BindingEligibility` | 可绑定、绑定状态、资格字段 | 不写回记录状态；7 类原因见核心 §9.4.4 |
+| 派生资格 | `BindingEligibility` | 可绑定、绑定状态、资格字段 | 不写回记录状态；5 类原因见核心 §9.4.4 |
 | 证据视图 | `ArtifactProof` | Proof 实体、凭证、签名证明 | 只登记引用与验证结论，不复制原交易正文 |
 | 记录状态 | `ACTIVE`、`HISTORICAL`、`INVALID` | 用 `UNBOUND` 当记录取值 | `UNBOUND` 是该 BAP ID 没有 `ACTIVE` 记录时的派生聚合状态（`AR-B04`） |
 | 编号待核实 | `NUMBER_UNVERIFIED` | 与 `NUMBER_REORGED` 互换；待确认、解析中、未知 | 待核实是来源不可用；重组是已检测到重组需重解析；两者分别表达、互不覆盖 |
@@ -604,7 +604,7 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 | 产品生命周期 | `DRAFT / CREATING / CREATED / CANCELLED / FAILED / UNKNOWN` | [§9.4.1](核心认知-Artifact.md#941-artifact-产品生命周期)（状态图同章，不重画） | 只由创建子操作驱动进入与退出；转移、编号变化或重组都不使它回退 |
 | 编号状态 | `NUMBER_PENDING / NUMBER_RESOLVING / NUMBER_ASSIGNED / NUMBER_STABLE / NUMBER_REORGED / NUMBER_UNVERIFIED` | [§9.4.2](核心认知-Artifact.md#942-编号状态) | 6 值由观测与策略派生；只在观测投影内迁移 |
 | Binding 系统状态 | `ACTIVE / HISTORICAL / INVALID`；`UNBOUND` 为派生聚合状态 | [§9.4.3](核心认知-Artifact.md#943-binding-系统状态) | 由关联建立、替换、移除与转移后重验驱动 |
-| Binding 用户状态与资格原因 | Not Used / Current / Historical / Unavailable；7 类资格原因 | [§9.4.4](核心认知-Artifact.md#944-binding-用户状态与关联资格) | 只读派生，不迁移记录状态 |
+| Binding 用户状态与资格原因 | Not Used / Current / Historical / Unavailable；5 类资格原因 | [§9.4.4](核心认知-Artifact.md#944-binding-用户状态与关联资格) | 只读派生，不迁移记录状态 |
 | ownership 核实分层 | `VERIFIED / PENDING / TRANSFER_PENDING / ORIGIN_INVALID` | [§9.4.5](核心认知-Artifact.md#945-ownership-与核实分层) | 由转移提交、输出观测与 Origin 解析驱动 |
 | 查找结果 | `FOUND / UNASSOCIATED / UNVERIFIED / NOT_FOUND / INVALID_INPUT / SERVICE_ERROR` | [`Q-AR-01`](核心认知-Artifact.md#712-值对象证据与查询模型) | 一次查询的结论，不落库、不迁移 |
 | 操作状态 | `EDITING / REVIEWED / REJECTED / IN_EXECUTION / COMPLETED / FAILED / OUTCOME_UNKNOWN / CANCELLED` | 本文 §6.3 | 本域持有的意图相位 |
@@ -756,7 +756,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | --- | --- | --- | --- | --- | --- |
 | `EV-AR-01` | `ArtifactCreated` | 集成事件 | 发布 | 创建交易已核实且资产可读取；不证明编号已分配或已设为 Current | `txid`；Identity、Explorer |
 | `EV-AR-02` | `InscriptionNumberObserved` | 集成事件 | 发布 | 编号观测成功且来源、覆盖与时点齐备；不证明 ownership 或 Binding | `inscriptionId` + `observedAt`；Explorer、Identity |
-| `EV-AR-03` | `ArtifactBindingChanged` | 集成事件 | 发布 | `ACTIVE` 关联建立或结束；公开验证契约关闭前只作内部投影事实 | `origin` + `evidenceTxid`；Identity、Explorer |
+| `EV-AR-03` | `ArtifactBindingChanged` | 集成事件 | 发布 | `ACTIVE` 关联建立或结束；由 OwnWord Binding 协议产生，其他客户端不保证理解 | `origin` + `evidenceTxid`；Identity、Explorer |
 | `EV-AR-04` | `ArtifactOwnershipObserved` | 集成事件 | 发布 | ownership 在已核实与待核实之间变化；不推断 BAP 归属 | `inscriptionId` + `outpoint`；Identity、Explorer |
 | `EV-AR-05` | `ArtifactTransferVerified` | 集成事件 | 发布 | 转移已确认且 outpoint 与 owner 更新并重新核实 | `txid`；Identity、Explorer |
 | `EV-ID-08` | `ArtifactBindingVerified` | 集成事件 | 待 `OQ-AR-08` 裁决；Identity 侧仅消费 | Identity 分册登记的对同一关联事实的引用；裁决前不对外发布 | `origin`/`evidenceTxid`；Identity 与 Explorer |
@@ -870,7 +870,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 如果… | 边界怎么变 |
 | --- | --- |
 | 目的依据变化（`SD-03` 类型或 §5.1.2 划分变化） | 按新承载子域调整职责；投影键、编号状态与资格原因不变 |
-| 结构出现真实可写聚合（`OQ-AR-02` 关闭后 Binding 契约成立） | 只把关联索引升级为可写结构，写权仍须可全量重建、不作对外事实源；重新裁决时以 §2.1 为起点 |
+| 结构出现真实可写聚合（OwnWord Binding 协议版本稳定后） | 只把关联索引升级为可写结构，写权仍须可全量重建、不作对外事实源；重新裁决时以 §2.1 为起点 |
 | 功能变复杂（批量创建、Burn、重铭刻编辑进入范围） | 先由核心认知登记协议与状态，再在操作结构内增加子操作类型；不新建第二个可写聚合 |
 | 关系变化（Explorer 组合口径或 Identity 摘要读取变化） | 只改只读端口与组合视图，不改判定规则与投影键 |
 | 属性变化（核心新增 `AR-A*`/`AR-B*` 或字段语义变更） | 以核心认知为准同步投影与 Review 字段；本文不另立属性表 |
@@ -895,7 +895,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | A04 详情与 Proof | `F-AR-04`、`AR-11`、`AR-18`、`AR-20` | `GetArtifactDetail` | A04-A、A04-B、A04-C、X04 | 设计级（未执行） |
 | A05 编号追踪 | `F-AR-05`、`AR-06`、`AR-07`、`AR-08` | `ObserveInscriptionNumber` | A05-A、A05-B、A05-C、A05-D | 设计级（未执行） |
 | A06 多 Artifact 与 Current | `F-AR-03`、`AR-04`、`AR-05` | `SetCurrentArtifact` | A06-A、A06-B、X05 | 设计级（未执行） |
-| A07 转移 | `F-AR-06`、`AR-03`、`AR-12`、`AR-15` | `TransferArtifact` | A07-A、A07-B、A07-C、X05 | 设计级（未执行） |
+| A07 转移 | `F-AR-06`、`AR-03`、`AR-12`、`AR-15` | `TransferArtifact` | A07-A、A07-B、A07-C、X05 | 设计级；v0.1.0 不交付（v0.1.1） |
 | A08 无效关联 | `F-AR-07`、`AR-04`、`AR-14` | `RemoveOrReplaceBinding` | A08-A、A08-B、X05 | 设计级（未执行） |
 | A09 查找 | `F-AR-08`、`AR-13`、`AR-14`、`AR-18` | `FindArtifactByNumber` | A09-A、A09-B、A09-C、A09-D | 设计级（未执行） |
 | X01 语言与主题 | `AR-15`、`D-AR-02` 冻结规则 | 各命令的 Review | X01 | 设计级（未执行） |
@@ -906,7 +906,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 ### 核心 §11 验收条目
 
-编号 `2`、`4`、`5`、`12`–`15` 沿用[核心认知 §11](核心认知-Artifact.md#11-可验证验收)原编号与语义，`28`–`42` 为本域新增条目；条目正文不在此重述，按编号引用。
+编号 `2`、`4`、`5`、`12`–`15` 沿用[核心认知 §11](核心认知-Artifact.md#11-可验证验收)原编号与语义，`28`–`44` 为本域新增条目；条目正文不在此重述，按编号引用。
 
 | §11 编号 | 领域规则 | 用例 | 场景 | 状态 |
 | --- | --- | --- | --- | --- |
@@ -916,7 +916,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 12 | `AR-11`、`AR-17` | `GetArtifactDetail`、`FindArtifactByNumber` | A04-A、A09-B | 设计级（未执行） |
 | 13 | `AR-06`、`AR-07` | `ObserveInscriptionNumber` | A05-A | 设计级（未执行） |
 | 14 | `AR-07`、`AR-20` | `ObserveInscriptionNumber` | A05-D | 设计级（未执行） |
-| 15 | `AR-04`、`REL-07`、`REL-08` | `SetCurrentArtifact`、`TransferArtifact` | A06-A、A07-A | 设计级（未执行） |
+| 15 | `AR-04`、`REL-07`、`REL-08` | `SetCurrentArtifact`；Transfer 属 v0.1.1 | A06-A | 设计级（未执行） |
 | 28 | `Q-AR-02`、`AR-20` | `ListArtifactInventory` | A01-A、A01-B | 设计级（未执行） |
 | 29 | `F-AR-02`（草稿段）、`AR-15` | `CreateArtifact` | A02-A、A02-B | 设计级（未执行） |
 | 30 | `AR-15`、`AR-16` | `CreateArtifact` | A03-A、A03-C | 设计级（未执行） |
@@ -925,19 +925,21 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 33 | `AR-11`、`Q-AR-03` | `GetArtifactDetail` | A04-A | 设计级（未执行） |
 | 34 | `AR-10`、`V-AR-04` | `GetArtifactDetail` | A04-C | 设计级（未执行） |
 | 35 | `AR-04`、`AR-05` | `SetCurrentArtifact` | A06-A、A06-B | 设计级（未执行） |
-| 36 | `AR-03`、`AR-12` | `TransferArtifact` | A07-A、A07-B | 设计级（未执行） |
+| 36 | `AR-03`、`AR-12` | `TransferArtifact` | A07-A、A07-B | 设计级；v0.1.1 |
 | 37 | `AR-04`、`F-AR-07` | `RemoveOrReplaceBinding` | A08-A、A08-B | 设计级（未执行） |
 | 38 | `AR-13`、`D-AR-16` | `FindArtifactByNumber` | A09-A、A09-D | 设计级（未执行） |
 | 39 | `AR-14`、`Q-AR-01` | `FindArtifactByNumber` | A09-B、A09-C | 设计级（未执行） |
 | 40 | `AR-15` | `ResumeArtifactOperation` | A03-D、X05 | 设计级（未执行） |
 | 41 | `AR-15`、`D-AR-02` | 各命令 | X01 | 设计级（未执行） |
 | 42 | `AR-06`、`AR-08`、`AR-20` | `ObserveInscriptionNumber` | A05-B、A05-C、A05-D | 设计级（未执行） |
+| 43 | `AR-21`、`AR-22` | `SetCurrentArtifact`、`RemoveOrReplaceBinding` | A06-A、A08-A、X04 | 设计级（未执行） |
+| 44 | `AR-05`、`AR-21` | `SetCurrentArtifact` | A06-A、A05-A | 设计级（未执行） |
 
 ### artifact.feature 现状
 
 | 场景（[artifact.feature](../../contracts/acceptance/artifact.feature)） | 覆盖的领域规则 | 缺口 | 状态 |
 | --- | --- | --- | --- |
-| `Inscription number has not been assigned` | `AR-05` 的 `NUMBER_UNASSIGNED`、`AR-16` | 未覆盖已分配未稳定、`NUMBER_REORGED`、替换与移除后的历史 | 设计级；未执行 |
+| `Inscription number has not been assigned` | 2026-12-05 决策后该场景语义变更：编号不阻塞 Current；待更新为“编号待分配仍可绑定”与“编号稳定不证 Binding” | 场景仍写“不得创建 binding”，与新核心冲突；Contracts 需更新 | 设计级；待更新 |
 | `Current binding cannot be inferred from asset ownership alone` | `AR-11`、`AR-17`、`AR-18`、`REL-08`、`Q-AR-01`/`Q-AR-03` | 未覆盖转移后失效、来源冲突与读取失败 | 设计级；未执行 |
 
 两个场景只覆盖资格拒绝与“归属不互推”的最小断言；补充场景、错误码与事件 schema 属 Contracts 后续工作，本文不虚构通过，也不以场景存在代替实现与验证。
@@ -949,17 +951,17 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 编号 | 事项 | 拥有方 | 关闭证据 | 未关闭的影响 | 核心 §12 |
 | --- | --- | --- | --- | --- | --- |
 | `OQ-AR-01` | 编号查询能力（SUP-10）：编号解析、按编号精确查找、Origin 与当前输出追踪、确认数与重组修正均无生产接口 | metanet4j（Indexer 能力）与 Chain Query 适配 | 实际接口输出（编号与 Inscription ID、Origin 的对应关系）、主链归属与确认数、重组样例、未找到与服务错误样例 | `F-AR-05`、`F-AR-08` 与编号 6 值恒为 `NUMBER_UNVERIFIED`；“5/6 确认”与重组只到设计级；不得用 `seq`、区块内序号或高度差推算 | 第 1 条 |
-| `OQ-AR-02` | Binding 公开验证契约：持有人授权、BAP 关联、双向唯一与转移后失效的可公开验证方式未形成 | metanet4j 与钱包适配 | 可重放公开记录与验证器、授权签名覆盖样例、替换与转出失效样例、双向唯一冲突样例 | `F-AR-03`、`F-AR-06`、`F-AR-07` 的“有效关联”只到本域资格、双向唯一与证据引用；`EV-AR-03` 只作内部投影事实 | 第 4 条 |
-| `OQ-AR-03` | 普通转移身份签名覆盖：SDK 的 `signWithBAP` 仅在重铭刻时可用，未提供重铭刻时返回 `sign-with-bap-requires-inscription` | Wallet Adapter、SDK 与 metanet4j | 协议内可验证覆盖的真实转移样例，或受支持的身份签名封装 | 转移不得显示身份签名已验证，不得用重铭刻绕过；`EV-AR-05` 的归属证据不完整 | 第 5 条 |
+| `OQ-AR-02` | OwnWord Binding 协议编码/版本/验证器：协议方向已由 2026-12-05 用户裁决（独立 OP_RETURN、花费重锁、BAP + owner 双签、最新胜出、转移失效）；字节编码、canonical 载荷、版本与验证器仍待冻结 | Artifact 实现设计与 Contracts | 协议编码、版本、验证器、真实交易向量与正反样例 | `F-AR-03`、`F-AR-07` 可按语义设计，但不得把未冻结编码写成可实施契约；`EV-AR-03` 只作 OwnWord 协议事实 | 第 4 条 |
+| `OQ-AR-03` | 普通转移身份签名覆盖：SDK 的 `signWithBAP` 仅在重铭刻时可用；v0.1.0 已决定不交付 Transfer，下放 v0.1.1 | Wallet Adapter、SDK 与 metanet4j | 协议内可验证覆盖的真实转移样例，或受支持的身份签名封装 | v0.1.0 不开放转移；v0.1.1 不得显示身份签名已验证，不得用重铭刻绕过 | 第 5 条 |
 | `OQ-AR-04` | Ord 交易同步端点形态：现有同步分类器无 Ord 分支（设计取证时点），需要新增 artifact 同步端点或扩展 SDK 分类 | 后端（`metanet4j-ownword`）与 SDK 维护方 | 端点选型结论、契约冻结更新、幂等与未归属、冲突语义样例 | 创建、关联与转移的交易证据无法经统一入口登记，`ReconcileArtifactEvidence` 只到设计级 | 无直接对应（契约与实现约束） |
 | `OQ-AR-05` | 库存来源与覆盖：钱包持有只表示当前钱包管理的资产，不等于全网；公共索引覆盖有限，分页与异常不等于完整持仓 | Chain Query 与 Artifact 实施 | 本人创建、他人转入、已转出、索引缺口等 fixtures 的覆盖判定 | `F-AR-01` 的三组只能按来源表达覆盖；读取失败不显示空库存；钱包持仓不证明公开可发现 | 第 6 条 |
-| `OQ-AR-06` | 内容预览安全与内容读取：支持内联预览的类型、解码检查强度、远程引用、HTML/SVG/脚本与动画阻断、MAP 与名称转义均无成文契约 | 前端（`OwnWord` Web）与 Artifact 实施 | 恶意内容 fixtures（HTML、内联脚本、SVG 脚本、动图、损坏图片、含标记元数据）与浏览器验证 | 按[§10.4.3](核心认知-Artifact.md#1043-内容预览安全)只显示类型与占位；`V-AR-04` 白名单与检查项只能配置化 | 第 7 条 |
+| `OQ-AR-06` | 内容读取与预览安全：2026-12-05 已决定 v0.1.0 增加受限内容读取、仅静态 PNG/JPEG 内联；端点、字节上限、格式/解码检查、缓存/超时与恶意内容 fixtures 仍待定 | 前端（`OwnWord` Web）与 Artifact 实施 | 内容端点契约、安全测试、恶意内容 fixtures 与浏览器验证 | 未关闭前按 §10.4.3 只显示类型与占位，不内联 HTML/SVG/脚本 | 第 7 条 |
 | `OQ-AR-07` | 恢复材料与 Wallet Action 返回：Action 是否返回可跨会话恢复的引用、原始交易或 TxID 未定，与 Identity `OQ-ID-01` 同一问题 | Wallet Adapter 与 Artifact 实施 | 固定版本 Action 的实际返回材料、刷新与换账户后的恢复样例 | `ResumeArtifactOperation` 只能按已得材料降级；未知相位可能长期保持；不得重建交易 | 第 9 条（旁及 Identity `OQ-ID-01`） |
 | `OQ-AR-08` | 事件归属：`EV-ID-08 ArtifactBindingVerified` 与 `EV-AR-03 ArtifactBindingChanged` 指向同一关联事实，编号归属与发布方未统一 | 核心认知维护人与 Contracts | 事件归属裁决记录与 schema 版本；消费方按单一编号幂等 | 对外只发布 `EV-AR-03`；Identity 侧按同一 `origin` 与证据引用消费，不并行发布两份 | 无直接对应（跨分册编号统一） |
 | `OQ-AR-09` | 存储与索引覆盖：编号观测、确认数、主链归属、Origin 流转与关联历史的保存位置、保留期、重建与覆盖范围未定；是否新增表与 DDL 由平台存储负责人裁决并手工执行 | metanet4j 与平台存储负责人 | 覆盖说明、重建演练、重组样例、DDL 评审记录 | 只保存可重建投影，不宣称覆盖全网；后端实现设计可给出提议草案，但不得写成已裁决或可直接执行，且必须挂 OQ 并可随裁决作废 | 第 8 条 |
-| `OQ-AR-10` | 钱包能力缺口与前端执行路径：未接入 `inscribe`、`listOrdinals`、`sendOrdinals` 与 SIGMA，钱包上下文未构造；创建、库存与转移的数据来源与执行路径未定 | 前端（`OwnWord` Web）与 Wallet Adapter | 实际运行版本能力核对、最小调用样例与 fixtures | `F-AR-01`、`F-AR-02`、`F-AR-06` 只能按降级路径设计；不得据参考库推断运行时可用；不得从前端自行构造 ord 脚本绕过钱包 | 第 5 条（并与第 6 条交叉） |
+| `OQ-AR-10` | 钱包能力：`listOutputs` 可用但尚未封装 `1sat` Ordinal 持仓；高层 `inscribe`、SIGMA/BAP 签名与 owner 花费签名未接入；创建与 Binding 的执行路径待核 | 前端（`OwnWord` Web）与 Wallet Adapter | 实际运行版本能力核对、最小调用样例与 fixtures | 创建/Binding 入口按能力门禁；不得据参考库推断运行时可用；不得从前端自行构造 ord 脚本绕过钱包 | 第 5 条（并与第 6 条交叉） |
 | `OQ-AR-11` | 事件 schema 与版本策略：`EV-AR-*` 与 `DEV-AR-*` 的载荷最小集、版本与兼容策略未定义 | Contracts | 事件 schema、版本与消费方兼容样例 | 消费方按 `txid`、`origin`、`operationId` 与 `observedAt` 幂等重放；事件不得作唯一事实源 | 无直接对应（契约层） |
-| `OQ-AR-12` | 操作归属证据载荷与 creator 判定：创建、关联、移除与转移以何种公开协议载荷承载 identityKey 身份属性、Binding 的链上表达均未确定；`ord` MAP 不含 BAP 归属字段 | Wallet Adapter、metanet4j 与 Identity 验证器 | 真实交易向量经 [Identity §6.6](../identity/核心认知-Identity.md#66-全部链上业务数据的身份归属)归属判定 | creator 只按已有证据显示，缺失标未归属；不得自造私有字段 | 第 9 条 |
+| `OQ-AR-12` | 操作归属证据与 creator 判定：OwnWord Binding 已定义 BAP 签名覆盖 canonical 载荷；创建交易的 identityKey 封装、creator 如何由 `V-ID-06` 判定仍待真实交易向量；转移 v0.1.1 处理 | Wallet Adapter、Identity 验证器与 Artifact 实施 | 真实交易向量经 [Identity §6.6](../identity/核心认知-Identity.md#66-全部链上业务数据的身份归属)归属判定 | creator 只按已有证据显示，缺失标未归属；不得自造其他私有字段 | 第 9 条 |
 
 第 5 条由 `OQ-AR-03` 与 `OQ-AR-10` 共同承担，第 9 条由 `OQ-AR-07` 与 `OQ-AR-12` 共同承担。本文不新增核心编号；关闭后只更新本文、支撑域与 Contracts，不改写核心认知。
 

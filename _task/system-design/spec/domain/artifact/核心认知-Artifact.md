@@ -44,7 +44,7 @@ Burn 与重铭刻编辑
 | 编号 | 模型/类别 | 归属、存储与事实源 | 定义 |
 | --- | --- | --- | --- |
 | E-AR-01 | BapNFT / 产品实体 | 1Sat 输出与 Inscription 提供链上事实；OwnWord 保存可重建读投影 | §7.6 |
-| E-AR-02 | IdentityNFTBinding / 关联记录 | 关联事实的公开验证契约待 §12 第 4 条关闭；投影可重建 | §7.7 |
+| E-AR-02 | IdentityNFTBinding / 关联记录 | 按 §7.14 OwnWord Binding 协议产生；OwnWord 索引可重建投影 | §7.7 |
 | V-AR-01 | InscriptionNumberObservation / 观测证据 | Indexer 与公共索引；必须带来源、覆盖与时点 | §7.12 |
 | V-AR-02 | BindingEligibility / 派生资格 | 从 Origin、ownership、编号状态与现有 Binding 派生 | §7.12 |
 | V-AR-03 | ArtifactProof / 证据视图 | 原交易、编号、Origin 与签名证据引用；派生可重放 | §7.12 |
@@ -101,7 +101,7 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 | AR-B09 | `authorization?: object` | 有可核实授权时存在 | 授权与公开证据引用：签名位置、被签名载荷与关键目标、验证结果与来源；缺失时不得视为有效 |
 | AR-B10 | `observation: object` | 必填，无默认 | 网络与 scope、来源、观测时点与覆盖；用于重放、失效判断与缓存过期 |
 
-同一 `bapId` 的 `ACTIVE` Binding 不超过一个；同一 `origin` 的有效当前 BAP ID 也不超过一个（双向唯一，§8 `REL-07`、`REL-08`）。切换 Current 保留旧关联历史，只有 `ACTIVE` Binding 参与当前身份解析。授权证据、公开记录与撤销验证由 §12 第 4 条关闭；不得仅以数据库写入、创建者、签名者或钱包持仓推导有效关联。
+同一 `bapId` 的 `ACTIVE` Binding 不超过一个；同一 `origin` 的有效当前 BAP ID 也不超过一个（双向唯一，§8 `REL-07`、`REL-08`）。切换 Current 保留旧关联历史，只有 `ACTIVE` Binding 参与当前身份解析。授权、链上记录与撤销按 §7.14 OwnWord Binding 协议；不得仅以数据库写入、创建者、签名者或钱包持仓推导有效关联。
 
 ### 7.12 值对象、证据与查询模型
 
@@ -110,7 +110,7 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 | 模型 | 属性编号与逻辑内容 | 约束与来源 |
 | --- | --- | --- |
 | V-AR-01 InscriptionNumberObservation | NO-A01 `inscriptionId: string`；NO-A02 `result: enum`（取值见 §9.4.2）；NO-A03 `inscriptionNumber?: decimal string`；NO-A04 `confirmations?: int`（铭文交易）；NO-A05 `observation: object`（network/scope、来源、覆盖、`observedAt`）；NO-A06 `previous?: object`（上次已核实编号、确认数与时点） | 编号只由 Indexer 或公共索引回填，不本地发号；查询失败保留上次结果并标待核实；检测到重组时原编号只作历史信息并重新核实；同一资产可有多次观测，当前结论取最近成功观测 |
-| V-AR-02 BindingEligibility | BE-A01 `assetRef: object`；BE-A02 `bapId: string`；BE-A03 `result: ELIGIBLE / INELIGIBLE`；BE-A04 `reason?: enum`（`NUMBER_UNASSIGNED`、`NUMBER_UNRESOLVED`、`ORIGIN_INVALID`、`OWNERSHIP_UNVERIFIED`、`NOT_OWNER`、`DUPLICATE_ACTIVE`、`UNRESOLVED_OPERATION`）；BE-A05 `observation: object` | 资格是从资产、编号与现有 Binding 派生的判定，不写回 Binding 状态；原因须对应可核实条件；未知按当前不可关联处理并允许重试，不解释为永久失效 |
+| V-AR-02 BindingEligibility | BE-A01 `assetRef: object`；BE-A02 `bapId: string`；BE-A03 `result: ELIGIBLE / INELIGIBLE`；BE-A04 `reason?: enum`（`ORIGIN_INVALID`、`OWNERSHIP_UNVERIFIED`、`NOT_OWNER`、`DUPLICATE_ACTIVE`、`UNRESOLVED_OPERATION`）；BE-A05 `observation: object` | 资格是从 Origin、ownership 与现有 Binding 派生的判定，不写回 Binding 状态；**编号状态不是关联资格原因**；原因须对应可核实条件；未知按当前不可关联处理并允许重试，不解释为永久失效 |
 | V-AR-03 ArtifactProof | AP-A01 `inscriptionId: string`；AP-A02 `inscriptionNumber?: decimal string`；AP-A03 `ordinalNumber?: decimal string`；AP-A04 `origin: string`；AP-A05 `currentOutpoint?: string`；AP-A06 `transactions: 证据引用[]`（创建、关联、转移各自 TxID、操作 BAP ID、签名地址、签名验证结果、确认数与来源）；AP-A07 `observation: object` | 每层证据分别可追溯；签名验证结果只表达密码学归属，不证明现实身份；材料缺失显示未验证，不显示为有效 |
 | V-AR-04 ContentPreviewSafety | CP-A01 `contentType: MIME string`；CP-A02 `mode: INLINE_IMAGE / TYPE_ONLY`；CP-A03 `reason?: string`；CP-A04 `checks: object`（格式与解码检查及来源） | 由内容类型与格式、解码结果派生；只影响预览，不改变 Origin、编号、ownership 或 Binding 判定 |
 | V-AR-05 ArtifactOperationResult | OR-A01 `kind: CREATE / BIND / REMOVE / TRANSFER`；OR-A02 `result: enum`（`SUCCESS / CANCELLED / FAILED / UNKNOWN / PARTIAL`，判定见 §9.4.6）；OR-A03 `operationBapId: string`；OR-A04 `signedCoverage?: object`；OR-A05 `txid?: string`；OR-A06 `relatedOperation?: string`（创建与默认关联的子操作引用）；OR-A07 `observation: object` | 每笔子操作独立结果；结果未知只查询原操作；未产生交易时不留 TxID，也不制造 tracking 引用 |
@@ -126,9 +126,48 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 | --- | --- | --- |
 | EV-AR-01 | ArtifactCreated | 创建交易已核实且资产记录可读取；附 TxID、操作 BAP ID 与签名验证结果；不证明编号已分配或已设为 Current |
 | EV-AR-02 | InscriptionNumberObserved | 编号观测成功且来源、覆盖与时点齐备；附 V-AR-01；不证明 ownership、签名或 Binding |
-| EV-AR-03 | ArtifactBindingChanged | `ACTIVE` 关联建立或结束（含替换、移除、转出）；附原因、时点与证据引用；公开验证契约关闭前只作内部投影事实 |
+| EV-AR-03 | ArtifactBindingChanged | `ACTIVE` 关联建立或结束（含替换、移除、转出）；附原因、时点与证据引用；由 OwnWord Binding 协议产生，其他客户端不保证理解 |
 | EV-AR-04 | ArtifactOwnershipObserved | ownership 在已核实与待核实之间变化；附 outpoint、来源与时点；不推断 BAP 归属 |
 | EV-AR-05 | ArtifactTransferVerified | 转移交易已确认，outpoint 与 owner 已更新并重新核实；附旧、新 outpoint 与关联重验结果 |
+
+### 7.14 OwnWord Binding 协议
+
+OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。它是 OwnWord 定义的独有协议，不是公开标准；按[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)登记的唯一例外运行。协议只承载 `bapId` 与 Artifact 当前 outpoint 的关联，不承载内容、资料、关系或其他业务数据；字段、版本与验证器必须固定并可被读取方按版本解析。
+
+**交易形态**
+
+- 输入花费 Artifact 当前 1-satoshi 输出；输出把同额 1-satoshi 重新锁定给同一 owner，另含 OP_RETURN Binding 载荷与找零。
+- 不重铭刻、不修改 Inscription 内容、不改变 Origin；只改变当前 outpoint/sequence。
+- 同一 BAP ID 的 `BIND` 交易按链上顺序最新有效者胜出；旧记录转 `HISTORICAL`。`UNBIND` 使当前关联结束。
+- Artifact 被转移给其他 owner、Origin 失效或出现更新的有效 Binding 时，旧 Binding 不再作为当前结果；历史保留。
+- 交易必须同时满足：BAP 身份签名覆盖 canonical Binding 载荷；owner 花费签名覆盖整笔交易。缺少任一证据不得成为 `ACTIVE`。
+
+**载荷（逻辑字段，字节编码由实现设计与 Contracts 冻结）**
+
+| 字段 | 含义 |
+| --- | --- |
+| `protocol` / `version` | 协议标识与版本；版本变化不得静默兼容 |
+| `action` | `BIND`（建立或替换当前关联）或 `UNBIND`（结束当前关联） |
+| `bapId` | 操作 BAP ID，完整原值 |
+| `origin` | Artifact 的 1Sat Origin 定位键 |
+| `inscriptionId` | Artifact 的 Inscription ID；与 Origin 并存但不得互推 |
+| `outpoint` | 本次交易创建的 Artifact 新 1-sat 输出 `txid_vout` |
+| `signature` | BAP 身份签名，覆盖上述 canonical 载荷；不覆盖整笔交易 |
+
+**当前归属规则**
+
+- 同一 BAP ID 只保留一个 `ACTIVE` Binding：最新有效 `BIND` 胜出；旧记录转 `HISTORICAL`，保留替换时点与证据。
+- 同一 Origin 只对应一个当前 BAP ID：新 BAP ID 的有效 `BIND` 使旧 BAP ID 在该 Origin 上的关联转历史。
+- Binding 不要求 Inscription Number：编号未分配、解析中、待核实或重组都不阻止 `BIND`/`UNBIND`；编号只影响展示、按编号查找与稳定性提示。
+- 转移后的新持有人必须重新 `BIND`；不能从转移接收地址、owner 或旧 Binding 推导新身份。
+- Binding 记录不得作为 owner、creator、signer 或现实身份证明；其有效性只来自协议载荷、双签名与链上顺序。
+
+**互通边界**
+
+- 其他 Wallet、索引器或客户端不保证理解 OwnWord Binding；不得宣称它是公开标准或要求第三方适配。
+- OwnWord 必须在协议版本变化时保留旧版本解析能力，或在核心认知 §12 登记迁移；不得用数据库字段、私有 API 或本地记录替代链上绑定证据。
+- 协议说明与字节编码必须随实现发布并可被读取；不得扩展为通用私有 Schema，也不得用于 Content、Relationship 等其他业务。
+
 
 ## 8. 关系
 
@@ -224,7 +263,7 @@ NUMBER_UNVERIFIED --> NUMBER_REORGED : 重新核实发现重组
 @enduml
 ```
 
-未知与空值必须分开：`NUMBER_PENDING`、`NUMBER_RESOLVING` 的编号为空是已知事实；`NUMBER_REORGED` 表示已检测到重组、编号与确认依据需重新核实；`NUMBER_UNVERIFIED` 表示来源不可用或查询失败、保留带时点的上次结果并标待核实。两者都不得把未知数据当作空值、稳定结果或已删除：重组不删除资产，页面仍可展示 Inscription ID、Origin 与交易，重新核实后可以回到较低确认状态，编号也可能变化；查询失败只降低当前可信度，不改变 Inscription ID 或历史观测。1–5 个确认且编号已分配的资产可以展示、查找和关联，但必须标明尚未稳定；编号不确定（待确认、解析中、重组或待核实）本身不撤销既有 Binding，也不直接禁止符合控制权要求的转移。编号稳定不证明 ownership、Binding 或身份签名有效。
+未知与空值必须分开：`NUMBER_PENDING`、`NUMBER_RESOLVING` 的编号为空是已知事实；`NUMBER_REORGED` 表示已检测到重组、编号与确认依据需重新核实；`NUMBER_UNVERIFIED` 表示来源不可用或查询失败、保留带时点的上次结果并标待核实。两者都不得把未知数据当作空值、稳定结果或已删除：重组不删除资产，页面仍可展示 Inscription ID、Origin 与交易，重新核实后可以回到较低确认状态，编号也可能变化；查询失败只降低当前可信度，不改变 Inscription ID 或历史观测。1–5 个确认且编号已分配的资产可以展示、查找和关联，但必须标明尚未稳定；编号不确定（待确认、解析中、重组或待核实）不撤销既有 Binding，不阻止新的 `BIND`/`UNBIND`，也不直接禁止符合控制权要求的转移。编号稳定不证明 ownership、Binding 或身份签名有效。
 
 #### 9.4.3 Binding 系统状态
 
@@ -263,13 +302,13 @@ HISTORICAL --> [*] : 只保留历史
 
 | 资格原因 | 成立条件 | 用户表达 | 不能推断 |
 | --- | --- | --- | --- |
-| `NUMBER_UNASSIGNED` | 编号为 `NUMBER_PENDING` 或 `NUMBER_RESOLVING` | 编号未分配，暂不可关联 | 资产无效、编号不会分配 |
-| `NUMBER_UNRESOLVED` | 编号为 `NUMBER_REORGED` 或 `NUMBER_UNVERIFIED` | 编号待核实，暂不可关联 | 资产无效、关联永久失效 |
 | `ORIGIN_INVALID` | Origin 无法解析或不再延续 | Origin 不再有效 | 资产被删除、编号已变更 |
 | `OWNERSHIP_UNVERIFIED` | ownership 未核实、来源冲突或查询失败 | 所有权待核实，请重试 | 当前钱包一定不持有 |
 | `NOT_OWNER` | 已核实当前输出不受当前钱包控制 | 当前钱包不控制此输出 | 资产属于他人身份 |
 | `DUPLICATE_ACTIVE` | 同一 BAP ID 已有其他 `ACTIVE`，或同一 Origin 已有其他当前 BAP ID | 存在唯一性冲突，需替换或移除 | 数据被删除、可以并存两个当前关联 |
 | `UNRESOLVED_OPERATION` | 同一 BAP ID 或同一资产的先前操作结果未知 | 先前操作结果待核实，先查询 | 操作失败、可以重新签名 |
+
+编号状态不是关联资格原因：`NUMBER_PENDING`、`NUMBER_RESOLVING`、`NUMBER_REORGED`、`NUMBER_UNVERIFIED` 都不阻止 `BIND`/`UNBIND`，只影响数字 ID 展示、按编号查找与稳定性提示。关联资格只由 Origin、ownership、双向唯一与未决操作决定。
 
 #### 9.4.5 ownership 与核实分层
 
@@ -352,8 +391,8 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | AR-01 | 有效 1Sat Inscription 必须位于 1-satoshi Output：§7.6 AR-A07、§10.4.1 |
 | AR-02 | Origin 定义、大于 1 satoshi 输出后失效与新 Origin 产生：§7.6 AR-A07、§10.4.1 |
 | AR-03 | 转移前的输出新鲜性与 BEEF，禁止复用历史 outpoint：§6.1 F-AR-06、§10.4.1 |
-| AR-04 | Binding 授权、`ACTIVE` 双向唯一与历史保留：§7.7、§8 `REL-07`/`REL-08` |
-| AR-05 | Current 资格与派生资格原因：§7.12 V-AR-02、§9.4.4 |
+| AR-04 | OwnWord Binding 授权、`ACTIVE` 双向唯一与历史保留：§7.7、§7.14、§8 `REL-07`/`REL-08` |
+| AR-05 | Current 资格与派生资格原因（编号状态不参与）：§7.12 V-AR-02、§9.4.4 |
 | AR-06 | 编号只由 Indexer 回填，禁止本地发号、预估或按时间推测：§6.1 F-AR-05、§9.4.2 |
 | AR-07 | 确认数只统计铭文交易，转移交易确认数不替代：§7.6 AR-A04、§9.4.2 |
 | AR-08 | 重组只降级与重解析，不删除资产、不改变 Inscription ID：§9.4.1、§9.4.2 |
@@ -369,6 +408,8 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | AR-18 | Inscription Number 不是资产主键，查找先定位资产再核验 Binding：§6.1 F-AR-08、§8 |
 | AR-19 | 平台不持有私钥与资产所有权，不本地发号：§10.4.4 |
 | AR-20 | 读取失败不等于不存在，不得用空值或缓存冒充已核实事实：§10.4.5 |
+| AR-21 | OwnWord Binding 必须花费并重锁 Artifact 当前 1-sat 输出，BAP 签名覆盖 canonical 载荷、owner 花费签名覆盖整笔交易：§7.14、§10.4.1 |
+| AR-22 | Binding 最新有效记录胜出；转移、Origin 失效或 UNBIND 使旧关联失效；编号不阻塞关联：§7.14、§9.4.3、§9.4.4 |
 
 #### 10.4.3 内容预览安全
 
@@ -387,7 +428,7 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 
 #### 10.4.5 生产集成与测试事实
 
-- 当前没有 Artifact 业务实现：编号查询（支撑域 SUP-10）、Binding 公开验证与普通转移的身份签名封装均未闭环；原型与 PRD 中的样例编号、演示 TxID 与固定地址只用于表达行为（§12 第 1、4、5、9 条）。
+- 当前没有 Artifact 业务实现：编号查询（支撑域 SUP-10）与普通转移的身份签名封装仍未闭环；OwnWord Binding 协议方向已由 2026-12-05 用户裁决确定，编码/验证器与真实交易向量仍待实现（§12 第 4、5、9 条）。原型与 PRD 中的样例编号、演示 TxID 与固定地址只用于表达行为。
 - 生产实现必须分别记录钱包授权、身份签名验证、网络接收、确认数、编号回填、ownership 核实与公开回读证据；一项成功不能替代其他项。
 - 读取失败不得解释为不存在：404、超时、空列表或空缓存不能证明编号不存在、资产已删除或关联已失效；覆盖范围受限的索引结果只表达已核实部分。
 - 编号稳定不得借用上游 `IMMUTABLE` 等结论，上游归一化与未知语义见[支撑域 §6.2](../supporting/领域设计-支撑域-20261118-141904.md#62-归一化链状态)。
@@ -402,7 +443,7 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 12 | Artifact owner、creator、signer 或 Binding 任一单独存在时，系统都不会推导另外三者。 |
 | 13 | 编号已解析且处于主链时，5 个确认显示尚未稳定，第 6 个确认变为稳定；首次查询已超过阈值时可以直接稳定。 |
 | 14 | 编号未解析、主链归属未知或查询失败时，不能仅凭高度或缓存显示当前已稳定；Transfer 交易确认数不改变原铭文编号的稳定性计数。 |
-| 15 | 同一 Origin 的有效当前 Binding 不会同时指向两个 BAP ID；转移后旧关联须重新校验，不把数字 ID 转让解释为 BAP Identity 或历史言论转让。 |
+| 15 | 同一 Origin 的有效当前 Binding 不会同时指向两个 BAP ID；OwnWord Binding 按链上顺序最新有效记录胜出；转移后旧关联自动转历史，不把数字 ID 转让解释为 BAP Identity 或历史言论转让。 |
 | 28 | 库存视图区分 Current、其他钱包持有资产与关联历史并分别计数；读取失败显示错误与重试，不显示为空库存；没有 Artifact 时 Identity、Content 与查找仍可用。 |
 | 29 | 草稿按 BAP ID 隔离保存在本地，保存成功后刷新可恢复内容与名称；保存失败保留原内容且不进入提交；未保存的修改不触发 Review。 |
 | 30 | Review 固定内容、操作 BAP ID 与关联目标；创建与默认关联分别反馈，创建成功不表示编号已分配或已设为 Current；关联失败或取消不重复创建。 |
@@ -410,7 +451,7 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 32 | Review 之后修改内容、更换目标资产或切换账户时，旧 Review 与旧授权失效；已提交交易留在原身份，不由新身份续办。 |
 | 33 | 详情分层展示数字 ID 与编号状态、关联身份、内容、持有与 Proof；creator、signer、owner 与关联身份分别标注，只有对应证据存在时才显示具体身份。 |
 | 34 | 内容为 HTML、SVG、脚本、损坏图片或元数据含标记时，不执行内容或标记，只显示类型与占位；内容无法预览不改变 Origin 与关联资格判定。 |
-| 35 | 设置 Current 只有在编号已分配、Origin 可解析、ownership 已核实且双向唯一校验通过后才进入 Review 并签名；成功才替换，失败或取消保留原 Current；重复设置当前资产不触发授权。 |
+| 35 | 设置 Current 只有在 Origin 可解析、ownership 已核实且双向唯一校验通过后才进入 Review 并签名；编号未分配/待核实不阻塞；成功才替换，失败或取消保留原 Current；重复设置当前资产不触发授权。 |
 | 36 | 转移前获取新鲜输出并校验接收地址；输出过期、地址无效、只有花费签名或结果待核实时阻止再次转移，不预先宣布接收者拥有或原关联失效。 |
 | 37 | 移除关联只改变关联：资产、Identity、关联历史与 Proof 保留，身份页回到无 Current 或替换为其他有效资产；服务临时不可用显示待核实并允许重试。 |
 | 38 | 数字 ID 查找按字符串处理：`165` 与 `#165` 结果一致；前导零、负数、小数、科学计数法与多个 `#` 提示修正；超出安全整数范围的数字串不丢精度；快速更换查询时旧响应不覆盖新结果。 |
@@ -418,6 +459,8 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 40 | 操作记录保存失败时不提交；结果未知时只查询原操作，同一 Artifact 与同一 BAP ID 的冲突写入被阻止，刷新或切换账户后仍先查询。 |
 | 41 | 语言与主题切换不改变 Review 快照、资产内容、编号、确认数、关联身份与授权状态；状态不只靠颜色表达。 |
 | 42 | 铭文已确认但索引未回填编号时显示编号解析中且不显示编号；新交易接收成功不自动分配编号，等待时间不自动增加确认数；查询失败保留带时点的上次结果并标待核实，不伪造确认数递增，也不把待核实显示为空编号或已稳定；检测到重组时显示编号重新核实中，与查询失败的待核实分别表达、互不覆盖。 |
+| 43 | OwnWord Binding 交易花费并重锁 Artifact 当前 1-sat 输出；BAP 签名覆盖 Binding 载荷、owner 花费签名覆盖整笔交易；缺少任一签名不得成为 ACTIVE；转移或 UNBIND 后旧关联转历史。 |
+| 44 | 编号未分配、解析中、重组或待核实时仍可建立 Current；编号只影响展示、按编号查找与稳定性提示，不作为关联资格原因。 |
 
 本节是可观察的判定条件，不代表已在原型或生产环境验证；编号 `2`、`4`、`5`、`12`–`15` 沿用原分册编号与语义。生产证据要求见 §10.4.5，BDD 场景见 [artifact.feature](../../contracts/acceptance/artifact.feature)。
 
@@ -428,22 +471,23 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 编号 | 待确认事项 |
 | --- | --- |
 | 1 | **metanet4j 编号 API**：编号解析、按编号精确查找、Origin 与当前输出追踪、确认数与重组修正仍无生产接口；现有 Ordinal 查询（SUP-09）不充分，[支撑域 §7](../supporting/领域设计-支撑域-20261118-141904.md#7-ordinal-交易查询)已登记该缺口。1Sat 明确编号在交易确认后才分配且对 reorg 敏感（[术语](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/readme/terms.md)），因此不得用 OrdFS `seq`、钱包 tracking id、区块内序号或高度差推算编号。由 metanet4j 后续实现任务负责补齐，以实际 API 输出（编号与 Inscription ID、Origin 的对应关系）、主链归属与确认数、重组样例、按编号未找到与服务错误的样例关闭；接口路径未定前不虚构端点，也不复用已属 Historical 的旧 API 作为生产契约。 |
-| 4 | **Binding 的公开验证契约**：持有人授权、BAP 关联、双向唯一约束与转移后失效的可公开验证方式尚未形成契约；本地 Binding 记录只能作为可重建投影。由 metanet4j 与钱包适配实现任务负责，以可重放的公开记录与验证器、授权签名覆盖样例、替换与转出的失效样例、双向唯一冲突样例关闭；关闭前不把本地记录写成链上事实，也不在契约中虚构字段。 |
+| 4 | **OwnWord Binding 协议编码与验证器**：2026-12-05 用户已裁决 Binding 是 OwnWord 定义、必须上链的独有协议（独立 OP_RETURN、花费并重锁、BAP 签名 + owner 花费签名、最新有效记录胜出、转移即失效），不再是等待外部公开标准。仍需确定字节编码、版本号、canonical 载荷、签名封装、验证器与真实交易向量；由 Artifact 实现设计与 Contracts 冻结。关闭前可保留设计级协议，但不得把本地数据库记录当作链上绑定事实。 |
 | 5 | **钱包转移的身份签名覆盖**：普通 Ordinal 转移（不重铭刻）目前没有携带 BAP 身份签名的封装——SDK 的 `signWithBAP` 仅在重铭刻时可用，未提供重铭刻时返回 `sign-with-bap-requires-inscription`（[ordinals 实现](../../../../../reference/1sat-sdk/packages/actions/src/ordinals/index.ts)）；[支撑域 §10](../supporting/领域设计-支撑域-20261118-141904.md#10-能力缺口与关闭责任)已登记该缺口。由 Wallet Adapter、SDK 与 metanet4j 负责，以协议内可验证覆盖的真实转移样例或受支持的封装关闭；关闭前转移只演示要求达到的行为，不显示身份签名已验证，也不添加重铭刻绕过。 |
 | 6 | **库存来源与覆盖**：钱包持有查询只表示当前钱包管理的资产，不等于全网资产或完整转移历史；公共索引查询覆盖有限，分页与异常不等于完整持仓。库存以钱包持仓、公共索引还是两者组合为准，及其覆盖、分页与未知表达未定。由 Chain Query 与 Artifact 实施任务负责，以本人创建、他人转入、已转出、索引缺口等部署 fixtures 关闭；关闭前读取失败不显示为空库存。 |
-| 7 | **内容预览安全与内容读取**：支持内联预览的类型、格式与解码检查强度、是否允许远程内容引用、HTML 内容、SVG、脚本与动画的阻断方式、恶意 MAP 与名称的转义规则均未形成成文契约；OrdFS 可原样提供 HTML 等内容（[OrdFS](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/ordfs.md)）。由前端与 Artifact 实施任务负责，以恶意内容 fixtures（HTML、内联脚本、SVG 脚本、动图、损坏图片、含标记的元数据）与浏览器验证关闭；关闭前按 §10.4.3 只显示类型与占位。 |
+| 7 | **内容读取与预览安全**：2026-12-05 用户裁决 v0.1.0 增加受限内容读取，仅对静态 PNG/JPEG 内联预览，其他类型仍 TYPE_ONLY；仍需确定内容读取端点、字节上限、格式/解码检查、缓存与超时、恶意内容 fixtures（HTML、SVG 脚本、动图、损坏图片、含标记元数据）。由 Artifact 前后端实施任务负责，以端点契约、安全测试与浏览器验证关闭；关闭前按 §10.4.3 只显示类型与占位，不得内联 HTML/SVG/脚本。 |
 | 8 | **编号、ownership 与关联历史的存储与索引覆盖**：编号观测、确认数、主链归属、Origin 流转与关联历史的保存位置、保留期、重建方式与覆盖范围未定；是否新增 Artifact 表或复用平台既有存储由平台存储负责人裁决。由 metanet4j 与平台存储负责人负责，以覆盖说明、重建演练与重组样例关闭；关闭前只保存可重建投影，不宣称已覆盖全网。 |
-| 9 | **Artifact 操作的归属证据**：创建、关联、移除与转移各自以何种公开协议载荷承载 identityKey 身份属性（显式字段或身份签名）、Binding 的链上表达与公开可验证方式均未确定；`ord` MAP 只定义 `app`、`type`、`name` 等元数据字段，不包含 BAP 归属字段（[ord schema type](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/adding-metadata/ord-schema-type.md)）。由 Wallet Adapter、metanet4j 与 Identity 验证器负责，以真实交易向量经 [Identity §6.6](../identity/核心认知-Identity.md#66-全部链上业务数据的身份归属)归属判定关闭；关闭前不得自造私有字段，creator 等展示字段只按已有证据显示，缺失标未归属。 |
+| 9 | **Artifact 操作的归属证据**：创建与关联的链上载荷仍需承载可归属的 identityKey 身份属性；OwnWord Binding 已确定为私有协议，其 BAP 签名覆盖 canonical 载荷，但创建交易的签名封装与 creator 归属仍需真实交易向量；转移的身份签名见第 5 条。由 Wallet Adapter、Identity 验证器与 Artifact 实施任务负责，以真实交易向量经 [Identity §6.6](../identity/核心认知-Identity.md#66-全部链上业务数据的身份归属)归属判定关闭；关闭前不得自造其他私有字段，creator 等展示字段只按已有证据显示，缺失标未归属。 |
 
 ## 依据
 
 ### 直接设计依据
 
-- [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：A01–A09、BDD 场景、生产依赖与模拟边界。
+- [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)：A01–A09、BDD 场景、生产依赖与模拟边界；编号及 Current 规则以 2026-12-05 决策记录为准。
+- [决策记录：OwnWord Binding 协议与 v0.1.0 Artifact 范围](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)：私有协议例外、独立 OP_RETURN、双签名、转移失效、编号不阻塞、v0.1.0 不含 Transfer、图片预览。
 - 原型产品事实：`designs/own-word-prototype-pick` 的 [artifact-model.js](../../../../../designs/own-word-prototype-pick/artifact-model.js)、[artifact.jsx](../../../../../designs/own-word-prototype-pick/artifact.jsx)、[artifact-components.jsx](../../../../../designs/own-word-prototype-pick/artifact-components.jsx)、[artifact-compose.jsx](../../../../../designs/own-word-prototype-pick/artifact-compose.jsx)、[artifact-detail.jsx](../../../../../designs/own-word-prototype-pick/artifact-detail.jsx)、[artifact-find.jsx](../../../../../designs/own-word-prototype-pick/artifact-find.jsx)、[artifact-operations.jsx](../../../../../designs/own-word-prototype-pick/artifact-operations.jsx)、[artifact-transfer.jsx](../../../../../designs/own-word-prototype-pick/artifact-transfer.jsx)、[copy.js](../../../../../designs/own-word-prototype-pick/copy.js) 的 Artifact 文案与 [app.jsx](../../../../../designs/own-word-prototype-pick/app.jsx) 的路由、导航与身份页摘要。
 - [共有核心认知](../核心认知-共有.md) §4、§5.4、§5.5、§6.3、§9、§10.1、§10.5.2：[Identity 核心认知](../identity/核心认知-Identity.md) §6.4、§6.6、§7.10、§9.2.4；[Content 核心认知](../content/核心认知-Content.md) 的实体与状态写法参照。
 - [支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) §3、§6.2、§7、§10：编号查询、Ordinal 查询、未知语义与能力缺口。
-- [artifact.feature](../../contracts/acceptance/artifact.feature)：2 个设计级 BDD 场景；[子域清单](../子域清单.md)、[上下文映射](../上下文映射-20261117-175100.md)、[职责结构](../../职责结构.md)：子域 SD-03、上下文边界与文档职责。
+- [artifact.feature](../../contracts/acceptance/artifact.feature)：3 个设计级 BDD 场景；[子域清单](../子域清单.md)、[上下文映射](../上下文映射-20261117-175100.md)、[职责结构](../../职责结构.md)：子域 SD-03、上下文边界与文档职责。
 
 ### 协议与实现依据
 

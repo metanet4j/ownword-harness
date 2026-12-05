@@ -1939,36 +1939,37 @@
         "领域设计按七维组织，覆盖聚合/投影归属、命令与查询编排、上下文映射与端口、识别与唯一约束、状态迁移责任、上下文/事务/数据一致性边界，并映射 PRD A01–A09 与核心认知验收",
         "后端代码结构设计以最新 dev 分支为基线，写清目标包结构、能力类、端口、查询/写侧结果、持久化与契约边界、测试 seam；明确当前无 Artifact 实现，不把目标写成已完成",
         "前端实现设计以最新 dev 分支为基线，写清路由、页面状态、端口、HTTP 消费、本地草稿/图片/Journal、A01–A09 流程、账户切换与恢复、验收映射；不虚构后端已实现能力",
-        "编号 API、Binding 公开协议、钱包转移签名、存储新增等未闭环项均以 OQ 编号登记负责人与关闭证据，不写成事实",
-        "五份文档与入口的相对链接/锚点可解析，表格列数一致，代码围栏成对；未引入第二份产品定义或第二套状态机",
+        "编号 API、OwnWord Binding 编码/版本/验证器、创建签名、内容读取安全、Transfer v0.1.1、存储新增等未闭环项均以 OQ 编号登记负责人与关闭证据，不写成事实",
+        "六份文档与入口的相对链接/锚点可解析，表格列数一致，代码围栏成对；未引入第二份产品定义或第二套状态机",
         "人工复核前状态保持 needs-review，不标记 done；不改业务代码、原型或 reference"
       ],
       "prdVersion": "v0.1.0",
       "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
-      "output": "_task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md；_task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md；_task/system-design/spec/backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md；_task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md；_task/system-design/spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md",
+      "output": "_task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md；_task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md；_task/system-design/spec/backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md；_task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md；_task/system-design/spec/domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md；评审报告-Artifact设计-20261205-163449.md",
       "implementationStatus": "design-completed-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
-        "核心认知升级：`_task/system-design/spec/domain/artifact/核心认知-Artifact.md` 454 行，补齐 F-AR-01..08、E/V/Q/EV-AR 编号、REL/AR 规则索引、§9.4 六类状态、§11 验收 2/4/5/12–15/28–42、§12 第 1、4–9 条；保留既有编号与语义。",
-        "领域设计：`领域设计-Artifact-v0.1.0-20261205-145354.md` 989 行，七维齐全；结论为“本域没有可写业务聚合”，Binding 在公开契约关闭前只是可重建投影；含 D-AR-01..16、A01–A09 验收映射、OQ-AR-01..12。",
-        "后端设计：`代码结构设计-Artifact-v0.1.0-20261205-145354.md` 564 行，目标包结构/能力类/端口/6 条 proposed API/3 张 active 表 + 1 张 deferred 表/验收映射/测试 seam；最新 dev 无 Artifact 代码、路由、表、测试。",
-        "后端实现设计：`实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md` 458 行，覆盖同步/观测/查找/投影/重建、3 张 active 表 + 1 张 deferred 表、幂等/错误映射、验收矩阵与 OQ-BE-AR-01..12。",
-        "前端设计：`实现设计-Artifact-v0.1.0-20261205-145354.md` 958 行，路由/页面状态/端口/6 条 API 消费/草稿图片 Journal/A01–A09/验收映射；最新 dev 无 Artifact 前端代码。",
+        "2026-12-05 用户 grilling 确认 Q1–Q14：OwnWord Binding 上链（独立 OP_RETURN、花费重锁、BAP 签名内容 + owner 花费签名整笔交易、最新胜出、转移失效）、核心 §5.5 唯一私有协议例外、编号不阻塞 Current、v0.1.0 实现 Create/Read/Detail/Number/Current/Bind/Remove（不含 Transfer）、详情静态 PNG/JPEG 预览；记录见 `决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md`。",
+        "核心认知升级：`_task/system-design/spec/domain/artifact/核心认知-Artifact.md` 498 行，补齐 F-AR-01..08、E/V/Q/EV-AR 编号、REL/AR 规则索引、§9.4 六类状态、§11 验收 2/4/5/12–15/28–44、§12 第 1、4–9 条；保留既有编号与语义。",
+        "领域设计：`领域设计-Artifact-v0.1.0-20261205-145354.md` 991 行，七维齐全；结论为“本域没有可写业务聚合”，Binding 在公开契约关闭前只是可重建投影；含 D-AR-01..16、A01–A09 验收映射、OQ-AR-01..12。",
+        "后端设计：`代码结构设计-Artifact-v0.1.0-20261205-145354.md` 575 行，目标包结构/能力类/端口/7 条 proposed API/4 张 active 表/验收映射/测试 seam；最新 dev 无 Artifact 代码、路由、表、测试。",
+        "后端实现设计：`实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md` 520 行，覆盖同步/观测/查找/投影/重建、4 张 active 表、幂等/错误映射、验收矩阵与 OQ-BE-AR-01..13。",
+        "前端设计：`实现设计-Artifact-v0.1.0-20261205-145354.md` 981 行，路由/页面状态/端口/7 条 API 消费/草稿图片 Journal/A01–A09/验收映射；最新 dev 无 Artifact 前端代码。",
         "两路独立复核：一致性复核 4 个 P0/12 个 P1，工程可行性复核 4 个 P0/9 个 P1；P0 8/8 已修，P1 已修或转为带负责人的契约/待裁决项，记录于 `评审报告-Artifact设计-20261205-163449.md`。",
-        "关键修复：`INVALID_ADDRESS` 统一 422；`OperationView.status` 补齐；202 区分业务投影与观测诊断；编号当前结论取最近成功观测；同步请求增加资产标识与 OrdinalQueryPort；新增 pending ArtifactSignatureVerifier，禁止用 AIP-only 结果冒充 Artifact 签名；Contracts 冻结进入 P2/P3 门禁；Binding 写入 deferred，BIND/REMOVE/TRANSFER 恒 202；held 改为 listOutputs 适配；补 network/scope、binding_id、error.details proposed、IndexedDB 测试 seam 等。",
+        "关键修复：`INVALID_ADDRESS` 统一 422；`OperationView.status` 补齐；202 区分业务投影与观测诊断；编号当前结论取最近成功观测；同步请求增加资产标识与 OrdinalQueryPort；新增 pending ArtifactSignatureVerifier，禁止用 AIP-only 结果冒充 Artifact 签名；Contracts 冻结进入 P2/P3 门禁；Binding 改为 OwnWord 链上协议（独立 OP_RETURN、花费重锁、BAP+owner 双签、最新胜出、转移失效），BIND/REMOVE 纳入 v0.1.0；Transfer 下放 v0.1.1；held 改为 listOutputs 适配；补 network/scope、binding_id、error.details proposed、IndexedDB 测试 seam 等。",
         "入口与索引已同步：domain/artifact、backend/artifact、frontend/artifact README，spec/README、domain/README、子域清单、contracts/README、职责结构、上下文映射、Artifact 历史 PRD 链接。",
         "基线（2026-12-05 取证）：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`；四仓均在 dev，最新 dev 无 Artifact 业务代码。",
         "校验：五份交付与评审报告相对链接/锚点 0 悬空、表格列数一致、代码围栏/PlantUML 成对；未执行构建、测试、E2E、浏览器、OpenAPI 生成或真实链上调用。",
         "范围边界：未写业务代码、未改原型/reference、未提交子仓库；Binding 公开契约关闭前的 Current/BIND/REMOVE 阶段范围与详情链上图片 TYPE_ONLY 偏差需用户裁决。"
       ],
-      "nextStep": "人工复核五份设计与评审报告，重点裁决 Binding 阶段范围与详情图片预览偏差；通过后再进入 Contracts 冻结与实施评审。未复核前保持 needs-review。",
+      "nextStep": "人工复核六份设计文档、决策记录与评审报告；通过后进入 Contracts 冻结与实施评审；Transfer 按 v0.1.1 排期。未复核前保持 needs-review。",
       "pendingDecisions": [
-        "Binding 公开验证契约（OQ-AR-02）关闭前，是否接受 Current 只读、BIND/REMOVE/TRANSFER 恒 202 的阶段性设计。",
-        "详情链上图片预览是否接受 TYPE_ONLY 降级，或要求补内容读取/预览端点。",
-        "编号 API（metanet4j SUP-10）的端点、编号算法、覆盖与重组语义待核心 §12 第 1 条关闭。",
-        "Binding 公开验证协议、钱包持有人授权与转移后失效证据待核心 §12 第 4 条关闭。",
-        "ArtifactSignatureVerifier 的 BAP/AIP + SIGMA 协议分支与现有 reader 空输出误报 valid 的修正待 OQ-BE-AR-11 关闭。",
-        "后端是否新增 4 张 PostgreSQL 表与 DDL 执行待平台存储负责人裁决（OQ-BE-AR-01）。"
+        "OwnWord Binding 的字节编码、版本、canonical 载荷与验证器待 Contracts 冻结（OQ-AR-02/OQ-BE-AR-04）。",
+        "编号 API（SUP-10）端点、算法、覆盖与重组语义待关闭（OQ-AR-01）。",
+        "创建 Artifact 的钱包 inscribe/SIGMA 能力与 owner 花费签名封装待实现（OQ-AR-10）。",
+        "受限内容读取端点的字节上限、格式/解码与恶意内容 fixtures 待实现（OQ-AR-06）。",
+        "Transfer 下放 v0.1.1：普通转移身份签名、新鲜输出与关联重验待闭环（OQ-AR-03）。",
+        "4 张 PostgreSQL 表与 DDL 待平台存储负责人裁决（OQ-BE-AR-01）。"
       ]
     }
   ]

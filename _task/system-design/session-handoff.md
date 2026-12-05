@@ -1,15 +1,15 @@
 # 当前交接
 
-当前事项 `artifact-core-domain-implementation-design-v010`，状态 needs-review：2026-12-05 完成 Artifact 核心认知、七维领域设计、后端实现设计/代码结构设计与前端实现设计；两路复核 P0 已关闭，待用户复核并裁决两项范围问题。范围与证据见[feature_list.json](feature_list.json)、[progress.md](progress.md)与[评审报告](spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md)。此前 `frontend-tailwind-first-migration-plan` 仍为 needs-review/blocked，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，见[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。
+当前事项 `artifact-core-domain-implementation-design-v010`，状态 needs-review：2026-12-05 完成 Artifact 核心认知、七维领域设计、后端实现设计/代码结构设计与前端实现设计；两路复核 P0 已关闭，待人工复核与 Contracts 冻结；Binding/图片/范围决策已由 grilling 确认。范围与证据见[feature_list.json](feature_list.json)、[progress.md](progress.md)与[评审报告](spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md)。此前 `frontend-tailwind-first-migration-plan` 仍为 needs-review/blocked，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，见[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。
 
 ## Artifact 设计状态（2026-12-05）
 
-- 交付：核心认知 `spec/domain/artifact/核心认知-Artifact.md`（454 行）；领域设计 `spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md`（989 行）；后端实现设计 `spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md`（458 行）；后端代码结构 `spec/backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md`（564 行）；前端实现设计 `spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md`（958 行）；评审报告 `spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md`。
+- 交付：核心认知 `spec/domain/artifact/核心认知-Artifact.md`（498 行）；领域设计 `spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md`（991 行）；后端实现设计 `spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md`（520 行）；后端代码结构 `spec/backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md`（575 行）；前端实现设计 `spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md`（981 行）；评审报告 `spec/domain/artifact/评审报告-Artifact设计-20261205-163449.md`。
 - 基线：四仓均在 `dev`：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`；最新 dev 无 Artifact 业务代码、路由、表、测试。产品目标为当前 `v0.1.0`，Artifact 属于 v0.1.0 设计范围；行为依据为历史 PRD（原 v0.3.0 命名）。
-- 结论：本域没有可写业务聚合；Binding 在公开验证契约关闭前只是可重建投影，本轮写入 deferred；BIND/REMOVE/TRANSFER 恒 202，Current 设置/移除前端门禁关闭。6 条 API、3 张 active 表 + 1 张 deferred 表、全部路由/组件/端口均为 proposed/设计级。
+- 结论：本域没有可写业务聚合；OwnWord Binding 是用户 2026-12-05 裁决的自定义链上协议（独立 OP_RETURN、花费重锁、BAP+owner 双签、最新胜出、转移失效），由验证器写入投影；编号不阻塞 Current；v0.1.0 不含 Transfer。7 条 API、4 张 active 表、全部路由/组件/端口均为 proposed/设计级。
 - 复核：一致性 4 P0/12 P1，工程可行性 4 P0/9 P1；P0 8/8 已修，P1 已修或登记；P2 部分处理。未执行构建、测试、E2E、浏览器、OpenAPI 生成或真实链上调用。
-- 未决：编号 API（SUP-10）、Binding 公开协议、普通转移身份签名、ArtifactSignatureVerifier、Ordinal 上游可用性、3 张 active 表 + 1 张 deferred 表 DDL、`artifact.feature` 仅 2 个设计级场景。
-- 唯一下一步：用户复核五份设计与评审报告，裁决① Binding 阶段范围、② 详情链上图片 TYPE_ONLY 偏差；通过后再进入 Contracts 冻结与实施评审。未复核前保持 needs-review。
+- 未决：OwnWord Binding 编码/版本/验证器、编号 API（SUP-10）、创建签名/creator、内容读取安全、Transfer v0.1.1、Ordinal 上游可用性、4 张 active 表 DDL、`artifact.feature` 共 3 个设计级场景。
+- 唯一下一步：用户复核六份设计文档、决策记录与评审报告；通过后进入 OwnWord Binding 编码/验证器 Contracts 冻结与实施评审；Transfer 按 v0.1.1 排期。未复核前保持 needs-review。
 
 
 ## Content 实现状态（2026-12-04）

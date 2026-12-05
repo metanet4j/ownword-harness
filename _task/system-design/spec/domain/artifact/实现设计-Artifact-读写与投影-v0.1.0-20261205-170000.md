@@ -1,10 +1,10 @@
 # 实现设计：Artifact 读写与投影（v0.1.0）
 
 > 状态：needs-review。本文是 Artifact 的**后端实现设计**，描述读写行为、接口、持久化、投影、幂等与验收；代码落包/落类见[代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)，产品事实见[核心认知](核心认知-Artifact.md)，领域编排见[领域设计](领域设计-Artifact-v0.1.0-20261205-145354.md)。
-> 产品目标：`v0.1.0`，属于当前 v0.1.0 设计范围；A01–A09 行为依据为[Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)，不另立产品版本。
+> 产品目标：`v0.1.0`，属于当前 v0.1.0 设计范围；[决策记录](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)确定 OwnWord Binding 上链、编号不阻塞、v0.1.0 不含 Transfer、图片可预览；A01–A09 行为依据为[Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)，不另立产品版本。
 > 基线（取证时点 2026-12-05）：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`；四仓均在 `dev`，最新 dev **无 Artifact 业务代码、路由、表、测试**。
-> 契约状态：6 条 API、错误码与 `fid` 均为 proposed；Contracts 冻结前只做无 HTTP 的内部模型/端口/测试桩，不写注解或修改 `OpenApiContractTest`。
-> 边界：不构造、签名或广播交易；不访问钱包；不定义公开 Binding 协议；不做内容预览渲染；不把接收、编号稳定或本地投影当成业务成功。
+> 契约状态：7 条 API、错误码与 `fid` 均为 proposed；Contracts 冻结前只做无 HTTP 的内部模型/端口/测试桩，不写注解或修改 `OpenApiContractTest`。
+> 边界：不构造、签名或广播交易；不访问钱包；OwnWord Binding 协议按用户 2026-12-05 裁决实现（[决策记录](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)），不宣称公开标准；内容读取只服务静态 PNG/JPEG 预览；不把接收、编号稳定或本地投影当成业务成功。
 
 ## 1. 总体设计
 
@@ -29,11 +29,12 @@ Artifact 操作同步（已签原交易）
 | --- | --- |
 | `GET /api/v1/artifacts/{inscriptionId}` 详情 | 交易构造、签名、广播（Wallet） |
 | `GET /api/v1/artifact-inventory?bapId=` 库存 | 钱包持仓查询（前端 `WalletArtifactPort`） |
-| `GET /api/v1/artifacts/by-number/{number}` 查找 | 公开 Binding 验证协议（待 `OQ-AR-02`） |
-| `POST /api/v1/artifact-operations/sync` 同步已签原交易 | 内容预览、HTML/SVG 安全策略（前端/后续） |
+| `GET /api/v1/artifacts/by-number/{number}` 查找 | 公开标准 Binding 协议（不存在） |
+| `POST /api/v1/artifact-operations/sync` 同步已签原交易（CREATE/BIND/REMOVE） | Transfer（v0.1.0 不交付） |
+| `GET /api/v1/artifacts/{inscriptionId}/content` 静态内容 | HTML/SVG/脚本/动画内联 |
 | `GET /api/v1/artifact-operations/{operationId}` 操作查询 | Artifact 编号算法（SUP-10 / metanet4j） |
 | `POST /api/v1/artifacts/{inscriptionId}/observations` 编号/ownership 观测 | 市场、选号、Burn、重铭刻编辑 |
-| 3 张 active 表、投影重建、幂等/错误映射 | `artifact_binding` 写入（deferred） |
+| 4 张 active 表、OwnWord Binding 协议、投影重建、幂等/错误映射 | 公开标准 Binding、Transfer、内容转码 |
 
 ### 1.3 当前实现状态
 
@@ -48,15 +49,18 @@ Artifact 操作同步（已签原交易）
 | 编号 | 决策 | 理由 | 影响 |
 | --- | --- | --- | --- |
 | `D-AR-BE-01` | 新增 `POST /api/v1/artifact-operations/sync`，不复用 `/transactions/sync` | SDK 分类器无 Ord 分支；Ord 交易经现有同步会 422/未归属 | 新端点、新幂等键、Contracts 待冻结 |
-| `D-AR-BE-02` | 本域没有可写业务聚合，只写证据引用、可重建投影与操作受理 | 链上事实写侧归 Wallet/Transaction/Chain Query；Binding 公开契约未关闭 | 投影可重建；不宣称数据库记录为公开事实 |
-| `D-AR-BE-03` | `CREATE` 可在证据充分时 201；`BIND/REMOVE/TRANSFER` 在契约/观测完成前恒 202 | Binding 公开验证缺失；转移 ownership 需链上观测 | 前端当前不可完成 Current 写入；阶段范围需用户确认 |
+| `D-AR-BE-02` | 本域没有可写业务聚合，只写证据引用、可重建投影与操作受理 | 链上事实写侧归 Wallet/Transaction/Chain Query；OwnWord Binding 协议由本域验证并索引 | 投影可重建；数据库记录不替代链上协议 |
+| `D-AR-BE-03` | `CREATE` 证据充分 201；`BIND/REMOVE` 经 OwnWord Binding 验证后 200/201；`TRANSFER` 在 v0.1.0 不接受 | Binding 协议已裁决；Transfer 下放 v0.1.1 | Current 可用；Transfer 入口关闭 |
 | `D-AR-BE-04` | 编号观测按“最近成功观测”取当前结论，失败观测只作诊断 | 查询失败不能覆盖上次成功结果 | 观测表需 `observation_success` |
-| `D-AR-BE-05` | `artifact_binding` deferred：不建表、不写 `ACTIVE`，只保留只读端口 | 公开协议未形成，不能自证有效 Binding | 双向唯一/Current 写入暂不可用 |
-| `D-AR-BE-06` | 签名/归属走 pending `ArtifactSignatureVerifier`；禁止用 AIP-only `identitySignature` 替代 | SIGMA 与 BAP/AIP 不同；现有 reader 可能空输出误报 `valid` | 验签未关闭前同步只走 202 |
+| `D-AR-BE-05` | `artifact_binding` active：由 OwnWord Binding 交易验证后写入 `ACTIVE`，最新有效记录胜出 | 协议已裁决，必须实现 | 4 张 active 表；Current 可写 |
+| `D-AR-BE-06` | Binding 双签由 `OwnWordBindingVerifier` 验证；创建交易的 SIGMA/身份签名仍需 `ArtifactSignatureVerifier`（pending）；禁止用 AIP-only `identitySignature` 替代 | Binding 协议已定义；创建签名封装仍未闭环 | Binding 可写；创建在 verifier 关闭前按门禁/202 |
 | `D-AR-BE-07` | 读侧只读投影，不实时查链；观测/查找才触达上游 | 读可用性与上游故障解耦；未知可表达 | 详情/库存 200 + coverage；查找 502 独立 |
-| `D-AR-BE-08` | 3 张 active 表 + 1 张 deferred 表；SQL/DDL 只在 store-sql，手工执行 | 平台存储约定；避免第二套 SQL 与自动迁移 | 需存储负责人裁决 `OQ-BE-AR-01` |
+| `D-AR-BE-08` | 4 张 active 表；SQL/DDL 只在 store-sql，手工执行 | 平台存储约定；避免第二套 SQL 与自动迁移 | 需存储负责人裁决 `OQ-BE-AR-01` |
 | `D-AR-BE-09` | 错误详情 `error.details` 仅对 Artifact proposed | 409/422 需带冲突对象/资格原因 | Contracts 冻结前前端只显示 code/field |
-| `D-AR-BE-10` | Contracts 冻结是 P2/P3 进入条件 | 6 条 API、错误码、fid 未冻结 | 冻结前只做内部模型/端口/测试桩 |
+| `D-AR-BE-10` | Contracts 冻结是 P2/P3 进入条件 | 7 条 API、错误码、fid 未冻结 | 冻结前只做内部模型/端口/测试桩 |
+| `D-AR-BE-11` | OwnWord Binding 协议按“花费重锁、BAP 签名内容、owner 花费签名整笔交易、最新胜出、转移失效”实现 | 用户 2026-12-05 裁决 | 新增协议验证器与 4 张表之一 |
+| `D-AR-BE-12` | v0.1.0 不交付 Transfer，`kind=TRANSFER` 不接受 | 普通转移身份签名未闭环 | 转移入口关闭，v0.1.1 再开 |
+| `D-AR-BE-13` | 新增受限内容读取，仅静态 PNG/JPEG | 用户裁决满足 A04 图片预览 | 新增内容端点与代理放行 |
 
 ### 1.5 可验证不变量
 
@@ -66,7 +70,7 @@ Artifact 操作同步（已签原交易）
 | `INV-AR-BE-02` | 一笔交易可承载多个子操作；不强制 txid 全局唯一 | `idx_artifact_operation_txid` 普通索引 |
 | `INV-AR-BE-03` | 编号当前结论只取最近成功观测；失败观测不覆盖 | `artifact_number_observation.observation_success` |
 | `INV-AR-BE-04` | 投影 `status` 只写服务端可观测的 `CREATED`；本地操作态不入投影 | `ck_artifact_projection_status` |
-| `INV-AR-BE-05` | 未验证证据不得写 `ACTIVE` Binding；Binding 写路径 deferred | `ArtifactBindingRepository` 无调用路径 |
+| `INV-AR-BE-05` | 未通过 OwnWord Binding 验证不得写 `ACTIVE`；最新有效记录唯一 | `OwnWordBindingVerifier` + `artifact_binding` 索引 |
 | `INV-AR-BE-06` | 接收、签名、编号分配、编号稳定、Current 是不同结论 | 用例分支/响应字段/`meta` |
 | `INV-AR-BE-07` | 读失败不返回空库存/未登记 404；未知与不存在分开 | 503/404/`coverage` |
 | `INV-AR-BE-08` | 声明资产与 rawTx 不一致时 422，不写投影 | 同步校验顺序 |
@@ -100,7 +104,7 @@ Artifact 操作同步（已签原交易）
 | `artifact_projection` | active，提议待 DDL 裁决 | 资产详情/库存投影 | `inscription_id` | `created_at`/`observed_at` epoch ms；`create_time`/`update_time` |
 | `artifact_number_observation` | active，只追加 | 编号观测历史 | `observation_id` | `observed_at` epoch ms；无 `update_time` |
 | `artifact_operation` | active | 操作受理与证据状态 | `operation_id` | `observed_at`、`create_time`/`update_time` |
-| `artifact_binding` | **deferred** | 关联索引（未来） | `binding_id` | 不建/不写，待 `OQ-AR-02` |
+| `artifact_binding` | active | 当前/历史关联索引 | `binding_id` | `started_at`/`ended_at`/`observed_at` epoch ms |
 
 ### 3.2 `artifact_projection`
 
@@ -139,11 +143,11 @@ Artifact 操作同步（已签原交易）
 | 不存 rawTx | 只存 TxID 与证据引用；原文归 Transaction/钱包材料 |
 | 幂等 | 同键同 txid 200；同键换 txid/内容 409；未知相位保留原值 |
 
-### 3.5 `artifact_binding`（deferred）
+### 3.5 `artifact_binding`
 
-- 表、部分唯一索引与 `CHECK` 只在 `OQ-AR-02` 关闭后创建；当前**不建、不写、不返回有效 `ACTIVE`**。
-- 关闭后主键 `binding_id`；`(bap_id)` 与 `(origin)` 两个部分唯一索引，谓词 `state='ACTIVE' AND evidence_verified=1`；历史行保留。
-- 不得以本地库写入、创建者、签名者、owner 或钱包持仓替代公开验证。
+- 表、部分唯一索引与 `CHECK` 在 DDL 裁决后创建；只有通过 `OwnWordBindingVerifier` 的 `BIND` 才写 `ACTIVE`。
+- 主键 `binding_id`；`(bap_id)` 与 `(origin)` 两个部分唯一索引，谓词 `state='ACTIVE' AND evidence_verified=1`；历史行保留。
+- 不得以本地库写入、创建者、签名者、owner 或钱包持仓替代 OwnWord Binding 验证。
 
 ### 3.6 数据库规则
 
@@ -160,14 +164,14 @@ Artifact 操作同步（已签原交易）
 
 ```text
 operationId  string   UUID v4，幂等键
-kind         enum     CREATE | BIND | REMOVE | TRANSFER
+kind         enum     CREATE | BIND | REMOVE（TRANSFER 在 v0.1.0 拒绝）
 bapId        string   操作 BAP ID
 txid         string   64 hex
 rawTx        string   已签原交易 hex
 inscriptionId string? 非 CREATE 必填；CREATE 可由 rawTx 派生
 origin       string?  可选，后端交叉校验
 outpoint     string?  可选，后端交叉校验
-target       string?  仅 TRANSFER：接收地址
+# v0.1.0 不接受 target/TRANSFER
 ```
 
 ### 4.2 校验顺序
@@ -176,8 +180,8 @@ target       string?  仅 TRANSFER：接收地址
 2. **原交易**：解析 rawTx、重算 txid、校验 `txid` 一致；失败 422。
 3. **资产定位**：`OrdinalQueryPort` 解析 outpoint/Origin/Inscription ID；声明与 rawTx 的输出/花费交叉校验；不一致 422。
 4. **协议**：`ArtifactProtocolVerifier` 扫描 `OP_0 OP_IF "ord"` envelope、单聪输出、内容类型；失败 422。
-5. **归属/签名**：`IdentityAttributionPort` + `ArtifactSignatureVerifier`；verifier pending 时返回 `UNKNOWN`，不判失败。
-6. **资格**：Creation 的资产可读；BIND/REMOVE 的编号/Origin/ownership/唯一性；失败 422（资格可用且确定不成立时）。
+5. **归属/签名**：`IdentityAttributionPort` + `ArtifactSignatureVerifier`（创建，pending）；BIND/REMOVE 走 `OwnWordBindingVerifier` 校验 BAP 签名、owner 花费/重锁、最新顺序；材料不足返回 `UNKNOWN`，不判失败。
+6. **资格**：Creation 的资产可读；BIND/REMOVE 的 Origin/ownership/唯一性；编号状态不参与；失败 422（资格可用且确定不成立时）。
 7. **幂等/冲突**：同 `operationId` 同 txid → 200；同键换 txid/内容 → 409；txid 已被其他 operation → 允许（多子操作）或按 kind 冲突规则处理。
 8. **登记/写入**：先写 `artifact_operation`，再按 kind 写可写的投影；任何后续失败保留操作记录并返回 202/503，不显示成功。
 
@@ -186,9 +190,9 @@ target       string?  仅 TRANSFER：接收地址
 | kind | 201 条件 | 202 条件 | 不写 |
 | --- | --- | --- | --- |
 | `CREATE` | 创建交易/资产证据可核实，`artifact_projection` 写入成功 | 归属未知、签名 verifier 未关闭、证据未齐 | 编号、Binding、owner 更新 |
-| `BIND` | 不适用（`OQ-AR-02` 关闭前恒 202） | 公开 Binding 证据未关闭/未核实 | `artifact_binding`、Current、旧关联结束 |
-| `REMOVE` | 不适用（同上） | 公开 Binding 证据未关闭/未核实 | 关联结束记录 |
-| `TRANSFER` | 不适用（ownership 观测完成前恒 202） | 转移已提交但 owner 未核实 | 接收地址写 owner、原关联失效 |
+| `BIND` | 双签、重锁、Origin/outpoint、最新顺序验证通过，`artifact_binding` 写入成功 | 签名/顺序/证据未决 | 未验证的 `ACTIVE`、旧关联结束 |
+| `REMOVE` | `UNBIND` 双签/重锁/顺序验证通过，当前关联转历史 | 签名/顺序/证据未决 | 未验证的关联结束 |
+| `TRANSFER` | v0.1.0 不接受；返回 422 `ARTIFACT_OPERATION_UNSUPPORTED` | — | 接收地址写 owner、原关联失效 |
 
 - `201` 只表示“该操作可写的投影已写”，不表示编号分配、编号稳定、Current 或转账确认。
 - `202` 只登记操作/证据，不写资产/关联/ownership 业务结论；前端只查询。
@@ -215,6 +219,47 @@ target       string?  仅 TRANSFER：接收地址
 | 存储失败 | 503 | 不显示完成，保留恢复材料 | 重试 |
 | 上游失败 | 502 | 保留引用，未知 | 重试/待核实 |
 | 冲突 | 409 | 保留已有对象 | 冲突对象/先移除 |
+
+### 4.6 OwnWord Binding 协议实现
+
+Binding 交易由钱包构造和签名，后端只验证、索引和投影；协议语义见[核心认知 §7.14](核心认知-Artifact.md#714-ownword-binding-协议)、[决策记录](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)。
+
+**交易形态**
+
+- 输入：Artifact 当前 1-sat 输出（outpoint `O`）+ 必要的手续费输入。
+- 输出：新的 1-sat 输出 `O'` 锁给同一 owner；OP_RETURN Binding 载荷；找零。
+- 不重铭刻、不改内容、不改 Origin；只改变当前 outpoint/sequence。
+
+**载荷（逻辑字段）**
+
+| 字段 | 校验 |
+| --- | --- |
+| `protocol`/`version` | 必须匹配 OwnWord Binding 版本；未知版本不得写 `ACTIVE` |
+| `action` | `BIND`/`UNBIND` |
+| `bapId` | 完整 BAP ID；与 BAP 签名、归属结果一致 |
+| `origin` | Artifact 当前 Origin；与投影/链上观测一致 |
+| `inscriptionId` | Artifact 身份；与 Origin 不互推 |
+| `outpoint` | 本次交易创建的 `O'`；必须等于交易对应 1-sat 输出 |
+| `signature` | BAP 身份签名覆盖 canonical 载荷；owner 花费签名覆盖整笔交易 |
+
+**验证顺序**
+
+1. 解析 rawTx，校验 txid/输入输出、OP_RETURN 载荷与版本。
+2. 找到输入 `O` 对应的 Artifact 投影/Ordinal 观测；校验 `O` 是当前 outpoint、1-sat 输出、Origin 一致。
+3. 校验输出 `O'` 是同 owner 的 1-sat 输出、`outpoint` 字段等于 `O'`；不允许改变 owner。
+4. 校验 owner 花费签名（交易输入）与 BAP 签名（canonical 载荷）；任一缺失/无效 → 422 或 202 待核实（材料不足时）。
+5. 校验最新顺序：同一 BAP ID 的既有有效 `BIND` 早于本交易；同 Origin 的旧当前 BAP ID 早于本交易。
+6. 写入 `artifact_operation`、`artifact_binding`、投影；旧 `ACTIVE` 转 `HISTORICAL`；`UNBIND` 结束当前。
+7. 发布 `EV-AR-03`；返回 200（幂等/重放或替换）或 201（新绑定）。
+
+**规则**
+
+- 编号状态不参与验证；`NUMBER_PENDING`/`RESOLVING`/`REORGED`/`UNVERIFIED` 均不阻止 `BIND`/`UNBIND`。
+- 最新有效记录胜出；不要求载荷引用旧 Binding。
+- 转移给其他 owner、Origin 失效、输出被其他交易花费 → 旧 Binding 转历史；新 owner 必须重新 `BIND`。
+- 协议版本、字节编码、签名封装与测试向量由 Contracts 冻结；未冻结前只能写设计级实现，不得伪造样本。
+- `kind=TRANSFER` 不在 v0.1.0 接受范围；其余 kind 的同步按 §4.2/§4.3。
+
 
 ## 5. 观测、投影与重建
 
@@ -250,15 +295,13 @@ target       string?  仅 TRANSFER：接收地址
 - 重建输入：`artifact_operation` 证据引用、编号观测、ownership 观测、Identity 归属结果。
 - 按 `inscription_id`/`bap_id` 幂等重放；重建期间保留旧投影并标待核实；不清 `artifact_operation`。
 - 重建与既有投影冲突：保留各来源证据，标 `CONFLICT`，不选最后写入。
-- 重建不写 `artifact_binding`（deferred）。
+- 重建按 OwnWord Binding 证据重放 `artifact_binding`；不修改链上协议记录。
 
 ### 5.5 并发
 
 - 同一 `operationId` 单写者；同一资产编号观测按 `inscription_id` 串行追加。
 - 投影写入用主键/唯一索引兜底；不开多表事务。
 - 多标签页/多请求由 `operationId` 与唯一约束收敛；未知相位不重写。
-
-"""
 
 ## 6. 读侧
 
@@ -268,7 +311,7 @@ target       string?  仅 TRANSFER：接收地址
 
 1. 校验 `inscriptionId`（`txid_vout`）；非法 400。
 2. 读 `artifact_projection`；未登记 404（**不表示链上不存在**）；存储失败 503。
-3. join 最近成功编号观测、关联只读摘要（`artifact_binding` deferred，返回空/未知）、证据引用与历史。
+3. join 最近成功编号观测、`artifact_binding` 当前/历史、证据引用与历史。
 4. 组装 `ArtifactDetailView`：`artifactRef`、`number`、`association`、`content`（类型+引用，不内联）、`ownership`、`proofRefs`、`history[]`、`observation`。
 5. `meta.source`/`observedAt`/`coverage` 取投影与观测来源；未知字段显式 `null`，不省略。
 
@@ -279,7 +322,7 @@ target       string?  仅 TRANSFER：接收地址
 `GET /api/v1/artifact-inventory?bapId={bapId}`
 
 1. 校验完整 BAP ID；非法 400。
-2. 读关联索引/历史（`artifact_binding` deferred，返回空/未知），按 `bapId` 派生 current/history。
+2. 读 `artifact_binding` 当前/历史，按 `bapId` 派生 current/history。
 3. **不返回钱包持有字段**；`held` 由前端钱包 `listOutputs` 合并。
 4. 空数组表示“已核实无关联历史”；读取失败 503，不返回空库存。
 5. `meta` 带来源、覆盖、时点。
@@ -313,6 +356,20 @@ target       string?  仅 TRANSFER：接收地址
 | 来源冲突 | 200 + `coverage=CONFLICT` 或 502（上游） | 各来源差异 | 静默择一 |
 | 详情内容不可预览 | 200 | 类型+占位 | 内联执行 HTML/SVG/脚本 |
 
+### 6.6 内容读取
+
+`GET /api/v1/artifacts/{inscriptionId}/content`
+
+1. 校验 `inscriptionId`；未登记 404。
+2. 读投影 `contentType`；只允许 `image/png`、`image/jpeg`；其他类型 415 `UNSUPPORTED_CONTENT_TYPE`；`contentUri` 缺失 404。
+3. 通过 `ArtifactContentReader` 从受控内容源读取字节；超时/上游失败 502；读取失败 503。
+4. 校验字节上限（v0.1.0 建议 2 MiB，超出 413）与文件头/解码；失败 415 或 422，不返回原字节。
+5. 响应 `Content-Type`、`Content-Length`、`Cache-Control`、`X-Content-Type-Options: nosniff`；不返回 HTML/SVG/脚本，不跟随外部重定向，不内联执行。
+6. 前端只用 `<img>` 展示静态 PNG/JPEG；失败显示类型与占位，不替换用户内容。
+
+内容读取不改变 Origin、编号、ownership 或 Binding；不可预览不等于资产无效。
+
+
 ## 7. 接口与错误
 
 ### 7.1 API 全景
@@ -325,17 +382,19 @@ target       string?  仅 TRANSFER：接收地址
 | `F-API-AR-04` | POST | `/api/v1/artifact-operations/sync` | 200/201/202 | `operationId` | 是（证据/Ordinal） |
 | `F-API-AR-05` | GET | `/api/v1/artifact-operations/{operationId}` | 200 | 安全方法 | 否 |
 | `F-API-AR-06` | POST | `/api/v1/artifacts/{inscriptionId}/observations` | 200/202 | `(inscription_id, observed_at, source)` 收敛 | 是（编号/Ordinal） |
+| `F-API-AR-07` | GET | `/api/v1/artifacts/{inscriptionId}/content` | 200/404/413/415/502/503 | 安全方法 | 是（内容源） |
 
 ### 7.2 状态码语义
 
 - `200`：已核实读取、幂等重放或观测成功写入。
-- `201`：仅 `CREATE` 的可写投影/证据已登记。
+- `201`：新可写证据已登记（CREATE 资产投影；BIND/REMOVE 首次绑定/解绑）。`200` 用于幂等重放或替换已有有效记录。
 - `202`：已受理但业务结论未成立（未归属、证据未齐、Binding/ownership 未完成）；观测端点允许追加失败诊断，不覆盖最近成功。
 - `400`：请求形状/标识/数值非法。
 - `404`：本平台投影或操作未登记，不表示链上不存在。
 - `409`：`operationId`/唯一性冲突；保留已有对象，不覆盖。
-- `413`：请求体超 6 MiB（过滤器直写，无 `field`）。
-- `422`：协议、资格、签名（仅 verifier 可用且确定 invalid）、地址或声明资产不一致；可修正后重试。
+- `413`：POST 请求体超 6 MiB（过滤器直写，无 `field`）或内容读取超预览上限（`CONTENT_TOO_LARGE`）。
+- `415`：内容读取类型不是静态 PNG/JPEG，或解码失败（`UNSUPPORTED_CONTENT_TYPE`）。
+- `422`：协议、资格、签名（仅 verifier 可用且确定 invalid）、地址、声明资产不一致，或 `TRANSFER` 不在 v0.1.0 范围（`ARTIFACT_OPERATION_UNSUPPORTED`）；可修正后重试。
 - `502`：上游不可用（未知）。
 - `503`：本仓存储不可用，`retryable=true`。
 
@@ -346,10 +405,12 @@ target       string?  仅 TRANSFER：接收地址
 | 400 | `INVALID_REQUEST`/`INVALID_IDENTIFIER`/`INVALID_NUMBER` | 键集、标识、数字 ID |
 | 404 | `ARTIFACT_NOT_FOUND`/`ARTIFACT_OPERATION_NOT_FOUND` | 本平台未登记 |
 | 409 | `ARTIFACT_OPERATION_CONFLICT`/`ARTIFACT_BINDING_CONFLICT` | 幂等键/唯一性冲突 |
-| 422 | `ARTIFACT_PROTOCOL_INVALID`/`ARTIFACT_ELIGIBILITY_FAILED`/`ARTIFACT_SIGNATURE_INVALID`/`INVALID_ADDRESS` | 协议/资格/签名/地址/声明不一致 |
+| 422 | `ARTIFACT_PROTOCOL_INVALID`/`ARTIFACT_ELIGIBILITY_FAILED`/`ARTIFACT_SIGNATURE_INVALID`/`INVALID_ADDRESS`/`ARTIFACT_OPERATION_UNSUPPORTED` | 协议/资格/签名/地址/声明不一致，或 v0.1.0 不支持的 Transfer |
 | 202 | `ARTIFACT_ATTRIBUTION_UNKNOWN`/`ARTIFACT_EVIDENCE_PENDING` | 归属未知、证据未齐、Binding/ownership 未完成 |
 | 502 | `UPSTREAM_UNAVAILABLE` | 上游失败 |
 | 503 | `STORAGE_UNAVAILABLE` | 存储失败 |
+| 415 | `UNSUPPORTED_CONTENT_TYPE` | 内容不是静态 PNG/JPEG，或解码失败 |
+| 413 | `CONTENT_TOO_LARGE` | 内容超过预览上限（建议 2 MiB） |
 
 - 除既有通用码外均为 proposed，需 Contracts 冻结；冻结前不得写进注解/测试。
 - `error.details`（proposed）只对 409/422 提供 `reason`/`conflict`；Contracts 冻结前前端只显示 `code`/`field`。
@@ -362,7 +423,7 @@ target       string?  仅 TRANSFER：接收地址
 | 操作受理 | `operationId`、txid、kind、bapId、证据状态 | `artifact_operation` 主键；同键同 txid 200 | 写失败 503，不显示完成 |
 | 投影 | `inscription_id`、origin、owner、status、network/scope | 主键 + origin 唯一；幂等覆盖 | 保留原投影，不部分覆盖 |
 | 编号观测 | 成功/失败观测、观测时点、当前结论 | 主键 + `(inscription_id, observed_at, source)` 唯一 | 只追加；失败不覆盖成功 |
-| 关联索引 | `ACTIVE` 双向唯一、结束原因、证据 | deferred；关闭后 `binding_id` 主键 + 部分唯一 | 不建/不写；不乐观替换 |
+| 关联索引 | `ACTIVE` 双向唯一、结束原因、证据 | `binding_id` 主键 + 部分唯一 | 验证后写入；不乐观替换 |
 | 重建 | 证据引用、投影键、覆盖 | 幂等重放 | 冲突保留各来源，不选最后写入 |
 
 - 本域不开跨表/跨上下文事务；单表单次幂等写入，唯一索引兜底。
@@ -384,13 +445,13 @@ target       string?  仅 TRANSFER：接收地址
 | 编号 | 决策 | 替代方案 | 不选原因 |
 | --- | --- | --- | --- |
 | `D-AR-BE-01` | 新 artifact sync 端点 | 扩 SDK classifier 复用 `/transactions/sync` | 改变已冻结同步语义、需 SDK 发版 |
-| `D-AR-BE-02` | 无可写业务聚合 | 建 Artifact/Binding 聚合 | 链上事实写侧不在本域；Binding 公开契约未关闭 |
+| `D-AR-BE-02` | 无可写业务聚合 | 建 Artifact/Binding 聚合 | 链上事实写侧不在本域；OwnWord Binding 协议已裁决 |
 | `D-AR-BE-03` | CREATE 可 201，其余 202 | 所有 kind 都 201 | 会宣称未完成的关联/转移成功 |
 | `D-AR-BE-04` | 观测成功/失败分列 | 当前结论取最新观测 | 失败观测会覆盖上次成功 |
-| `D-AR-BE-05` | Binding deferred | 本地写 ACTIVE 作为事实 | 违反核心 §10.4.4/AR-04，无法公开验证 |
+| `D-AR-BE-05` | Binding active，协议验证后写 ACTIVE | 本地库直接写 ACTIVE | 数据库记录不能替代链上协议与双签 |
 | `D-AR-BE-06` | 新增 pending 签名 verifier | 复用 AIP-only `identitySignature` | SIGMA/普通转移不适用，且 reader 可能误报 valid |
 | `D-AR-BE-07` | 读侧不实时查链 | 读时回源 | 读可用性与上游耦合；未知无法稳定表达 |
-| `D-AR-BE-08` | 3 active + 1 deferred 表 | 复用 `bsocial_tx_record` | 语义不同，污染内容表；SQL 归属混乱 |
+| `D-AR-BE-08` | 4 张 active 表 | 复用 `bsocial_tx_record` | 语义不同，污染内容表；SQL 归属混乱 |
 | `D-AR-BE-09` | error.details proposed | 只返回 code/field | 409/422 无法携带冲突/资格原因，前端无法修正 |
 | `D-AR-BE-10` | Contracts 冻结为 P2/P3 门禁 | 先写代码后改契约 | 错误码/fid 冻结前无法回退，违反 Contracts 规则 |
 
@@ -398,11 +459,11 @@ target       string?  仅 TRANSFER：接收地址
 
 | 类别 | 新增/改动 | 影响 |
 | --- | --- | --- |
-| 代码 | `artifact` 包、3 张 active 表、store-sql 窄接口、6 条 proposed 路由 | 现有 identity/content/transaction 类与 7 条路由不变 |
-| OpenAPI | `EXPECTED_PATHS` 7→13、`OPERATION_METHODS` 增 6、`EXPECTED_TAGS` 增 `Artifact`、`info.description`/`x-api-panorama` 同步 | 未实现前不改测试 |
-| 数据 | 新增 `artifact_*` 表（binding deferred） | 不修改既有 8 表；DDL 手工执行 |
-| 代理/前端 | 前端需放行 6 条路径与两个 POST | 后端未上线时前端契约门禁关闭 |
-| 回滚 | 删除 `artifact` 包、路由、3 张 active 表、OpenAPI 测试改动；`artifact_binding` 从未创建 | 既有数据、投影、路由不受影响；未执行的 DDL 无需回滚 |
+| 代码 | `artifact` 包、4 张 active 表、store-sql 窄接口、7 条 proposed 路由 | 现有 identity/content/transaction 类与 7 条路由不变 |
+| OpenAPI | `EXPECTED_PATHS` 7→14、`OPERATION_METHODS` 增 7、`EXPECTED_TAGS` 增 `Artifact`、`info.description`/`x-api-panorama` 同步 | 未实现前不改测试 |
+| 数据 | 新增 4 张 `artifact_*` 表 | 不修改既有 8 表；DDL 手工执行 |
+| 代理/前端 | 前端需放行 7 条路径与两个 POST | 后端未上线时前端契约门禁关闭 |
+| 回滚 | 删除 `artifact` 包、路由、4 张 active 表、OpenAPI 测试改动 | 既有数据、投影、路由不受影响；未执行的 DDL 无需回滚 |
 
 - 前后端需成对发布；只发布后端不宣称产品可用。
 - 未执行的 DDL 不产生迁移；若已执行，按人工 DDL 回滚并保留审计。
@@ -416,11 +477,11 @@ target       string?  仅 TRANSFER：接收地址
 | A01 工作台 | `F-API-AR-02`、`F-API-AR-01` | `ListArtifactInventoryUseCaseImplTest`、`ArtifactControllerTest` | 设计级 |
 | A02 草稿 | 无后端落点（前端） | 前端承接 | 设计级 |
 | A03 创建/Review | `F-API-AR-04`（CREATE）、`F-API-AR-05` | `SyncArtifactOperationUseCaseImplTest` | 设计级 |
-| A04 详情/Proof | `F-API-AR-01` | `ReadArtifactUseCaseImplTest` | 设计级 |
+| A04 详情/Proof | `F-API-AR-01`、`F-API-AR-07`（静态图片） | `ReadArtifactUseCaseImplTest`、内容读取测试 | 设计级 |
 | A05 编号 | `F-API-AR-06`（NUMBER）、`F-API-AR-03` | `ObserveArtifactUseCaseImplTest`、`NumberStatePolicyTest` | 设计级 |
-| A06 Current | `F-API-AR-04`（BIND，恒 202） | `BindingEligibilityPolicyTest` | 设计级 |
-| A07 转移 | `F-API-AR-04`（TRANSFER，202 至观测） | `OwnershipVerificationPolicyTest` | 设计级 |
-| A08 无效关联 | `F-API-AR-04`（REMOVE，恒 202） | `BindingUniquenessPolicyTest` | 设计级 |
+| A06 Current | `F-API-AR-04`（BIND，OwnWord 协议验证） | `BindingEligibilityPolicyTest`、`OwnWordBindingVerifierTest` | 设计级 |
+| A07 转移 | 无（v0.1.0 不交付） | v0.1.1 | 设计级；v0.1.1 |
+| A08 无效关联 | `F-API-AR-04`（REMOVE/UNBIND，OwnWord 协议验证） | `BindingUniquenessPolicyTest`、`OwnWordBindingVerifierTest` | 设计级 |
 | A09 查找 | `F-API-AR-03` | `ResolveArtifactByNumberUseCaseImplTest` | 设计级 |
 | X03 存储失败 | 503 不显示完成 | `SqlArtifactOperationRepositoryTest` | 设计级 |
 | X04 多笔/历史签名 | 子操作独立、证据引用 | `ArtifactOperationTest` | 设计级 |
@@ -436,23 +497,24 @@ target       string?  仅 TRANSFER：接收地址
 
 | 编号 | 事项 | 拥有方 | 关闭证据 |
 | --- | --- | --- | --- |
-| `OQ-BE-AR-01` | 3 张 active 表 + binding deferred 的 DDL/索引/执行 | 平台存储负责人 + 本仓 | DDL 评审与执行记录、重建演练 |
+| `OQ-BE-AR-01` | 4 张 active 表的 DDL/索引/执行 | 平台存储负责人 + 本仓 | DDL 评审与执行记录、重建演练 |
 | `OQ-BE-AR-02` | 新 sync 端点形态、6 MiB/hex 体积、多子操作 txid | 本仓 + Contracts | 端点冻结、体积核算、幂等/冲突样例 |
 | `OQ-BE-AR-03` | 编号查询（SUP-10） | metanet4j | 编号/确认/reorg/错误样例 |
-| `OQ-BE-AR-04` | Binding 公开证据与 ACTIVE 判据 | metanet4j + 钱包适配 | 公开记录/验证器/双唯一样例 |
+| `OQ-BE-AR-04` | OwnWord Binding 协议编码/版本/验证器与双唯一样例 | 本仓 + Contracts | 协议冻结、验证器、正反与转移失效样例 |
 | `OQ-BE-AR-05` | 幂等键与受理回执 | Contracts + 本仓 | 双键语义样例 |
 | `OQ-BE-AR-06` | Identity 可用性/销毁端口 | Identity | 端口实现与 fail-closed 样例 |
 | `OQ-BE-AR-07` | 库存 held 合并口径 | Contracts + 前端 | held 字段/覆盖样例 |
-| `OQ-BE-AR-08` | 内容预览/读取 | 前端 + 本仓 | 恶意内容 fixtures |
+| `OQ-BE-AR-08` | 受限内容读取端点、字节上限、格式/解码与恶意内容 fixtures | 前端 + 本仓 | 内容端点契约、安全测试与浏览器验证 |
 | `OQ-BE-AR-09` | 事件 schema/归属 | Contracts + 核心维护人 | schema/幂等/EV-ID-08 裁决 |
 | `OQ-BE-AR-10` | fid/错误码冻结 | Contracts | 冻结清单与 OpenAPI 测试 |
-| `OQ-BE-AR-11` | 签名 verifier/归属载荷/reader 误报 | Wallet Adapter + Identity + 本仓 | SIGMA/AIP 向量与修复记录 |
+| `OQ-BE-AR-11` | 创建交易的 SIGMA/身份签名 verifier、creator 归属与 reader 误报修复；Binding 双签由 OwnWordBindingVerifier 单独覆盖 | Wallet Adapter + Identity + 本仓 | SIGMA/AIP 向量、归属与修复记录 |
 | `OQ-BE-AR-12` | Ordinal 上游可用性/配额/404 vs 故障 | Chain Query/运维 | 固定响应与 fixture |
+| `OQ-BE-AR-13` | Transfer v0.1.1：普通转移身份签名、新鲜输出和关联重验 | Wallet Adapter + 本仓 | v0.1.1 真实转移样例与验收 |
 
 ## 14. 依据
 
 - 产品与领域：[核心认知-Artifact](核心认知-Artifact.md)、[领域设计-Artifact-v0.1.0](领域设计-Artifact-v0.1.0-20261205-145354.md)、[共有核心认知](../核心认知-共有.md)、[Identity 核心认知](../identity/核心认知-Identity.md)、[支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) §7/§10。
 - 代码结构：[后端代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)；[Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)；[Content 代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)；[平台 PostgreSQL 存储设计](../../backend/存储-PostgreSQL平台-v0.6.0-20261202-0055.md)。
 - 契约与验收：[Contracts](../../contracts/README.md)、[artifact.feature](../../contracts/acceptance/artifact.feature)、[OpenAPI 入口](../../contracts/openapi/README.md)。
-- 决策与基线：[ADR-002](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)、[v0.1.0 清单](../../versions/v0.1.0.yaml)；四仓 `dev`：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`。
+- 决策与基线：[决策记录：OwnWord Binding 协议与 v0.1.0 Artifact 范围](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)、[ADR-002](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)、[v0.1.0 清单](../../versions/v0.1.0.yaml)；四仓 `dev`：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`。
 - 协议：[1Sat Ordinals 术语](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/readme/terms.md)、[OrdFS](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/ordfs.md)、[ord schema type](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/adding-metadata/ord-schema-type.md)、[BAP 协议](../../../../../reference/bap-master/bap-master/PROTOCOL.md)、[1sat-sdk Ordinal Actions](../../../../../reference/1sat-sdk/packages/actions/src/ordinals/index.ts)、[Sigma 签名](../../../../../reference/1sat-sdk/packages/actions/src/signing/sigma.ts)、[Yours Provider 文档](../../../../../reference/yours-wallet-main/yours-wallet-main/docs/provider-api.md)。

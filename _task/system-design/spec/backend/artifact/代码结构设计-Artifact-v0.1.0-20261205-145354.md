@@ -70,7 +70,7 @@ artifact/adapter (OrdFS / 编号源 / Binding 证据) 实现 port
 com.metanet4j.ownword.artifact
 ├── CONTEXT.md                                   # 新增；建议内容见 §9
 ├── web
-│   ├── ArtifactController.java                  # F-API-AR-01/02/03/06 读侧与观测刷新
+│   ├── ArtifactController.java                  # F-API-AR-01/02/03/06/07 读侧、观测与受限内容
 │   └── ArtifactOperationController.java         # F-API-AR-04/05 同步写侧与操作视图
 ├── app
 │   ├── ReadArtifactUseCase.java                 # read(inscriptionId)
@@ -84,6 +84,7 @@ com.metanet4j.ownword.artifact
 │   ├── QueryArtifactOperationUseCase.java       # query(operationId)
 │   ├── QueryArtifactOperationUseCaseImpl.java
 │   ├── ObserveArtifactUseCase.java              # observe(inscriptionId, kind)
+│   ├── ReadArtifactContentUseCase.java          # content(inscriptionId) 仅静态 PNG/JPEG
 │   ├── ObserveArtifactUseCaseImpl.java
 │   ├── VerifiedArtifactOperation.java           # 写侧结果：协议+证据已核实，未投影
 │   ├── ArtifactObservationResult.java           # 写侧结果：观测结论与相位
@@ -113,14 +114,14 @@ com.metanet4j.ownword.artifact
 ├── port
 │   ├── OrdinalQueryPort.java                    # Chain Query：输出/Origin/历史
 │   ├── InscriptionNumberQuery.java              # SUP-10；pending，见 OQ-BE-AR-03
-│   ├── BindingEvidenceReader.java               # 公开 Binding 证据；pending，见 OQ-BE-AR-04
+│   ├── OwnWordBindingVerifier.java              # OwnWord 协议：BAP 签名、owner 花费/重锁、最新顺序
 │   ├── ArtifactProjectionReader.java
 │   ├── ArtifactProjectionRepository.java
 │   ├── ArtifactBindingReader.java
 │   ├── ArtifactBindingRepository.java
 │   ├── ArtifactOperationReader.java
 │   ├── ArtifactOperationRepository.java
-│   ├── ArtifactContentReader.java               # deferred：本轮不建文件/不落地，见 OQ-BE-AR-08
+│   ├── ArtifactContentReader.java               # 静态 PNG/JPEG 内容读取；v0.1.0 落地
 │   ├── DomainEventPublisher.java                # deferred：本轮不建实现，见 OQ-BE-AR-09
 │   └── model
 │       ├── ArtifactDetailRecord.java
@@ -151,12 +152,12 @@ com.metanet4j.ownword.artifact
 └── adapter
     ├── OrdfsOrdinalAdapter.java                 # OrdinalQueryPort（OrdFS/1sat-stack）
     ├── PendingInscriptionNumberQuery.java       # 恒 UNVERIFIED 的确定性降级，不调上游
-    ├── PendingBindingEvidenceReader.java        # 只回未核验，不调上游
-    └── PendingArtifactSignatureVerifier.java    # 只回 UNKNOWN，不把 AIP-only 结果当 Artifact 签名
+    ├── PendingArtifactSignatureVerifier.java    # 只回 UNKNOWN，不把 AIP-only 结果当 Artifact 签名
+    └── OrdfsArtifactContentAdapter.java         # 受限内容读取（仅静态 PNG/JPEG）
 ```
 
 - `package-info.java` 按 `content` 现状补 `app`、`app/dto`、`port`、`port/model`、`persist`（`identity/domain`、`content/domain` 均无此文件，`artifact/domain` 不补）。
-- 不造空类：上表每个类在 §3–§5 有职责与依赖说明；`ArtifactContentReader`（可选）、`DomainEventPublisher`（不发布）只保留接口，不建实现 bean，不为凑结构新建 `ArtifactRepository`、`ArtifactService`、`Mapper` 壳。
+- 不造空类：上表每个类在 §3–§5 有职责与依赖说明；`ArtifactContentReader` v0.1.0 落地受限读取；`DomainEventPublisher` 暂不发布、只保留接口；不为凑结构新建 `ArtifactRepository`、`ArtifactService`、`Mapper` 壳。
 - `artifact` 不建 `common` 子包：共享能力上移到 `com.metanet4j.ownword.common`。
 - 与 `identity`/`content` 命名一致：`web/app/domain/port/persist/adapter` 小写单数，`UseCase` 一接口一 `Impl`，端口 `XxxReader`/`XxxRepository`/`XxxPort`/`XxxQuery`，端口 model `*Record`/`*Write`/`*Observation`/`*Evidence`。
 - 唯一 Web DTO 容器是 `artifact/app/dto/ArtifactDtos`；不新建 `ArtifactApiModels`、不引入第二套信封。
@@ -173,19 +174,19 @@ com.metanet4j.ownword.artifact
 | 编号 / ownership 观测刷新 | `ArtifactController.observations` → `ObserveArtifactUseCase.observe` | `NumberStatePolicy`、`OwnershipVerificationPolicy`、`InscriptionNumberObservation` | 外部读取 + 观测投影写入（只追加）；来源不可用写 `NUMBER_UNVERIFIED` 并保留上次结果（`AR-06`、`AR-08`、`AR-20`） | 未实现 |
 | 交易构造 / 签名 / 广播 | 无 | 无 | 明确不实现：归 Wallet，后端不持有密钥、不接触待签交易（ADR-002、`AR-19`） | 不实现 |
 | 钱包访问与钱包持仓 | 无 | 无 | 明确不实现：`WalletArtifactPort`/`WalletOrdinalPort` 在前端 Provider 侧（领域 §1.4） | 不实现 |
-| 公开 Binding 协议验证器 | 无 | `BindingEvidenceReader`(pending) | 明确不实现：公开契约未形成前只保留端口与确定性降级，不写本地记录为链上事实（`OQ-AR-02`） | 不实现（占位） |
+| OwnWord Binding 协议验证 | `SyncArtifactOperationUseCase` | `OwnWordBindingVerifier`、`OwnWordBindingVerifierTest` | 解析 OP_RETURN 载荷、BAP 签名、owner 花费/重锁、Origin/outpoint、最新顺序与 UNBIND；协议编码待 Contracts 冻结 | 设计级 |
 | 编号算法与本地发号 | 无 | `NumberStatePolicy` 只判定不生成 | 明确不实现：编号只由 Indexer 回填，禁止预估、按时间或高度差推算（`AR-06`） | 不实现 |
-| 内容预览策略 | 无（详情只给类型与引用） | 无（`V-AR-04` 由前端渲染结论） | 明确不落地：预览白名单与解码强度未成文（`OQ-AR-06`、`OQ-BE-AR-08`） | 不实现 |
+| 受限内容读取 | `ArtifactController.content` → `ReadArtifactContentUseCase` | `ArtifactContentReader`、`ContentPreviewPolicy` | 仅静态 PNG/JPEG、≤2 MiB、文件头/解码检查；HTML/SVG/脚本 TYPE_ONLY；`X-Content-Type-Options: nosniff` | 设计级（v0.1.0） |
 
 ## 4. 领域结构映射
 
-本域**没有可写业务聚合**（[领域设计 §2.1](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md#21-明确结论本域没有可写业务聚合)）：资产事实来自链上，Binding 公开契约未关闭，编号只能观测。下表只做“领域结构 → 代码落点”映射，不复制定义表。
+本域**没有可写业务聚合**（[领域设计 §2.1](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md#21-明确结论本域没有可写业务聚合)）：资产事实来自链上，OwnWord Binding 协议已裁决但编码未冻结，编号只能观测。下表只做“领域结构 → 代码落点”映射，不复制定义表。
 
 | 领域结构 | 领域设计编号 | 目标代码落点 | 关键约束 | 当前状态 |
 | --- | --- | --- | --- | --- |
 | `BapNFT` 资产快照 | `E-AR-01`、`AR-A01`~`AR-A19` | `domain/BapNFT` + `artifact_projection` 行 + `ArtifactDtos.DetailView` | 身份键是 `inscriptionId`；不是聚合，无写权；转移/重组不换键 | 未实现 |
 | `InscriptionNumberObservation` | `V-AR-01`、`REL-AR-01` | `domain/InscriptionNumberObservation`、`NumberStatus` + `artifact_number_observation` 行 | 只追加；当前结论取最近成功观测；失败保留上次结果与时点 | 未实现 |
-| `IdentityNFTBinding` / `BindingProjection` | `E-AR-02`、`AR-B01`~`AR-B10`、`D-AR-08`、`REL-06`~`REL-08` | `domain/IdentityNFTBinding`、`BindingState` + `port/ArtifactBindingReader/Repository` + `artifact_binding` 行 | 键 `bapId + origin`；`ACTIVE` 双向唯一；**只是可重建索引，不是公开事实**；`OQ-AR-02` 关闭前不得写 `ACTIVE`，BIND/REMOVE 一律 202，写入路径 deferred | deferred（设计级，无写路径） |
+| `IdentityNFTBinding` / `BindingProjection` | `E-AR-02`、`AR-B01`~`AR-B10`、`D-AR-08`、`REL-06`~`REL-08` | `domain/IdentityNFTBinding`、`BindingState` + `port/ArtifactBindingReader/Repository` + `OwnWordBindingVerifier` + `artifact_binding` 行 | 键 `bapId + origin`；`ACTIVE` 双向唯一；OwnWord 协议验证后写入；最新有效记录胜出 | 设计级 |
 | `ArtifactProof` / `TransferEvidence` | `V-AR-03`、`AR-A19`、`D-AR-13`、`D-AR-14` | `domain/ArtifactProof`、`TransferEvidence` + 投影/操作表的证据引用列 | 只登记引用，不复制 rawTx 正文；每层独立可追溯 | 未实现 |
 | `ArtifactEligibility` | `V-AR-02`、`D-AR-10`、`AR-05` | `domain/BindingEligibility` + `BindingEligibilityPolicy` + `ArtifactDtos` 资格字段 | 7 类原因；派生判定，不写回 Binding 状态；未知不等于永久失效 | 未实现 |
 | `ArtifactOperation`（含 `V-AR-05`） | `V-AR-05`、`D-AR-01`~`D-AR-03` | `domain/ArtifactOperation` + `artifact_operation` 行 + `app/VerifiedArtifactOperation` | `operationId` 幂等；`txid` 可对应多个子操作，子操作独立结论 | 未实现 |
@@ -214,18 +215,18 @@ com.metanet4j.ownword.artifact
 | `ArtifactSignatureVerifier`（新增，pending） | 领域 `OQ-AR-12`/核心 §6.4、§6.6（本域不自行定义归属结论） | `verify(rawTx, kind, expectedBapId, signedCoverage)` → `VERIFIED / INVALID / UNKNOWN` | 本域 adapter/验证器（当前不存在） | **pending**（`OQ-BE-AR-11`）：未关闭前恒 `UNKNOWN`，同步走 202 `evidence-pending` | `INVALID` 才可 422；`UNKNOWN` 不得当 `valid`；**禁止**用 `TransactionEvidenceReader.identitySignature` 的 AIP-only 结果替代 Artifact 签名结论；SIGMA 与 BAP/AIP 分协议处理 |
 | `OrdinalQueryPort` | `OrdinalQueryPort`（§4.3 出，SUP-09） | `Optional<OrdinalObservation> current(String origin)`、`List<OrdinalObservation> history(String origin)`、`Optional<OrdinalObservation> output(String outpoint)` | Chain Query adapter → artifact app | proposed（`adapter/OrdfsOrdinalAdapter`） | 不可用返回 `UNKNOWN` + coverage，不返回空结论冒充不存在 |
 | `InscriptionNumberQuery` | 同（§4.3 出，SUP-10） | `Optional<InscriptionNumberEvidence> byInscriptionId(String)`、`byOrigin(String)`、`byNumber(String)` | 编号源 → artifact app（当前仅 Pending 降级实现） | **pending**（`OQ-AR-01`）：`adapter/PendingInscriptionNumberQuery` 恒返回 `UNVERIFIED`，不调上游 | 能力未提供时恒 `NUMBER_UNVERIFIED`；不本地发号、不预估 |
-| `BindingEvidenceReader` | 同（§4.3 入，契约未定） | `Optional<BindingEvidence> active(String bapId, String origin)`、`activeByOrigin(String origin)` | 公开验证器 / 索引 → artifact app（当前仅 Pending 降级实现） | **pending**（`OQ-AR-02`）：`adapter/PendingBindingEvidenceReader` 只回未核验 | 未核验摘要不得升级为 `ACTIVE`；见 OQ-BE-AR-04 |
+| `OwnWordBindingVerifier` | 同（§4.3 本地） | `verify(rawTx, expectedArtifact, expectedBapId)` → `BindingVerification` | artifact app → domain | 设计级（协议编码待 Contracts 冻结） | 签名/重锁/顺序不成立返回 invalid；材料不足返回 unknown，不写 ACTIVE |
 | `ArtifactProjectionReader` | 同（§4.3 出） | `Optional<ArtifactDetailRecord> byInscriptionId(String)`、`Optional<NumberObservationRecord> numberByInscriptionId(String)`、`List<ArtifactInventoryRecord> inventoryByBapId(String)` | persist → artifact app | proposed（`persist/SqlArtifactProjectionReader`） | 读取失败 → 503，不返回空结果冒充不存在 |
 | `ArtifactProjectionRepository` | 同（§4.3 本地） | `ProjectionWriteResult apply(ArtifactProjectionWrite)`、`boolean appendObservation(NumberObservationRecord)` | artifact app → persist | proposed | 写入失败保留原投影；观测只追加；按 `inscriptionId` 幂等 |
 | `ArtifactBindingReader` | `ArtifactBindingReadPort`（§4.3 出） | `Optional<ArtifactBindingRecord> activeByBapId(String)`、`activeByOrigin(String)`、`List<ArtifactBindingRecord> historyByBapId(String)` | persist → artifact app（Explorer/Identity 后续只读） | proposed；`OQ-AR-02` 关闭前只读空/未知，不伪造 `ACTIVE` | 索引不可读 → 拒绝并保持原 Current，不做乐观替换 |
-| `ArtifactBindingRepository` | 同（§4.3 本地） | `boolean activate(ArtifactBindingWrite)`、`boolean end(String bapId, String origin, String endReason, long endedAt)` | artifact app → persist | **deferred**：`OQ-AR-02` 关闭前无调用路径、不建表、不写 `ACTIVE`；BIND/REMOVE 只到 202 `evidence-pending` | 关闭后双向唯一冲突返回冲突结论，不并存两条 `ACTIVE` |
+| `ArtifactBindingRepository` | 同（§4.3 本地） | `boolean activate(ArtifactBindingWrite)`、`boolean end(String bapId, String origin, String endReason, long endedAt)` | artifact app → persist | 设计级 | 双向唯一冲突返回冲突结论，不并存两条 `ACTIVE` |
 | `ArtifactOperationReader` | `OperationJournalPort` 的服务端受理部分（§4.3 本地） | `Optional<ArtifactOperationRecord> byOperationId(String)`、`byTxid(String)` | persist → artifact app | proposed | 未登记返回空（404），不制造 TxID |
 | `ArtifactOperationRepository` | 同（§4.3 本地） | `boolean register(ArtifactOperationWrite)`、`boolean advance(String operationId, String evidenceState, String conclusion)` | artifact app → persist | proposed | 幂等键冲突返回冲突结论；写入失败不进入后续提交 |
-| `ArtifactContentReader` | 同（§4.3 出，可选） | `Optional<ArtifactContentView> content(String contentUri)` | 内容源（OrdFS 等）→ artifact app | proposed；**本轮不落地**（OQ-BE-AR-08） | 不可读只给类型与占位，不替换用户内容 |
+| `ArtifactContentReader` | 同（§4.3 出） | `Optional<ArtifactContentView> content(String contentUri)` | 内容源（OrdFS 等）→ artifact app | 设计级；v0.1.0 落地 | 不可读只给类型与占位；仅静态 PNG/JPEG 内联 |
 | `DomainEventPublisher` | 同（§4.3 出） | `void publish(ArtifactEvent event)` | artifact app → 消息 | proposed；本轮只留接口，不发布（OQ-BE-AR-09） | 发布失败重试，不改业务结论 |
 
 - 端口 model 统一放 `artifact/port/model`，用 record/不可变类；不建统一大容器，model 不依赖 Spring/BSON/Mongo。
-- **pending 端口不得写成可调用事实**：`InscriptionNumberQuery`、`BindingEvidenceReader` 只接确定性降级实现（命名带 `Pending`），其返回值必须带“未核实/未提供”语义；关闭前 `F-API-AR-03` 恒 202。`OQ-AR-02` 关闭前 `BindingEvidenceReader` 只回未核验，`ArtifactBindingRepository.activate` 没有可放行的调用路径，`kind=BIND/REMOVE` 的同步只返回 202 `evidence-pending`，不写 `ACTIVE`；不得用本地数据库写入、创建者、签名者或持仓代替公开验证。
+- **pending 端口不得写成可调用事实**：`InscriptionNumberQuery` 只接确定性降级实现，返回值必须带“未核实/未提供”语义；关闭前 `F-API-AR-03` 恒 202。`OwnWordBindingVerifier` 的协议编码/版本由 Contracts 冻结；在冻结前不得把字节格式写成已定契约，也不得用数据库写入、创建者、签名者或持仓代替协议验证。
 - 装配：两个 `Pending*` 降级 bean 是唯一实现，保证 Spring 注入完整；若后续出现真实实现，用 `@Primary` 切换并登记契约变更，不改用例签名。
 
 ## 6. 查询模型与写侧结果
@@ -256,7 +257,7 @@ com.metanet4j.ownword.artifact
 | --- | --- | --- | --- | --- |
 | `artifact_projection` | 资产详情投影（可重建读模型，`D-AR-07`） | `inscription_id` | `created_at`/`observed_at` 为 epoch ms `bigint`；`create_time`/`update_time` 为 `timestamp` | 按 `inscription_id` 幂等覆盖；重建不清 `artifact_operation` |
 | `artifact_number_observation` | 编号观测，只追加（`V-AR-01`、`D-AR-09`） | `observation_id` | `observed_at` epoch ms + `create_time`；**无 `update_time`**（只追加） | 追加；当前结论取 `observation_success = 1` 且 `observed_at` 最近的行；失败观测只作诊断与恢复材料 |
-| `artifact_binding`（**deferred；OQ-AR-02 关闭前不建/不写**） | 关联索引，可重建、非权威（`D-AR-08`） | `binding_id` | `started_at`/`ended_at`/`observed_at` epoch ms | 按证据重放；保留 `end_reason` 与原时点 |
+| `artifact_binding` | 关联索引，可重建、非权威（`D-AR-08`） | `binding_id` | `started_at`/`ended_at`/`observed_at` epoch ms | 按证据重放；保留 `end_reason` 与原时点 |
 | `artifact_operation` | 操作受理与技术状态（服务端受理引用） | `operation_id` | `observed_at`、`create_time`/`update_time` | 不重建（恢复材料）；投影重建不删除 |
 
 索引与约束（草案，未执行）：
@@ -277,7 +278,7 @@ com.metanet4j.ownword.artifact
 
 - `artifact_projection` 的 `origin` 唯一仅在**当前范围禁止重铭刻/Burn**的假设下成立；开放重铭刻前须重新裁决 Origin 与 Inscription ID 的键/唯一约束（核心 §6.8 已将重铭刻列为后续能力）。
 - `artifact_number_observation` 的“当前结论”只取 `observation_success = 1` 的最近一行；`NUMBER_UNVERIFIED` 或来源不可用的观测记为 `observation_success = 0`，用于诊断与展示上次成功结果，不得覆盖当前结论（核心 `V-AR-01`、领域 `D-AR-09`）。
-- `artifact_binding` 在 `OQ-AR-02` 关闭前只保留草案，不建表、不写任何行；关闭后 `ACTIVE` 只在证据状态已验证时可写：应用层拒绝 + `ck_artifact_binding_active_verified`；两个方向的部分唯一索引（谓词含 `evidence_verified = 1`，与 `CHECK` 双保险）分别保证 `REL-07` 与 `REL-08`，历史行（`HISTORICAL`/`INVALID`）不参与唯一约束、不被删除。
+- `artifact_binding` 的 `ACTIVE` 只在 OwnWord Binding 验证通过时可写：应用层拒绝 + `ck_artifact_binding_active_verified`；两个方向的部分唯一索引（谓词含 `evidence_verified = 1`，与 `CHECK` 双保险）分别保证 `REL-07` 与 `REL-08`，历史行（`HISTORICAL`/`INVALID`）不参与唯一约束、不被删除。
 - `artifact_operation.evidence_state` 只取证据/观测阶段的 7 个技术状态；投影类状态（`PROJECTED`/`STALE`/`REBUILDING`/`CONFLICT`）属于投影侧表达，不写入操作行（领域 §6.2）。
 - `artifact_operation` 幂等键 `operation_id`：同键同 `txid` 返回 200（`status=replayed`），同键换 `txid`/内容返回 409；同 `txid` 不同 `operationId` 允许多个子操作，不以 `txid` 做全局唯一；未知相位保留 `evidence_state` 原值，不改写为失败。
 - 与既有 8 张表的关系：**不修改** `bap_id`/`bap_signer`/`bsocial_tx_record`/`bap_attest`/`bap_tx_record`/`tx_utxo`/`tx_rawkey_index`/`block_task`；新增 4 表同库 `bap_user`，命名 `artifact_*`、归属 Artifact 上下文，不加跨表外键（跨上下文不做数据库约束，`bap_id` 只存原值）；store-sql 侧新增 `query/ArtifactQueryRepository`、`write/ArtifactProjectionStore`、`write/ArtifactBindingStore`、`write/ArtifactOperationStore` 与 `query/model/Artifact*Row`，Mapper 落 `src/main/resources/mapper/artifact/*.xml`（提议）。
@@ -286,19 +287,20 @@ com.metanet4j.ownword.artifact
 
 ## 8. DTO 与契约（全部 proposed，未实现）
 
-### 8.1 API 全景（`F-API-AR-01`~`06`）
+### 8.1 API 全景（`F-API-AR-01`~`07`）
 
 | 编号 | Method | Path | 请求 VO | 响应 VO | 成功状态 | 幂等键 | 依赖端口/字段 | 覆盖与来源 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `F-API-AR-01` | GET | `/api/v1/artifacts/{inscriptionId}` | 路径参数 | `ArtifactDtos.DetailView` | 200 | 安全方法 | `ArtifactProjectionReader`、`ArtifactBindingReader` | `meta.source`/`observedAt`/`coverage` 取投影与观测来源 |
 | `F-API-AR-02` | GET | `/api/v1/artifact-inventory?bapId={bapId}` | 查询参数 | `ArtifactDtos.InventoryView` | 200 | 安全方法 | `ArtifactBindingReader` | current/history 来自本地索引；held 由前端合并 |
 | `F-API-AR-03` | GET | `/api/v1/artifacts/by-number/{number}` | 路径参数 | `ArtifactDtos.NumberLookupView` | 200 / 202 / 404 | 安全方法 | `InscriptionNumberQuery`(pending)、`ArtifactProjectionReader`、`ArtifactBindingReader` | 编号源不可用时 202 `UNVERIFIED` |
-| `F-API-AR-04` | POST | `/api/v1/artifact-operations/sync` | `ArtifactDtos.SyncRequest`（`operationId/kind/bapId/txid/rawTx/inscriptionId?/origin?/outpoint?/target?`）+ `Idempotency-Key` | `ArtifactDtos.OperationView` | 200 / 201 / 202 | `Idempotency-Key = operationId`；`txid` 普通索引，可对应多个子操作；CREATE 可从 rawTx 派生资产，BIND/REMOVE/TRANSFER 必须带 `inscriptionId`（可带 `origin/outpoint`）并由后端与 rawTx 交叉校验 | `ArtifactProtocolVerifier`、`ArtifactSignatureVerifier`、`OrdinalQueryPort`、`IdentityAttributionPort`、`TransactionEvidenceReader`、3 个 Repository | 受理与投影分列；`meta.source=storage`；声明与 rawTx 不一致 422 |
+| `F-API-AR-04` | POST | `/api/v1/artifact-operations/sync` | `ArtifactDtos.SyncRequest`（`operationId/kind/bapId/txid/rawTx/inscriptionId?/origin?/outpoint?`）+ `Idempotency-Key` | `ArtifactDtos.OperationView` | 200 / 201 / 202 | `Idempotency-Key = operationId`；`txid` 普通索引；CREATE 可从 rawTx 派生资产，BIND/REMOVE 必须带 `inscriptionId` 并由后端交叉校验；TRANSFER 在 v0.1.0 不接受 | `ArtifactProtocolVerifier`、`ArtifactSignatureVerifier`、`OwnWordBindingVerifier`、`OrdinalQueryPort`、`IdentityAttributionPort`、`TransactionEvidenceReader`、4 个 Repository | 受理与投影分列；Binding 双签/重锁验证；`meta.source=storage`；声明与 rawTx 不一致 422 |
 | `F-API-AR-05` | GET | `/api/v1/artifact-operations/{operationId}` | 路径参数 | `ArtifactDtos.OperationView` | 200 / 404 | 安全方法 | `ArtifactOperationReader` | 只读受理与相位，不触发重签 |
 | `F-API-AR-06` | POST | `/api/v1/artifacts/{inscriptionId}/observations` | `ArtifactDtos.ObservationRequest`（`{kind: NUMBER\|OWNERSHIP}`） | `ArtifactDtos.ObservationView` | 200 / 202 | 按 `(inscription_id, observed_at, source)` 收敛，不要求 `Idempotency-Key` | `OrdinalQueryPort`、`InscriptionNumberQuery`(pending)、`ChainObservationReader`、观测/投影仓储 | 只追加；来源不可用 202 `NUMBER_UNVERIFIED`/`PENDING` |
+| `F-API-AR-07` | GET | `/api/v1/artifacts/{inscriptionId}/content` | 路径参数 | `byte[]` + `Content-Type`/`Content-Length` | 200 / 404 / 413 / 415 / 502 / 503 | 安全方法 | `ArtifactProjectionReader`、`ArtifactContentReader` | 仅静态 PNG/JPEG；不内联 HTML/SVG/脚本；`X-Content-Type-Options: nosniff` |
 | 复用 | GET | `/api/v1/transactions/{txid}` | — | — | — | — | **当前不存在**（§13 漂移）：证据只经 `TransactionEvidenceReader` 端口读取，不在本文新增端点 | — |
 
-上表 6 条路由的信封一致：成功 `{data, meta}`、错误 `{error, meta}`（§8.6）；`meta` 均追加 `scope`、`coverage`。
+上表 7 条路由的信封一致：成功 `{data, meta}`、错误 `{error, meta}`（§8.6）；`meta` 均追加 `scope`、`coverage`。
 
 ### 8.2 逐端点状态码与结论
 
@@ -318,11 +320,11 @@ com.metanet4j.ownword.artifact
 | `F-API-AR-03` | 502 | 结果 `SERVICE_ERROR`（错误码 `UPSTREAM_UNAVAILABLE`） | 编号源返回错误（与未找到分开） |
 | `F-API-AR-04` | 200 | `status=replayed` | 同 `operationId` 且同 `txid` 已登记 |
 | `F-API-AR-04` | 201 | `status=registered` | 仅 `CREATE`：创建证据与资产投影已写；`BIND/REMOVE/TRANSFER` 不进入此分支（Binding 契约或 ownership 观测未完成），恒 202 |
-| `F-API-AR-04` | 202 | `status=unattributed`（`ARTIFACT_ATTRIBUTION_UNKNOWN`）或 `status=evidence-pending`（`ARTIFACT_EVIDENCE_PENDING`） | 归属无结论或证据未齐：只登记操作，不写业务投影与关联；`BIND/REMOVE` 在公开契约关闭前恒走此分支，`TRANSFER` 在 ownership 观测完成前也走此分支 |
+| `F-API-AR-04` | 202 | `status=unattributed`（`ARTIFACT_ATTRIBUTION_UNKNOWN`）或 `status=evidence-pending`（`ARTIFACT_EVIDENCE_PENDING`） | 归属无结论、Binding 双签/顺序未决或证据未齐：只登记操作，不写业务投影与关联 |
 | `F-API-AR-04` | 400 | `INVALID_REQUEST`/`INVALID_IDENTIFIER` | 键集不是 `{operationId,kind,bapId,txid,rawTx,inscriptionId?,origin?,outpoint?,target?}`、非 CREATE 缺 `inscriptionId`、`Idempotency-Key != operationId`、标识非法 |
 | `F-API-AR-04` | 409 | `ARTIFACT_OPERATION_CONFLICT`/`ARTIFACT_BINDING_CONFLICT` | 同一 `operationId` 换 `txid`/内容、`ACTIVE` 双向唯一冲突；同 `txid` 不同 `operationId` 允许多个子操作 |
 | `F-API-AR-04` | 413 | `REQUEST_TOO_LARGE` | `RequestBoundary` 6 MiB 直写（无 `field`） |
-| `F-API-AR-04` | 422 | `ARTIFACT_PROTOCOL_INVALID`/`ARTIFACT_ELIGIBILITY_FAILED`/`ARTIFACT_SIGNATURE_INVALID`/`INVALID_ADDRESS` | ord 信封/单聪校验失败、声明资产与 rawTx 不一致、7 类资格原因、签名验证器可用且覆盖不符、`target` 地址非法；验签器不可用时一律 202 `evidence-pending`，不下 422 |
+| `F-API-AR-04` | 422 | `ARTIFACT_PROTOCOL_INVALID`/`ARTIFACT_ELIGIBILITY_FAILED`/`ARTIFACT_SIGNATURE_INVALID`/`INVALID_ADDRESS`/`ARTIFACT_OPERATION_UNSUPPORTED` | ord 信封/单聪校验失败、声明资产不一致、5 类资格原因、签名不成立、`TRANSFER` 不在 v0.1.0 范围 |
 | `F-API-AR-04` | 502 | `UPSTREAM_UNAVAILABLE` | 证据/链上观测失败 |
 | `F-API-AR-04` | 503 | `STORAGE_UNAVAILABLE` | 存储写入失败（不显示完成后允许重复提交） |
 | `F-API-AR-05` | 200 | 操作视图 | 已登记 |
@@ -335,6 +337,12 @@ com.metanet4j.ownword.artifact
 | `F-API-AR-06` | 404 | `ARTIFACT_NOT_FOUND` | 投影未登记 |
 | `F-API-AR-06` | 502 | `UPSTREAM_UNAVAILABLE` | 编号/Ordinal 上游错误 |
 | `F-API-AR-06` | 503 | `STORAGE_UNAVAILABLE` | 观测或投影写入失败（保留上次结论） |
+| `F-API-AR-07` | 200 | 静态 PNG/JPEG 字节 | 内容类型/解码检查通过，大小 ≤ 预览上限 |
+| `F-API-AR-07` | 404 | `ARTIFACT_NOT_FOUND` | 投影或内容引用不存在 |
+| `F-API-AR-07` | 413 | `CONTENT_TOO_LARGE` | 内容超过 2 MiB |
+| `F-API-AR-07` | 415 | `UNSUPPORTED_CONTENT_TYPE` | 非 PNG/JPEG 或解码失败 |
+| `F-API-AR-07` | 502 | `UPSTREAM_UNAVAILABLE` | 内容源失败 |
+| `F-API-AR-07` | 503 | `STORAGE_UNAVAILABLE` | 内容读取/缓存写入失败 |
 
 ### 8.3 错误码清单（proposed，需 Contracts 冻结）
 
@@ -349,9 +357,12 @@ com.metanet4j.ownword.artifact
 | 409 | `ARTIFACT_OPERATION_CONFLICT` | `operationId` 换 `txid`、`txid` 复用 | proposed（新） | 与既有 `OPERATION_CONFLICT` 二选一待裁决（OQ-BE-AR-10） |
 | 409 | `ARTIFACT_BINDING_CONFLICT` | `ACTIVE` 双向唯一冲突（`DUPLICATE_ACTIVE`） | proposed（新） | 拒绝新关联，要求先替换/移除 |
 | 413 | `REQUEST_TOO_LARGE` | POST 请求体超 6 MiB | 既有（`RequestBoundary` 直写，无 `field`） | 与 1Sat 参考实现单笔 50 MiB 上限（reference，本仓未验证）冲突，见 OQ-BE-AR-02 |
+| 413 | `CONTENT_TOO_LARGE` | 内容读取超过 2 MiB 预览上限 | proposed（新） | 不替代 POST 体积限制 |
+| 415 | `UNSUPPORTED_CONTENT_TYPE` | 内容不是静态 PNG/JPEG 或解码失败 | proposed（新） | 只影响预览 |
 | 422 | `ARTIFACT_PROTOCOL_INVALID` | ord 信封、单聪输出、输出数量校验失败 | proposed（新） | 不用 `INVALID_PROTOCOL`，避免与 B/MAP 协议混淆 |
 | 422 | `ARTIFACT_ELIGIBILITY_FAILED` | 资格 7 类原因之一 | proposed（新） | 原因码随 `error.field` 或 `data.reason` 输出，待契约定 |
 | 422 | `ARTIFACT_SIGNATURE_INVALID` | 身份签名覆盖或验签复核失败 | proposed（新） | 与既有 `SIGNATURE_INVALID` 关系待裁决 |
+| 422 | `ARTIFACT_OPERATION_UNSUPPORTED` | `TRANSFER` 在 v0.1.0 不接受 | proposed（新） | v0.1.1 开放 |
 | 202 | `ARTIFACT_ATTRIBUTION_UNKNOWN` | 归属无唯一结论 | proposed（新） | 不落投影，不当作失败 |
 | 202 | `ARTIFACT_EVIDENCE_PENDING` | 证据未齐、来源不可用 | proposed（新） | 保留原引用与上次结果 |
 | 502 | `UPSTREAM_UNAVAILABLE` | 上游失败 | 可复用（`identity/adapter/*` 已用） | 未知语义，不折叠为 404 |
@@ -371,7 +382,7 @@ com.metanet4j.ownword.artifact
 ### 8.5 OpenAPI 与契约测试冻结
 
 - 新增路由必须带 `@Operation` + `@OwnWordApi`（`fid`/`module`/`sideEffect`/`idempotency`/`compatibility`）+ `@Tag`；不手写 YAML，由 springdoc 运行期生成到 `target/openapi/ownword-api.yml`。
-- 实现时必须同步更新 `OpenApiContractTest`，否则 `clean test` 失败：`EXPECTED_PATHS` **7 → 13**、`OPERATION_METHODS` 同增 6 条、`EXPECTED_TAGS` 由 4 值增 `Artifact`、`info.description` 中的字面断言“7 条 GET/POST 路由”改为实际条数、`x-api-panorama` 行数随 `EXPECTED_PATHS.size()` 自动对齐。`OPERATION_METHODS` 当前用 `Map.of` 最多 10 对，13 条需改用 `Map.ofEntries`；`common/api/OpenApiConfig` 的 `addTagsItem` 也要补 `Artifact` tag。**未实现前不得先改该测试**（不得用测试造假实现）。
+- 实现时必须同步更新 `OpenApiContractTest`，否则 `clean test` 失败：`EXPECTED_PATHS` **7 → 14**、`OPERATION_METHODS` 同增 7 条、`EXPECTED_TAGS` 由 4 值增 `Artifact`、`info.description` 中的字面断言“7 条 GET/POST 路由”改为实际条数、`x-api-panorama` 行数随 `EXPECTED_PATHS.size()` 自动对齐。`OPERATION_METHODS` 当前用 `Map.of` 最多 10 对，14 条需改用 `Map.ofEntries`；`common/api/OpenApiConfig` 的 `addTagsItem` 也要补 `Artifact` tag。**未实现前不得先改该测试**（不得用测试造假实现）。
 - `fid` 取值：本文用 `F-API-AR-01`~`06`；现有约定是 `F-API-nn`（`F-API-03/05/06/07/08` 已用）与产品功能编号 `F-ID-nn`，新前缀是否接受由 Contracts 裁决（`OQ-BE-AR-10`）。`@OwnWordApi` 注释中的“当前 10 条”与实际 7 条不符，属待修漂移，不在本文改动。
 
 ### 8.6 信封与边界
@@ -430,7 +441,7 @@ com.metanet4j.ownword.artifact
 
 当前实现状态：**0 个 Artifact 类、0 条 Artifact 路由、0 张 Artifact 表、0 个 Artifact 测试**。本文所有类、表、路由与错误码均为目标；不得把任一项表述为已完成。
 
-**Contracts 冻结门禁**：6 条 API、错误码与 `fid` 全部 proposed（§8.1/§8.3）；Contracts 未冻结（`OQ-BE-AR-10`）前，P2/P3 只能做无 HTTP 的内部模型、端口与测试桩，**不得**先写 `@Operation`/`@OwnWordApi`、错误码字面量、代理放行或修改 `OpenApiContractTest`。冻结记录是 P2/P3 的进入条件。
+**Contracts 冻结门禁**：7 条 API、错误码与 `fid` 全部 proposed（§8.1/§8.3）；Contracts 未冻结（`OQ-BE-AR-10`）前，P2/P3 只能做无 HTTP 的内部模型、端口与测试桩，**不得**先写 `@Operation`/`@OwnWordApi`、错误码字面量、代理放行或修改 `OpenApiContractTest`。冻结记录是 P2/P3 的进入条件。
 
 | 阶段 | 产出 | 门禁 | 未决依赖 |
 | --- | --- | --- | --- |
@@ -439,22 +450,22 @@ com.metanet4j.ownword.artifact
 | P2 | 3 条读路由（`F-API-AR-01/02/03`）+ `ReadArtifactUseCase`/`ListArtifactInventoryUseCase`/`ResolveArtifactByNumberUseCase` + `ArtifactDtos` | MockMvc 路径/状态/字段顺序/信封；`coverage` 与 `source` 语义 | `OQ-BE-AR-07`/`08`；**Contracts 冻结（`OQ-BE-AR-10`）** |
 | P3 | `SyncArtifactOperationUseCase` + `QueryArtifactOperationUseCase` + `ArtifactOperationController` + 3 个写侧结果 | 200/201/202/400/409/422/502/503 分支；幂等重放 | `OQ-BE-AR-02`/`05`/`06`；**Contracts 冻结（`OQ-BE-AR-10`）** |
 | P4 | `ObserveArtifactUseCase` + `F-API-AR-06`、事件端口；事件发布仅在 `OQ-BE-AR-09` 裁决落地后启用 | 观测只追加、当前结论取最近成功、重建幂等、事件幂等键 | `OQ-BE-AR-09` |
-| P5 | OpenAPI 注解与 `OpenApiContractTest` 7→13、`ArchitectureRulesTest` 追加规则、`CONTEXT.md`、golden 快照 | `clean test` 全绿、Checkstyle 0、架构规则全绿、契约测试同步 | `OQ-BE-AR-10` |
+| P5 | OpenAPI 注解与 `OpenApiContractTest` 7→14、`ArchitectureRulesTest` 追加规则、`CONTEXT.md`、golden 快照 | `clean test` 全绿、Checkstyle 0、架构规则全绿、契约测试同步 | `OQ-BE-AR-10` |
 
-未验证（本文不主张已可用）：真实 Ord 铭文解析与单聪校验（reference `readme/test-vectors.md` 已列真实 txid，尚未取回/冻结 fixture）、Inscription Number 生产接口（无）、Binding 公开验证器（无）、Artifact 签名验证器（无）、钱包创建/转移执行与身份签名封装（无）、4 张表 DDL 与索引（未评审未执行）、HTTP E2E 与前端联调（未执行）。
+未验证（本文不主张已可用）：真实 Ord 铭文解析与单聪校验（reference `readme/test-vectors.md` 已列真实 txid，尚未取回/冻结 fixture）、Inscription Number 生产接口（无）、OwnWord Binding 验证器（设计级，编码待冻结）、Artifact 签名验证器（无）、钱包创建/转移执行与身份签名封装（无）、4 张表 DDL 与索引（未评审未执行）、HTTP E2E 与前端联调（未执行）。
 
 ### 10.1 未决裁决（OQ-BE-AR）
 
 | 编号 | 事项 | 对应上层 | 拥有方 | 关闭证据 | 未关闭影响 |
 | --- | --- | --- | --- | --- | --- |
-| `OQ-BE-AR-01` | 新增 4 张 `artifact_*` 表、列/索引约定与 DDL 执行 | 领域 `OQ-AR-09`、核心 §12 第 8 条 | 平台存储负责人 + 本仓 | 覆盖说明、重建演练、DDL 评审与手工执行记录 | §7 只是草案；`persist` 无表可写；6 条路由均无可读写数据 |
+| `OQ-BE-AR-01` | 新增 4 张 `artifact_*` 表、列/索引约定与 DDL 执行 | 领域 `OQ-AR-09`、核心 §12 第 8 条 | 平台存储负责人 + 本仓 | 覆盖说明、重建演练、DDL 评审与手工执行记录 | §7 只是草案；`persist` 无表可写；7 条路由均无可读写数据 |
 | `OQ-BE-AR-02` | Ord 交易同步端点形态（新端点 vs 扩展 SDK 分类）、受理回执与 6 MiB 请求体上限 vs 铭文 50 MiB | 领域 `OQ-AR-04`、K-13 | 本仓 + SDK 维护方 + Contracts | 端点选型结论、契约冻结、幂等/未归属/冲突/超限样例 | 写侧不可实现；大内容铭文无法登记 |
 | `OQ-BE-AR-03` | 编号查询能力与 `OrdinalQueryPort` 是否承担编号（SUP-10 接口路径未定） | 领域 `OQ-AR-01`、核心 §12 第 1 条 | metanet4j（Indexer） | 编号与 Inscription ID/Origin 对应、确认数、重组、未找到与服务错误样例 | `F-API-AR-03` 恒 202；编号 6 值只有 `UNVERIFIED` 可达 |
-| `OQ-BE-AR-04` | Binding 公开证据读取契约与 `ACTIVE` 的 `evidence_verified` 判据 | 领域 `OQ-AR-02`、核心 §12 第 4 条 | metanet4j + 钱包适配 + Contracts | 可重放公开记录与验证器、授权签名覆盖、替换/转出失效、双向唯一冲突样例 | `BindingEvidenceReader` 只能占位；绑定类操作只到本地索引 |
+| `OQ-BE-AR-04` | OwnWord Binding 协议编码/版本/验证器与 `ACTIVE` 判据 | 领域 `OQ-AR-02`、核心 §12 第 4 条 | 本仓 + Contracts | 协议冻结、验证器、正反/转移失效/双向唯一样例 | 协议编码未冻结前只做设计级验证器 |
 | `OQ-BE-AR-05` | 同步幂等键与受理回执：`operationId` + `txid` 双键、保存 `artifact_operation`，与现有 txid 单键、无回执不同 | 领域 `OQ-AR-04`、K-12 | Contracts + 本仓 | 契约冻结、双键语义样例（重放/换键/换 txid） | 幂等与 409 语义未冻结 |
 | `OQ-BE-AR-06` | 门禁所需 Identity 端口的实现：`IdentityAvailabilityReader`/`IdentityDestructionReader` 当前未接入 | Identity 核心 §12 第 9、10 条；Identity `OQ-ID-10`、`OQ-ID-11` | Identity 上下文 | 端口实现、停用/销毁样例、fail-closed 行为 | 写侧门禁只能 fail-closed；creator 只按已有证据显示 |
 | `OQ-BE-AR-07` | 库存来源与覆盖：后端不访问钱包，`ArtifactInventoryView` 是否只承 current + associationHistory | 领域 `OQ-AR-05`、核心 §12 第 6 条 | Contracts + 前端 | held 合并口径与覆盖字段样例 | 库存字段未冻结；空与错误表达未被契约锁定 |
-| `OQ-BE-AR-08` | 内容预览与内容读取：是否落地 `ArtifactContentReader`、是否走 OrdFS、预览检查强度 | 领域 `OQ-AR-06`、核心 §12 第 7 条 | 前端 + 本仓 | 恶意内容 fixtures 与浏览器验证 | 详情 `content` 层只给类型与引用，不内联预览 |
+| `OQ-BE-AR-08` | 受限内容读取端点、字节上限、格式/解码与安全测试 | 领域 `OQ-AR-06`、核心 §12 第 7 条 | 前端 + 本仓 | 内容端点契约、安全测试与浏览器验证 | 详情 `content` 仍只给类型与引用，不内联预览 |
 | `OQ-BE-AR-09` | 事件 schema、事件归属（`EV-ID-08` vs `EV-AR-03`）与 `DomainEventPublisher` 是否落地 | 领域 `OQ-AR-11`、`OQ-AR-08` | Contracts + 核心认知维护人 | 事件 schema 与版本、消费方幂等样例、编号归属裁决 | 只留接口，不发布事件 |
 | `OQ-BE-AR-10` | `x-fid` 取值约定（`F-API-AR-nn`）与错误码去重（`ARTIFACT_OPERATION_CONFLICT` vs 既有 `OPERATION_CONFLICT`、`ARTIFACT_SIGNATURE_INVALID` vs `SIGNATURE_INVALID`） | Contracts | Contracts | fid 约定与错误码冻结清单 | §8 的 fid/错误码只是 proposed，OpenAPI 测试不得先行修改 |
 | `OQ-BE-AR-12` | Ordinal 查询上游（OrdFS/1sat-stack 等）的可用性、鉴权、配额、覆盖、404 与上游故障样例；`OrdinalQueryPort` 的 OWNERSHIP 200 依赖它 | 领域 `OQ-AR-05`/`OQ-AR-06`、基线 R-07 | Chain Query 与运维 | 固定响应样例、配额/鉴权说明、404 vs 5xx 样例、离线 fixture | OWNERSHIP 可能只能 202/502；不得把上游 404 当资产不存在 |
@@ -481,7 +492,7 @@ com.metanet4j.ownword.artifact
 | X04 多笔/历史签名 | X04 | 子操作独立 `operationId`；`ArtifactProof` 证据引用；历史验签由 Identity 提供 | `ArtifactOperationTest`、`SyncArtifactOperationUseCaseImplTest` | 设计级（未执行） |
 | X05 未保存/结果未知 | X05 | 202 不写业务投影；`OUTCOME_UNKNOWN` 只查原操作 | `SyncArtifactOperationUseCaseImplTest` | 设计级（未执行） |
 | 核心 §11 | 2/4/5/12–15/28–42 | 按条目落到读/写/观测用例；编号 2/38/39 的输入解析在 domain，5/13/14/42 在观测策略，12/15 在 Binding/归属，29/30/32–37/40/41 多为前端或跨层 | 对应单测与契约快照；UI-only 项前端承接 | 设计级（未执行） |
-| `artifact.feature` | 2 个场景 | 编号未分配阻止关联 → `BindingEligibilityPolicy`；owner 不能推导 Binding → `ArtifactBindingReader`/投影组合 | `BindingEligibilityPolicyTest`、`ReadArtifactUseCaseImplTest` | 设计级（未执行） |
+| `artifact.feature` | 3 个场景 | 编号未分配仍可绑定 → `OwnWordBindingVerifier`/`BindingEligibilityPolicy`；owner 不能推导 Binding；转移后旧 Binding 历史 → 投影组合 | `OwnWordBindingVerifierTest`、`BindingEligibilityPolicyTest`、`ReadArtifactUseCaseImplTest` | 设计级（未执行） |
 
 后端只承接协议/资格/投影/幂等与证据边界；草稿、图片、页面状态、文案与无障碍由前端设计承接。上表不表示任何场景已通过；补充 BDD 场景与契约冻结前不扩大通过口径。
 
@@ -513,8 +524,8 @@ com.metanet4j.ownword.artifact
 | app | `SyncArtifactOperationUseCaseImplTest` | 分支顺序（幂等 → 协议 → 门禁 → 归属 → 证据 → 投影）；202 未归属/证据待核实；409 冲突；422 资格/签名；不得把接收当确认 | 未实现 |
 | app | `ObserveArtifactUseCaseImplTest` | 只追加、来源不可用保留上次结果、`written=false` 不写稳定值 | 未实现 |
 | web | `ArtifactControllerTest`、`ArtifactOperationControllerTest` | MockMvc standalone + 端口桩；路径/状态码/字段顺序/空值/`meta` 键序；`RequestBoundary` 403/413 差异 | 未实现 |
-| web | `ArtifactContractSnapshotTest` + golden | 6 条路由的响应快照逐字段比对（参照 content 11 份 golden 做法） | 未实现 |
-| 契约 | `OpenApiContractTest` 更新 | `EXPECTED_PATHS` 7→13、`OPERATION_METHODS`、`EXPECTED_TAGS` 加 `Artifact`、`info.description` 条数、`x-api-panorama` | 未实现（不得先行修改） |
+| web | `ArtifactContractSnapshotTest` + golden | 7 条路由的响应快照逐字段比对（参照 content 11 份 golden 做法） | 未实现 |
+| 契约 | `OpenApiContractTest` 更新 | `EXPECTED_PATHS` 7→14、`OPERATION_METHODS`、`EXPECTED_TAGS` 加 `Artifact`、`info.description` 条数、`x-api-panorama` | 未实现（不得先行修改） |
 | persist | `SqlArtifactProjectionReaderTest`、`SqlArtifactBindingRepositoryTest`、`SqlArtifactOperationRepositoryTest` | 行映射、幂等覆盖、部分唯一索引冲突、未知相位保留；PostgreSQL 集成需环境变量 | 未实现 |
 | 架构 | `ArchitectureRulesTest` 追加 §1.4 规则 | 源码扫描，不引 ArchUnit | 未实现 |
 

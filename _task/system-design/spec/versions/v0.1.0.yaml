@@ -157,7 +157,16 @@ releaseGates:
   - id: transaction-and-ordinal-query-main-chain-reorg
     status: open
     source: _task/system-design/spec/domain/supporting/README.md
-  - id: artifact-number-and-binding-contract
+  - id: artifact-number-query
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
+  - id: artifact-binding-protocol-encoding
+    status: open
+    source: _task/system-design/spec/domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md
+  - id: artifact-content-read-and-preview
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
+  - id: artifact-transfer-v011
     status: open
     source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
   - id: artifact-signature-verifier-and-attribution
