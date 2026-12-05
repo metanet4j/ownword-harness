@@ -2011,7 +2011,8 @@
         "E2E：18081 新构建 + PostgreSQL，受控 HTTP/DB 28/28；4 表计数 projection=2/number=2/binding=1/operation=1；证据 `.tmp/artifact-v0.1.0/e2e/`。",
         "浏览器：`/artifacts` 门禁、查找 165=202、详情四标签/PNG 预览/320px/深色+中文截图 `.tmp/artifact-v0.1.0/shots/01–10`；A03/A06/A08 写路径受钱包能力门禁，A07 禁用。",
         "验收报告：`spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md`；未验证：真实钱包 inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网；`verify:data-rac` 依赖钱包环境未通过。",
-        "未提交：后端/前端/根仓库改动待人工复核后按仓库提交；不标记 done。"
+        "未提交：后端/前端/根仓库改动待人工复核后按仓库提交；不标记 done。",
+        "提交：后端 `8502afd` + DDL `47920f7`（`feature/artifact-v0.1.0-component`）；前端 `9ad64bb` + 状态 `a33569f`（`feature/artifact-v0.1.0-web`）；根仓库契约/证据/状态提交见 Git 历史。"
       ],
       "nextStep": "人工复核实现、契约、验收报告与证据；确认后按仓库提交并更新 v0.1.0 清单；真实钱包/编号源/主网继续登记为阻塞。",
       "pendingDecisions": [
