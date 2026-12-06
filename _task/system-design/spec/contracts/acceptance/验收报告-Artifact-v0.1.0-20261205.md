@@ -39,7 +39,7 @@
 | 真实 API Artifact | `OWNWORD_API_TEST_URL=... npm test` | **144/144，0 跳过** | 前端任务台账 |
 | 前端测试门禁 | `verify:test-gate` | **270/270，0 失败 / 0 跳过** | 前端任务台账 |
 | Tailwind 门禁 | `OWNWORD_ACCEPTANCE_URL=5051 npm run verify:tailwind` | exit 0，0 warning | 前端任务台账 |
-| data-rac | `check-data-rac.mjs --base-url 5051` | **exit 1**：identity/editor 屏幕依赖已连接钱包与编辑器；欢迎等 3/8 通过，未写成通过 | 前端任务台账 |
+| data-rac | `check-data-rac.mjs --base-url 5051` | **exit 1**：8/8 屏因 sandbox socket 目录只读失败；脚本未覆盖 `/artifacts`；未写成通过 | 前端任务台账 |
 
 ## 3. test-java 真实交易 E2E
 
@@ -97,7 +97,7 @@ DB 断言覆盖：CREATE 投影字段（`inscriptionId=origin=currentOutpoint`�
 - Ordinal 与内容生产源未配置：ownership 与 BIND 的 prevout 由 EF/BEEF 夹具提供；真实上游可用性未验证。
 - 主网广播、确认、重组与真实交易向量未执行。
 - `artifact_transfer`、重铭刻/Burn、OpNS 名称、市场与 Explorer 不在本轮范围。
-- `verify:data-rac` 环境依赖未满足，不能记为通过。
+- `verify:data-rac` 因 sandbox socket 目录只读失败，且脚本未覆盖 `/artifacts`，不能记为通过。
 
 ## 8. 结论
 

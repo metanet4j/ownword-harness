@@ -2018,9 +2018,10 @@
         "Yours parity：锁定 `@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11；脚本前缀 199B/归一化脚本 314B 逐字节一致，交易结构一致，Node/Java 双向 SIGMA 验签通过；parity 1/1、19/19 checks；原 11/11 Identity/Content 对照不回归。",
         "读侧/浏览器：CREATE 201 后详情 200（creator、PNG、ownership PENDING、history 2）、库存 current+history、查找 202、内容 200；截图 `evidence/artifact-v010-sigma-20261206/shots/11-12`。",
         "仍未闭环：真实钱包 UI inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网广播与确认；前端写入口保持能力门禁。",
-        "2026-12-06 服务复核修复：工作台连接钱包后保持 `/artifacts`（前端 `534b950`）；空库存无 Current/历史时 inventory 用例 NPE 修复（后端 `c7999f0`），新增 2 条回归，ownword 415/0/0/1。测试钱包连接与工作台截图见 `evidence/artifact-v010-sigma-20261206/shots/14`。"
+        "2026-12-06 服务复核修复：工作台连接钱包后保持 `/artifacts`（前端 `534b950`）；空库存无 Current/历史时 inventory 用例 NPE 修复（后端 `c7999f0`），新增 2 条回归，ownword 415/0/0/1。测试钱包连接与工作台截图见 `evidence/artifact-v010-sigma-20261206/shots/14`。",
+        "2026-12-06 原型符合性评审：三路只读审计结论 **部分符合**；A01/A02/A04/A06/A08/A09 有实质简化，A03/A06/A08 写路径 `onSign` 为空、选择资格硬编码；发现并修复工作区菜单连接/断开整页崩溃（前端 `298fde8`）。报告 `spec/frontend/artifact/评审报告-Artifact原型符合性-20261206-113000.md`，截图 `evidence/artifact-prototype-review-20261206/`。"
       ],
-      "nextStep": "人工复核实现、SIGMA/EF/BEEF 契约、Yours parity 与证据；通过后更新版本清单并决定推送；真实钱包、编号源、主网继续登记为阻塞。",
+      "nextStep": "按原型评审 P1 逐页对齐 A01 工作台、A04 详情（编号复制/身份入口/320 Tabs）、A02/A03 创建与 Review；写路径等钱包能力接入；契约补 name 前不伪造名称。",
       "pendingDecisions": [
         "真实编号索引器（SUP-10）与 Ordinal 上游不可用，编号/ownership 观测按 pending 降级。",
         "钱包 inscribe/SIGMA 与 BAP 签名能力未接入，创建与 Binding 前端按 capability gate 关闭。",

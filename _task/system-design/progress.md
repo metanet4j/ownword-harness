@@ -2,6 +2,15 @@
 
 当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
 
+## Artifact 原型符合性评审（2026-12-06）
+
+- 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。
+- 已落地：路由、四标签、6 值编号、S2 token、深色、门禁/写锁/Review 冻结、空/错/不可用诚实提示。
+- 主要差距：工作台缺 Current 卡与两筛选、详情缺编号复制/身份入口/320 Tabs 收拢、创建缺返回/BAP/保存/离开确认/预览、选择页恒不可用、A08 无修复入口、查找仅编号；A03/A06/A08 `onSign` 为空。
+- P0：工作区菜单连接/断开时 RAC 整页崩溃；已用稳定 `Menu key` 修复（前端 `298fde8`），连接/断开各 2 轮复测无异常。
+- 证据：[评审报告](spec/frontend/artifact/评审报告-Artifact原型符合性-20261206-113000.md)、[截图](evidence/artifact-prototype-review-20261206/)。
+- 下一步：按 P1 逐页对齐，先 A01/A04，再 A02/A03；写路径等钱包能力。
+
 ## Artifact v0.1.0 SIGMA/EF/BEEF 与 Yours parity（2026-12-06）
 
 - 决策：CREATE 身份签名采用 SIGMA；`rawTx` 接受 raw/EF/BEEF；BIND/REMOVE 从 EF/BEEF prevout 验 owner 花费；Yours 锁定 templates 0.0.44/@bsv/sdk 2.8.11 做脚本/结构/双向验签。
