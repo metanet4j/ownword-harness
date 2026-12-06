@@ -6,7 +6,7 @@
 
 ## 结论
 
-- 后端 `ownword`：**413 tests / 0 failures / 0 errors / 1 skipped**；Checkstyle **0**。
+- 后端 `ownword`：**415 tests / 0 failures / 0 errors / 1 skipped**；Checkstyle **0**。
 - test-java HTTP：**18/18 通过**（CREATE raw/EF/BEEF 201；BIND raw 202、EF/BEEF 201；REMOVE raw 202、EF/BEEF 201；负例 422；并发 BIND 201+409）。
 - test-java DB：**7/7 通过**（投影、操作、关联、当前 outpoint、唯一索引、计数与既有表不变）。
 - Java 自检：**65 tests / 0 fail / 0 skip**（含 `ArtifactParityNodeSignatureTest`）。
@@ -20,6 +20,7 @@
 - [backend-test.log](backend-test.log)、[checkstyle.log](checkstyle.log)：后端门禁。
 - [shots/11-create-detail-sigma.png](shots/11-create-detail-sigma.png)：CREATE 201 后的只读详情（creator、PNG、PENDING ownership）。
 - [shots/12-ownership-pending.png](shots/12-ownership-pending.png)：Ownership 标签的待核实状态。
+- [shots/14-artifacts-connected.png](shots/14-artifacts-connected.png)：测试钱包连接后的工作台；无 Current/历史时库存 200、三组计数可见。
 
 ## 仍阻塞
 

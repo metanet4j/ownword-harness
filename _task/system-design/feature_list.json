@@ -2017,7 +2017,8 @@
         "test-java `tasks/artifact_v010`：18 条真实签名 fixture（CREATE ord+SIGMA、BIND/REMOVE OwnWord Binding）与 raw/EF/BEEF；HTTP 18/18、PG 断言 7/7、`./init.sh` 65/65 全通过；提交 `d519e08`（分支 `feature/artifact-v010-e2e`，未推送）。",
         "Yours parity：锁定 `@1sat/templates` 0.0.44、`@bsv/sdk` 2.8.11；脚本前缀 199B/归一化脚本 314B 逐字节一致，交易结构一致，Node/Java 双向 SIGMA 验签通过；parity 1/1、19/19 checks；原 11/11 Identity/Content 对照不回归。",
         "读侧/浏览器：CREATE 201 后详情 200（creator、PNG、ownership PENDING、history 2）、库存 current+history、查找 202、内容 200；截图 `evidence/artifact-v010-sigma-20261206/shots/11-12`。",
-        "仍未闭环：真实钱包 UI inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网广播与确认；前端写入口保持能力门禁。"
+        "仍未闭环：真实钱包 UI inscribe/SIGMA、编号源 SUP-10、Ordinal/内容生产源、主网广播与确认；前端写入口保持能力门禁。",
+        "2026-12-06 服务复核修复：工作台连接钱包后保持 `/artifacts`（前端 `534b950`）；空库存无 Current/历史时 inventory 用例 NPE 修复（后端 `c7999f0`），新增 2 条回归，ownword 415/0/0/1。测试钱包连接与工作台截图见 `evidence/artifact-v010-sigma-20261206/shots/14`。"
       ],
       "nextStep": "人工复核实现、SIGMA/EF/BEEF 契约、Yours parity 与证据；通过后更新版本清单并决定推送；真实钱包、编号源、主网继续登记为阻塞。",
       "pendingDecisions": [
