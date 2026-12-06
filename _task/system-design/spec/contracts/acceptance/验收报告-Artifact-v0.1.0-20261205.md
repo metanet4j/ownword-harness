@@ -23,8 +23,8 @@
 
 | 检查 | 命令 | 结果 | 证据 |
 | --- | --- | --- | --- |
-| 后端全量单测 | `mvn -o -pl metanet4j-ownword clean test` | **415 / 0 失败 / 0 错误 / 1 跳过** | [backend-test.log](../../../evidence/artifact-v010-sigma-20261206/backend-test.log) |
-| 基线对照 | 实现前 | 202/0/0/1；新增 213 条实际执行 | 任务台账 |
+| 后端全量单测 | `mvn -o -pl metanet4j-ownword clean test` | **416 / 0 失败 / 0 错误 / 1 跳过** | [backend-test.log](../../../evidence/artifact-v010-sigma-20261206/backend-test.log) |
+| 基线对照 | 实现前 | 202/0/0/1；新增 214 条实际执行 | 任务台账 |
 | Checkstyle | `mvn -o -pl metanet4j-ownword verify -DskipTests` | **0 违规** | [checkstyle.log](../../../evidence/artifact-v010-sigma-20261206/checkstyle.log) |
 | 架构规则 | `ArchitectureRulesTest` | **24/24**（含 Artifact 6 条） | 后端测试日志 |
 | OpenAPI 契约 | `OpenApiContractTest` | 7→14 路由、Artifact tag、14 行 panorama，通过 | 后端测试日志 |

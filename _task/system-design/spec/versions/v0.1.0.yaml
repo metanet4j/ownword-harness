@@ -66,7 +66,7 @@ artifacts:
   frontend:
     repository: metanet4j/ownword-web
     branch: feature/artifact-v0.1.0-web
-    observedCommit: 9151297
+    observedCommit: da4ffb9
     packageVersion: 0.1.0
     observationStatus: local-worktree-verified-not-pushed
     implementationEvidence: artifact-v0.1.0-implemented; typecheck/lint/build 0; tests 270; live Artifact 144/144
@@ -75,10 +75,10 @@ artifacts:
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
     branch: feature/artifact-v0.1.0-component
-    observedCommit: c7999f0
+    observedCommit: bcb3aa9
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: artifact-v0.1.0-implemented; SIGMA/EF/BEEF; tests 415/0/0/1; checkstyle 0; HTTP E2E 18/18; parity 1/1
+    implementationEvidence: artifact-v0.1.0-implemented; SIGMA/EF/BEEF; tests 416/0/0/1; checkstyle 0; HTTP E2E 18/18; parity 1/1
     review: needs-review
     productionVerified: false
   artifactE2e:

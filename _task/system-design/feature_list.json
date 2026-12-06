@@ -2023,7 +2023,8 @@
         "2026-12-06 原型返工 A01/A04：工作台 Current 摘要 + Held/Previously linked + 虚线空态；详情名称/身份入口/编号复制/320 Tabs/图片尺寸；Artifact 读页自动恢复会话。前端 `f1251d8`、后端 `d270544`，270 tests（247/23/0）。剩余 A02/A03/A06/A08。",
         "2026-12-06 原型返工 A02/A03（前端 `9597cb8`）：返回/离开确认/BAP ID/保存草稿/首屏不报红/默认内容隐藏图片；Review 图片预览；结果页业务标题与四阶段。剩余 A06/A08。",
         "2026-12-06 原型返工 A06/A08 首轮（前端 `8adcc54`）：选择页返回/Current/Held/创建；详情 INVALID 关联修复入口。未完成：listOutputs 未接入使 Held 列表/资格不可用；后端详情不返回 INVALID association，A08 仅 UI/单测。",
-        "2026-12-06 A08 真实可达（前端 `842ce1a`）：详情同时检查 association/history 的 INVALID，真实 API 注入后显示重试/选择其他/移除。A06 Held 列表仍受 listOutputs 阻塞。"
+        "2026-12-06 A08 真实可达（前端 `842ce1a`）：详情同时检查 association/history 的 INVALID，真实 API 注入后显示重试/选择其他/移除。A06 Held 列表仍受 listOutputs 阻塞。",
+        "2026-12-06 A01 名称真实化：后端 `bcb3aa9` 从 CREATE MAP 读取 name 并写投影，新 CREATE 详情/工作台显示 artifact-e2e-v010；后端 416/0/0/1，HTTP 18/18、DB 7/7。"
       ],
       "nextStep": "按原型评审 P1 逐页对齐 A01 工作台、A04 详情（编号复制/身份入口/320 Tabs）、A02/A03 创建与 Review；写路径等钱包能力接入；契约补 name 前不伪造名称。",
       "pendingDecisions": [
