@@ -274,6 +274,7 @@
 | 字段 | 类型 | 语义 |
 | --- | --- | --- |
 | `artifactRef` | `ArtifactRef` | 资产标识 |
+| `name` | string \| null | 铭文内容中的原始名称；未解析为 `null`，不回落为 Inscription ID 或 creator |
 | `number` | `NumberView` | 编号结论 |
 | `association` | `BindingSummary` \| null | 当前 `ACTIVE` 关联；无当前关联为 `null`，历史在 `history` |
 | `content` | `ContentView` | 内容类型与引用，不内联字节 |
