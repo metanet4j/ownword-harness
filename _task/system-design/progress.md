@@ -11,7 +11,7 @@
 - 证据：[评审报告](spec/frontend/artifact/评审报告-Artifact原型符合性-20261206-113000.md)、[截图](evidence/artifact-prototype-review-20261206/)。
 - 2026-12-06 返工 A01/A04：工作台 Current 摘要/两标签/虚线空态，详情名称/身份入口/编号复制/320 Tabs；读页自动恢复会话；前端 `f1251d8`、后端 `d270544`。
 - 2026-12-06 返工 A02/A03：返回/离开确认/BAP ID/保存草稿/首屏不报红；Review 图片预览；结果页业务标题与四阶段（`9597cb8`）。
-- 2026-12-06 返工 A06/A08 首轮：选择页 Current/Held/返回；详情 INVALID 关联修复入口（`8adcc54`）。A08 已由 history INVALID 真实验证（`842ce1a`）；A01 名称由 MAP 解析（后端 `bcb3aa9`）。Held 已接入 `listOutputs`/1sat origin 映射（`2dc0e41`），映射与 UI smoke 已测（`f36043e`，274 tests）；真实有持仓夹具仍待补。
+- 2026-12-06 返工 A06/A08 首轮：选择页 Current/Held/返回；详情 INVALID 关联修复入口（`8adcc54`）。A08 已由 history INVALID 真实验证（`842ce1a`）；A01 名称由 MAP 解析（后端 `bcb3aa9`）。Held 已接入 `listOutputs`/1sat origin 映射（`2dc0e41`），映射与 UI smoke 已测（`f36043e`，274 tests）；选择页空态去重（`d8e465a`）。真实有 1sat 持仓夹具仍待补。
 
 ## Artifact v0.1.0 SIGMA/EF/BEEF 与 Yours parity（2026-12-06）
 
