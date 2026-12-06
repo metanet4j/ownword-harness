@@ -66,7 +66,7 @@ artifacts:
   frontend:
     repository: metanet4j/ownword-web
     branch: feature/artifact-v0.1.0-web
-    observedCommit: da4ffb9
+    observedCommit: aa199d5
     packageVersion: 0.1.0
     observationStatus: local-worktree-verified-not-pushed
     implementationEvidence: artifact-v0.1.0-implemented; typecheck/lint/build 0; tests 270; live Artifact 144/144
