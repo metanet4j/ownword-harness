@@ -2029,7 +2029,8 @@
         "2026-12-06 Held 映射测试（前端 `f36043e`）：origin tag→inscriptionId 纯函数、非法/重复跳过；274 tests（251/23/0）。真实 1sat 持仓夹具仍待补。",
         "2026-12-06 A06 收口（前端 `d8e465a`）：选择页空态去掉重复创建按钮；Held 通过 `listOutputs` 1sat/origin 映射读取，无输出时 0；274 tests（251/23/0）。真实有 1sat 持仓夹具仍未构造。",
         "2026-12-06 A06 收口（前端 `f63cb52`）：Held ready 项可打开详情、资格未知诚实展示；Review/ActionReview onSign 未接线时禁用而非空函数；276 tests（253/23/0）。",
-        "2026-12-06 关联身份姓名（前端 `6df8d5d`）：Current/详情显示公开 BAP 姓名，失败保留 BAP ID；只展示不参与资格。"
+        "2026-12-06 关联身份姓名（前端 `6df8d5d`）：Current/详情显示公开 BAP 姓名，失败保留 BAP ID；只展示不参与资格。",
+        "2026-12-06 A06 held ready 真实验证（前端 `eec94eb` 文档）：测试钱包 createAction 根因是 BEEF depth>12；重置隔离钱包存储（保留助记词/BAP，备份 `.bak-20261207`）后 createAction 200，构造 1sat origin 输出，工作台/选择页显示 Held=1 与 View artifact。inscribe/bindingSignature 仍未接入。"
       ],
       "nextStep": "按原型评审 P1 逐页对齐 A01 工作台、A04 详情（编号复制/身份入口/320 Tabs）、A02/A03 创建与 Review；写路径等钱包能力接入；契约补 name 前不伪造名称。",
       "pendingDecisions": [
