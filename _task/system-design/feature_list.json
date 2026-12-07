@@ -2032,9 +2032,10 @@
         "2026-12-06 关联身份姓名（前端 `6df8d5d`）：Current/详情显示公开 BAP 姓名，失败保留 BAP ID；只展示不参与资格。",
         "2026-12-06 A06 held ready 真实验证（前端 `eec94eb` 文档）：测试钱包 createAction 根因是 BEEF depth>12；重置隔离钱包存储（保留助记词/BAP，备份 `.bak-20261207`）后 createAction 200，构造 1sat origin 输出，工作台/选择页显示 Held=1 与 View artifact。inscribe/bindingSignature 仍未接入。",
         "2026-12-07 inscribe 真实闭环（前端 `a210d29`）：Review→@1sat/actions inscribe（signWithBAP，identity-0 适配）→ CREATE sync 201；txid 51e21f08…2005，详情 name/creator 正确；Binding 签名模块与 10 测试已落地。295 tests（272/23/0）。",
-        "2026-12-07 BIND/REMOVE 真实闭环（前端 `b2a53b6`）：BIND 201 txid 4d2214…，浏览器 REMOVE 201 txid 7dd646…，DB ACTIVE→HISTORICAL/REMOVED；304 tests（281/23/0）。"
+        "2026-12-07 BIND/REMOVE 真实闭环（前端 `b2a53b6`）：BIND 201 txid 4d2214…，浏览器 REMOVE 201 txid 7dd646…，DB ACTIVE→HISTORICAL/REMOVED；304 tests（281/23/0）。",
+        "2026-12-07 原型 P1 收口（前端 `8ee5e93`）：Current 从 Held 去重；origin tag→CI origin→裸 origin 当前 outpoint；305 tests（282/23/0）。A01/A04/A02/A03/A06/A08 全部落地，创建/BIND/REMOVE 真实 201。"
       ],
-      "nextStep": "按原型评审 P1 逐页对齐 A01 工作台、A04 详情（编号复制/身份入口/320 Tabs）、A02/A03 创建与 Review；写路径等钱包能力接入；契约补 name 前不伪造名称。",
+      "nextStep": "人工复核本轮 P1 返工、真实 201 证据与剩余 P2（名称/身份/文案）；通过后更新版本清单与推送。",
       "pendingDecisions": [
         "真实编号索引器（SUP-10）与 Ordinal 上游不可用，编号/ownership 观测按 pending 降级。",
         "钱包 inscribe/SIGMA 与 BAP 签名能力未接入，创建与 Binding 前端按 capability gate 关闭。",
