@@ -35,7 +35,7 @@
 | Yours parity | `tools/reference-compare/run-artifact.sh` | **1/1 PASS，19/19 checks**；脚本/结构/双向验签通过 | [parity-report.json](../../../evidence/artifact-v010-sigma-20261206/parity-report.json) |
 | DDL | `bap_user` 执行 `DDL-Artifact-v0.1.0.sql` | 4 表、16 索引、0 外键；重复执行无新增 | `metanet4j-store-sql/src/main/resources/ddl/` |
 | 前端类型 / lint / 构建 | 三条命令 | 全部 exit 0 | 前端任务台账 |
-| 前端单测 | `npm test` | **276 / 253 通过 / 23 跳过 / 0 失败** | 前端任务台账 |
+| 前端单测 | `npm test` | **304 / 281 通过 / 23 跳过 / 0 失败** | 前端任务台账 |
 | 真实 API Artifact | `OWNWORD_API_TEST_URL=... npm test` | **144/144，0 跳过** | 前端任务台账 |
 | 前端测试门禁 | `verify:test-gate` | **270/270，0 失败 / 0 跳过** | 前端任务台账 |
 | Tailwind 门禁 | `OWNWORD_ACCEPTANCE_URL=5051 npm run verify:tailwind` | exit 0，0 warning | 前端任务台账 |
