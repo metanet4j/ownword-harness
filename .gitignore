@@ -21,6 +21,8 @@
 /_task/backend-worktree/*/
 /_task/fronted-worktree/*/
 /_task/prototype-worktree/*/
+# 任务证据（大体积截图与数据，只保留在本地）
+/_task/evidence/
 
 # ============ 整体忽略的外部资料 / vendor ============
 # reference: 上游参考仓库，只保留说明与来源锁定清单
