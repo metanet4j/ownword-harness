@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "bd9bef2",
-    "headVersion": "v0.4.0-r21",
+    "headCommit": "fbe812f",
+    "headVersion": "v0.4.0-r22",
     "contentVersion": "v0.4.0"
   },
   "features": [
@@ -452,7 +452,8 @@
       "pendingConfirmations": [],
       "evidence": [
         "提交 bd9bef2，v0.4.0-r21",
-        "1440/390 实测；guest 无钱包访问；分享/首页/作者跳转通过；axe 无 violations"
+        "1440/390 实测；guest 无钱包访问；分享/首页/作者跳转通过；axe 无 violations",
+        "所有分享入口统一支持 Copy link 与系统分享菜单：fbe812f，v0.4.0-r22；内容/身份分享及直接打开已验证"
       ]
     }
   ]
