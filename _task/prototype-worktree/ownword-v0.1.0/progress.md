@@ -1,0 +1,18 @@
+# 当前进展
+
+用户 2026-12-09 已确认按 R17 → R18 → R19 → R20 串行执行，并确认 R17 包含 Key Rotation 两页 8 项。四项均已实现、验证并提交，当前统一为 `needs-review`，等待用户视觉验收。
+
+原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `64801b4`（`v0.4.0-r18`，内容版本 `v0.4.0`）。
+
+| 事项 | 提交 | 对照页 | 状态 |
+| --- | --- | --- | --- |
+| R17 Identity 11 页 42 项 | `fcc8f50` | `visual-review-identity-review-20261209-190500.html` | needs-review |
+| R18 Content 6 页 17 项 | `dde0dc9` | `visual-review-content-review-20261209-193000.html` | needs-review |
+| R19 Artifact 10 页 61 项 | `1c9c778` | `visual-review-artifact-review-20261209-195500.html` | needs-review |
+| R20 评论跟进 C01–C10 | `64801b4` | `visual-review-comment-followup-20261209-201500.html` | needs-review |
+
+共同验证：每项 `npm run build` 与 `npm run check` 通过；146 条通用模型断言、13 个 Artifact 模型组及 Content/Homepage 检查通过。浏览器走通身份创建/编辑/复制/轮换、Content 空态/失败恢复/四视图/发布/阅读/历史、Artifact 创建到关联/转移/查找/公开身份、评论跟进分享/名单/关系过时/签名复制。受影响页面 axe 无 violations；320px 无横向溢出。
+
+已知边界：`./init.sh` 仍被仓库自带 `copy.js` 的 `window is not defined` 阻断，继续使用 `npm run check` 作为现行门禁。R19 的真实 BEEF 与链上 readback 属生产接入范围，原型使用明确标记的样例证据。Welcome 有 3 项渐变背景对比度待人工复核，未计为 violations。
+
+下一步：用户按四个对照页进行视觉验收；反馈对应到 R17/R18/R19 编号或 C01–C10，在已确认范围内修订并更新对照页。

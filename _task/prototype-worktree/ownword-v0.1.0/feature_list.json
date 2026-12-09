@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "allowedStatuses": [
+    "not-started",
+    "in-progress",
+    "needs-review",
+    "blocked",
+    "done"
+  ],
+  "activeFeature": "R20",
+  "environment": {
+    "worktree": "ownword-prototype",
+    "sourceRepository": "designs/own-word-prototype-pick",
+    "baselineCommit": "50d08e27b7b006a9be3f37c083ce17d30fbc11a0",
+    "branch": "codex/prototype-v0.1.0",
+    "prdVersion": "v0.1",
+    "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+    "previewPort": 4311,
+    "designSystem": "react-spectrum-s2",
+    "designSystemNamespace": "ReactSpectrumS2_ad4872",
+    "headCommit": "64801b4",
+    "headVersion": "v0.4.0-r18",
+    "contentVersion": "v0.4.0"
+  },
+  "features": [
+    {
+      "id": "R17",
+      "name": "Identity 全流程评审整改（11 页 / 42 项）",
+      "dependencies": [
+        "用户 2026-12-09 指示按 TODO/identity-review-index.html 处理",
+        "基于 v0.4.0-r14（aea6163）；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
+        "开工门禁：方案页经用户确认后实施",
+        "与 R18、R19 共用 ownword-prototype worktree 和构建产物，须串行；同一时间只允许一个 in-progress"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "pages": 11,
+        "items": 42,
+        "priority": {
+          "P0": 2,
+          "P1": 16,
+          "P2": 17,
+          "P3": 7
+        }
+      },
+      "sources": {
+        "index": "TODO/identity-review-index.html",
+        "pages": [
+          {
+            "no": "01",
+            "page": "Welcome / Get started",
+            "review": "TODO/visual-review-welcome-20261209-121741.html",
+            "items": 4,
+            "priority": "P1×1 / P2×2 / P3×1"
+          },
+          {
+            "no": "02",
+            "page": "Resolving identity",
+            "review": "TODO/visual-review-resolving-20261209-122220.html",
+            "items": 3,
+            "priority": "P1×1 / P2×1 / P3×1"
+          },
+          {
+            "no": "03",
+            "page": "Resolve error",
+            "review": "TODO/visual-review-resolve-error-20261209-122820.html",
+            "items": 3,
+            "priority": "P1×1 / P2×1 / P3×1"
+          },
+          {
+            "no": "04",
+            "page": "Identity Setup / Complete profile",
+            "review": "TODO/visual-review-identity-setup-20261209-123058.html",
+            "items": 4,
+            "priority": "P1×2 / P2×2"
+          },
+          {
+            "no": "05",
+            "page": "Review identity",
+            "review": "TODO/visual-review-identity-review-20261209-123341.html",
+            "items": 3,
+            "priority": "P1×1 / P2×2"
+          },
+          {
+            "no": "06",
+            "page": "Identity ready",
+            "review": "TODO/visual-review-identity-ready-20261209-123622.html",
+            "items": 3,
+            "priority": "P1×1 / P2×1 / P3×1"
+          },
+          {
+            "no": "07",
+            "page": "My Identity",
+            "review": "TODO/visual-review-my-identity-20261209-120154.html",
+            "items": 6,
+            "priority": "P0×2 / P1×2 / P2×1 / P3×1"
+          },
+          {
+            "no": "08",
+            "page": "Edit profile",
+            "review": "TODO/visual-review-edit-profile-20261209-123900.html",
+            "items": 4,
+            "priority": "P2×3 / P3×1"
+          },
+          {
+            "no": "09",
+            "page": "Identity security",
+            "review": "TODO/visual-review-identity-security-20261209-124129.html",
+            "items": 4,
+            "priority": "P1×2 / P2×1 / P3×1"
+          },
+          {
+            "no": "10",
+            "page": "Review signing key rotation",
+            "review": "TODO/visual-review-rotation-review-20261209-124402.html",
+            "items": 4,
+            "priority": "P1×3 / P2×1"
+          },
+          {
+            "no": "11",
+            "page": "Signing key rotated",
+            "review": "TODO/visual-review-rotation-complete-20261209-124636.html",
+            "items": 4,
+            "priority": "P1×2 / P2×2"
+          }
+        ],
+        "evidence": "TODO/evidence/"
+      },
+      "doneCriteria": [
+        "产出方案页并经用户确认 11 页 42 项的范围、效果与验收项",
+        "P0 两项先修；P1/P2/P3 逐项落实，未实施项在对照页记录理由",
+        "使用绑定 S2 1.6.0 与现有 Token；不新增第二套样式、组件或交互规则",
+        "1440/390/320、中英文、浅深色截图核验；320 无横向溢出",
+        "npm run build 与 npm run check 通过；受影响页面 axe 检查无新增 violations",
+        "交付改后对照页，逐项回应评审项；用户视觉验收前保持 needs-review",
+        "按页或批次提交，消息带 (PRD v0.1_YYYYMMDD-HHMMSS)；只提交本任务改动"
+      ],
+      "confirmation": {
+        "decidedBy": "用户 2026-12-09 确认包含 Key Rotation 两页 8 项，并授权按 R17→R18→R19→R20 串行执行",
+        "scope": "11 页 42 项",
+        "plan": "design-proposal-identity-review-20261209-124700.html",
+        "review": "visual-review-identity-review-20261209-190500.html"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 fcc8f50，v0.4.0-r15",
+        "build/check 通过；146 模型断言",
+        "11 页 42 项对照页；28 份截图与 axe 证据",
+        "浏览器创建、编辑守卫、复制、安全与轮换流程通过；320px 无横向溢出"
+      ]
+    },
+    {
+      "id": "R18",
+      "name": "Content 全流程评审整改（6 页 / 17 项）",
+      "dependencies": [
+        "用户 2026-12-09 指示按 TODO/content-review-20261209-122000 处理",
+        "基于 v0.4.0-r14（aea6163）；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
+        "开工门禁：方案页经用户确认后实施",
+        "与 R17、R19 共用 ownword-prototype worktree 和构建产物，须串行；同一时间只允许一个 in-progress"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "pages": 6,
+        "items": 17
+      },
+      "sources": {
+        "index": "TODO/content-review-20261209-122000/index.html",
+        "pages": [
+          {
+            "no": "01",
+            "page": "内容工作台",
+            "route": "#/content",
+            "review": "TODO/content-review-20261209-122000/01-content-workspace.html",
+            "items": 3
+          },
+          {
+            "no": "02",
+            "page": "Markdown 编辑器",
+            "route": "#/write/:id",
+            "review": "TODO/content-review-20261209-122000/02-markdown-editor.html",
+            "items": 4
+          },
+          {
+            "no": "03",
+            "page": "发布前 Review",
+            "route": "#/review/:id",
+            "review": "TODO/content-review-20261209-122000/03-publication-review.html",
+            "items": 2
+          },
+          {
+            "no": "04",
+            "page": "发布进度与结果",
+            "route": "#/publish/:id",
+            "review": "TODO/content-review-20261209-122000/04-publication-progress.html",
+            "items": 3
+          },
+          {
+            "no": "05",
+            "page": "公开阅读页",
+            "route": "#/read/:id",
+            "review": "TODO/content-review-20261209-122000/05-public-reader.html",
+            "items": 3
+          },
+          {
+            "no": "06",
+            "page": "版本历史页",
+            "route": "#/history/:id",
+            "review": "TODO/content-review-20261209-122000/06-version-history.html",
+            "items": 2
+          }
+        ],
+        "evidence": "TODO/content-review-20261209-122000/evidence/"
+      },
+      "doneCriteria": [
+        "确认 Content 的版本归属与实施范围后再开工",
+        "产出方案页并经用户确认 6 页 17 项的范围、效果与验收项",
+        "17 项逐项落实，未实施项在对照页记录理由",
+        "使用绑定 S2 1.6.0 与现有 Token；不新增第二套样式、组件或交互规则",
+        "1440/390/320、中英文、浅深色截图核验；320 无横向溢出",
+        "npm run build 与 npm run check 通过；受影响页面 axe 检查无新增 violations",
+        "交付改后对照页，逐项回应评审项；用户视觉验收前保持 needs-review",
+        "按页或批次提交，消息带 (PRD v0.1_YYYYMMDD-HHMMSS)；只提交本任务改动"
+      ],
+      "confirmation": {
+        "decidedBy": "用户 2026-12-09 授权四项串行执行；按现有 Content 方案范围推进",
+        "scope": "6 页 17 项",
+        "plan": "design-proposal-content-review-20261209-124700.html",
+        "review": "待产出 visual-review-content-review-<时间戳>.html"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 dde0dc9，v0.4.0-r16",
+        "6 页 17 项对照页 visual-review-content-review-20261209-193000.html",
+        "build/check 通过；浏览器主流程与 320px 核验；工作台/编辑器/阅读/历史 axe 无 violations"
+      ]
+    },
+    {
+      "id": "R19",
+      "name": "Artifact 全流程评审整改（10 页 / 61 项）",
+      "dependencies": [
+        "用户 2026-12-09 指示按 TODO/artifact-review-20261209-122500 处理",
+        "基于 v0.4.0-r14（aea6163）；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
+        "开工门禁：方案页经用户确认后实施",
+        "与 R17、R18 共用 ownword-prototype worktree 和构建产物，须串行；同一时间只允许一个 in-progress"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "pages": 10,
+        "items": 61,
+        "priority": {
+          "P0": 5,
+          "P1": 38,
+          "P2": 18
+        }
+      },
+      "sources": {
+        "index": "TODO/artifact-review-20261209-122500/00-artifact-pages-20261209-122500.html",
+        "pages": [
+          {
+            "no": "01",
+            "page": "工作台",
+            "route": "#/artifacts",
+            "review": "TODO/artifact-review-20261209-122500/01-workspace-20261209-122500.html",
+            "items": 12,
+            "priority": "P0×1 / P1×5 / P2×6"
+          },
+          {
+            "no": "02",
+            "page": "创建草稿",
+            "route": "#/artifact-create",
+            "review": "TODO/artifact-review-20261209-122500/02-create-draft-20261209-122500.html",
+            "items": 5,
+            "priority": "P1×3 / P2×2"
+          },
+          {
+            "no": "03",
+            "page": "创建复核",
+            "route": "#/artifact-review",
+            "review": "TODO/artifact-review-20261209-122500/03-create-review-20261209-122500.html",
+            "items": 6,
+            "priority": "P1×4 / P2×2"
+          },
+          {
+            "no": "04",
+            "page": "选择资产",
+            "route": "#/artifact-select",
+            "review": "TODO/artifact-review-20261209-122500/04-select-artifact-20261209-122500.html",
+            "items": 6,
+            "priority": "P0×1 / P1×4 / P2×1"
+          },
+          {
+            "no": "05",
+            "page": "资产详情",
+            "route": "#/artifact/{id}",
+            "review": "TODO/artifact-review-20261209-122500/05-artifact-detail-20261209-122500.html",
+            "items": 5,
+            "priority": "P1×4 / P2×1"
+          },
+          {
+            "no": "06",
+            "page": "转移",
+            "route": "#/artifact-transfer/{id}",
+            "review": "TODO/artifact-review-20261209-122500/06-transfer-20261209-122500.html",
+            "items": 5,
+            "priority": "P1×5"
+          },
+          {
+            "no": "07",
+            "page": "关联/移除复核",
+            "route": "#/artifact-action",
+            "review": "TODO/artifact-review-20261209-122500/07-action-review-20261209-122500.html",
+            "items": 6,
+            "priority": "P0×2 / P1×3 / P2×1"
+          },
+          {
+            "no": "08",
+            "page": "操作结果",
+            "route": "#/artifact-operation/{id}",
+            "review": "TODO/artifact-review-20261209-122500/08-operation-result-20261209-122500.html",
+            "items": 5,
+            "priority": "P0×1 / P1×2 / P2×2"
+          },
+          {
+            "no": "09",
+            "page": "数字 ID 查找",
+            "route": "#/find",
+            "review": "TODO/artifact-review-20261209-122500/09-find-20261209-122500.html",
+            "items": 6,
+            "priority": "P1×4 / P2×2"
+          },
+          {
+            "no": "10",
+            "page": "公开身份",
+            "route": "#/identity/{bapId}",
+            "review": "TODO/artifact-review-20261209-122500/10-public-identity-20261209-122500.html",
+            "items": 5,
+            "priority": "P1×4 / P2×1"
+          }
+        ],
+        "evidence": "TODO/artifact-review-20261209-122500/screenshots/"
+      },
+      "doneCriteria": [
+        "产出方案页并经用户确认 10 页 61 项的范围、效果与验收项",
+        "5 个 P0 先修；跨页同根因合并处理，不逐页重复修补",
+        "P1/P2 逐项落实，未实施项在对照页记录理由；Transfer 页按范围结论处理",
+        "使用绑定 S2 1.6.0 与现有 Token；不新增第二套样式、组件或交互规则",
+        "1440/390/320、中英文、浅深色截图核验；320 无横向溢出",
+        "npm run build 与 npm run check 通过；受影响页面 axe 检查无新增 violations",
+        "交付改后对照页，逐项回应评审项；用户视觉验收前保持 needs-review",
+        "按页或批次提交，消息带 (PRD v0.1_YYYYMMDD-HHMMSS)；只提交本任务改动"
+      ],
+      "confirmation": {
+        "decidedBy": "用户 2026-12-09 授权四项串行执行；保留已有 R19 提交，完成剩余整改",
+        "scope": "TODO/artifact-review-20261209-122500 所列 10 页 61 项",
+        "plan": "待产出 design-proposal-artifact-review-<时间戳>.html",
+        "review": "待产出 visual-review-artifact-review-<时间戳>.html"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 1c9c778，v0.4.0-r17",
+        "10 页 61 项对照页 visual-review-artifact-review-20261209-195500.html",
+        "5 个 P0 与结果页崩溃修复；13 Artifact 模型组；创建到关联/转移/查找/公开身份流程通过"
+      ]
+    },
+    {
+      "id": "R20",
+      "name": "原型评论跟进（公开身份 / 关系名单 / 阅读页，10 条）",
+      "dependencies": [
+        "用户 2026-12-09 要求将评论优化建议写入 TODO 并登记事项；头像返回个人主页规则已确认，其余方案待确认",
+        "基于 v0.4.0-r14（aea6163）；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
+        "开工门禁：方案页经用户确认后实施",
+        "与 R17、R18、R19 共用 ownword-prototype worktree 和构建产物，须串行；同一时间只允许一个 in-progress",
+        "R20 与 R18 公开阅读页、R19 公开身份页重叠，实施前确认合并方式或边界"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "comments": 10,
+        "items": 10,
+        "routes": [
+          "#/identity/{bapId}",
+          "#/identity/{bapId}/following",
+          "#/identity/{bapId}/followers",
+          "#/content/{txid}",
+          "#/read/{id}"
+        ]
+      },
+      "sources": {
+        "todo": "TODO/comment-followup-20261209-174700.md",
+        "comments": "ownword-prototype/.prototype-review/comments.json"
+      },
+      "doneCriteria": [
+        "产出方案页并经用户确认 C01–C10 的范围、效果与验收项",
+        "C01 实现头像返回个人主页并移除公开身份主页孤立 Back；鼠标和键盘可用",
+        "C06 删除关系变化内部长句，刷新真实关系并提供具体、简短的下一步反馈",
+        "C07 两个名单的他人身份入口新开标签页，原名单页保持；其他身份入口不改变行为",
+        "C08 名单默认行移除交易 Proof 与成功结果块，保留必要状态和查询入口，好友详情移入弹层",
+        "C09/C10 公开身份页与阅读页统一 Share 行为，支持系统分享并保留复制降级和取消处理",
+        "C02/C04/C05 统一公开与应用内阅读页签名区，先呈现签名和确认结论，技术详情后置",
+        "C03 验收已有居中实现，仅在仍存在偏移时定点修正",
+        "1440/390/320、中英文、浅深色核验；320 无横向溢出；npm run build 与 npm run check 通过",
+        "交付改后对照页并逐项回应 C01–C10；用户视觉验收前保持 needs-review",
+        "按确认范围提交，消息带 (PRD v0.1_YYYYMMDD-HHMMSS)；只提交本任务改动"
+      ],
+      "confirmation": {
+        "decidedBy": "用户 2026-12-09 授权四项串行执行；按 TODO 既定方案实施",
+        "scope": "C01–C10",
+        "plan": "design-proposal-comment-followup-20261209-200000.html",
+        "review": "visual-review-comment-followup-20261209-201500.html"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 64801b4，v0.4.0-r18",
+        "C01–C10 对照页；13 份截图与 axe 证据",
+        "分享降级、名单新标签页、关系过时、签名复制通过；320px 无横向溢出"
+      ]
+    }
+  ]
+}
