@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R20",
+  "activeFeature": "R21",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "e5fe439",
-    "headVersion": "v0.4.0-r20",
+    "headCommit": "bd9bef2",
+    "headVersion": "v0.4.0-r21",
     "contentVersion": "v0.4.0"
   },
   "features": [
@@ -414,6 +414,45 @@
         "C01–C10 对照页；13 份截图与 axe 证据",
         "分享降级、名单新标签页、关系过时、签名复制通过；320px 无横向溢出",
         "用户反馈后修复公开主页 BAP ID 竖排：8bbaa97，v0.4.0-r19；1440/390 与 axe 复验通过"
+      ]
+    },
+    {
+      "id": "R21",
+      "name": "公开分享内容页与阅读目录修复",
+      "dependencies": [
+        "用户 2026-12-09 明确要求免登录公开分享页与手机目录修复"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "routes": [
+          "#/share/{txid}"
+        ],
+        "requirements": [
+          "无返回",
+          "无版本历史",
+          "复制链接分享",
+          "手机免登录",
+          "首页与个人主页入口"
+        ]
+      },
+      "sources": {
+        "review": "用户当前请求"
+      },
+      "doneCriteria": [
+        "目录桌面与手机排版正确",
+        "分享页 guest 会话可访问",
+        "无返回与版本历史",
+        "分享降级与首页/作者入口可用",
+        "build/check 与 axe 通过"
+      ],
+      "confirmation": {
+        "decidedBy": "用户 2026-12-09 直接提出功能与验收要求",
+        "scope": "公开分享内容页与目录修复"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 bd9bef2，v0.4.0-r21",
+        "1440/390 实测；guest 无钱包访问；分享/首页/作者跳转通过；axe 无 violations"
       ]
     }
   ]
