@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "8bbaa97",
-    "headVersion": "v0.4.0-r19",
+    "headCommit": "e5fe439",
+    "headVersion": "v0.4.0-r20",
     "contentVersion": "v0.4.0"
   },
   "features": [
@@ -231,7 +231,8 @@
       "evidence": [
         "提交 dde0dc9，v0.4.0-r16",
         "6 页 17 项对照页 visual-review-content-review-20261209-193000.html",
-        "build/check 通过；浏览器主流程与 320px 核验；工作台/编辑器/阅读/历史 axe 无 violations"
+        "build/check 通过；浏览器主流程与 320px 核验；工作台/编辑器/阅读/历史 axe 无 violations",
+        "用户反馈后修复编辑器导入导出按钮排版：e5fe439，v0.4.0-r20；1440/390 与菜单复验通过"
       ]
     },
     {
