@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "64801b4",
-    "headVersion": "v0.4.0-r18",
+    "headCommit": "8bbaa97",
+    "headVersion": "v0.4.0-r19",
     "contentVersion": "v0.4.0"
   },
   "features": [
@@ -411,7 +411,8 @@
       "evidence": [
         "提交 64801b4，v0.4.0-r18",
         "C01–C10 对照页；13 份截图与 axe 证据",
-        "分享降级、名单新标签页、关系过时、签名复制通过；320px 无横向溢出"
+        "分享降级、名单新标签页、关系过时、签名复制通过；320px 无横向溢出",
+        "用户反馈后修复公开主页 BAP ID 竖排：8bbaa97，v0.4.0-r19；1440/390 与 axe 复验通过"
       ]
     }
   ]

@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `64801b4`（`v0.4.0-r18`）。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `8bbaa97`（`v0.4.0-r19`）。
 - R17、R18、R19、R20 均已实现、验证并提交，状态均为 `needs-review`。
 - 对照页：`visual-review-identity-review-20261209-190500.html`、`visual-review-content-review-20261209-193000.html`、`visual-review-artifact-review-20261209-195500.html`、`visual-review-comment-followup-20261209-201500.html`。
 - 预览：原型 `http://127.0.0.1:4311/`，方案与对照页 `http://127.0.0.1:4312/`。
