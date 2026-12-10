@@ -25,7 +25,7 @@ description: 执行已授权的后端集成测试、后端 E2E 与接口联调�
 | 工程 | 定位与职责 | 执行边界 |
 | --- | --- | --- |
 | `_task/iteration-tests-python` | 接口与业务流程测试。通过 HTTP 驱动真实业务入口，组织多步调用、变量捕获、文件上传，以及异步终态、导出下载和文件内容的验证 | 业务写入只走已授权接口；不直接连接数据库 |
-| `_task/iteration-tests-java` | E2E 造数、接口驱动与数据库核验。用 SDK 构造 fixture，驱动已授权接口，并对 MySQL/Mongo 执行查询断言 | 业务写入只走已授权接口；数据库用例按查询执行，不直接 DDL/DML |
+| `_task/iteration-tests-java` | E2E 造数、接口驱动与数据库核验。用 SDK 构造 fixture，驱动已授权接口，并对 PostgreSQL（平台默认库）、MySQL、Mongo 执行查询断言 | 业务写入只走已授权接口；数据库用例按查询执行，不直接 DDL/DML |
 
 - **任务目录**：同一任务在两个工程中使用相同的 `tasks/<任务包>/` 标识。Python 任务包中的 `docs/` 维护计划和需求场景，`cases/` 维护 HTTP 用例，`fixtures/` 维护请求 JSON、Excel 等原始输入；Java 同名任务包的 `cases/` 维护数据库核对与接口用例，`fixtures/` 维护 SDK 造数结果，通过共同的需求/场景编号关联，不另维护一套业务规则。
 - **公共能力**：Python 公共代码、配置、文档、自测与脚本归 `common/`；Java 公共代码归 `com.ownword.tests.common.db`，任务代码归 `com.ownword.tests.tasks.<任务>`，公共资料归 `common/`。各任务的专用脚本、配置模板、测试与说明按同名任务归档，公共实现不依赖任务。任务包目录使用下划线，任务标识与用例 ID 保持稳定。
@@ -43,7 +43,7 @@ description: 执行已授权的后端集成测试、后端 E2E 与接口联调�
 
 1. 读 `_task/<任务名>/AGENTS.md`，确认优先级、证据位置和敏感信息规则；按根 `AGENTS.md` 的场景加载表读取命中规范，至少读 `standard/测试与验证-20260917-194638.md` 与 `standard/自主执行与任务完成-20260917-194638.md`。核对已有授权和单测前置，条件未满足先补齐。
 2. 清点事实源，给需求点编号并写一句需求：需求目标（PRD、验收标准）、设计文档、核心认知、实现锚点（`file:line`、HEAD）。记录来源和置信度；缺设计条款又无验收标准的，预期不成立，记 `无法验证` 并写原因。
-3. 确认观测面，各留一条实测样本写进 `manifest.md`：服务日志路径与 traceId/请求 ID 检索方式（本地进程日志、`docker logs` 或系统日志，按 traceId 或业务主键检索）、数据库只读连接（`_task/iteration-tests-java/common/config/local.env`，库为 `infra-mysql`）、服务地址与启动时间、MQ 与回调位置。没有 traceId 时用业务主键加时间窗检索。
+3. 确认观测面，各留一条实测样本写进 `manifest.md`：服务日志路径与 traceId/请求 ID 检索方式（本地进程日志、`docker logs` 或系统日志，按 traceId 或业务主键检索）、数据库只读连接（`_task/iteration-tests-java/common/config/local.env`；平台默认 PostgreSQL，实例 `infra-postgres:5432`，库 `bap_user`）、服务地址与启动时间、MQ 与回调位置。没有 traceId 时用业务主键加时间窗检索。
 4. 建证据包和 `manifest.md`：环境、各仓库 HEAD、`git status --short`、`git diff HEAD` 指纹、构建产物 SHA-256、实例与产物的对应依据、配置版本、执行命令、脱敏规则。取不到写 `unknown` 加原因；版本缺失按 §1.2 阻塞。
 5. 建 `report.md` 对账表，每个 REQ 的每个必测场景一行，先填需求、设计条款、实现锚点、观测点、用例 ID 和预期。
 6. 过 §1.1 环境硬门禁。
@@ -52,7 +52,7 @@ description: 执行已授权的后端集成测试、后端 E2E 与接口联调�
 
 ### 1.1 环境硬门禁
 
-先定参与系统：被测仓库、承载它的应用、上下游服务、中间件、外部依赖，逐个登记角色、版本或产物、地址。OwnWord 常见参与方包括 `backend/*` 下的目标仓库、`metanet4j-api-ownword` 应用、`infra/` 的 MySQL/Mongo/ES/Kafka/Redis。再列每个场景的必经链路，含分支、异步和补偿。未改代码但仍需运行的服务同样要列；范围以用户或任务明确为准，未明确时按调用链推断，推断项标 `待确认`。不可达的外部系统经用户确认后排除，单列一段写理由。
+先定参与系统：被测仓库、承载它的应用、上下游服务、中间件、外部依赖，逐个登记角色、版本或产物、地址。OwnWord 常见参与方包括 `backend/*` 下的目标仓库、`metanet4j-api-ownword` 应用、`infra/` 的 PostgreSQL/MySQL/Mongo/ES/Kafka/Redis。再列每个场景的必经链路，含分支、异步和补偿。未改代码但仍需运行的服务同样要列；范围以用户或任务明确为准，未明确时按调用链推断，推断项标 `待确认`。不可达的外部系统经用户确认后排除，单列一段写理由。
 
 门禁查三项，全部通过才允许跑正式用例：
 
