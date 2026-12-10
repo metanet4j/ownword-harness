@@ -1,9 +1,11 @@
 ---
 name: integration-e2e-evidence
-description: 执行已授权的集成测试、E2E 测试或接口联调；测试的数据、校验、输出、结果全部由两个通用测试工程托管，结论只由断言与退出码决定。Use when running authorized integration/e2e tests whose data, checks, output and verdict live in code.
+description: 执行已授权的后端集成测试、后端 E2E 与接口联调，仅后端：HTTP/RPC 接口、业务流程、数据库与 MQ 证据；数据、校验、输出与结果由两个后端测试工程托管，结论只由断言与退出码决定。Use when running authorized backend integration/e2e tests over HTTP, DB or MQ whose data, checks, output and verdict live in test code.
 ---
 
-# 集成/E2E 测试：用工程代码托管数据、校验与结果
+# 后端集成/E2E 测试：用工程代码托管数据、校验与结果
+
+**范围**：后端链路——HTTP/RPC 接口、业务流程、数据库、缓存、MQ、异步终态与下游副作用。前端页面、浏览器交互与 UI 截图不构成这里的证据；需要复核页面时按 `agent-browser` 单独执行，结论不进本技能的 `report.md`。
 
 测试结论必须是代码运行的结果，不是人的判断。同一份程序、同一份用例数据、同一套环境，重跑得到同一结论。
 
@@ -50,7 +52,7 @@ description: 执行已授权的集成测试、E2E 测试或接口联调；测试
 
 ### 1.1 环境硬门禁
 
-先定参与系统：被测仓库、承载它的应用、上下游服务、中间件、外部依赖，逐个登记角色、版本或产物、地址。OwnWord 常见参与方包括 `backend/*` 下的目标仓库、`metanet4j-api-ownword` 应用、`infra/` 的 MySQL/Mongo/ES/Kafka/Redis，以及前端 `ownword-web`。再列每个场景的必经链路，含分支、异步和补偿。未改代码但仍需运行的服务同样要列；范围以用户或任务明确为准，未明确时按调用链推断，推断项标 `待确认`。不可达的外部系统经用户确认后排除，单列一段写理由。
+先定参与系统：被测仓库、承载它的应用、上下游服务、中间件、外部依赖，逐个登记角色、版本或产物、地址。OwnWord 常见参与方包括 `backend/*` 下的目标仓库、`metanet4j-api-ownword` 应用、`infra/` 的 MySQL/Mongo/ES/Kafka/Redis。再列每个场景的必经链路，含分支、异步和补偿。未改代码但仍需运行的服务同样要列；范围以用户或任务明确为准，未明确时按调用链推断，推断项标 `待确认`。不可达的外部系统经用户确认后排除，单列一段写理由。
 
 门禁查三项，全部通过才允许跑正式用例：
 
@@ -100,7 +102,7 @@ description: 执行已授权的集成测试、E2E 测试或接口联调；测试
 4. 本次回归先用 `systematic-debugging` 定位，修复转编码流程；修完后先确认原失败用例，再跑受影响的整套。无关失败附基线证据，不顺手修。
 5. 重跑新建 run，并在新 `manifest.md` 里引用前序 run 和仍有效的证据；旧 run 不覆盖、不改名。输入未变时续跑；影响可界定就补跑；环境、库快照或共享配置变了且划不清影响，整批重跑。
 
-先集成后 E2E：相关集成场景未全部 `符合`，不进 E2E。E2E 只在已授权、门禁有效、集成场景通过后执行，只覆盖参与系统清单内的系统，从真实业务入口驱动，断言最终业务结果、下游状态和副作用。只要求集成测试时，完成集成范围就交付，不扩成 E2E。
+先集成后 E2E：相关集成场景未全部 `符合`，不进 E2E。E2E 只在已授权、门禁有效、集成场景通过后执行，只覆盖参与系统清单内的系统，从后端真实业务入口（HTTP/RPC、消息）驱动，断言最终业务结果与数据库、MQ、缓存等下游状态和副作用。只要求集成测试时，完成集成范围就交付，不扩成 E2E。
 
 ## 4. 证据
 
@@ -111,7 +113,7 @@ description: 执行已授权的集成测试、E2E 测试或接口联调；测试
 ├── manifest.md      # 人工：环境、HEAD、实例、门禁矩阵、合并后的三要素
 ├── report.md        # 人工：唯一结论文件
 ├── gate/            # 门禁：SpringBootTest 输出、启动日志、链路试跑产出
-├── python/          # 正式接口与 E2E：contracts/ data/ logs/ results.json manifest.fragment.json
+├── python/          # 正式接口与后端 E2E：contracts/ data/ logs/ results.json manifest.fragment.json
 └── java/            # 正式库核对与 Java 侧 E2E：data/ logs/ results.json manifest.fragment.json
 ```
 
@@ -157,7 +159,7 @@ DB_ENV=/home/haodev/ownword/_task/iteration-tests-java/common/config/local.env \
 - `不符合`：断言失败，证据显示产品行为偏差。写期望、实际、证据和影响。
 - `未覆盖`：没有对应用例、未执行、被环境或权限或数据阻塞、只覆盖部分验收点。
 - `无法验证`：没有预期来源，或没有观测手段。附尝试过的手段和输出。
-- 只认程序结果：HTTP 2xx、日志片段、页面操作、人工比对都不能把 `不符合` 改成 `符合`；要改判先补用例再重跑。
+- 只认程序结果：HTTP 2xx、日志片段、人工比对都不能把 `不符合` 改成 `符合`；要改判先补用例再重跑。
 - 超时：验收明确要求时限且确认超出，记 `不符合`；只耗尽等待预算而证明不了超出，记 `无法验证`。
 - 需求与设计冲突以核心认知为准，记冲突双方和裁决依据。
 - 需求有设计无记设计缺口；设计有实现无记实现偏差；实现有设计无记范围外实现。
