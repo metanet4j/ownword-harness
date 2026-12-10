@@ -302,9 +302,10 @@ com.metanet4j.ownword.artifact
 | `F-API-AR-05` | GET | `/api/v1/artifact-operations/{operationId}` | 路径参数 | `ArtifactDtos.OperationView` | 200 / 404 | 安全方法 | `ArtifactOperationReader` | 只读受理与相位，不触发重签 |
 | `F-API-AR-06` | POST | `/api/v1/artifacts/{inscriptionId}/observations` | `ArtifactDtos.ObservationRequest`（`{kind: NUMBER\|OWNERSHIP}`） | `ArtifactDtos.ObservationView` | 200 / 202 | 按 `(inscription_id, observed_at, source)` 收敛，不要求 `Idempotency-Key` | `OrdinalQueryPort`、`InscriptionNumberQuery`(pending)、`ChainObservationReader`、观测/投影仓储 | 只追加；来源不可用 202 `NUMBER_UNVERIFIED`/`PENDING` |
 | `F-API-AR-07` | GET | `/api/v1/artifacts/{inscriptionId}/content` | 路径参数 | `byte[]` + `Content-Type`/`Content-Length` | 200 / 404 / 413 / 415 / 502 / 503 | 安全方法 | `ArtifactProjectionReader`、`ArtifactContentReader` | 仅静态 PNG/JPEG；不内联 HTML/SVG/脚本；`X-Content-Type-Options: nosniff` |
+| `F-API-AR-08` | GET | `/api/v1/artifact-operations` | `?bapId=` | `ArtifactDtos.OperationView[]` | 200 / 400 / 503 | 安全方法 | `ArtifactOperationReader` | 返回 conclusion 为空或 UNKNOWN 的未决操作；新 sync 前由服务端据此阻断同 BAP/资产冲突 |
 | 复用 | GET | `/api/v1/transactions/{txid}` | — | — | — | — | **当前不存在**（§13 漂移）：证据只经 `TransactionEvidenceReader` 端口读取，不在本文新增端点 | — |
 
-上表 7 条路由的信封一致：成功 `{data, meta}`、错误 `{error, meta}`（§8.6）；`meta` 均追加 `scope`、`coverage`。
+上表 8 条路由的信封一致：成功 `{data, meta}`、错误 `{error, meta}`（§8.6）；`meta` 均追加 `scope`、`coverage`。
 
 ### 8.2 逐端点状态码与结论
 
@@ -445,7 +446,7 @@ com.metanet4j.ownword.artifact
 
 当前实现状态：**基线 0 个 Artifact 类、0 条 Artifact 路由、0 张 Artifact 表、0 个 Artifact 测试**。本文所有类、表、路由与错误码均为目标；不得把任一项表述为已完成。创建签名验证的设计状态已从 `pending` 改为 `SigmaArtifactSignatureVerifier`（adapter）；实现与 201 证据仍未完成。
 
-**Contracts 冻结门禁**：Contracts 已冻结 v1（2026-12-05），7 条 API、错误码与 `fid` 以[契约冻结稿](../../contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md)为准；后续语义变更按新版本处理。P2/P3 可以按冻结稿写注解与代理放行，但不得先改测试迁就实现。
+**Contracts 冻结门禁**：Contracts 已冻结 v1（2026-12-05），8 条 API、错误码与 `fid` 以[契约冻结稿](../../contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md)为准；后续语义变更按新版本处理。P2/P3 可以按冻结稿写注解与代理放行，但不得先改测试迁就实现。
 
 | 阶段 | 产出 | 门禁 | 未决依赖 |
 | --- | --- | --- | --- |

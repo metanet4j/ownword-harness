@@ -11,7 +11,7 @@
 
 | 项 | 冻结内容 |
 | --- | --- |
-| API | `F-API-AR-01`～`F-API-AR-07` 的 method、path、请求字段、响应字段、成功与错误状态码、幂等键、上游触达 |
+| API | `F-API-AR-01`～`F-API-AR-08` 的 method、path、请求字段、响应字段、成功与错误状态码、幂等键、上游触达 |
 | 信封 | 成功 `{data, meta}`、错误 `{error{code, retryable, field, details?}, meta}`；`meta` 追加 `scope`、`coverage` |
 | 错误 | 状态码与错误码的对应、`error.details` 形状、202 的表达方式、过滤器级 403/413 的既有差异 |
 | Binding | OwnWord Binding v1 的 OP_RETURN 载荷、canonical JSON、BAP 签名、owner 花费签名、验证顺序、失败映射、最新顺序、UNBIND；prevout 从 EF/BEEF 取得 |
@@ -147,7 +147,7 @@
 
 | 端点 | 幂等键 | 重复请求 |
 | --- | --- | --- |
-| `F-API-AR-01/02/03/05/07` | 安全方法 | 可重复读取，无副作用 |
+| `F-API-AR-01/02/03/05/07/08` | 安全方法 | 可重复读取，无副作用 |
 | `F-API-AR-04` | `Idempotency-Key = operationId` | 同键同 `kind`、`bapId`、`txid`、`inscriptionId`、`origin`、`outpoint` → 200 `replayed`；同键任一不同 → 409 |
 | `F-API-AR-06` | `(inscription_id, observed_at, source)` 唯一约束 | 冲突时回读既有观测并返回 200，不重复追加 |
 
@@ -170,6 +170,7 @@
 | `F-API-AR-04` 同步 | 是（Ordinal/证据/归属） | 202 待核实；硬失败 502 |
 | `F-API-AR-05` 操作查询 | 否 | 只读 `artifact_operation` |
 | `F-API-AR-06` 观测 | 是（编号/Ordinal） | 202 诊断观测；硬失败 502 |
+| `F-API-AR-08` 未决操作查询 | 否 | 只读 `artifact_operation` |
 | `F-API-AR-07` 内容 | 是（内容源） | 502；内容存储失败 503 |
 
 ## 3. API 全景
@@ -183,8 +184,9 @@
 | `F-API-AR-05` | GET | `/api/v1/artifact-operations/{operationId}` | 200 | 路径参数 | `OperationView` | 安全方法 | 否 |
 | `F-API-AR-06` | POST | `/api/v1/artifacts/{inscriptionId}/observations` | 200 / 202 | JSON body `{kind}` | `ObservationView` | `(inscription_id, observed_at, source)` | 是（编号/Ordinal） |
 | `F-API-AR-07` | GET | `/api/v1/artifacts/{inscriptionId}/content` | 200 | 路径参数 | 二进制 + 响应头 | 安全方法 | 是（内容源） |
+| `F-API-AR-08` | GET | `/api/v1/artifact-operations` | 200 | `?bapId=` | `OperationView[]` | 安全方法 | 否 |
 
-`fid` 冻结为 `F-API-AR-01`～`F-API-AR-07`，与既有 `F-API-nn`、`F-ID-nn` 编号空间并列，不覆盖、不改写既有编号。`@OwnWordApi` 的 `module` 取 `artifact 读取`、`artifact 查找`、`artifact 写侧`、`artifact 观测`、`artifact 内容读取`；`tag` 固定 `Artifact`。
+`fid` 冻结为 `F-API-AR-01`～`F-API-AR-08`，与既有 `F-API-nn`、`F-ID-nn` 编号空间并列，不覆盖、不改写既有编号。`@OwnWordApi` 的 `module` 取 `artifact 读取`、`artifact 查找`、`artifact 写侧`、`artifact 观测`、`artifact 内容读取`；`tag` 固定 `Artifact`。
 
 ## 4. 逐端点契约
 
@@ -551,6 +553,24 @@ CREATE 201 的投影字段固定见 §6.11.4；BIND/REMOVE 的 prevout 来源见
 - 不返回 HTML/SVG/脚本/动图；不跟随外部重定向；不返回原字节用于内容嗅探。
 - 不支持 `Range`/`206`；客户端按完整响应处理。
 - 内容读取失败不改变 Origin、编号、ownership 或 Binding 结论。
+
+### 4.8 `F-API-AR-08` 未决操作查询
+
+`GET /api/v1/artifact-operations?bapId={bapId}`
+
+| 输入 | 位置 | 必填 | 约束 |
+| --- | --- | --- | --- |
+| `bapId` | query | 是 | 完整 BAP ID；仅接受单值 |
+
+响应 `data` 为 `OperationView[]`，按 `observedAt` 倒序返回当前 BAP ID 的操作；仅包含 `conclusion` 为空或 `UNKNOWN` 的未决操作。空数组表示已核实为无未决操作。
+
+| 状态 | 错误码 | 触发 |
+| --- | --- | --- |
+| 200 | — | 返回未决操作列表 |
+| 400 | `INVALID_IDENTIFIER` | `bapId` 形态非法；`field=bapId` |
+| 503 | `STORAGE_UNAVAILABLE` | 读取失败 |
+
+`F-API-AR-04` 在登记新操作前，必须由服务端检查同一 BAP ID 或同一资产的未决操作；存在时返回 409 `ARTIFACT_OPERATION_CONFLICT`，`error.details` 包含 `reason=UNRESOLVED_OPERATION` 与原 `operationId`。前端不保存本地操作 Journal，也不依赖 IndexedDB 判定冲突。
 
 ## 5. 错误码与 `details`
 

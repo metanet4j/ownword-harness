@@ -7,6 +7,7 @@
 > 基线：设计取证时点为 2026-12-05；四仓均在 `dev`：根仓库 `ownword` `5dd7ce60`、原型 `own-word-prototype-pick` `7e093a09`（v0.4.0-r6 载体中的 Artifact 模块）、前端 `ownword-web` `58923283`、后端 `metanet4j-component` `280ecfe5`；取证时最新 dev 仍无 Artifact 业务代码。
 > 实现状态：**当前无 Artifact 业务实现**。前端页面路由只有 identity、content、read，另有 app/api 同源代理；后端 `metanet4j-ownword` 只有 identity、content、transaction 包；编号查询（SUP-10）与普通转移的身份签名封装仍未闭环；OwnWord Binding 协议已由 2026-12-05 用户裁决（[决策记录](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)），编码、验证器与真实交易向量待实现（[核心认知 §12 第 1、4、5、9 条](核心认知-Artifact.md#12-待确认)）。本文一律按目标结构书写，不表示已实现、已接入或已验证。
 > 环境与仓库：运行位置、部署与代码仓库安排见[职责结构](../../职责结构.md)；接口形状见 [Contracts](../../contracts/README.md)；代码映射见 Frontend / Backend 实现设计。本文不写 HTTP 路径、类名、表名、DTO 字段与组件。
+> 状态归属（2026-12-10 裁决）：Artifact 操作记录由后端统一持久化并提供未决查询；前端不保存本地 `OperationJournal`。本文 `D-AR-03` 指服务端操作记录，不再是客户端 IndexedDB 实体。
 
 ## 定义引用表
 
@@ -251,7 +252,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | --- | --- | --- | --- | --- | --- | --- |
 | `D-AR-01` | `ArtifactIntent` | 操作结构 | 一次 Artifact 操作的冻结意图、Review 引用、执行引用与恢复相位 | 客户端 | 用户意图与 Wallet 结果引用 | [共有核心认知 §6.3](../核心认知-共有.md#63-统一高影响操作流) |
 | `D-AR-02` | `ReviewSnapshot` | 值对象 | 冻结的操作 BAP ID、scope、账户、资产或内容、目标、旧/新 Current 与执行路径 | 客户端 | 意图与检查时点读取结果 | [共有核心认知 §6.3](../核心认知-共有.md#63-统一高影响操作流)、`AR-15` |
-| `D-AR-03` | `OperationJournal` | 持久化实体（只追加） | `operationId`、`flowId`、钱包引用、TxID 或原材料、同步与恢复证据 | 客户端（服务端保存其受理的操作引用） | Wallet 回执与同步结果 | [§9.4.6](核心认知-Artifact.md#946-结果边界与操作异常)、`AR-15` |
+| `D-AR-03` | `ArtifactOperationRecord` | 服务端持久化实体（只追加） | `operationId`、`kind`、`bapId`、资产引用、TxID、证据状态与结论 | 服务端 | Wallet 回执与同步结果 | [§9.4.6](核心认知-Artifact.md#946-结果边界与操作异常)、`AR-15` |
 | `D-AR-04` | `ArtifactDraft` | 编辑态 | 内容来源、名称、校验结论、保存代数与所属 BAP ID | 客户端 | 用户输入 | [§6.1 `F-AR-02`](核心认知-Artifact.md#61-mvp) |
 | `D-AR-05` | `ArtifactImage` | 编辑态引用 | 单张 PNG/JPEG 的本地二进制引用、MIME 与文件头/解码检查结论；不压缩、不替换 | 客户端 | 用户上传 | [§6.1 `F-AR-02`](核心认知-Artifact.md#61-mvp)、`V-AR-04` |
 | `D-AR-06` | `ArtifactInventoryProjection` | 读模型 | 按 `bapId` 的 Current、其他持有、关联历史三组引用与覆盖时点 | 服务端 | 钱包库存、关联索引、Chain Query 观测 | [`Q-AR-02`](核心认知-Artifact.md#712-值对象证据与查询模型) |
@@ -477,7 +478,7 @@ Artifact 能力在 v0.1.0 的目标是“以 Inscription Number 作为可记忆�
 | `ArtifactProjectionReader` | 本域 | 出 | 供 Explorer、Identity 与查找读取库存、详情与查找结论 | 读取失败返回未知与覆盖，不返回空结果冒充不存在 | 设计级 |
 | `ArtifactProjectionRepository` | 本域（持久化） | 本地 | 读写与重建投影，按 `inscriptionId`、`bapId + origin` 幂等 | 写入失败保留原投影；重建不清除恢复材料 | 设计级 |
 | `ArtifactBindingReadPort` | 本域 | 出 | 供 Identity、Explorer 只读当前有效 Binding 摘要 | 未核验摘要降级表达；不伪造 `ACTIVE` | 设计级 |
-| `OperationJournalPort` | 本域（本地） | 本地 | 保存与恢复 `operationId`、意图相位、钱包引用与 TxID 或原材料 | 无材料时表达未知，不制造 TxID 或引用 | 设计级 |
+| `ArtifactOperationPort` | 本域（服务端） | 服务端 | 按 `operationId`/`bapId`/资产查询并登记操作，阻断未决冲突 | 无材料时表达未知，不制造 TxID 或引用 | 设计级 |
 | `ArtifactContentReader` | 内容源（OrdFS 等） | 出 | 读取内容字节与类型，供受限内容读取与静态 PNG/JPEG 预览 | 不可读/不支持类型显示类型与占位；不内联 HTML/SVG/脚本 | 设计级（v0.1.0 落地） |
 | `DomainEventPublisher` | 本域（消息） | 出 | 发布 `EV-AR-01`~`EV-AR-05` | 消费方按原 TxID 或 `operationId` 幂等重放；发布失败重试，不改业务结论 | 设计级 |
 

@@ -9,7 +9,7 @@
 - [决策记录（2026-12-05）](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)：OwnWord Binding 上链、独立 OP_RETURN、双签、转移失效、编号不阻塞、v0.1.0 不含 Transfer、图片预览。
 - [后端实现设计（v0.1.0，needs-review）](实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)：读写与投影行为、同步/观测/查找流程、4 张 active 表、幂等/错误映射、验收矩阵；当前无 Artifact 业务代码。
 - [后端代码结构设计（v0.1.0，needs-review）](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)：目标包结构、能力类、端口、4 张 active 表、7 条 proposed API、测试 seam；当前无 Artifact 业务代码。
-- [前端实现设计（v0.1.0，needs-review）](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md)：路由、页面状态、端口、HTTP 消费、本地草稿/图片/Journal、A01–A09 流程与验收映射；当前无 Artifact 前端代码。
+- [前端实现设计（v0.1.0，needs-review）](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md)：路由、页面状态、端口、HTTP 消费、本地草稿/图片、后端操作状态恢复、A01–A09 流程与验收映射；当前无 Artifact 前端代码。
 - [设计评审报告（2026-12-05）](评审报告-Artifact设计-20261205-163449.md)：两路复核的 P0/P1 修复记录、后端实现设计的补充说明、2026-12-05 Binding 决策更新与仍开放的边界。
 
 产品与行为依据：

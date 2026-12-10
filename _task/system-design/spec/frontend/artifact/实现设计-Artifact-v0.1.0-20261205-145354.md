@@ -8,6 +8,7 @@
 > 当前实现状态：**无 Artifact 前端代码**。`app/` 只有 `identity` / `content` / `read` / `api` 四组路由，无 `/artifacts`；`app/providers.tsx` 只组合 `IdentityProvider → ContentProvider`，无 Artifact Provider；`lib/` 只有 `content` / `domain` / `wallet`，无 `lib/artifact`；`app/api/[...path]/route.ts` 的 `allowed` 正则不含任何 Artifact 路径；`app` 与 `lib` 内检索 `artifact` 为 0 命中。本文全部为目标。
 > 原型载体：`designs/own-word-prototype-pick`（`v0.4.0-r6`，`7e093a0`）中的 **Artifact 模块**（`artifact.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact-detail.jsx`、`artifact-find.jsx`、`artifact-operations.jsx`、`artifact-transfer.jsx`、`artifact-model.js`、`copy.js`）。原型使用确定性模拟数据，不证明钱包、索引或主网能力。
 > 视觉与组件：沿用现有 Spectrum S2 绑定（`@react-spectrum/s2`，与 `app/providers.tsx` 同版本），不新增第二套设计系统。本文不写变更历史。
+> 状态归属（2026-12-10 裁决）：Artifact 前端不保存本地操作 Journal；操作意图、冲突、未决查询与恢复以后端 `artifact_operation` 为唯一状态源。前端本地只保留草稿、图片与写锁。
 > 决策：OwnWord Binding 上链、编号不阻塞 Current、v0.1.0 不含 Transfer、详情静态图片可预览，详见[决策记录](../../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)。
 
 ## 1. 目标与范围
@@ -19,7 +20,7 @@
   → /artifacts/new 创建草稿（内容来源 / 名称 / 图片 / 本地保存）
   → /artifacts/new/review Review（冻结内容、名称、操作 BAP ID、默认关联目标）
   → 钱包逐笔授权与身份签名（Wallet，唯一执行入口）
-  → ArtifactJournal 登记 → POST artifact-operations/sync → 回读
+  → POST artifact-operations/sync → 后端登记 → 回读
   → /artifacts/operations/{operationId} 结果、部分成功、恢复
 
 /artifacts/{inscriptionId} 详情（内容 / 持有 / Proof / 历史 四标签）
@@ -80,12 +81,12 @@
 | 路由 | `app/identity/[[...screen]]/page.tsx` 白名单 5 个 screen；`app/content/[[...screen]]/page.tsx` 白名单 `revisions/{txid}`、`operations/{uuid}`、`drafts/{uuid}[/review]`；`/read/*` 公开只读 | 新增 `app/artifacts/[[...screen]]/page.tsx`，白名单见 §3.2；`/read` 不承载 Artifact |
 | Provider 组合 | `app/providers.tsx`：S2 `Provider` → `IdentityProvider` → `ContentProvider` | 新增 `ArtifactProvider`，插在 S2 `Provider` 内、`ContentProvider` 之后，与现有 Provider 平级；不新建第二套会话 |
 | 会话与 epoch | `app/identity-state.tsx` 持有 `epoch`、`getWallet()`、解析结果 | 复用 `useIdentity()`；账户切换递增 `epoch` 使旧 Review 与旧响应失效，不复制会话逻辑 |
-| 库分层 | `lib/content/*`（读 DTO、草稿、工作区、发布）、`lib/domain/*`（types/publish/journal/protocol/aip/copy）、`lib/wallet/*` | 新增 `lib/artifact/{api,model,draft,image-store,journal,eligibility,lookup,protocol}.ts`，与 `lib/content/*` 同构 |
+| 库分层 | `lib/content/*`（读 DTO、草稿、工作区、发布）、`lib/domain/*`（types/publish/journal/protocol/aip/copy）、`lib/wallet/*` | 新增 `lib/artifact/{api,model,draft,image-store,eligibility,lookup,protocol}.ts`，与 `lib/content/*` 同构 |
 | 同源代理 | `allowed` 正则只放行 `v1/identities/{bapId}`、`v1/transactions/sync`、`v1/assets/{txid}`、`v1/contents[...]`；只有 `transactions/sync` 是 POST | 扩正则、扩查询键（`bapId` 等）、扩 POST 白名单（`artifact-operations/sync`、`artifacts/{id}/observations`），并补代理测试 |
-| 本地存储 | `ownword-content-drafts`（草稿）、`ownword-wallet-receipts`（`operations` + `accounts`）、`navigator.locks` 写锁 | 新增 `ownword-artifact-drafts`、`ownword-artifact-images`；扩展 Journal 的 `kind` 与 `flows`；写锁沿用同一模式并新增具名锁 |
+| 本地存储 | `ownword-content-drafts`（草稿）、`ownword-wallet-receipts`（`operations` + `accounts`）、`navigator.locks` 写锁 | 新增 `ownword-artifact-drafts`、`ownword-artifact-images`；操作状态由后端 `artifact_operation` 保存；写锁沿用同一模式并新增具名锁 |
 | HTTP 封装 | `lib/domain/types.ts` 的 `ServiceError`、`{data,meta}` / `{error,meta}` 解析 | 复用同一 `ServiceError` 与信封解析，不自造第二套 |
 | 文案 | `lib/domain/copy.ts`（中英同维护）与 `lib/content/copy.ts` | Artifact 文案键集中在 `lib/domain/copy.ts` 的 `artifact*` 段，与编号状态、资格原因、结果分类一一对应 |
-| 测试 | 21 个 `tests/*.test.mts` / `*.test.tsx`；真实 API 用例读 `OWNWORD_API_TEST_URL` | 新增 `tests/artifact-*.test.mts`（DTO 映射、查找解析、资格判定、代理、Journal）；真实 API 用例同样受环境变量门禁 |
+| 测试 | 21 个 `tests/*.test.mts` / `*.test.tsx`；真实 API 用例读 `OWNWORD_API_TEST_URL` | 新增 `tests/artifact-*.test.mts`（DTO 映射、查找解析、资格判定、代理、后端未决操作恢复）；真实 API 用例同样受环境变量门禁 |
 | 目录入口 | `spec/frontend/artifact/README.md` 已建立并指向本文，声明「无 Artifact 前端代码」 | 入口随本批设计同步维护；路由命名确认见 `OQ-FE-AR-10` |
 
 ## 2. 事实来源与冲突处置
@@ -112,7 +113,7 @@
 
 | 冲突 | 现行走法 | 处置 |
 | --- | --- | --- |
-| 原型用 localStorage `ownword-artifact-v030` 保存资产、Binding 与操作 | 生产前端不使用 localStorage 保存业务对象 | 原型数据模型只作行为参考；生产用「后端投影 + 钱包持仓 + IndexedDB 草稿/图片/Journal」，不引入原型键名与场景开关 |
+| 原型用 localStorage `ownword-artifact-v030` 保存资产、Binding 与操作 | 生产前端不使用 localStorage 保存业务对象 | 原型数据模型只作行为参考；生产用「后端投影与操作状态 + 钱包持仓 + IndexedDB 草稿/图片」，不引入原型键名与场景开关 |
 | 原型 `artifact-model.js` 的 `numberState` / `bindingState` 派生 | 生产必须按核心认知 6 值与 5 类资格原因重新表达 | 派生函数在 `lib/artifact/{model,eligibility}.ts` 重写，输入换成契约字段；不照抄原型内部枚举（如 `origin-invalid`、`not-owned`、`duplicate`）作为用户状态 |
 | 原型在浏览器内写入资产并标记「已创建」 | 生产创建必须经钱包签名、网络接收与回读 | 只以回读投影（`GET artifacts/{id}`）作为「已创建」证据；钱包返回、同步 201、编号待确认都不等于创建可用 |
 | 原型样例编号（如 `#165`）与演示 TxID | 生产禁止展示样例编号与演示交易 | 编号区在未解析时只显示状态文案，不显示任何数字；TxID 只在 Proof 中出现且来自 `proofRefs` |
@@ -141,7 +142,7 @@
 | `/artifacts/{inscriptionId}/transfer` | `#/artifact-transfer/<id>` | 转移表单与 Review；**v0.1.0 不交付，入口禁用，v0.1.1 开放** | 写门禁 + 当前钱包控制该输出 + v0.1.1 | 否 |
 | `/artifacts/{inscriptionId}/bind` | `#/artifact-action`（bind） | 关联 Review：设 Current / 替换 | 写门禁 + 资格为 `ELIGIBLE` | 否 |
 | `/artifacts/{inscriptionId}/remove` | `#/artifact-action`（remove） | 移除关联 Review：只改关联 | 写门禁 + 存在生效关联 | 否 |
-| `/artifacts/operations/{operationId}` | `#/artifact-operation/<id>` | 结果、部分成功、逐笔相位、恢复与查询 | 操作属于当前 BAP ID，或只读展示 Journal 记录 | 否（只查询） |
+| `/artifacts/operations/{operationId}` | `#/artifact-operation/<id>` | 结果、部分成功、逐笔相位、恢复与查询 | 操作属于当前 BAP ID，或按原 operationId 只读查询后端记录 | 否（只查询） |
 
 `/identity` 页的 Current 摘要：**本期需要，但只做最小注入**。身份页现有标识区保留同一位置的「未关联 / 设置数字 ID」入口，点击进入 `/artifacts`；注入内容只有一行 Current 摘要（编号状态 + 详情链接），数据源与工作台相同（`GET /artifact-inventory?bapId=`）。读取失败时不占位、不显示空编号、不显示「未关联」。不把详情、Proof、转移或 Artifact 列表搬进身份页（PRD §4.1、§4.2）；本注入属对现有身份页的增量改动，不新建 Artifact 管理区，也不复制身份布局。
 
@@ -160,7 +161,7 @@ screen = []
 ```
 
 - 保留段优先于 `{inscriptionId}` 判断，避免 `new` / `select` / `find` / `operations` 被当作文档 ID；`inscriptionId` 正则本身也不可能等于这些词。
-- 路由只决定展示位置，不授予权限：每个写操作仍以当前钱包会话、`epoch`、资产资格与 Journal 冲突结论为准。路由参数不能替换操作身份，也不能把他人资产变成可写。
+- 路由只决定展示位置，不授予权限：每个写操作仍以当前钱包会话、`epoch`、资产资格与后端未决操作冲突结论为准。路由参数不能替换操作身份，也不能把他人资产变成可写。
 - 未知 `inscriptionId` 形态直接 `notFound()`；形态合法但后端 404 走页内「未登记」状态（§5.1），不跳转、不猜测。
 
 **页面门禁**（工作台、创建、选择、转移、关联、移除共用同一判定，写操作另加资格与冲突检查）：
@@ -190,7 +191,7 @@ screen = []
 | `.../transfer` | 写门禁 + 控制权 | 新鲜输出检查中 | — | 地址无效 / 输出过期 / 非控制者：就地停止并给修正入口 | 结果待核实：禁止再次转移，只查询 | Review 可签名 |
 | `.../bind` | 写门禁 + 资格 | 资格与唯一性检查中 | — | 5 类资格原因，逐条给可修正动作 | 资格输入未知：不可关联但可重试 | Review 显示旧/新 Current |
 | `.../remove` | 写门禁 + 存在生效关联 | 关联读取中 | 无生效关联：说明并返回详情 | 服务临时不可用：待核实 + 重试 | — | Review 明确「只改变关联」 |
-| `/artifacts/operations/{id}` | 会话（只为判定账户归属） | 查询中 | — | 操作未登记：显示本地 Journal 记录与重试查询 | 结果待核实：逐笔相位保留，只查询 | 逐笔结论 + 回读结果 |
+| `/artifacts/operations/{id}` | 会话（只为判定账户归属） | 查询中 | — | 操作未登记：显示「操作不存在」与重试查询 | 结果待核实：逐笔相位保留，只查询 | 逐笔结论 + 回读结果 |
 | `/identity`（Current 摘要最小注入） | 未连接/身份未完成：不显示 Artifact 区块 | 库存读取中：占位不显示 0 | 无 Current：显示「未设置数字 ID」入口 | 读取失败：显示「暂不可用」+ 重试，不显示为空 | 关联/编号待核实：保留上次结果与时点 | 显示 Current 数字 ID 与状态，链接到详情；不改身份页主结构 |
 
 ### 3.4 页面要素与视觉
@@ -221,7 +222,7 @@ screen = []
 | 文件 | 职责 |
 | --- | --- |
 | `app/artifacts/[[...screen]]/page.tsx` | 路由白名单与 `notFound()`；不承载业务分支 |
-| `app/artifacts-state.tsx` | `ArtifactProvider`：会话快照、门禁结论、库存合并、草稿上下文、Review 快照、Journal 恢复、钱包执行编排、写锁、错误码 |
+| `app/artifacts-state.tsx` | `ArtifactProvider`：会话快照、门禁结论、库存合并、草稿上下文、Review 快照、后端未决操作恢复、钱包执行编排、写锁、错误码 |
 | `app/artifacts-app.tsx` | 路由内页面分流：`operations` → 写门禁 → 只读页 → 写操作页；导航与返回 |
 | `app/artifacts/_components/ArtifactGate.tsx` | 未连接 / 身份不可写 / 契约不可用 / 写锁占用 / 存储失败的统一提示与重试入口 |
 | `app/artifacts/_components/Inventory.tsx` | 三组计数、Current 摘要、空/错误/未知分离、筛选 |
@@ -235,16 +236,15 @@ screen = []
 | `app/artifacts/_components/NumberStatus.tsx` | 唯一编号状态组件（6 值 + 确认进度 + 上次时点 + 刷新） |
 | `app/artifacts/_components/BindingSummary.tsx` | 关联用户状态、失效原因、替换/移除入口 |
 | `app/artifacts/_components/Proof.tsx` | 分层证据引用、来源与覆盖、签名验证结论 |
-| `lib/artifact/api.ts` | HTTP 消费：详情、库存、查找、同步、操作查询、观测；信封解析与状态码分流 |
+| `lib/artifact/api.ts` | HTTP 消费：详情、库存、查找、同步、操作查询、未决操作查询、观测；信封解析与状态码分流 |
 | `lib/artifact/model.ts` | 读 DTO 到视图映射、编号状态文案、Binding 用户状态、预览安全派生、覆盖与来源提示、`Clock` 注入点 |
 | `lib/artifact/draft.ts` | 草稿读写、保存代数、按 `bapId` 隔离、校验结论 |
 | `lib/artifact/image-store.ts` | 图片 Blob 存取、失效与清理、格式/解码结论 |
-| `lib/artifact/journal.ts` | 操作 Journal 读写、`operationId` 索引、冲突判定、恢复相位 |
 | `lib/artifact/eligibility.ts` | 5 类资格原因派生、双向唯一候选判定、可重试与永久失效区分 |
 | `lib/artifact/lookup.ts` | 数字 ID 字符串解析与规范化、查询代次、过期响应丢弃 |
 | `lib/artifact/protocol.ts` | ord 信封与载荷构造前校验、身份签名覆盖校验（纯函数，不调钱包、不广播） |
 
-`artifacts-state.tsx` 持有唯一的库存视图、草稿工作区与 Journal 句柄；页面通过 `useSyncExternalStore` 订阅工作区版本，不各自复制状态。页面不 import `lib/wallet`，也不读取 `window.CWI`。
+`artifacts-state.tsx` 持有唯一的库存视图、草稿工作区与后端未决操作查询状态；页面通过 `useSyncExternalStore` 订阅工作区版本，不各自复制状态。页面不 import `lib/wallet`，也不读取 `window.CWI`。
 
 ### 4.2 端口
 
@@ -252,11 +252,10 @@ screen = []
 | --- | --- | --- | --- |
 | `ArtifactReadPort` | `lib/artifact/api.ts` | `GET artifacts/{id}`、`GET artifact-inventory?bapId=` 到视图 | 200 已核实；400 请求非法；404 本平台未登记（**不表示链上不存在**）；503 存储不可用，可重试；网络/超时归未知，保留上次结果 |
 | `ArtifactLookupPort` | `lib/artifact/api.ts` + `lib/artifact/lookup.ts` | `GET artifacts/by-number/{number}`；输入规范化与查询代次 | 200 `FOUND`/`UNASSOCIATED`；202 `UNVERIFIED`（不当失败）；400 `INVALID_INPUT`；404 `NOT_FOUND`；502 `SERVICE_ERROR`；旧代次响应丢弃 |
-| `ArtifactOperationPort` | `lib/artifact/api.ts` | `POST artifact-operations/sync`（`Idempotency-Key = operationId`）、`GET artifact-operations/{operationId}` | 200/201/202 分别映射已重放/已登记/待核实；400/409/413/422 停止并保留材料；502/503 可重试；未知只查询不重签 |
+| `ArtifactOperationPort` | `lib/artifact/api.ts` | `POST artifact-operations/sync`（`Idempotency-Key = operationId`）、`GET artifact-operations/{operationId}`、`GET artifact-operations?bapId=` | 200/201/202 分别映射已重放/已登记/待核实；400/409/413/422 停止并保留材料；502/503 可重试；未决操作由后端列表恢复 |
 | `ArtifactObservationPort` | `lib/artifact/api.ts` | `POST artifacts/{id}/observations`（`kind` 取 `NUMBER` 或 `OWNERSHIP`） | 200 有结论；202 来源不可用（写待核实并保留上次结果）；404 未登记；502 上游失败；503 可重试；不因失败伪造确认数 |
 | `WalletArtifactPort` | `app/artifacts-state.tsx`（经 `identity-state` 的 `getWallet()`，能力声明在 `lib/wallet/contracts.ts`） | `listOutputs(basket:'1sat', includeTags)` 读取钱包管理的 Artifact metadata | 能力缺失或调用失败返回「不可用」，`held` 组标注不可用；不推断为空库存；不读取钱包内部存储；不等于完整转移历史 |
 | `WalletExecutionPort` | `app/artifacts-state.tsx` → `lib/domain/publish.ts`、`lib/wallet/*` | 创建：准备/签名/广播；Binding：BAP 签名 + owner 花费签名、花费并重锁 Artifact 输出；恢复/中止 | 拒绝映射取消或规则拒绝；未知保留原引用；不重建交易；缺 `inscribe`/签名能力时上层 capability gate 禁止对应入口 |
-| `ArtifactJournalPort` | `lib/artifact/journal.ts` | `operationId` 索引、账户入口、冲突拦截、恢复相位 | 写入失败阻止提交；冲突返回 `ARTIFACT_OPERATION_CONFLICT` 语义；未知不新建交易 |
 | `ArtifactDraftStore` | `lib/artifact/draft.ts` | 草稿读写、保存代数、按 `bapId` 隔离 | 事务未完成不算保存；代数冲突提示重新读取；失败保留原内容 |
 | `ArtifactImageStore` | `lib/artifact/image-store.ts` | 图片 Blob 存取、失效与清理 | 读取失败显示「图片不可用」并提供重选；不静默替换内容 |
 | `ArtifactContentPort` | `lib/artifact/api.ts` + `lib/artifact/model.ts` | `GET artifacts/{id}/content` 读取静态 PNG/JPEG；本地草稿 Blob 预览 | 200 显示图片；404/415/413/502/503 显示类型与占位并给重试；不内联 HTML/SVG/脚本；不可预览不改变 Origin、编号、ownership 或资格 |
@@ -272,8 +271,8 @@ screen = []
 
 ```text
 app/artifacts/*（页面与组件）
-  → app/artifacts-state.tsx（Provider：会话、门禁、库存、Review、Journal、写锁、钱包编排）
-     → lib/artifact/*（HTTP、视图映射、草稿、图片、Journal、资格、查找、协议校验）
+  → app/artifacts-state.tsx（Provider：会话、门禁、库存、Review、后端操作查询、写锁、钱包编排）
+     → lib/artifact/*（HTTP、视图映射、草稿、图片、资格、查找、协议校验）
         → lib/domain/*（types、copy、journal、publish、protocol）
            → lib/wallet/*（适配器）→ 钱包
      → app/identity-state.tsx（会话与 epoch）
@@ -290,7 +289,7 @@ app/artifacts/*（页面与组件）
 门禁（会话 + 身份 + 契约可用 + 写锁）
   → 草稿校验与本地保存（失败不进入 Review）
   → Review 冻结（内容、名称、操作 BAP ID、目标、旧/新 Current、epoch）
-  → 逐笔钱包授权与身份签名（Wallet：prepare → 落 Journal → broadcast）
+  → 逐笔钱包授权与身份签名（Wallet：prepare → broadcast → 后端 sync）
   → 后端 sync（POST artifact-operations/sync，Idempotency-Key = operationId）
   → 观测（POST observations，NUMBER / OWNERSHIP）
   → 回读（GET artifacts/{id}、GET artifact-inventory）
@@ -302,7 +301,6 @@ app/artifacts/*（页面与组件）
 | capability gate | 连接后由 adapter 填充 `WalletSession.capabilities`：`listOutputs(basket:'1sat')`、高层 `inscribe`、身份签名（AIP/SIGMA 覆盖）；连接时用最小 `listOutputs` 探测，失败/未知按不可用 | 显示「暂不可用（钱包能力待接入）」并禁用对应主操作，不给本地替代路径 |
 | 契约 gate | 进入 Artifact 工作区时探测 `GET /api/v1/artifact-inventory?bapId={current}`：200 视为可达；404（路由缺失/未登记）视为不可用；503/超时视为暂时不可用、可重试；400 视为实现错误并记录 | 显示「暂不可用（等待后端契约）」；读侧页面仍展示缓存与说明 |
 | 写锁 | `navigator.locks` 具名锁 `ownword-artifact-writer`：进入 Artifact 工作区到离开期间持有（与 content 模块级锁同口径），不是每操作短锁 | `busy` 显示「其他标签页正在执行 Artifact 操作」；`unavailable` 显示「当前浏览器不支持写入，只读」；离开页面释放并由接手页重读最新记录 |
-| Journal | 冻结材料是否已持久化 | 保存失败不进入提交，保留页面与内容 |
 
 钱包能力缺失、契约不可达、写锁不可用时，页面**只发出一条明确说明 + 重试入口**，不渲染假成功、不渲染样例编号、不渲染演示 TxID。
 
@@ -423,7 +421,7 @@ app/artifacts/*（页面与组件）
 | `data` 字段 | 前端落点 | 约束 |
 | --- | --- | --- |
 | `status` | 结果主分支 | `registered` / `replayed` / `evidence-pending` / `unattributed` 四值，不新增第二套状态容器 |
-| `operationId` | 与本地 Journal 对齐 | 必须等于请求值，否则按数据错误处理并保留双方值 |
+| `operationId` | 与后端 operationId 对齐 | 必须等于请求值，否则按数据错误处理并保留双方值 |
 | `kind` / `bapId` | 结果页身份与对象 | 与 Review 冻结值不一致时停止并提示 |
 | `txid?` | 结果页交易引用 | 未产生交易时不渲染 TxID，不制造占位 |
 | `evidenceState` | 技术相位（仅供排查与结果分级） | 7 值技术状态；**不直接展示为用户业务状态** |
@@ -452,7 +450,7 @@ app/artifacts/*（页面与组件）
 
 | `data` 字段 | 前端落点 | 约束 |
 | --- | --- | --- |
-| `operationId` / `kind` / `bapId` | 结果页头部 | 与本地 Journal 记录比对；不一致停止并保留双方值 |
+| `operationId` / `kind` / `bapId` | 结果页头部 | 与后端 OperationView 比对；不一致停止并保留双方值 |
 | `txid?` | 交易引用 | 缺失时显示「尚未产生交易引用」，不制造 TxID |
 | `evidenceState` | 相位条 | 7 值技术状态；只表达证据阶段，不改判业务结论 |
 | `conclusion?` / `rejectionCode?` | 结论与原因 | 与本地相位冲突时以服务端为准并提示已刷新 |
@@ -462,7 +460,7 @@ app/artifacts/*（页面与组件）
 | --- | --- | --- | --- |
 | 200 | — | 按 `evidenceState` + `conclusion` 渲染；未知相位保持未知，不改判失败 | — |
 | 400 | `INVALID_IDENTIFIER` | 路由参数非法：走 `notFound()`，不发请求 | 否 |
-| 404 | `ARTIFACT_OPERATION_NOT_FOUND` | 服务端未登记：若有本地 Journal 记录，显示「本地有记录、服务端未登记」并给重试；否则显示「操作不存在」 | 是 |
+| 404 | `ARTIFACT_OPERATION_NOT_FOUND` | 服务端未登记：显示「操作不存在」并给重试 | 是 |
 | 503 | `STORAGE_UNAVAILABLE` | 读取失败：保留原相位与引用，显示重试 | 是 |
 
 - 查询失败不等于操作失败；只有 `conclusion` 明确否定时才转失败。
@@ -571,8 +569,8 @@ app/artifacts/*（页面与组件）
 | --- | --- | --- | --- | --- |
 | 草稿 `ArtifactDraft` | IndexedDB `ownword-artifact-drafts` | 主键 `id`；索引 `bapId`；唯一 `draftKey = bapId` | 创建页编辑到 Review 冻结；成功后保留至用户清理 | `bapId` 变化即隔离不展示；创建成功且回读通过后按用户动作清理；保存失败不清除 |
 | 图片 Blob `ArtifactImage` | IndexedDB `ownword-artifact-images` | 主键 `imageId`；索引 `bapId` | 与草稿同寿命；Review 冻结后仍保留到操作终结 | 草稿删除、换图、放弃草稿时清理；被其他草稿引用时不删 |
-| ReviewSnapshot | 内存 + Journal | `operationId` | 从 Review 冻结到操作终结 | 内容、名称、操作 BAP ID、目标、旧/新 Current、`epoch` 任一变化即失效 |
-| OperationJournal | IndexedDB `ownword-wallet-receipts`（沿用 `operations` / `accounts`） | 主键 `operationId`；索引 `bapId`、`flowId` | 只追加；跨会话恢复 | 不自动清理；终态记录保留供排查；恢复材料缺失不补造 |
+| ReviewSnapshot | 内存 | `operationId` | 从 Review 冻结到操作终结 | 内容、名称、操作 BAP ID、目标、旧/新 Current、`epoch` 任一变化即失效 |
+| Artifact 操作状态 | 后端 `artifact_operation` | 主键 `operationId`；索引 `bapId`、资产标识 | 服务端持久化；跨会话恢复 | 前端只读查询，不本地清理或改写；未决操作由服务端判定 |
 | 库存缓存 | 内存（Provider） | `bapId` + `epoch` | 单次会话 | 账户切换、`epoch` 递增、手动刷新即失效；不落盘 |
 | 详情缓存 | 内存（Provider） | `inscriptionId` + `epoch` | 单次会话 | 同上；过期后仍显示但标「带时点的上次结果」 |
 | `LookupSequence` | 内存 | 单调递增 `sequence` + `epoch` | 单次会话 | 新查询使旧代次失效；`epoch` 变化清空全部代次 |
@@ -592,20 +590,19 @@ app/artifacts/*（页面与组件）
 
 失效条件（任一成立即只保留「返回修改」）：内容或名称变化、图片摘要变化、目标资产变化、接收地址变化、`outpoint` 或关联候选变化、资格结论变化、账户或 `epoch` 变化、草稿保存代数变化。失效时不显示主操作，也不静默替换目标。
 
-### 6.4 OperationJournal
+### 6.4 后端操作状态
 
-- 沿用 `ownword-wallet-receipts` 的 `operations`（`keyPath: operationId`）与 `accounts`（`keyPath: bapId`）两个 store，**不新建第二个 Journal 库**；扩展 `kind` 取值为 `artifact-create`、`artifact-bind`、`artifact-remove`、`artifact-transfer`，并沿用已有 `flowId` 表达「创建 + 默认关联」这类多笔流程。
-- 只存实际取得的材料：`operationId`、`flowId`、`bapId`、`kind`、`status`、`txid?`、`rawMaterial?`（钱包返回的原交易时才有）、`walletReference?`、`broadcastReceipt?`、`syncStatus?`、`recoveryPhase`、`lastObservedAt?`、`relatedOperationId?`。缺失保持 `null`，不制造 TxID 或引用。
-- 与账户入口在同一事务内写入；写入失败不进入钱包流程。
-- 冲突：同一资产或同一 `bapId` 存在未终结操作时阻止新的写操作，返回 `OPERATION_CONFLICT` 语义并给恢复入口；不同 `flowId` 不覆盖。
-- 恢复相位只表达本域意图相位；钱包阶段由返回材料映射，前端不复制钱包状态机。
+- 前端不读写 `ownword-wallet-receipts`，不保存 Artifact 操作 Journal。
+- `POST artifact-operations/sync` 由后端以 `operationId` 幂等登记；同一 BAP ID 或同一资产存在未决操作时，后端返回 409 `ARTIFACT_OPERATION_CONFLICT`，并在 `error.details` 中返回原 `operationId`。
+- 工作台通过 `GET artifact-operations?bapId=` 恢复未决操作；操作页通过 `GET artifact-operations/{operationId}` 查询结论。
+- 前端只保留当前会话的 Review 与执行中状态；刷新后以后端查询结果恢复，不依赖 IndexedDB。
 
 ### 6.5 账户切换、断开与多标签页
 
 | 事件 | 处理 |
 | --- | --- |
-| 账户切换 | `epoch` 递增；未提交的 Review、草稿上下文与旧授权失效；重新读取新账户库存；旧账户 Journal 记录保留原 `bapId`，不改归属、不展示为当前账户数据 |
-| 断开钱包 | 结束应用会话，不移除 Journal 与草稿数据；回到连接引导；重新连接同一账户后按 Journal 恢复 |
+| 账户切换 | `epoch` 递增；未提交的 Review、草稿上下文与旧授权失效；重新读取新账户库存与后端未决操作；旧账户操作仍归原 `bapId`，不展示为当前账户数据 |
+| 断开钱包 | 结束应用会话，保留草稿；回到连接引导；重新连接同一账户后从后端恢复未决操作 |
 | 已提交但未完成 | 保留原账户、`network`、`scope` 与已提交引用；只能查询，不用新账户续办，不宣称撤回 |
 | 第二标签页 | 写锁保证单写者：后到页面显示「其他标签页正在执行 Artifact 操作」并等待；原页面离开后自动重读最新记录并恢复；允许其他页面公开只读 |
 | 迟到的异步响应 | 回调前比对捕获的 `epoch`、`bapId` 与查询代次，不一致直接丢弃 |
@@ -618,7 +615,6 @@ app/artifacts/*（页面与组件）
 | --- | --- |
 | 草稿保存失败 | 显示保存失败 + 重试；保留页面内容；**不进入 Review、不调用钱包**；不显示「已保存」 |
 | 图片写入失败 | 保留先前选择，提示重选或重试；不把失败写入当作已选 |
-| Journal 写入失败 | 阻止准备与广播，保留 Review 与草稿；提示本地存储不可用 |
 | 库存/详情缓存不可用 | 退回服务端读取；读取失败显示错误，不显示空 |
 | 写锁不可用 | 进入只读提示，禁止写操作，不绕过并发保护 |
 | 观测写入失败（服务端 503） | 保留上次结论与时点并标待核实；**不得**本地推进状态 |
@@ -658,7 +654,7 @@ app/artifacts/*（页面与组件）
 | 项 | 内容 |
 | --- | --- |
 | 入口与页面 | `/artifacts/new/review`；门禁 + 快照有效 + capability gate（`inscribe`） |
-| 步骤 | ① 重建快照（内容摘要、名称、图片摘要、操作 BAP ID、默认关联目标、旧 Current、`epoch`）；② 展示编号待确认说明与关联影响；③ 确认后逐笔执行：创建子操作，可选默认关联子操作；④ 每笔：钱包 prepare → 落 Journal → broadcast → sync，`operationId` 不变；⑤ 每笔 sync 后观测与回读；⑥ 结果页逐笔结论 |
+| 步骤 | ① 重建快照（内容摘要、名称、图片摘要、操作 BAP ID、默认关联目标、旧 Current、`epoch`）；② 展示编号待确认说明与关联影响；③ 确认后逐笔执行：创建子操作，可选默认关联子操作；④ 每笔：钱包 prepare → broadcast → 后端 sync，`operationId` 不变；⑤ 每笔 sync 后观测与回读；⑥ 结果页逐笔结论 |
 | 状态迁移 | 意图 `EDITING → REVIEWED → IN_EXECUTION → COMPLETED \| FAILED \| OUTCOME_UNKNOWN \| CANCELLED`；产品态 `DRAFT → CREATING → CREATED \| CANCELLED \| FAILED \| UNKNOWN`；两层分别保存，不互相写入 |
 | 成功结果 | 资产可读（Inscription ID、内容、creator），编号为空或待确认，尚未关联；创建与默认关联各有独立结论 |
 | 失败 / 取消 / 未知 / 恢复 | 钱包拒绝且确认未提交 → 已取消，草稿保留；签名无效或归属不符 → 停在失败，不广播，草稿保留；网络明确拒绝 → 重新 Review 再试；未知 → 只查询同一 `operationId`，不改键、不建第二笔；部分成功（创建成功、关联失败/取消/待核实）→ 保留已建资产，只重试关联 |
@@ -694,7 +690,7 @@ app/artifacts/*（页面与组件）
 | 项 | 内容 |
 | --- | --- |
 | 入口与页面 | 详情「未关联」处的设置按钮、`/artifacts/{id}/bind`、`/artifacts/select`、身份页「设置数字 ID」；OwnWord Binding 协议实现后开放，编号未分配不阻止 |
-| 步骤 | ① 门禁；② 资格判定（5 类原因，见核心 §9.4.4）；③ 目标是当前资产时直接短路，不触发授权；④ Review 显示旧 / 新 Current；⑤ 钱包构造 OwnWord Binding 交易（OP_RETURN + 花费重锁 + BAP/owner 双签）→ Journal → sync → 关联索引写入 → 回读；⑥ 并行读取当前 BAP ID 库存与目标资产资格 |
+| 步骤 | ① 门禁；② 资格判定（5 类原因，见核心 §9.4.4）；③ 目标是当前资产时直接短路，不触发授权；④ Review 显示旧 / 新 Current；⑤ 钱包构造 OwnWord Binding 交易（OP_RETURN + 花费重锁 + BAP/owner 双签）→ 后端 sync → 关联索引写入 → 回读；⑥ 并行读取当前 BAP ID 库存与目标资产资格 |
 | 状态迁移 | Binding 系统态 `UNBOUND → ACTIVE`，旧 `ACTIVE` 转 `HISTORICAL`；编号未分配不阻塞；失败或取消保持原状；意图态同 A03 |
 | 成功结果 | 新 `ACTIVE` 唯一、旧转 `HISTORICAL`、历史保留；身份页 Current 摘要同步更新；编号未分配时显示“编号待分配”但不阻止 Current |
 | 失败 / 取消 / 未知 / 恢复 | 5 类原因逐条给修正动作；取消或失败保留原 Current；`DUPLICATE_ACTIVE` 要求先替换或移除；Review 后资格或关联变化 → 旧 Review 失效并重新校验；未知 → 只查询，禁止再次设置与转移 |
@@ -706,7 +702,7 @@ app/artifacts/*（页面与组件）
 | 项 | 内容 |
 | --- | --- |
 | 入口与页面 | v0.1.0 隐藏/禁用转移入口；v0.1.1 开放 `/artifacts/{id}/transfer` |
-| 步骤 | ① 门禁与控制权检查；② 按网络校验接收地址（拒绝 BAP ID、编号、空值与错网络）；③ 取新鲜 WalletOutput 与所需 BEEF；④ Review 显示完整地址、资产、操作 BAP ID 与关联影响；⑤ 签名前再次核查输出；⑥ Journal → sync → 转移观测 → ownership 与关联重验 → 回读 |
+| 步骤 | ① 门禁与控制权检查；② 按网络校验接收地址（拒绝 BAP ID、编号、空值与错网络）；③ 取新鲜 WalletOutput 与所需 BEEF；④ Review 显示完整地址、资产、操作 BAP ID 与关联影响；⑤ 签名前再次核查输出；⑥ 后端 sync → 转移观测 → ownership 与关联重验 → 回读 |
 | 状态迁移 | ownership `VERIFIED → TRANSFER_PENDING → VERIFIED \| PENDING \| ORIGIN_INVALID`；意图态同 A03；提交后禁止再次转移与设置 Current |
 | 成功结果 | 转移已确认、outpoint 与 owner 更新；关联重验结果独立表达；确认转出且原关联不成立时旧关联转 `HISTORICAL` |
 | 失败 / 取消 / 未知 / 恢复 | 地址无效、输出过期、非控制者、只有花费签名 → 阻止执行并给修正入口；取消 → 保持原状；未知 → 禁止再次转移与设 Current，只查询；不宣布接收者已拥有或原关联必已失效 |
@@ -748,22 +744,21 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | 事件 | 处理 |
 | --- | --- |
 | 账户切换（未提交） | `epoch` 递增；`ReviewSnapshot`、草稿上下文、后到响应全部失效；清空旧账户库存与详情缓存；重新读取新账户库存与身份 |
-| 账户切换（已提交未终结） | Journal 记录保留原 `bapId`、`network`、`scope`、`txid` 与 `operationId`；不改归属、不写入新账户视图；只允许查询，不用新账户续办，不宣称撤回 |
-| 断开钱包 | 结束应用会话，保留草稿与 Journal；回到连接引导；重新连接同一账户后按 §8.3 恢复 |
-| 切回原账户 | 先查询原操作，再决定是否重新 Review；不因回到原账户就自动重签 |
-| 已提交操作出现在结果页 | 按原账户展示；切到新账户后不展示旧账户的结果页内容，但可通过 Journal 记录查看 |
+| 账户切换（已提交未终结） | 后端操作保留原 `bapId`、`network`、`scope`、`txid` 与 `operationId`；不改归属、不写入新账户视图；只允许查询，不用新账户续办，不宣称撤回 |
+| 断开钱包 | 结束应用会话，保留草稿；回到连接引导；重新连接同一账户后从后端恢复 |
+| 切回原账户 | 先查询后端原操作，再决定是否重新 Review；不因回到原账户就自动重签 |
+| 已提交操作出现在结果页 | 按原账户展示；切到新账户后不展示旧账户的结果页内容，但可按原 `operationId` 查询后端记录 |
 
 ### 8.3 恢复顺序
 
 启动、刷新、重新连接或进入 `/artifacts/operations/{operationId}` 时：
 
-1. 按 `bapId` 与 `operationId` 读取本地 Journal 的最新记录；
-2. `COMPLETED` → 直接展示，不重复提交、不重新广播；
-3. 有 `txid` 且未终结 → 以同一 `operationId` 调 `GET artifact-operations/{operationId}` 查询；查询不到再看是否需要用同一 `txid` 与 `rawTx` 重新 `sync`（`operationId` 不变）；
-4. 有 `rawMaterial` 但无回执 → 不重新准备，按同一原交易查询或重试 sync；
-5. 只有 `operationId` 没有 `txid` → 保持 `OUTCOME_UNKNOWN`，等待钱包记录或服务端受理记录，不推测已广播；
-6. 新建操作前，若同一资产或同一 `bapId` 存在未终结操作 → 阻止并给恢复入口；
-7. 刷新后未提交的 Review 与授权失效：只恢复草稿，不恢复钱包授权。
+1. 进入 Artifact 工作台时按 `bapId` 调 `GET artifact-operations?bapId=`；
+2. 列表为空 → 正常展示工作台；列表非空 → 展示「完成一次 Artifact 操作」状态卡与查询/查看入口；
+3. 进入 `/artifacts/operations/{operationId}` 时只查询后端 `OperationView`，不读取本地 Journal；
+4. 后端结论为成功或失败 → 展示对应结果；结论为空、`UNKNOWN`、202、5xx 或网络失败 → 保持待核实并提供重试查询；
+5. 新建操作前由后端阻断同一 BAP ID 或同一资产的未决操作，并返回原 `operationId`；
+6. 刷新后未提交的 Review 与授权失效：只恢复草稿，不恢复钱包授权。
 
 ### 8.4 禁止
 
@@ -810,9 +805,9 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | A09-D | 超安全整数范围不丢精度；旧响应不覆盖新查询 | `lookup.ts` 字符串处理 + `LookupSequence` | 设计级（未执行） |
 | X01 | 切语言或主题不改变快照、内容、编号、授权 | 文案集中在 `lib/domain/copy.ts`；状态不参与主题派生 | 设计级（未执行） |
 | X02 | 320px 无溢出、键盘可达、状态不只靠颜色 | §3.4 布局与无障碍约束 | 设计级（未执行） |
-| X03 | 第二标签页或存储失败不并发重复写入 | 写锁 + §6.6；Journal 单写者 | 设计级（未执行） |
+| X03 | 第二标签页或存储失败不并发重复写入 | 写锁 + §6.6；后端 operationId 幂等 | 设计级（未执行） |
 | X04 | 多笔交易与历史签名各自有操作 BAP ID | `flowId` + `Proof` 分层；§7.3、§7.4 | 设计级（未执行） |
-| X05 | 未保存不提交；未知只查询；阻止冲突写入 | `ArtifactGate` + Journal 冲突；§6.4、§8.3 | 设计级（未执行） |
+| X05 | 未保存不提交；未知只查询；阻止冲突写入 | `ArtifactGate` + 后端未决操作冲突；§6.4、§8.3 | 设计级（未执行） |
 
 **内容预览：** `A04-A` 的静态 PNG/JPEG 内联预览由 `F-API-AR-07` 与 `ArtifactContentPort` 承接；HTML/SVG/脚本/动图仍 TYPE_ONLY。其余 A01–A09/X01–X05 的页面级映射见上表，状态均为设计级。
 
@@ -839,7 +834,7 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | 37 | `remove` 只改关联 + 身份页恢复 | 覆盖 | 设计级（未执行） |
 | 38 | `lookup.ts` 字符串处理 + 代次保护 | 覆盖 | 设计级（未执行） |
 | 39 | `Lookup` 六类结果与不跳转 | 覆盖 | 设计级（未执行） |
-| 40 | Journal 冲突与未知只查询 | 覆盖 | 设计级（未执行） |
+| 40 | 后端未决操作冲突与未知只查询 | 覆盖 | 设计级（未执行） |
 | 41 | 快照不随语言/主题变化 | 覆盖 | 设计级（未执行） |
 | 42 | 6 值编号表达与「重新核实中 / 待核实」分离 | 覆盖；编号源关闭前恒 `NUMBER_UNVERIFIED`，6 值分支不可达 | 设计级（未执行） |
 | 43 | OwnWord Binding 双签/重锁/转移失效 | `OwnWordBindingVerifier`、`WalletExecutionPort` | 设计级（未执行） |
@@ -875,7 +870,7 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | `FE-AR-11` | 查找输入解析、六类结果、旧响应保护 | 查找解析 |
 | `FE-AR-12` | 代理白名单、查询键、方法门禁 | 无（前端同源代理） |
 | `FE-AR-13` | `epoch` 隔离与账户切换 | 无（前端会话） |
-| `FE-AR-14` | Journal 冲突与恢复顺序 | 无（前端本地存储） |
+| `FE-AR-14` | 后端未决操作冲突与恢复顺序 | 后端 Artifact 操作测试 + 前端查询/展示测试 |
 | `FE-AR-15` | 存储失败不提交、不显示完成 | 无（前端本地存储） |
 | `FE-AR-16` | 320px、键盘、状态不只靠颜色 | 无（前端 UI） |
 
@@ -904,7 +899,7 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 
 **本次未执行任何验证命令**；上表判据是后续实施的门槛，不是当前证据。
 
-测试 seam 约束：`lib/artifact/{journal,draft,image-store}` 必须经存储端口注入实现；Node `npm test` 使用内存实现覆盖冲突/隔离/恢复顺序，依赖真实 IndexedDB 的用例归浏览器/E2E，不冒充 `npm test` 覆盖。若引入 `fake-indexeddb`，须同步更新 `package.json` devDependencies 与 `verify:test-gate` 口径，不得默认环境已有 shim。
+测试 seam 约束：`lib/artifact/{draft,image-store}` 必须经存储端口注入实现；Node `npm test` 使用内存实现覆盖草稿/图片隔离，后端测试覆盖未决操作查询与冲突门禁，前端测试覆盖查询结果展示。依赖真实 IndexedDB 的用例归浏览器/E2E，不冒充 `npm test` 覆盖。若引入 `fake-indexeddb`，须同步更新 `package.json` devDependencies 与 `verify:test-gate` 口径，不得默认环境已有 shim。
 
 ## 10. 影响面与回滚
 
@@ -914,7 +909,7 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 | --- | --- | --- |
 | 路由 | 新增 `app/artifacts/[[...screen]]/page.tsx`、`app/artifacts-app.tsx` | 新增 `/artifacts` 一组入口；`content` / `read` 路由不变；`/identity` 仅做 Current 摘要最小注入，主结构不变 |
 | Provider | `app/providers.tsx` 增加 `ArtifactProvider` | 组合顺序变化；`IdentityProvider`、`ContentProvider` 行为不变 |
-| 库 | 新增 `lib/artifact/*` 8 个文件；修改 `lib/domain/types.ts` 的 `Operation.kind`/`flowId` 联合、`lib/domain/journal.ts` 的冲突判定、`lib/wallet/contracts.ts`/adapter 的 Ordinal 能力声明 | `lib/content/*` 既有导出不变；钱包/Journal 类型扩展需要同步 28 方法测试与 Journal 测试 |
+| 库 | 新增 `lib/artifact/*` 7 个文件；修改 `lib/wallet/contracts.ts`/adapter 的 Ordinal 能力声明 | `lib/content/*` 既有导出不变；Artifact 操作冲突与恢复由后端负责，前端不同步扩展本地 Journal |
 | 组件 | 新增 `app/artifacts/_components/*` 13 个组件；`app/identity/_components/MyIdentityScreen.tsx` 增加 Current 摘要区块 | 复用 S2；身份页其余区块与 `content/_components` 不变；身份页改动只读 `ArtifactReadPort`，不触发观测或写操作 |
 | 本地存储 | 新增 `ownword-artifact-drafts`、`ownword-artifact-images`；`ownword-wallet-receipts` 增 Artifact `kind` 取值，沿用 `flowId` | 既有 store 与 key 不变；旧记录可继续读取（未知 `kind` 忽略） |
 | 同源代理 | `app/api/[...path]/route.ts` 正则、查询键、方法门禁三处；新增 `artifacts/{id}/content` 放行 | 既有路径行为不变；必须新增测试锁住旧路径与新路径 |
@@ -926,9 +921,8 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 
 ### 10.2 回滚
 
-- 回滚范围：删除 `app/artifacts/**`、`app/artifacts-app.tsx`、`app/artifacts-state.tsx`、`lib/artifact/**`，撤销 `providers.tsx` 的 `ArtifactProvider`，撤销 `MyIdentityScreen.tsx` 的 Current 摘要区块，撤销代理三处规则，撤销 `copy.ts` 的 `artifact*` 键，撤回 `lib/domain/types.ts` 的 Artifact `kind`/能力位、`lib/domain/journal.ts` 的 Artifact 冲突分支、`lib/wallet/contracts.ts`/adapter 的 Ordinal 能力声明，删除 `tests/artifact-*.test.mts` 并恢复钱包 28 方法测试基线。
+- 回滚范围：删除 `app/artifacts/**`、`app/artifacts-app.tsx`、`app/artifacts-state.tsx`、`lib/artifact/**`，撤销 `providers.tsx` 的 `ArtifactProvider`，撤销 `MyIdentityScreen.tsx` 的 Current 摘要区块，撤销代理三处规则，撤销 `copy.ts` 的 `artifact*` 键，撤回 `lib/domain/types.ts` 的 Artifact `kind`/能力位、`lib/wallet/contracts.ts`/adapter 的 Ordinal 能力声明，删除 `tests/artifact-*.test.mts` 并恢复钱包 28 方法测试基线。
 - 不动既有数据：`identity` / `content` / `read` 的本地库、服务端投影与钱包适配全部保留；`ownword-artifact-drafts`、`ownword-artifact-images` 随代码弃用即可，**不清空用户已在本地保存的草稿**，后续由明确的产品动作清理。
-- Journal 中已写入的 `artifact-*` 记录在回滚后为未知 `kind`：恢复逻辑必须忽略未知 `kind` 并不报错，不删除记录（恢复材料不是投影）。
 - 成对发布：前端按冻结契约实现，后端不可用时由契约门禁关闭功能。**不得只发布前端就宣称 Artifact 可用**；也不得为了让页面「看起来可用」而打开本地兜底、样例编号或模拟提交。
 
 ## 11. 待确认（OQ-FE-AR）
@@ -941,7 +935,7 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 | `OQ-FE-AR-02` | 后端 7 条 Artifact API 未实现：路由、信封、错误码与 `data.status` 均未冻结 | 后端 + Contracts + 前端 | 7 条路由落地、后端 OpenAPI 契约测试同步、真实响应样例与 golden | 全部 Artifact 读写不可调用；前端只能做类型与分支预置，契约门禁必须关闭 | 后端 `OQ-BE-AR-01`、`OQ-BE-AR-02`、`OQ-BE-AR-10`、`OQ-BE-AR-11`；领域 `OQ-AR-04` |
 | `OQ-FE-AR-03` | 编号查询能力缺失（SUP-10）：编号解析、按编号查找、确认数与重组修正无生产接口 | metanet4j（Indexer）+ 前端 | 编号与 Inscription ID / Origin 对应、确认数、重组、未找到与服务错误样例 | 编号源关闭前 6 值均不可达（恒 `NUMBER_UNVERIFIED`）；查找恒走 202 待核实；编号 5/6 边界只能设计级 | 领域 `OQ-AR-01`；后端 `OQ-BE-AR-03` |
 | `OQ-FE-AR-04` | OwnWord Binding 协议编码/版本/验证器与钱包双签能力 | 前端 + Wallet Adapter + Contracts | 协议冻结、BAP/owner 双签最小样例、正反/转移失效/双向唯一冲突样例 | Binding 入口按能力/契约门禁；不得本地写 `ACTIVE` 或宣称公开标准 | 领域 `OQ-AR-02`；后端 `OQ-BE-AR-04` |
-| `OQ-FE-AR-05` | Journal 扩展：`artifact-*` 的 `kind` 取值、`flowId` 语义与 Wallet Action 是否返回可跨会话恢复的引用 | 前端 + Wallet Adapter | 固定版本 Action 实际返回材料、刷新与换账户后的恢复样例 | 恢复只能按已得材料降级；未知相位可能长期保持；跨会话恢复可能只剩 `operationId` | 领域 `OQ-AR-07`；Identity `OQ-ID-01` |
+| `OQ-FE-AR-05` | 后端未决操作的生命周期与自动/人工收敛策略 | 后端 + 前端 | 202、5xx、丢回执、刷新与换账户后的查询样例 | 前端只展示后端结论；未知相位不本地改写，不重建交易 | 领域 `OQ-AR-07`；Identity `OQ-ID-01` |
 | `OQ-FE-AR-06` | 同源代理改造：新增路径正则、`bapId` 查询键与两个 POST 端点的方法门禁 | 前端 | 代理改造落地 + `tests/artifact-proxy.test.mts` 覆盖放行、拒绝与 405 | 未改前请求被 404 拦截，Artifact 全链路不可用 | 后端 `OQ-BE-AR-02`（端点形态）；Contracts（方法约定） |
 | `OQ-FE-AR-07` | ord/Binding 载荷组装归属：由钱包 Action 承载还是前端组装；创建签名与 Binding 双签的职责边界 | 前端 + Wallet Adapter + Contracts | 选型裁决记录 + 协议载荷真实样例 | `lib/artifact/protocol.ts` 只能做校验/组装，不进入签名路径；创建/Binding 不得显示未经证实的签名结果 | 领域 `OQ-AR-12`、`OQ-AR-03`；[ADR-002](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md) |
 | `OQ-FE-AR-08` | 受限内容读取与预览安全：端点契约、字节上限、格式/解码、缓存/超时与恶意内容阻断 | 前端 + 后端 | 内容端点契约、安全测试与浏览器验证 | 未关闭前按 §10.4.3 仅显示类型与占位，不内联 HTML/SVG/脚本 | 领域 `OQ-AR-06`；后端 `OQ-BE-AR-08` |
