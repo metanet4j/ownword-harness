@@ -68,8 +68,8 @@ backend-worktree/
 多个任务需要同一套中间件时，**不要各自起容器**，用共享设施。
 
 - 位置：`ownword/infra/`（在 ownword 工作区，不在 `_task/` 下）
-- 编排：compose 项目 `ownword-infra`，容器 `infra-mongo` / `infra-es` / `infra-kafka` / `infra-redis` / `infra-mysql`
-- 特点：镜像钉到补丁号、五个服务均挂命名数据卷、`restart: unless-stopped`（开机自启）
+- 编排：compose 项目 `ownword-infra`，容器 `infra-mongo` / `infra-es` / `infra-kafka` / `infra-redis` / `infra-mysql` / `infra-postgres`
+- 特点：镜像钉到补丁号、六个服务均挂命名数据卷、`restart: "no"` 按需启动（不随机器自启，用 `./up.sh` 拉起）
 - 连接信息与凭据的唯一事实来源：该目录下的 `README-*.md`
 
 ```bash
@@ -97,5 +97,5 @@ cd /home/haodev/ownword/infra
 上级 `ownword/AGENTS.md` 已规定"通过官方文档确认的优先通过官方文档确认"，以及"不要只看到代码就下结论"。落到本工作区的**补充约定**：
 
 - 任何"完成"的声明都要附**命令与输出**，不接受"应该没问题"。
-- 版本相关的结论**以官方文档为准**（Spring / Kafka / Elasticsearch / MySQL / MongoDB 等），把链接与结论写进任务文档。
+- 版本相关的结论**以官方文档为准**（Spring / Kafka / Elasticsearch / PostgreSQL / MySQL / MongoDB 等），把链接与结论写进任务文档。
 - 测试验收不接受"总执行数 > 0"这种口径——按模块给出执行数，并确认关键用例真的被执行。
