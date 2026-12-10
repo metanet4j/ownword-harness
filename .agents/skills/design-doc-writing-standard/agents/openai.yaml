@@ -1,0 +1,4 @@
+interface:
+  display_name: "设计文档规范"
+  short_description: "统一起草、评审与更新技术设计文档的工作规范。"
+  default_prompt: "请使用 $design-doc-writing-standard 起草或评审设计文档，明确范围、方案取舍、风险缓解和验收标准。"
