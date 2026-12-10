@@ -4,6 +4,8 @@
 > 具体任务的目标、阶段、改动清单、验证门禁**写在各任务的计划文档里**，不写在本文件。
 > Maven 命令的完整模板（生命周期、各命令含义、flag、执行顺序、结果判定）见 **`mvn-command.md`**，本文件只给要点。
 > 进入某个任务前，先读本文件，再读该任务目录的 `AGENTS.md` 与计划文档。
+> 本目录自 2026-12-10 起是**独立 Git 仓库**（只跟踪 `.agents/skills`）：项目根落在这里，工作区根规则
+> `../../AGENTS.md`（称呼、场景加载表、提交与验证要求）**不再随目录链自动加载**，开工前显式读一次。
 
 ## 1. 这里有什么
 
@@ -11,8 +13,10 @@
 
 ```
 backend-worktree/
-├── AGENTS.md                      ← 本文件（共享规则）
-├── mvn-command.md                 ← Maven 命令固定模板（唯一事实来源）
+├── .git/                          ← 本目录自己的仓库（只跟踪 .agents/skills）
+├── AGENTS.md                      ← 本文件（共享规则，归父仓 ownword）
+├── mvn-command.md                 ← Maven 命令固定模板（唯一事实来源，归父仓 ownword）
+├── .agents/skills/                ← 四个后端实现技能（本仓跟踪）
 └── <task>/                        ← 每个任务一个目录
     ├── AGENTS.md                  ← 任务级 harness（开工门禁/DoD/收尾）
     ├── doc/                       ← 该任务的计划与评审
@@ -28,6 +32,8 @@ backend-worktree/
 - worktree 里的 `.git` 是**文件**（gitdir 指针），不是目录——脚本判定仓库要用 `git rev-parse --git-dir`，不能用 `-d .git`。
 - 四个仓库有**依赖顺序**：`parent` → `base` → `sdk` → `component`，构建必须按此顺序。
 - 子模块的 `<parent>` 未写 `relativePath`，**父 POM 必须先 install** 到本地仓库。
+- 本目录本身也是**独立 Git 仓库**，只跟踪 `.agents/skills`；任务目录、子仓库和上面两个父仓文件全部忽略。
+- 技能加载按「最近的 `.git` 根」决定：在 `backend-worktree/` 或任务目录启动会话时，四个后端技能从 `.agents/skills/` 加载；`cd` 进 `metanet4j-*` 子仓后项目根变成该子仓，本目录技能不再加载，需回到任务目录操作。
 
 ## 2. 环境准备
 
