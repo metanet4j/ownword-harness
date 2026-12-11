@@ -24,6 +24,13 @@
 - 验证：`npm run build/check` 通过；146 模型断言、社交动作生命周期与组件边界通过；浏览器走通 Unlike、Reply、Repost、重复转发拦截和连接后意图恢复；1440/390/320 无横向溢出；浅深色主页 axe 0 violations、0 incomplete。
 - 下一步：胡先生按 S01–S05 验收；真实钱包、广播与主网确认未验证。
 
+## Identity 姓名字号收敛方案（2026-12-11）
+
+- 胡先生反馈 Identity 名称与字体偏大，显得突兀和刻意。已采集 My Identity 与公开主页的桌面/手机真实截图和计算样式，并交付[字号方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-identity-name-scale-v1.0.0-20261211-215054.html)，状态 needs-review；业务原型未修改。
+- 当前桌面姓名 40px 衬线 600；My Identity 手机 32px；公开主页手机 26px。推荐方案 A 统一为 24px Sans / 600（手机 22px），备选方案 B 为 28px Serif / 500（手机 24px）。
+- 验证：方案页 HTTP 200，390/320 无横向溢出，方案切换通过，mockup axe 0 violations、0 incomplete。
+- 下一步：胡先生选择方案 A 或 B，确认后实施。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。

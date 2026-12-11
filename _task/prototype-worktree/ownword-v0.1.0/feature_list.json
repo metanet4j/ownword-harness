@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R24",
+  "activeFeature": "R25",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -604,6 +604,53 @@
       ],
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review"
+    },
+    {
+      "id": "R25",
+      "name": "Identity 姓名字号与头部层级收敛方案",
+      "dependencies": [
+        "胡先生 2026-12-11 要求探索 Identity 名称与字体调小，避免大字体的突兀和刻意感",
+        "当前 v1.0.0-r1 原型与 Spectrum S2 1.6.0"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "pages": [
+          "My Identity",
+          "Public Identity Homepage",
+          "Identity Review",
+          "Identity Ready"
+        ],
+        "requirements": [
+          "统一姓名角色、字号、字重与行高",
+          "保留长姓名换行、头像、简介、关系操作与标识层级",
+          "提供推荐方案与低强度备选",
+          "确认后再修改业务原型"
+        ]
+      },
+      "doneCriteria": [
+        "采集真实桌面与手机基准截图和计算样式",
+        "方案页展示当前问题、推荐规格、备选与验收项",
+        "方案页 HTTP 200，1440/390/320 无横向溢出",
+        "方案页交互与无障碍检查通过",
+        "胡先生确认方案 A 或 B 后再实施"
+      ],
+      "confirmation": {
+        "decidedBy": "待胡先生确认",
+        "scope": "Identity 姓名字号与头部层级",
+        "plan": "design-proposal-identity-name-scale-v1.0.0-20261211-215054.html",
+        "review": "待实施后产出"
+      },
+      "pendingConfirmations": [
+        "选择方案 A：24px Sans / 600（推荐）",
+        "或选择方案 B：28px Serif / 500"
+      ],
+      "evidence": [
+        "基准截图与计算样式：evidence/identity-type-design-20261211/",
+        "当前桌面姓名 40px；My Identity 手机 32px；公开主页手机 26px",
+        "方案页 HTTP 200；390/320 无横向溢出；方案切换通过；mockup axe 0 violations、0 incomplete"
+      ],
+      "implementationStatus": "design-proposal-delivered-awaiting-confirmation",
+      "reviewStatus": "awaiting-user-confirmation"
     }
   ]
 }
