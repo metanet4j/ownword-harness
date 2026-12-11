@@ -4,7 +4,9 @@
 
 2026-12-11 新增 R22：OwnWord 1.0.0 Content 多媒体文件管理设计方案。已交付设计文档与高保真方案页，业务原型尚未修改；状态 `needs-review`，等待胡先生确认范围、发布顺序、公开元数据与格式上限。
 
-原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `fbe812f`（`v0.4.0-r22`，内容版本 `v0.4.0`）。
+2026-12-11 新增 R23：BitcoinSchema Content Tags 原型设计。已补充标签协议边界、编辑器/Review/公开阅读/标签结果方案与 T01–T05 验收，状态 `needs-review`；业务原型尚未修改。
+
+原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `a3ec4e4`（业务基线 `fbe812f`，`v0.4.0-r22`，内容版本 `v0.4.0`）。
 
 | 事项 | 提交 | 对照页 | 状态 |
 | --- | --- | --- | --- |
@@ -14,6 +16,7 @@
 | R20 评论跟进 C01–C10 | `64801b4` | `visual-review-comment-followup-20261209-201500.html` | needs-review |
 | R21 公开分享内容页与目录修复 | `bd9bef2` | `visual-review-content-share-20261209-230000.html` | needs-review |
 | R22 Content 多媒体管理 1.0.0 方案 | 待实施 | `design-proposal-media-management-v1.0.0-20261211-101700.html` | needs-review |
+| R23 Content Tags 1.0.0 方案 | 待实施 | `design-proposal-content-tags-v1.0.0-20261211-121833.html` | needs-review |
 
 共同验证：每项 `npm run build` 与 `npm run check` 通过；146 条通用模型断言、13 个 Artifact 模型组及 Content/Homepage 检查通过。浏览器走通身份创建/编辑/复制/轮换、Content 空态/失败恢复/四视图/发布/阅读/历史、Artifact 创建到关联/转移/查找/公开身份、评论跟进分享/名单/关系过时/签名复制。受影响页面 axe 无 violations；320px 无横向溢出。
 
@@ -23,4 +26,6 @@
 
 R22 验证：方案页 HTTP 200；1440/390/320 无横向溢出；搜索筛选、详情与上传弹层操作通过；样例视频 5.055s、音频 6s 实际播放；浅深色媒体网格 axe 均 0 violations，图片背景相关对比度保留人工复核。证据见 `evidence/media-design-20261211/`。
 
-下一步：胡先生确认 R22 的四项决策后，先同步 Content 核心认知与 1.0.0 版本清单，再按方案实施原型。R17–R21 继续等待视觉验收。
+R23 验证：方案页 HTTP 200；1440/390/320 无横向溢出；标签添加、重复拦截、5 个上限与 Review 协议预览联动通过；浅深色 Tags 编辑区 axe 均 0 violations、0 incomplete。证据见 `evidence/content-tags-design-20261211/`。
+
+下一步：胡先生确认 R23 的输入限制、公开标签结果页和标签建议来源；确认后再修改 Content 业务原型。R22 仍等待范围与发布决策，R17–R21 继续等待视觉验收。

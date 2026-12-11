@@ -10,6 +10,13 @@
 - 验证：方案页 HTTP 200，1440/390/320 无横向溢出；搜索筛选、详情、上传弹层操作通过；样例视频 5.055s、音频 6s 实际播放；浅深色媒体网格 axe 0 violations，图片背景对比度保留人工复核。
 - 下一步：胡先生确认 1.0.0 产品范围、发布顺序、公开元数据与格式上限；确认后同步核心认知并实施原型。
 
+## Content Tags 1.0.0 方案（2026-12-11）
+
+- 胡先生要求继续完成 BitcoinSchema Post 的 tags 原型设计。已在[1.0.0 Content 设计文档](spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)补充 §4.4、§6.8 与 T01–T05，并交付[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)，状态 needs-review；业务原型未修改。
+- 方案将标签定义为额外的 `MAP ADD tags ... | AIP ...` 公开输出；标签不进入 Markdown 正文，不支持层级或标签管理台。
+- 验证：方案页 HTTP 200，1440/390/320 无横向溢出；添加、重复拦截、5 个上限和 Review 协议预览联动通过；浅深色 Tags 编辑区 axe 均 0 violations、0 incomplete。
+- 下一步：胡先生确认最多 5 个/24 字符、公开 `#/tag/:tag` 结果页和当前 Identity 标签建议；确认后实施原型。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。

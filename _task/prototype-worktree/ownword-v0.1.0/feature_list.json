@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R22",
+  "activeFeature": "R23",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -506,6 +506,55 @@
         "方案页：design-proposal-media-management-v1.0.0-20261211-101700.html",
         "基准与截图：evidence/media-design-20261211/",
         "样例视频 5.055s、音频 6s 实际加载并播放；业务原型文件未修改"
+      ]
+    },
+    {
+      "id": "R23",
+      "name": "BitcoinSchema Content Tags 原型设计",
+      "dependencies": [
+        "胡先生 2026-12-11 要求继续完成 social_schema.md 中内容相关 tags 部分的原型设计",
+        "BitcoinSchema Tags：MAP ADD tags ... | AIP ...",
+        "1.0.0 Content 设计文档与现有 Spectrum S2 1.6.0 原型"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "routes": [
+          "#/write/:id",
+          "#/review/:id",
+          "#/read/:id",
+          "#/tag/:tag"
+        ],
+        "requirements": [
+          "编辑器公开标签添加、移除、去重、上限与建议",
+          "Review 标签快照与协议输出预览",
+          "公开阅读标签展示与标签结果页",
+          "Proof 标签签名独立状态",
+          "Revision 保留旧版本标签"
+        ]
+      },
+      "doneCriteria": [
+        "Tags 协议边界与 1.0.0 界面规则写入设计文档",
+        "高保真方案页交付，包含编辑器、Review、公开阅读和标签结果",
+        "方案页 HTTP 200，1440/390/320 无横向溢出，标签交互通过",
+        "浅深色 Tags 编辑区 axe 0 violations",
+        "用户确认输入限制、公开标签结果和标签建议来源后再实施"
+      ],
+      "confirmation": {
+        "decidedBy": "待胡先生确认",
+        "scope": "Content Tags 原型方案",
+        "plan": "design-proposal-content-tags-v1.0.0-20261211-121833.html",
+        "review": "待实施后产出"
+      },
+      "pendingConfirmations": [
+        "最多 5 个标签、每个 24 个 Unicode 字符",
+        "新增公开只读 #/tag/:tag 结果页",
+        "标签建议仅从当前 Identity 已发布内容提取"
+      ],
+      "evidence": [
+        "设计文档：_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+        "方案页：design-proposal-content-tags-v1.0.0-20261211-121833.html",
+        "基准与截图：evidence/content-tags-design-20261211/",
+        "添加、重复、上限、Review 联动通过；浅深色 Tags 编辑区 axe 0 violations；业务原型文件未修改"
       ]
     }
   ]
