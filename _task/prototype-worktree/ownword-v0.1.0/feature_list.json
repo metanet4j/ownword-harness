@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R21",
+  "activeFeature": "R22",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -454,6 +454,58 @@
         "提交 bd9bef2，v0.4.0-r21",
         "1440/390 实测；guest 无钱包访问；分享/首页/作者跳转通过；axe 无 violations",
         "所有分享入口统一支持 Copy link 与系统分享菜单：fbe812f，v0.4.0-r22；内容/身份分享及直接打开已验证"
+      ]
+    },
+    {
+      "id": "R22",
+      "name": "OwnWord 1.0.0 Content 多媒体文件管理设计方案",
+      "dependencies": [
+        "胡先生 2026-12-11 要求 Content 增加多媒体文件管理，版本直接作为 1.0.0",
+        "基线 fbe812f（v0.4.0-r22），沿用 Spectrum S2 1.6.0",
+        "设计文档 _task/system-design/spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "routes": [
+          "#/content",
+          "#/media",
+          "#/media/:id",
+          "#/write/:id",
+          "#/review/:id",
+          "#/read/:id",
+          "#/content/:txid"
+        ],
+        "requirements": [
+          "Media 标签、媒体库、搜索与类型筛选",
+          "图片/视频/音频上传、校验、暂存和本地元数据",
+          "独立媒体发布与公开详情",
+          "文章插入已发布媒体，图片内联、音视频链接",
+          "统一预览、阅读、失败恢复和身份隔离"
+        ]
+      },
+      "doneCriteria": [
+        "设计方案与高保真方案页交付，当前与拟议效果可对照",
+        "方案页 HTTP 200，1440/390/320 无横向溢出，交互与样例播放通过",
+        "浅深色媒体网格 axe 0 violations；图片背景对比度保留人工复核",
+        "用户确认 1.0.0 范围、发布顺序、公开元数据与格式上限后再实施"
+      ],
+      "confirmation": {
+        "decidedBy": "待胡先生确认",
+        "scope": "Content 多媒体文件管理原型方案",
+        "plan": "design-proposal-media-management-v1.0.0-20261211-101700.html",
+        "review": "待实施后产出"
+      },
+      "pendingConfirmations": [
+        "1.0.0 全局产品范围",
+        "媒体先发布再引用的非原子流程",
+        "本地库标题/备注与公开元数据边界",
+        "格式白名单与 20 MiB 原型上限"
+      ],
+      "evidence": [
+        "设计文档：_task/system-design/spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+        "方案页：design-proposal-media-management-v1.0.0-20261211-101700.html",
+        "基准与截图：evidence/media-design-20261211/",
+        "样例视频 5.055s、音频 6s 实际加载并播放；业务原型文件未修改"
       ]
     }
   ]

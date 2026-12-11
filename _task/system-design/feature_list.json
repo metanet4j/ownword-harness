@@ -2042,6 +2042,42 @@
         "内容源按可配置基址与本地夹具验证，真实 OrdFS 可用性未验证。",
         "Transfer 按 v0.1.1 排期。"
       ]
+    },
+    {
+      "id": "content-media-v100-design",
+      "name": "OwnWord 1.0.0 Content 多媒体文件管理原型方案",
+      "status": "needs-review",
+      "goal": "在现有 Content 原型基础上设计媒体库、上传、独立发布、文章引用和公开阅读，并将本轮产品目标定为 OwnWord 1.0.0。",
+      "scope": "只交付版本设计方案、静态高保真方案页和基准证据；确认前不修改 Content 业务原型、核心认知或生产代码。",
+      "dependencies": [
+        "胡先生 2026-12-11 要求 Content 增加多媒体文件管理，版本直接作为 1.0.0",
+        "共有与 Content 核心认知、Content v0.2.0 设计、公开主页 v0.4.0 设计",
+        "原型 worktree ownword-v0.1.0 @ fbe812f 与绑定的 Spectrum S2 1.6.0"
+      ],
+      "doneCriteria": [
+        "方案覆盖范围、产品模型、路由、页面、状态、S2 组件、验收与实施顺序",
+        "方案页通过 HTTP 浏览检查，真实基准截图与拟议效果可对照",
+        "明确核心认知当前冲突和 1.0.0 建议修订，不把本地元数据冒充公开协议字段",
+        "用户确认范围、发布顺序、公开元数据、格式与上限后再进入实施"
+      ],
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "output": "_task/system-design/spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md；_task/prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html",
+      "implementationStatus": "design-proposal-delivered-awaiting-confirmation",
+      "reviewStatus": "awaiting-user-confirmation",
+      "evidence": [
+        "设计文档 14 节，含 M01–M10 与 X01 验收场景；本地链接 14/14 可定位，代码围栏成对。",
+        "方案页 HTTP 200；1440/390/320 无横向溢出；搜索筛选、详情、上传弹层操作通过；样例视频 5.055s、音频 6s 实际加载并播放。",
+        "媒体网格浅色与深色 axe 均 0 violations；图片背景相关 3 个对比度项保留人工复核。",
+        "基准截图 evidence/media-design-20261211/baseline-content-1440.png；当前原型业务文件未修改。"
+      ],
+      "nextStep": "胡先生确认 1.0.0 产品范围、媒体先发布、公开元数据边界和格式上限；确认后先同步核心认知，再实施原型。",
+      "pendingDecisions": [
+        "1.0.0 是否替代当前 v0.1.0 全局目标，并包含 Identity、Artifact、Content 与公开主页读取。",
+        "是否采用先发布媒体再引用文章的非原子流程。",
+        "库标题和备注是否接受仅本地保存；公开标题/说明需先确认标准协议映射。",
+        "是否采用建议格式白名单与 20 MiB 原型上限；生产上限待钱包、Indexer 与浏览器验证。"
+      ]
     }
   ]
 }

@@ -2,6 +2,14 @@
 
 当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
 
+## Content 多媒体管理 1.0.0 方案（2026-12-11）
+
+- 胡先生要求 Content 增加多媒体文件管理，版本直接作为 1.0.0。本轮交付[设计方案](spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；未修改业务原型或生产代码。
+- 推荐范围：独立媒体库、上传与暂存、本地资料、图片/视频/音频独立发布、文章引用、统一阅读与公开主页接入；不做任意附件、剪辑转码或原子发布。
+- 已识别权威边界冲突：Content 核心认知 §10.3 仍禁止扩展媒体发布编辑器，实施前需按 1.0.0 决策修订；公开标题/备注没有已验证的标准字段映射，方案默认仅本地保存。
+- 验证：方案页 HTTP 200，1440/390/320 无横向溢出；搜索筛选、详情、上传弹层操作通过；样例视频 5.055s、音频 6s 实际播放；浅深色媒体网格 axe 0 violations，图片背景对比度保留人工复核。
+- 下一步：胡先生确认 1.0.0 产品范围、发布顺序、公开元数据与格式上限；确认后同步核心认知并实施原型。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。
