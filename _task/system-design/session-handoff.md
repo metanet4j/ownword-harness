@@ -13,6 +13,13 @@
 - 待胡先生确认：最多 5 个标签/每个 24 个 Unicode 字符、公开只读 `#/tag/:tag` 结果页、标签建议仅从当前 Identity 已发布内容提取。
 - 确认后实施 Content Tags 原型。证据位于原型 worktree 的 `evidence/content-tags-design-20261211/`。
 
+## 公开主页社交动作 1.0.0 实现（2026-12-11）
+
+- 已实现 Like/Unlike、Reply、Repost，覆盖公开主页、内容详情和媒体详情；原型提交 `a5b9e33`（`v1.0.0-r1`），状态 needs-review。
+- 交付[方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)与[验收对照页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/visual-review-social-actions-v1.0.0-20261211-140200.html)。
+- 构建、模型、组件边界、浏览器主流程、390/320px 与浅深色 axe 均已通过；真实钱包与主网未验证。
+- 下一步：胡先生按 S01–S05 验收社交动作。
+
 ## 当前状态
 
 当前事项 `artifact-v010-implementation`，状态 needs-review：2026-12-06 完成 CREATE SIGMA、raw/EF/BEEF、BIND/REMOVE 201 与 Yours 1Sat parity；原型符合性评审结论 **部分符合**，P0 菜单崩溃已修复；A01/A04/A02/A03 已按原型返工（前端 `f1251d8`、`9597cb8`，后端 `d270544`），A06/A08 首轮 UI 完成；A08 已由 history INVALID 验证，A01 名称已从 MAP 解析；Held 已接入 listOutputs/1sat origin 映射并补映射测试（274 tests）；A06 ready UI、关联身份姓名、inscribe 真实 201（txid 51e21f08…2005）；BIND/REMOVE 真实 201（`b2a53b6`）；Held 去重/CI origin（`8ee5e93`，305 tests）；Held ready 已用重置后的测试钱包验证（Held=1）；P1 见[评审报告](spec/frontend/artifact/评审报告-Artifact原型符合性-20261206-113000.md)。后端 413/0/0/1、Checkstyle 0；test-java HTTP 18/18、DB 7/7、自检 65/65；parity 1/1（19/19 checks，脚本/结构/双向验签）；前端 270（247/23/0）、live 144/144、test-gate 270/270；读侧与浏览器复验通过。真实钱包 UI inscribe/SIGMA、编号源、Ordinal/内容生产源与主网仍未闭环；实现待人工复核后推送。证据见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)、[SIGMA 证据](evidence/artifact-v010-sigma-20261206/README.md)、[feature_list.json](feature_list.json)与[progress.md](progress.md)。此前 `frontend-tailwind-first-migration-plan` 仍为 needs-review/blocked，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，见[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。

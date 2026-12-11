@@ -1,17 +1,17 @@
-# OwnWord 1.0.0 · Content 多媒体文件管理与标签原型设计方案
+# OwnWord 1.0.0 · Content 多媒体、标签与社交动作原型设计方案
 
-> 状态：needs-review，待胡先生确认后实施。  
+> 状态：社交动作原型已实现并验证，待胡先生验收；其余方案仍按本版待确认项推进。
 > 产品目标：OwnWord 1.0.0。  
 > 原型基线：`codex/prototype-v0.1.0` @ `fbe812f`，载体版本 `v0.4.0-r22`。  
 > 设计系统：项目绑定的 React Spectrum S2 `1.6.0`，沿用现有 Token、封装与源码入口。
 
 ## 1. 文档定位
 
-本文定义 OwnWord 1.0.0 中 Content 多媒体文件管理与内容标签的原型范围、页面、流程、状态、视觉方向和验收。产品事实仍以[共有核心认知](../../../domain/核心认知-共有.md)与[Content 核心认知](../../../domain/content/核心认知-Content.md)为准；本文只提出本版本的应用方案，不定义 API、数据库或链上协议。
+本文定义 OwnWord 1.0.0 中 Content 多媒体文件管理、内容标签与公开主页社交动作的原型范围、页面、流程、状态、视觉方向和验收。产品事实仍以[共有核心认知](../../../domain/核心认知-共有.md)与[Content 核心认知](../../../domain/content/核心认知-Content.md)为准；本文只提出本版本的应用方案，不定义 API、数据库或链上协议。
 
 当前存在一处需要先解决的权威边界冲突：[Content 核心认知 §10.3](../../../domain/content/核心认知-Content.md#103-content)仍写明“不据此扩展媒体发布编辑器”。本方案建议 1.0.0 将其改为“支持独立媒体 Post 的创建与发布，不实现通用 Attachment”，并在确认后同步核心认知。未完成这一步前，不应直接修改业务原型或生产代码。
 
-可浏览的方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)与[Content Tags · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)。方案页用于确认目标、效果与范围，不代表功能已经实现。
+可浏览的方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)、[Content Tags · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)与[公开主页社交动作 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)。方案页用于确认目标、效果与范围，不代表功能已经实现。
 
 ## 2. 版本目标与范围
 
@@ -26,6 +26,7 @@
 5. 在编辑预览、发布确认和公开阅读中看到一致的媒体结果。
 6. 在取消、失败、资源不可用和身份切换时知道哪些内容已保留、下一步做什么。
 7. 为文章和媒体添加公开标签，并按标签查找和筛选内容。
+8. 在公开主页和内容详情中点赞、回复和转发内容，并看清操作身份与公开影响。
 
 ### 2.2 本版功能
 
@@ -42,6 +43,7 @@
 | M09 | 公开主页接入 | 新发布媒体进入现有公开内容流，不重做主页布局 |
 | M10 | 状态与恢复 | 上传、保存、发布、播放、账户切换、重复操作与结果未知 |
 | M11 | 内容标签 | 文章与媒体的公开标签编辑、Review 快照、阅读展示、标签结果与 Proof |
+| M12 | 社交动作 | 公开主页与详情中的 Like/Unlike、Reply、Repost、确认、结果与恢复 |
 
 ### 2.3 非目标
 
@@ -54,6 +56,7 @@
 - 覆盖已发布媒体、删除已发布内容或伪造链上撤回。
 - 私有媒体 Schema、私有 MAP 字段、`ownword.*` 扩展或借用 Artifact/Binding 承载媒体。
 - 外部媒体自动抓取、下载代理或跨账户共享。
+- Message 私聊、通知中心、评论树管理、推荐流或社交数据分析；Reply 与 Repost 属于本版范围。
 
 ## 3. 当前基线与主要缺口
 
@@ -136,6 +139,17 @@ BitcoinSchema 定义了 [Attachments](../../../../../../reference/schema-master/
 - 空标签集合不产生 tags 输出；修订复制当前标签，修改标签后发布新 Revision，旧版本标签保持不变。
 - 原型输入规则：最多 5 个标签、每个最多 24 个 Unicode 字符、去除首尾空白、忽略大小写去重。该限制是 OwnWord 1.0.0 的界面决策，不是 BitcoinSchema 协议限制。
 - 不实现标签层级、别名、合并、颜色、统计面板或全局标签管理台。
+
+### 4.5 社交动作协议边界
+
+[BitcoinSchema Social Schema](../../../../../../reference/schema-master/schema-master/docs/social_schema.md)定义 Like、Unlike、Reply 和 Repost：
+
+- Like/Unlike 使用 `MAP SET type like|unlike tx <target-txid> | AIP ...`，只表达态度变化。
+- Reply 是带 `context tx tx <target-txid>` 的标准 Markdown Post，拥有自己的 TxID 和作者。
+- Repost 使用 `MAP SET type repost tx <target-txid> | AIP ...`，只引用原内容，不复制原正文或媒体字节。
+- 所有动作都必须归属到明确 BAP Identity，并经过 Review、Wallet 授权、提交和结果查询。
+- Repost 不提供撤销协议；本版防止同一 Identity 重复转发同一目标。Reply 可以多次发布。
+- Message 属于实时或私密通信，Attachments 属于同交易附件；二者不进入本期公开主页社交动作范围。
 
 ## 5. 信息架构与路由
 
@@ -270,6 +284,18 @@ Review 在作者信息下方增加只读 Tags 区域，并在公开影响中说�
 
 Proof 展开区增加“标签签名”状态和标签值列表，与内容签名、交易确认分开。原型可演示有效、未验证和失败三态；播放成功或正文签名有效不能自动推定标签签名有效。
 
+### 6.9 公开主页社交动作
+
+公开内容卡片和详情页增加 Like、Reply、Repost 操作区。卡片使用紧凑图标与计数，详情页使用完整按钮；操作区不替代标题和预览的打开行为。
+
+Like/Unlike 点击后进入确认，显示当前 Identity、目标内容与公开影响；Wallet 批准后更新状态和计数。重复点击只提交一次当前动作，已点赞时再次点击进入 Unlike。
+
+Reply 打开 Markdown 回复编辑器，顶部显示目标内容和作者。编辑器保留草稿文字，Review 固定回复快照和目标 TxID；发布后回复作为新 Post 出现在目标详情和回复者主页，并在目标内容下方显示“Replying to …”。回复不改变原内容作者，也不自动形成多层评论树管理界面。
+
+Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID。发布后转发者主页出现“X reposted”卡片，卡片引用原内容预览；原内容字节和作者保持不变。本版不提供撤销 Repost。
+
+社交动作复用统一确认与模拟钱包流程：Review → Wallet Confirmation → Submitting → Published / Cancelled / Failed / Unknown。未知结果只查询原操作；索引延迟单独显示；身份切换使未提交 Review 失效，已提交操作保留在原 Identity 下。原型场景面板可演示成功、拒绝、未知、索引延迟、存储失败和 Review/提交后身份切换。
+
 ## 7. 状态与异常
 
 | 环节 | 状态 | 用户可见结果与恢复 |
@@ -342,6 +368,14 @@ Proof 展开区增加“标签签名”状态和标签值列表，与内容签�
 | T03-B | 标签结果包含文章和媒体 | 打开 `#/tag/:tag` | 混合列表正确，空结果与加载失败分别表达 |
 | T04-A | 已发布内容有标签签名样例 | 展开 Proof | 标签签名状态独立展示，不随播放或正文签名自动推定 |
 | T05-A | 已发布文章创建修订 | 修改标签并发布 | 新 Revision 使用新标签，旧版本标签保持不变 |
+| S01-A | 当前 Identity 未点赞目标内容 | 确认 Like 并批准 | 生成 like 记录，按钮与计数更新，重复点击不重复提交 |
+| S01-B | 当前 Identity 已点赞目标内容 | 确认 Unlike 并批准 | 生成 unlike 记录，点赞状态与计数撤回 |
+| S02-A | 当前 Identity 输入有效回复 | Review 后批准发布 | 生成带目标 TxID 的新 Post，出现在详情与回复者主页 |
+| S03-A | 当前 Identity 未转发目标内容 | 确认 Repost 并批准 | 生成 repost 记录，主页显示转发卡片，原作者与正文不变 |
+| S03-B | 当前 Identity 已转发同一目标 | 再次尝试 Repost | 阻止重复转发并说明已有记录 |
+| S04-A | 社交动作取消、失败、未知或索引延迟 | 完成对应场景并查询 | 分别显示取消、失败、待核实和同步中，不显示虚假成功 |
+| S04-B | Review 或提交后切换 Identity | 继续操作 | 未提交 Review 失效；已提交操作保留在原 Identity 下 |
+| S05-A | 320px、键盘、中英、浅深主题 | 完成 Like、Reply、Repost | 无页面横向溢出，焦点可见，状态不只靠颜色 |
 
 ## 11. 实施边界与顺序
 
@@ -352,7 +386,8 @@ Proof 展开区增加“标签签名”状态和标签值列表，与内容签�
 3. **媒体库与上传**：新增 `media-library.jsx`，接入 `#/media`、Media 标签、上传、筛选、详情和删除保护。
 4. **独立发布与公开读取**：复用 ContentPublication 与 ContentReader，接入公开主页和 MediaReader。
 5. **编辑器插入与标签**：新增媒体选择 Dialog、源码/可视化插入 API、Tags 组件、标签建议、Review 快照与公开标签结果。
-6. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；版本对齐为 `v1.0.0-r1`，内容版本 `v1.0.0`。
+6. **公开主页社交动作**：新增社交动作模型与组件，接入 Like/Unlike、Reply、Repost、确认、结果恢复、内容流与详情页。
+7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；版本对齐为 `v1.0.0-r1`，内容版本 `v1.0.0`。
 
 主要源码接入点：`content-model.js`、`content.jsx`、`content-editor.jsx`、`content-reader.jsx`、`homepage.jsx`、`visual-editor.js`、`copy.js`、`build-prototype.mjs` 及对应检查脚本。样式优先并入现有 `content.css`，不为本版新建构建体系。
 
@@ -386,5 +421,6 @@ PRD：content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 - [OwnWord 设计与设计系统](../../../../../../standard/OwnWord设计与设计系统.md)
 - [BitcoinSchema Post](../../../../../../reference/schema-master/schema-master/docs/social_schema.md#post)
 - [BitcoinSchema Tags](../../../../../../reference/schema-master/schema-master/docs/social_schema.md#tags)
+- [BitcoinSchema Social Actions](../../../../../../reference/schema-master/schema-master/docs/social_schema.md#like)
 - [当前原型版本](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/version.json)
 - [当前 S2 绑定](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/_d_meta.json)

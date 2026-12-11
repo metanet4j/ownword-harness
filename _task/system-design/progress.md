@@ -17,6 +17,13 @@
 - 验证：方案页 HTTP 200，1440/390/320 无横向溢出；添加、重复拦截、5 个上限和 Review 协议预览联动通过；浅深色 Tags 编辑区 axe 均 0 violations、0 incomplete。
 - 下一步：胡先生确认最多 5 个/24 字符、公开 `#/tag/:tag` 结果页和当前 Identity 标签建议；确认后实施原型。
 
+## 公开主页社交动作 1.0.0 实现（2026-12-11）
+
+- 胡先生要求继续设计个人主页 Repost、Reply 等并一并实现高保真原型。已在公开主页、内容详情和媒体详情接入 Like/Unlike、Reply、Repost，提交 `a5b9e33`（`v1.0.0-r1`），状态 needs-review。
+- 交付[方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)与[验收对照页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/visual-review-social-actions-v1.0.0-20261211-140200.html)。
+- 验证：`npm run build/check` 通过；146 模型断言、社交动作生命周期与组件边界通过；浏览器走通 Unlike、Reply、Repost、重复转发拦截和连接后意图恢复；1440/390/320 无横向溢出；浅深色主页 axe 0 violations、0 incomplete。
+- 下一步：胡先生按 S01–S05 验收；真实钱包、广播与主网确认未验证。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。

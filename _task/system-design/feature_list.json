@@ -2114,6 +2114,40 @@
         "新增公开只读 #/tag/:tag 结果页。",
         "标签建议仅从当前 Identity 已发布内容提取。"
       ]
+    },
+    {
+      "id": "content-social-v100-implementation",
+      "name": "OwnWord 1.0.0 公开主页社交动作高保真实现",
+      "status": "needs-review",
+      "goal": "在公开主页、内容详情和媒体详情中实现 Like/Unlike、Reply、Repost，以及 Review、模拟 Wallet 授权、结果恢复和验收对照。",
+      "scope": "仅修改指定原型 worktree 的 Content 社交动作、公开主页展示、模型、样式、构建入口和交付页面；不接真实钱包或生产 API。",
+      "dependencies": [
+        "胡先生 2026-12-11 要求继续设计个人主页 repost、reply 等并一并实现高保真原型",
+        "BitcoinSchema Social Schema 的 Like/Unlike、Reply、Repost",
+        "1.0.0 Content 设计文档、现有公开主页与 Spectrum S2 1.6.0"
+      ],
+      "doneCriteria": [
+        "Like/Unlike、Reply、Repost 在主页与详情实际可用",
+        "回复进入主页和目标详情，转发生成引用卡片且不复制原正文",
+        "取消、失败、未知、索引延迟、身份切换和重复转发有正确反馈",
+        "npm run build/check 通过，社交模型与组件边界检查通过",
+        "1440/390/320 无横向溢出，浅深色主页 axe 0 violations",
+        "方案页与验收对照页交付，用户验收前保持 needs-review"
+      ],
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "output": "_task/prototype-worktree/ownword-v0.1.0/ownword-prototype（v1.0.0-r1）",
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "evidence": [
+        "原型提交 a5b9e33，v1.0.0-r1。",
+        "npm run build/check 通过；146 模型断言、社交动作生命周期、组件边界通过。",
+        "浏览器实际走通 Unlike、Reply、Repost、重复转发拦截、连接后意图恢复。",
+        "1440/390/320 无横向溢出；浅深色主页 axe 0 violations、0 incomplete。",
+        "方案页 design-proposal-social-actions-v1.0.0-20261211-132123.html；验收对照 visual-review-social-actions-v1.0.0-20261211-140200.html；证据 evidence/social-actions-design-20261211/。"
+      ],
+      "nextStep": "胡先生按验收对照页复核社交动作；反馈对应 S01–S05。",
+      "pendingDecisions": []
     }
   ]
 }

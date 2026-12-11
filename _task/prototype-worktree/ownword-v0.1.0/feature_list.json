@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R23",
+  "activeFeature": "R24",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,9 +18,9 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "fbe812f",
-    "headVersion": "v0.4.0-r22",
-    "contentVersion": "v0.4.0"
+    "headCommit": "a5b9e33",
+    "headVersion": "v1.0.0-r1",
+    "contentVersion": "v1.0.0"
   },
   "features": [
     {
@@ -556,6 +556,54 @@
         "基准与截图：evidence/content-tags-design-20261211/",
         "添加、重复、上限、Review 联动通过；浅深色 Tags 编辑区 axe 0 violations；业务原型文件未修改"
       ]
+    },
+    {
+      "id": "R24",
+      "name": "公开主页 Like / Reply / Repost 高保真实现",
+      "dependencies": [
+        "胡先生 2026-12-11 要求继续设计个人主页 repost、reply 等并一并实现高保真原型",
+        "BitcoinSchema Social Schema 的 Like/Unlike、Reply、Repost",
+        "1.0.0 Content 设计文档与现有公开主页、详情、媒体详情"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "routes": [
+          "#/identity/:bapId",
+          "#/content/:txid",
+          "#/share/:txid"
+        ],
+        "requirements": [
+          "Like/Unlike 状态与计数",
+          "Reply Markdown 编辑器、Review、发布与回复列表",
+          "Repost Review、发布、主页引用卡片与重复拦截",
+          "模拟 Wallet 授权、取消、失败、未知、索引延迟与身份切换",
+          "方案页、验收对照页与 1.0.0-r1 版本收口"
+        ]
+      },
+      "doneCriteria": [
+        "公开主页、内容详情和媒体详情显示社交动作",
+        "Unlike、Reply、Repost 实际走通并更新模型与页面",
+        "重复 Repost 被阻止，未知结果可查询，身份隔离正确",
+        "npm run build/check 通过，社交模型生命周期与组件边界通过",
+        "1440/390/320 无横向溢出，浅深色主页 axe 0 violations",
+        "交付方案页与验收对照页，用户验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "胡先生 2026-12-11 直接要求一并实现高保真原型",
+        "scope": "Like/Unlike、Reply、Repost 与公开主页内容展示",
+        "plan": "design-proposal-social-actions-v1.0.0-20261211-132123.html",
+        "review": "visual-review-social-actions-v1.0.0-20261211-140200.html"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 a5b9e33，v1.0.0-r1",
+        "npm run build/check 通过；146 模型断言、社交动作生命周期、组件边界通过",
+        "浏览器实际走通 Unlike、Reply、Repost、重复转发拦截、连接后意图恢复",
+        "1440/390/320 无横向溢出；浅深色主页 axe 0 violations、0 incomplete",
+        "证据：evidence/social-actions-design-20261211/"
+      ],
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review"
     }
   ]
 }
