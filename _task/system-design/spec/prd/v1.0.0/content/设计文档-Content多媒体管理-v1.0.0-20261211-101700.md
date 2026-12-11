@@ -7,11 +7,11 @@
 
 ## 1. 文档定位
 
-本文定义 OwnWord 1.0.0 中 Content 多媒体文件管理的原型范围、页面、流程、状态、视觉方向和验收。产品事实仍以[共有核心认知](../../domain/核心认知-共有.md)与[Content 核心认知](../../domain/content/核心认知-Content.md)为准；本文只提出本版本的应用方案，不定义 API、数据库或链上协议。
+本文定义 OwnWord 1.0.0 中 Content 多媒体文件管理的原型范围、页面、流程、状态、视觉方向和验收。产品事实仍以[共有核心认知](../../../domain/核心认知-共有.md)与[Content 核心认知](../../../domain/content/核心认知-Content.md)为准；本文只提出本版本的应用方案，不定义 API、数据库或链上协议。
 
-当前存在一处需要先解决的权威边界冲突：[Content 核心认知 §10.3](../../domain/content/核心认知-Content.md#103-content)仍写明“不据此扩展媒体发布编辑器”。本方案建议 1.0.0 将其改为“支持独立媒体 Post 的创建与发布，不实现通用 Attachment”，并在确认后同步核心认知。未完成这一步前，不应直接修改业务原型或生产代码。
+当前存在一处需要先解决的权威边界冲突：[Content 核心认知 §10.3](../../../domain/content/核心认知-Content.md#103-content)仍写明“不据此扩展媒体发布编辑器”。本方案建议 1.0.0 将其改为“支持独立媒体 Post 的创建与发布，不实现通用 Attachment”，并在确认后同步核心认知。未完成这一步前，不应直接修改业务原型或生产代码。
 
-可浏览的方案页：[Content 多媒体管理 · 1.0.0](../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)。方案页用于确认目标、效果与范围，不代表功能已经实现。
+可浏览的方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)。方案页用于确认目标、效果与范围，不代表功能已经实现。
 
 ## 2. 版本目标与范围
 
@@ -64,7 +64,7 @@
 - 发布记录与 Proof 当前只覆盖正文、作者和 TxID；加入媒体后必须明确签名覆盖的是媒体引用还是媒体字节，不能把播放成功写成签名有效。
 - 现有版本元数据仍为 `v0.4.0-r22`，任务说明仍写着“内容页面本期不改”，实施时需要按 1.0.0 决策同步。
 
-基准截图：[Content 工作台 · 1440×1000](../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/evidence/media-design-20261211/baseline-content-1440.png)。
+基准截图：[Content 工作台 · 1440×1000](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/evidence/media-design-20261211/baseline-content-1440.png)。
 
 ## 4. 产品模型
 
@@ -112,7 +112,7 @@
 
 文章签名证明“文章作者发表了这段引用”，不替代媒体自身的签名与作者归属。媒体地址不可用时，文章正文仍可阅读，对应媒体区域显示不可用说明。若要求直接上链的媒体关系，当前公开协议资料没有定义通用的“引用已发布媒体”字段，不能擅自把 Post 的 Context/Subcontext 或 Reply 的 `context tx` 改作媒体引用。
 
-BitcoinSchema 定义了 [Attachments](../../../../../reference/schema-master/schema-master/docs/social_schema.md#attachments)，但它是同一篇文章交易中的额外 B 协议输出，用于“文章与附件一起发布”，不适合“先发布媒体，再在后续文章中引用”的流程。因此本版不使用 Attachment。
+BitcoinSchema 定义了 [Attachments](../../../../../../reference/schema-master/schema-master/docs/social_schema.md#attachments)，但它是同一篇文章交易中的额外 B 协议输出，用于“文章与附件一起发布”，不适合“先发布媒体，再在后续文章中引用”的流程。因此本版不使用 Attachment。
 
 引用规则：
 
@@ -321,7 +321,7 @@ Review 显示当前 Identity、完整 BAP ID、媒体预览、MIME、大小、�
 产品版本：OwnWord 1.0.0
 原型载体：v1.0.0-r1
 内容版本：v1.0.0
-PRD：设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
+PRD：content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 ```
 
 不自动创建 Git tag。实施提交按原型版本规则写入 `Prototype-Version`、`Content-Version`、`PRD-Version`、`Timestamp`。现有 `v0.4.0-r22` 只作为修改前基线，不继续作为本轮交付版本。
@@ -335,12 +335,12 @@ PRD：设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 
 ## 14. 参考
 
-- [共有核心认知](../../domain/核心认知-共有.md)
-- [Content 核心认知](../../domain/content/核心认知-Content.md)
-- [Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)
-- [Content v0.2.0 设计](../v0.2.0/设计文档v0.2.0-20260917-210556.md)
-- [公开主页 v0.4.0 设计](../v0.4.0/设计文档v0.4.0-个人主页-20260918.md)
-- [OwnWord 设计与设计系统](../../../../../standard/OwnWord设计与设计系统.md)
-- [BitcoinSchema Post](../../../../../reference/schema-master/schema-master/docs/social_schema.md#post)
-- [当前原型版本](../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/version.json)
-- [当前 S2 绑定](../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/_d_meta.json)
+- [共有核心认知](../../../domain/核心认知-共有.md)
+- [Content 核心认知](../../../domain/content/核心认知-Content.md)
+- [Content 领域设计](../../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)
+- [Content v0.2.0 设计](../../v0.2.0/设计文档v0.2.0-20260917-210556.md)
+- [公开主页 v0.4.0 设计](../../v0.4.0/设计文档v0.4.0-个人主页-20260918.md)
+- [OwnWord 设计与设计系统](../../../../../../standard/OwnWord设计与设计系统.md)
+- [BitcoinSchema Post](../../../../../../reference/schema-master/schema-master/docs/social_schema.md#post)
+- [当前原型版本](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/version.json)
+- [当前 S2 绑定](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/_d_meta.json)

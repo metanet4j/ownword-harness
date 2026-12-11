@@ -462,7 +462,7 @@
       "dependencies": [
         "胡先生 2026-12-11 要求 Content 增加多媒体文件管理，版本直接作为 1.0.0",
         "基线 fbe812f（v0.4.0-r22），沿用 Spectrum S2 1.6.0",
-        "设计文档 _task/system-design/spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md"
+        "设计文档 _task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md"
       ],
       "status": "needs-review",
       "scope": {
@@ -502,7 +502,7 @@
         "格式白名单与 20 MiB 原型上限"
       ],
       "evidence": [
-        "设计文档：_task/system-design/spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+        "设计文档：_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
         "方案页：design-proposal-media-management-v1.0.0-20261211-101700.html",
         "基准与截图：evidence/media-design-20261211/",
         "样例视频 5.055s、音频 6s 实际加载并播放；业务原型文件未修改"

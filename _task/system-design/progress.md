@@ -4,7 +4,7 @@
 
 ## Content 多媒体管理 1.0.0 方案（2026-12-11）
 
-- 胡先生要求 Content 增加多媒体文件管理，版本直接作为 1.0.0。本轮交付[设计方案](spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；未修改业务原型或生产代码。
+- 胡先生要求 Content 增加多媒体文件管理，版本直接作为 1.0.0。本轮交付[设计方案](spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；未修改业务原型或生产代码。
 - 推荐范围：独立媒体库、上传与暂存、本地资料、图片/视频/音频独立发布、文章引用、统一阅读与公开主页接入；不做任意附件、剪辑转码或原子发布。
 - 已识别权威边界冲突：Content 核心认知 §10.3 仍禁止扩展媒体发布编辑器，实施前需按 1.0.0 决策修订；公开标题/备注没有已验证的标准字段映射，方案默认仅本地保存。
 - 验证：方案页 HTTP 200，1440/390/320 无横向溢出；搜索筛选、详情、上传弹层操作通过；样例视频 5.055s、音频 6s 实际播放；浅深色媒体网格 axe 0 violations，图片背景对比度保留人工复核。

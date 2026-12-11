@@ -2,7 +2,7 @@
 
 ## Content 多媒体管理 1.0.0 方案（2026-12-11）
 
-- 已交付[设计方案](spec/prd/v1.0.0/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；业务原型和核心认知未修改。
+- 已交付[设计方案](spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；业务原型和核心认知未修改。
 - 方案推荐：媒体作为标准 Content Post 独立发布，文章引用已发布媒体；库标题/备注仅本地；图片内联，音视频链接独立媒体页。
 - 待胡先生确认：1.0.0 产品范围、媒体先发布的非原子流程、公开元数据边界、格式与 20 MiB 原型上限。
 - 确认后先修改 Content 核心认知 §6.1/§10.3/§12 和版本清单，再实施原型。方案页与证据位于原型 worktree 的 `evidence/media-design-20261211/`。
