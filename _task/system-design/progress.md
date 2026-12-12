@@ -31,6 +31,14 @@
 - 验证：`npm run build/check` 通过；1440/390/320 无横向溢出；浅深色公开主页与 My Identity axe 0 violations、0 incomplete。
 - 下一步：胡先生按 Identity 方案 C 对照页验收；内容多媒体与标签原型继续实现。
 
+## Content 媒体库与标签 1.0.0 实现（2026-12-12）
+
+- 胡先生要求内容部分原型也实现。已完成媒体库、多文件上传、IndexedDB Blob、媒体发布、公开阅读、Markdown 媒体插入，以及 Tags 编辑、Review、公开展示与标签结果；提交 `8d95976`（`v1.0.0-r3`），状态 needs-review。
+- 交付[验收对照页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/visual-review-content-media-tags-v1.0.0-20261212-160100.html)。
+- 验证：`npm run build/check` 通过；146 模型断言与 Content/Media/Social/Homepage/组件边界检查通过；浏览器走通三类上传、媒体发布、公开详情、文章插入、标签添加与标签结果；1440/390/320 无横向溢出；媒体库空态 axe 0 violations，标签区 0 violations、1 人工复核项。
+- 已同步 Content 与共有核心认知：独立媒体 Post、Tags、Like/Unlike、Reply、Repost 纳入 1.0.0；Message、Attachment、Attestation 仍为后续能力。
+- 下一步：胡先生按 Content 对照页验收；真实钱包、广播、主网与第三方 Indexer 未验证。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。

@@ -2179,6 +2179,39 @@
       ],
       "nextStep": "胡先生按 Identity 方案 C 对照页验收。",
       "pendingDecisions": []
+    },
+    {
+      "id": "content-media-tags-v100-implementation",
+      "name": "OwnWord 1.0.0 Content 媒体库与标签高保真实现",
+      "status": "needs-review",
+      "goal": "实现 Content 多媒体文件管理、文章媒体引用、公开阅读与内容标签的高保真可交互原型。",
+      "scope": "修改指定原型 worktree 的 Content 模型、媒体库、标签、公开主页接入、构建入口和交付页面；不接真实钱包或生产 API。",
+      "dependencies": [
+        "胡先生 2026-12-12 要求内容部分原型也实现",
+        "1.0.0 Content 媒体与标签设计方案",
+        "BitcoinSchema Post/Tags/Social 与现有 Spectrum S2 1.6.0 原型"
+      ],
+      "doneCriteria": [
+        "三类媒体上传、IndexedDB 暂存、媒体发布、公开详情和文章插入实际可用",
+        "标签编辑、Review、公开展示、标签结果与 Proof 守卫通过",
+        "npm run build/check 通过，Content/Media/Social/Homepage/组件边界检查通过",
+        "1440/390/320 无横向溢出，媒体库与标签区无障碍检查完成",
+        "验收对照页交付，用户验收前保持 needs-review"
+      ],
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "output": "_task/prototype-worktree/ownword-v0.1.0/ownword-prototype（v1.0.0-r3）",
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "evidence": [
+        "原型提交 8d95976，v1.0.0-r3。",
+        "build/check 通过；146 模型断言与 Content/Media/Social/Homepage/组件边界检查通过。",
+        "浏览器走通三类上传、媒体发布、公开详情、文章插入、标签添加与标签结果。",
+        "1440/390/320 无横向溢出；媒体库空态 axe 0 violations；标签区 0 violations、1 人工复核项。",
+        "验收对照 visual-review-content-media-tags-v1.0.0-20261212-160100.html；证据 evidence/content-implementation-20261212/。"
+      ],
+      "nextStep": "胡先生按 Content 媒体与标签对照页验收。",
+      "pendingDecisions": []
     }
   ]
 }

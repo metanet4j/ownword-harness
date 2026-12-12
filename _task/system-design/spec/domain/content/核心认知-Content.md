@@ -16,6 +16,9 @@
 - 已发布内容只允许 `Create Revision`。
 - 同一篇文章只允许一条版本线：新修订必须基于当前唯一最新版；顺序场景下，后到设备基于旧版的发布被拒绝，草稿保留，用户刷新到最新版后重新应用，不自动合并。
 - 正文与上一版完全相同时不产生新版本。
+- 导入图片、视频和音频作为独立媒体 Content，经 Review 与身份签名后发布；公开主页和文章可以引用已发布媒体。
+- 为文章与媒体添加公开 Tags，用于搜索和筛选；标签通过额外的 `MAP ADD tags ... | AIP ...` 输出发布，不进入 Markdown 正文。
+- Like/Unlike、Reply、Repost 采用 BitcoinSchema Social Schema：态度与转发绑定目标 TxID，Reply 是带 `context tx` 的新 Post。
 
 ## 7. 实体与属性
 
@@ -71,7 +74,7 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 
 ### 10.3 Content
 
-- 文字编辑与发布使用 `Post + Markdown + UTF-8 + BitcoinSchema`；公开主页可以读取第 6.2 节约定的独立媒体 Post，不据此扩展媒体发布编辑器。
+- 文字编辑与发布使用 `Post + Markdown + UTF-8 + BitcoinSchema`；1.0.0 支持独立媒体 Post 的创建与发布，以及标准 Tags 输出；不实现通用 Attachment。公开主页可以读取第 6.2 节约定的独立媒体 Post。
 - 禁止设计 Custom Post、Reply、Follow 或 Friend 协议。第 7.5 节的 `ownword.*` 签名 MAP 修订元数据是 v0.2.0 历史实现，不符合[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)，已标记 legacy。[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性) 已正式登记临时例外：迁移关闭前，新修订继续使用 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 这三个既有字段；例外仅覆盖这三个字段的既有字段名、位置与语义，不新增、不扩展；迁移关闭后失效，迁移要求见第 12 节。Post 类型、B 载荷和 AIP 协议保持标准语义，不能将 Reply 引用解释为修订。
 - Draft 可修改；Published 不可覆盖；Revision 追加历史。
 
