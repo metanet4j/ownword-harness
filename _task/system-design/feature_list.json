@@ -2212,6 +2212,42 @@
       ],
       "nextStep": "胡先生按 Content 媒体与标签对照页验收。",
       "pendingDecisions": []
+    },
+    {
+      "id": "comment-list-v100-implementation",
+      "name": "OwnWord 1.0.0 公开主页与详情三层评论列表",
+      "status": "needs-review",
+      "goal": "按后端 BsocialReply 的 3 层兼容模型实现公开主页可展开评论列表与详情完整评论树，保持旧 Reply 数据兼容。",
+      "scope": "修改社交评论模型、评论列表组件、主页卡片与详情接入、文案、测试和验收页面；不修改后端评论实现。",
+      "dependencies": [
+        "胡先生 2026-12-12 要求实现评论列表并参考后端评论功能",
+        "后端 BsocialReplyDO / BsocialReply / CustomizedBsocialReplyRepositoryImpl 的三层语义",
+        "现有 Reply 社交动作与旧 seed 数据"
+      ],
+      "doneCriteria": [
+        "根、二级、三级评论按 3 层展示，根与二级可回复，三级只读",
+        "主页卡片可展开/收起，详情默认展示完整评论树",
+        "旧 Reply 数据按根评论迁移，后端兼容字段保留",
+        "模型不产生第 4 层，对三级请求按后端语义展平",
+        "npm run build/check 与评论模型测试通过",
+        "390/320 无横向溢出，评论列表 axe 0 violations、0 incomplete",
+        "验收对照页交付，用户验收前保持 needs-review"
+      ],
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "output": "_task/prototype-worktree/ownword-v0.1.0/ownword-prototype（v1.0.0-r4）",
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "evidence": [
+        "实现提交 50ea111，复核证据提交 66784f8，v1.0.0-r4。",
+        "build/check 通过；146 模型断言与 Content/Media/Social/Homepage/组件边界检查通过。",
+        "UI 实际发布二级/三级评论；三级 readonly=true 且 Reply 按钮为 0。",
+        "模型覆盖旧数据迁移、三层树、三级展平、损坏数据防御与计数。",
+        "390/320 无横向溢出；评论列表 axe 0 violations、0 incomplete。",
+        "验收对照 visual-review-comment-list-v1.0.0-20261212-213500.html；证据 evidence/comment-list-20261212/。"
+      ],
+      "nextStep": "胡先生按三层评论列表对照页验收。",
+      "pendingDecisions": []
     }
   ]
 }

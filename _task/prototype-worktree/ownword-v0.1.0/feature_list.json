@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R26",
+  "activeFeature": "R27",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "8d95976",
-    "headVersion": "v1.0.0-r3",
+    "headCommit": "66784f8",
+    "headVersion": "v1.0.0-r4",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -697,6 +697,55 @@
         "浏览器走通三类上传、媒体发布、公开详情、文章插入、标签添加与标签结果",
         "1440/390/320 无横向溢出；媒体库空态 axe 0 violations；标签区 0 violations、1 人工复核项",
         "证据：evidence/content-implementation-20261212/"
+      ],
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review"
+    },
+    {
+      "id": "R27",
+      "name": "公开主页与详情三层评论列表",
+      "dependencies": [
+        "胡先生 2026-12-12 要求实现评论列表并参考后端评论功能",
+        "后端 BsocialReplyDO / BsocialReply 的 v0.1 三层评论模型",
+        "现有 Reply 社交动作与旧 seed 数据"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "pages": [
+          "Public Identity Homepage content cards",
+          "Public content detail",
+          "Public media detail",
+          "Reply author homepage"
+        ],
+        "requirements": [
+          "根评论、二级评论、三级评论最多 3 层",
+          "根评论与二级评论可回复，三级评论只读",
+          "主页卡片可展开/收起评论，详情默认展示完整评论树",
+          "保留后端评论字段并兼容旧 Reply 数据",
+          "对三级评论的模型请求展平到二级下，不产生第 4 层"
+        ]
+      },
+      "doneCriteria": [
+        "UI 实际发布根、二级、三级评论并正确展示",
+        "三级评论无 Reply 按钮，模型不生成第 4 层",
+        "旧 seed Reply 按根评论迁移且不丢失",
+        "npm run build/check 与三层评论模型测试通过",
+        "390/320 无横向溢出，评论列表 axe 0 violations、0 incomplete",
+        "交付验收对照页，用户验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "胡先生 2026-12-12 直接要求实现",
+        "scope": "评论列表与后端兼容的最大层级",
+        "review": "visual-review-comment-list-v1.0.0-20261212-213500.html"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "实现提交 50ea111，复核证据提交 66784f8，v1.0.0-r4",
+        "build/check 通过；146 模型断言与 Content/Media/Social/Homepage/组件边界检查通过",
+        "UI 实际发布二级/三级评论；三级 readonly=true 且 Reply 按钮为 0",
+        "模型覆盖旧数据迁移、三层树、三级展平、损坏数据防御与计数",
+        "390/320 无横向溢出；评论列表 axe 0 violations、0 incomplete",
+        "证据：evidence/comment-list-20261212/"
       ],
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review"

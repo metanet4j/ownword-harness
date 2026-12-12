@@ -18,7 +18,7 @@
 - 正文与上一版完全相同时不产生新版本。
 - 导入图片、视频和音频作为独立媒体 Content，经 Review 与身份签名后发布；公开主页和文章可以引用已发布媒体。
 - 为文章与媒体添加公开 Tags，用于搜索和筛选；标签通过额外的 `MAP ADD tags ... | AIP ...` 输出发布，不进入 Markdown 正文。
-- Like/Unlike、Reply、Repost 采用 BitcoinSchema Social Schema：态度与转发绑定目标 TxID，Reply 是带 `context tx` 的新 Post。
+- Like/Unlike、Reply、Repost 采用 BitcoinSchema Social Schema：态度与转发绑定目标 TxID，Reply 是带 `context tx` 的新 Post。评论列表最多展示 3 层，根评论与二级评论可回复，三级评论只读；旧 Reply 数据按根评论兼容读取。
 
 ## 7. 实体与属性
 

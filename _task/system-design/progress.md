@@ -39,6 +39,13 @@
 - 已同步 Content 与共有核心认知：独立媒体 Post、Tags、Like/Unlike、Reply、Repost 纳入 1.0.0；Message、Attachment、Attestation 仍为后续能力。
 - 下一步：胡先生按 Content 对照页验收；真实钱包、广播、主网与第三方 Indexer 未验证。
 
+## 三层评论列表 1.0.0 实现（2026-12-12）
+
+- 胡先生要求实现评论列表并参考后端评论功能。已按 `BsocialReplyDO` / `BsocialReply` 的 v0.1 模型实现根、二级、三级评论树；主页卡片可展开/收起，详情默认展示完整列表；根与二级可回复，三级只读。实现提交 `50ea111`，复核证据提交 `66784f8`（`v1.0.0-r4`），状态 needs-review。
+- 交付[验收对照页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/visual-review-comment-list-v1.0.0-20261212-213500.html)。
+- 验证：`npm run build/check` 通过；三层树、旧数据迁移、三级展平、损坏数据防御与计数检查通过；UI 实际发布二级/三级评论，三级 Reply 按钮为 0；390/320 无横向溢出；评论列表 axe 0 violations、0 incomplete。
+- 下一步：胡先生按三层评论列表对照页验收。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。

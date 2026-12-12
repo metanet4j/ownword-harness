@@ -2,7 +2,7 @@
 
 > 状态：Content 媒体、标签与社交动作原型已实现并验证，待胡先生验收；生产协议与真实钱包门禁仍按待确认项推进。
 > 产品目标：OwnWord 1.0.0。  
-> 原型基线：`codex/prototype-v0.1.0` @ `8d95976`，载体版本 `v1.0.0-r3`。
+> 原型基线：`codex/prototype-v0.1.0` @ `50ea111`，载体版本 `v1.0.0-r4`。
 > 设计系统：项目绑定的 React Spectrum S2 `1.6.0`，沿用现有 Token、封装与源码入口。
 
 ## 1. 文档定位
@@ -44,6 +44,7 @@
 | M10 | 状态与恢复 | 上传、保存、发布、播放、账户切换、重复操作与结果未知 |
 | M11 | 内容标签 | 文章与媒体的公开标签编辑、Review 快照、阅读展示、标签结果与 Proof |
 | M12 | 社交动作 | 公开主页与详情中的 Like/Unlike、Reply、Repost、确认、结果与恢复 |
+| M13 | 评论列表 | 公开主页卡片可展开评论列表；详情展示根、二级、三级评论，兼容后端 BsocialReply 字段与旧 Reply 数据 |
 
 ### 2.3 非目标
 
@@ -56,7 +57,7 @@
 - 覆盖已发布媒体、删除已发布内容或伪造链上撤回。
 - 私有媒体 Schema、私有 MAP 字段、`ownword.*` 扩展或借用 Artifact/Binding 承载媒体。
 - 外部媒体自动抓取、下载代理或跨账户共享。
-- Message 私聊、通知中心、评论树管理、推荐流或社交数据分析；Reply 与 Repost 属于本版范围。
+- Message 私聊、通知中心、评论树管理（删除、审核、排序）、推荐流或社交数据分析；Reply、三层评论列表与 Repost 属于本版范围。
 
 ## 3. 当前基线与主要缺口
 
@@ -292,6 +293,8 @@ Like/Unlike 点击后进入确认，显示当前 Identity、目标内容与公�
 
 Reply 打开 Markdown 回复编辑器，顶部显示目标内容和作者。编辑器保留草稿文字，Review 固定回复快照和目标 TxID；发布后回复作为新 Post 出现在目标详情和回复者主页，并在目标内容下方显示“Replying to …”。回复不改变原内容作者，也不自动形成多层评论树管理界面。
 
+评论列表对齐后端 `BsocialReplyDO` / `BsocialReply` 的 v0.1 兼容模型：整个评论树最多 3 层，根评论为第 1 层，第 2 层可回复，第 3 层只读；如出现对第 3 层的回复，按后端 `replyRootChildTxId` 语义展平到第 2 层下。公开主页内容卡片提供“查看 N 条评论”的展开入口，详情页默认展示完整评论树。原型记录保留 `contentTxId`、`rootReply`、`rootChildReply`、`canReply`、`replyTxId`、`replyRootTxId`、`replyRootChildTxId` 与 `commentCount`；旧 Reply 数据缺少这些字段时按根评论迁移，不破坏已有事件。
+
 Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID。发布后转发者主页出现“X reposted”卡片，卡片引用原内容预览；原内容字节和作者保持不变。本版不提供撤销 Repost。
 
 社交动作复用统一确认与模拟钱包流程：Review → Wallet Confirmation → Submitting → Published / Cancelled / Failed / Unknown。未知结果只查询原操作；索引延迟单独显示；身份切换使未提交 Review 失效，已提交操作保留在原 Identity 下。原型场景面板可演示成功、拒绝、未知、索引延迟、存储失败和 Review/提交后身份切换。
@@ -371,6 +374,9 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 | S01-A | 当前 Identity 未点赞目标内容 | 确认 Like 并批准 | 生成 like 记录，按钮与计数更新，重复点击不重复提交 |
 | S01-B | 当前 Identity 已点赞目标内容 | 确认 Unlike 并批准 | 生成 unlike 记录，点赞状态与计数撤回 |
 | S02-A | 当前 Identity 输入有效回复 | Review 后批准发布 | 生成带目标 TxID 的新 Post，出现在详情与回复者主页 |
+| S02-B | 目标内容已有根、二级、三级评论 | 展开主页评论或打开详情 | 按 3 层展示，总数包含全部层级，三级评论只读 |
+| S02-C | 旧 Reply 数据缺少评论层级字段 | 打开目标详情 | 迁移为根评论，既有回复不丢失 |
+| S02-D | 对三级评论尝试回复 | 检查 UI 或调用模型 | UI 不提供 Reply；模型如收到请求，按后端语义展平为第 3 层，不产生第 4 层 |
 | S03-A | 当前 Identity 未转发目标内容 | 确认 Repost 并批准 | 生成 repost 记录，主页显示转发卡片，原作者与正文不变 |
 | S03-B | 当前 Identity 已转发同一目标 | 再次尝试 Repost | 阻止重复转发并说明已有记录 |
 | S04-A | 社交动作取消、失败、未知或索引延迟 | 完成对应场景并查询 | 分别显示取消、失败、待核实和同步中，不显示虚假成功 |
@@ -386,8 +392,8 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 3. **媒体库与上传**：新增 `media-library.jsx`，接入 `#/media`、Media 标签、上传、筛选、详情和删除保护。
 4. **独立发布与公开读取**：复用 ContentPublication 与 ContentReader，接入公开主页和 MediaReader。
 5. **编辑器插入与标签**：新增媒体选择 Dialog、源码/可视化插入 API、Tags 组件、标签建议、Review 快照与公开标签结果。
-6. **公开主页社交动作**：新增社交动作模型与组件，接入 Like/Unlike、Reply、Repost、确认、结果恢复、内容流与详情页。
-7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；版本对齐为 `v1.0.0-r1`，内容版本 `v1.0.0`。
+6. **公开主页社交动作与评论列表**：新增社交动作模型与组件，接入 Like/Unlike、Reply、Repost、确认、结果恢复、内容流、详情页与后端兼容的 3 层评论树。
+7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；版本对齐为 `v1.0.0-r4`，内容版本 `v1.0.0`。
 
 主要源码接入点：`content-model.js`、`content.jsx`、`content-editor.jsx`、`content-reader.jsx`、`homepage.jsx`、`visual-editor.js`、`copy.js`、`build-prototype.mjs` 及对应检查脚本。样式优先并入现有 `content.css`，不为本版新建构建体系。
 

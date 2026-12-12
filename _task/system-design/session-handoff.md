@@ -33,6 +33,13 @@
 - 构建、模型、组件边界、浏览器主流程、390/320px 与无障碍检查已完成；真实钱包、广播、主网与第三方 Indexer 未验证。
 - 下一步：胡先生按 Content 对照页验收。
 
+## 三层评论列表 1.0.0 实现（2026-12-12）
+
+- 已按后端 BsocialReply 的 3 层兼容模型实现评论树、主页展开入口、详情完整列表、三级只读与旧 Reply 迁移；实现提交 `50ea111`，复核证据提交 `66784f8`（v1.0.0-r4），状态 needs-review。
+- 交付[验收对照页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/visual-review-comment-list-v1.0.0-20261212-213500.html)。
+- 构建、模型、浏览器主流程、390/320px 与评论列表 axe 均已通过。
+- 下一步：胡先生按三层评论列表对照页验收。
+
 ## 当前状态
 
 当前事项 `artifact-v010-implementation`，状态 needs-review：2026-12-06 完成 CREATE SIGMA、raw/EF/BEEF、BIND/REMOVE 201 与 Yours 1Sat parity；原型符合性评审结论 **部分符合**，P0 菜单崩溃已修复；A01/A04/A02/A03 已按原型返工（前端 `f1251d8`、`9597cb8`，后端 `d270544`），A06/A08 首轮 UI 完成；A08 已由 history INVALID 验证，A01 名称已从 MAP 解析；Held 已接入 listOutputs/1sat origin 映射并补映射测试（274 tests）；A06 ready UI、关联身份姓名、inscribe 真实 201（txid 51e21f08…2005）；BIND/REMOVE 真实 201（`b2a53b6`）；Held 去重/CI origin（`8ee5e93`，305 tests）；Held ready 已用重置后的测试钱包验证（Held=1）；P1 见[评审报告](spec/frontend/artifact/评审报告-Artifact原型符合性-20261206-113000.md)。后端 413/0/0/1、Checkstyle 0；test-java HTTP 18/18、DB 7/7、自检 65/65；parity 1/1（19/19 checks，脚本/结构/双向验签）；前端 270（247/23/0）、live 144/144、test-gate 270/270；读侧与浏览器复验通过。真实钱包 UI inscribe/SIGMA、编号源、Ordinal/内容生产源与主网仍未闭环；实现待人工复核后推送。证据见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)、[SIGMA 证据](evidence/artifact-v010-sigma-20261206/README.md)、[feature_list.json](feature_list.json)与[progress.md](progress.md)。此前 `frontend-tailwind-first-migration-plan` 仍为 needs-review/blocked，最终验收阻塞于 19 个测试契约、真实 reader 与 I-04 链上写入，见[Tailwind 迁移验收报告](spec/frontend/Tailwind迁移验收报告-20261203-080950.md)。
