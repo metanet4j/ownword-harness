@@ -23,8 +23,8 @@
 ## Identity 姓名字号收敛方案（2026-12-11）
 
 - 已交付[Identity 字号方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-identity-name-scale-v1.0.0-20261211-215054.html)，状态 needs-review；业务原型未修改。
-- 推荐方案 A：24px Sans / 600（手机 22px）；备选方案 B：28px Serif / 500（手机 24px）。
-- 下一步：胡先生选择方案 A 或 B，确认后实施。
+- 推荐方案 A：24px Sans / 600（手机 22px）；另有 B：28px Serif / 500、C：20px 紧凑应用身份行、D：26px Serif / 400。
+- 下一步：胡先生选择方案 A、B、C 或 D，确认后实施。
 
 ## 当前状态
 

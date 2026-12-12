@@ -632,7 +632,7 @@
         "方案页展示当前问题、推荐规格、备选与验收项",
         "方案页 HTTP 200，1440/390/320 无横向溢出",
         "方案页交互与无障碍检查通过",
-        "胡先生确认方案 A 或 B 后再实施"
+        "胡先生确认方案 A–D 后再实施"
       ],
       "confirmation": {
         "decidedBy": "待胡先生确认",
@@ -642,12 +642,14 @@
       },
       "pendingConfirmations": [
         "选择方案 A：24px Sans / 600（推荐）",
-        "或选择方案 B：28px Serif / 500"
+        "选择方案 B：28px Serif / 500",
+        "选择方案 C：20px Sans / 500 紧凑应用身份行",
+        "选择方案 D：26px Serif / 400 低字重编辑感"
       ],
       "evidence": [
         "基准截图与计算样式：evidence/identity-type-design-20261211/",
         "当前桌面姓名 40px；My Identity 手机 32px；公开主页手机 26px",
-        "方案页 HTTP 200；390/320 无横向溢出；方案切换通过；mockup axe 0 violations、0 incomplete"
+        "方案页 HTTP 200；390/320 无横向溢出；方案 A–D 切换通过；mockup axe 0 violations、0 incomplete"
       ],
       "implementationStatus": "design-proposal-delivered-awaiting-confirmation",
       "reviewStatus": "awaiting-user-confirmation"

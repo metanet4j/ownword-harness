@@ -38,4 +38,4 @@ R24 验证：`npm run build/check` 通过；146 模型断言、社交动作生�
 
 R25 验证：当前桌面姓名 40px，My Identity 手机 32px，公开主页手机 26px；方案页 HTTP 200，390/320 无横向溢出，方案 A/B 切换通过，mockup axe 0 violations、0 incomplete。证据见 `evidence/identity-type-design-20261211/`。
 
-下一步：胡先生选择 R25 方案 A（24px Sans，推荐）或方案 B（28px Serif）。R24 继续等待社交动作验收，R22/R23 仍等待范围与标签决策。
+下一步：胡先生选择 R25 方案 A（24px Sans，推荐）、B（28px Serif）、C（20px 紧凑）或 D（26px 轻衬线）。R24 继续等待社交动作验收，R22/R23 仍等待范围与标签决策。
