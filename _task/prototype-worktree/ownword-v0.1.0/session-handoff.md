@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `66784f8`（`v1.0.0-r4`，内容版本 `v1.0.0`）。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `5985f61`（`v1.0.0-r5`，内容版本 `v1.0.0`）。
 - R17–R21 均已实现、验证并提交，状态均为 `needs-review`。
 - R22 为 OwnWord 1.0.0 Content 多媒体文件管理方案，已随 R26 实现，状态 `needs-review`。
 - R23 为 BitcoinSchema Content Tags 方案，已随 R26 实现，状态 `needs-review`。
@@ -10,11 +10,12 @@
 - R25 已按胡先生选择的方案 C 实现，提交 `764eeff`，状态 `needs-review`，等待视觉验收。
 - R26 为 Content 媒体库与标签高保真实现，已提交 `8d95976`，状态 `needs-review`，等待视觉验收。
 - R27 为公开主页与详情三层评论列表，已提交 `50ea111`，复核证据提交 `66784f8`，状态 `needs-review`，等待视觉验收。
+- R28 为 Content 与评论 Review 缺陷修复，已提交 `5985f61`，状态 `needs-review`，等待视觉验收。
 - R22 方案页：`design-proposal-media-management-v1.0.0-20261211-101700.html`；R23 方案页：`design-proposal-content-tags-v1.0.0-20261211-121833.html`；R24 方案页：`design-proposal-social-actions-v1.0.0-20261211-132123.html`；R25 方案页：`design-proposal-identity-name-scale-v1.0.0-20261211-215054.html`；设计文档：`_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md`。
-- 对照页：`visual-review-identity-review-20261209-190500.html`、`visual-review-content-review-20261209-193000.html`、`visual-review-artifact-review-20261209-195500.html`、`visual-review-comment-followup-20261209-201500.html`、`visual-review-content-share-20261209-230000.html`、`visual-review-social-actions-v1.0.0-20261211-140200.html`、`visual-review-identity-name-c-v1.0.0-20261212-150500.html`、`visual-review-content-media-tags-v1.0.0-20261212-160100.html`、`visual-review-comment-list-v1.0.0-20261212-213500.html`。
+- 对照页：`visual-review-identity-review-20261209-190500.html`、`visual-review-content-review-20261209-193000.html`、`visual-review-artifact-review-20261209-195500.html`、`visual-review-comment-followup-20261209-201500.html`、`visual-review-content-share-20261209-230000.html`、`visual-review-social-actions-v1.0.0-20261211-140200.html`、`visual-review-identity-name-c-v1.0.0-20261212-150500.html`、`visual-review-content-media-tags-v1.0.0-20261212-160100.html`、`visual-review-comment-list-v1.0.0-20261212-213500.html`、`visual-review-content-fixes-v1.0.0-20261212-230634.html`。
 - 预览：原型与方案页 `http://127.0.0.1:4311/`。
-- 当前门禁为 `npm run check`；`./init.sh` 仍有已知 `copy.js` 环境问题。
+- 当前门禁为 `npm run check`；`copy.js` CommonJS 兼容已修复，`./init.sh` 尚未复跑。
 
 ## 唯一下一步
 
-等待胡先生按 R27 对照页验收三层评论列表；R24/R25/R26 继续等待社交动作、Identity 与 Content 媒体标签验收。
+等待胡先生按 R28 对照页验收 Review 修复；R24/R25/R26/R27 继续等待对应功能验收。

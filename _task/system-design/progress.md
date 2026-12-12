@@ -46,6 +46,13 @@
 - 验证：`npm run build/check` 通过；三层树、旧数据迁移、三级展平、损坏数据防御与计数检查通过；UI 实际发布二级/三级评论，三级 Reply 按钮为 0；390/320 无横向溢出；评论列表 axe 0 violations、0 incomplete。
 - 下一步：胡先生按三层评论列表对照页验收。
 
+## Content 与评论 Review 修复（2026-12-12）
+
+- 胡先生要求截图复核评论并修复 review 问题。已修复媒体状态同步、blob 预览与私有阅读、深链与插入、MIME、发布删除一致性、公开标题/作者快照、媒体 Tags、Published 筛选、Tags autosave/tagProof、社交去重/查询相位/回复草稿与评论卡片标题；提交 `5985f61`（`v1.0.0-r5`），状态 needs-review。
+- 交付[修复验收对照页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/visual-review-content-fixes-v1.0.0-20261212-230634.html)。
+- 验证：`npm run build/check` 通过；146 模型断言、Content/Media/Social/Homepage/组件边界与 986 key copy 契约通过；浏览器 13 项回归通过，blob 预览、私有阅读、Media axe 三项失败复测通过；390/320 无横向溢出，Media tab 与深链 axe 0 violations。
+- 下一步：胡先生按 Review 修复对照页验收。
+
 ## Artifact 原型符合性评审（2026-12-06）
 
 - 三路只读审计（静态原型对照、浏览器并排截图、范围/设计系统）：结论 **部分符合**。

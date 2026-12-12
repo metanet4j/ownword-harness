@@ -2248,6 +2248,39 @@
       ],
       "nextStep": "胡先生按三层评论列表对照页验收。",
       "pendingDecisions": []
+    },
+    {
+      "id": "content-comment-review-fixes-v100",
+      "name": "OwnWord 1.0.0 Content 与评论 Review 缺陷修复",
+      "status": "needs-review",
+      "goal": "修复 Content 媒体、标签、社交动作与评论列表 review 缺陷，并完成浏览器回归。",
+      "scope": "修改原型媒体模型、媒体库、Content 工作区、Markdown sanitizer、社交模型与组件、文案和检查脚本；不接真实钱包或生产 API。",
+      "dependencies": [
+        "胡先生 2026-12-12 要求截图复核评论并修复 review 问题",
+        "R26 Content 媒体与标签实现",
+        "R27 三层评论列表与上一轮浏览器 review 证据"
+      ],
+      "doneCriteria": [
+        "上一轮 13 项浏览器回归通过，3 项失败复测通过",
+        "编辑器与私有阅读图片 naturalWidth>0",
+        "Media tab 与深链 390/320 axe 0 violations",
+        "npm run build/check 与 986 key copy 契约通过",
+        "修复验收对照页交付，用户验收前保持 needs-review"
+      ],
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "output": "_task/prototype-worktree/ownword-v0.1.0/ownword-prototype（v1.0.0-r5）",
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "evidence": [
+        "原型提交 5985f61，v1.0.0-r5。",
+        "build/check 通过；146 模型断言、Content/Media/Social/Homepage/组件边界与 986 key copy 契约通过。",
+        "浏览器 13 项回归通过；blob 预览、私有阅读、Media axe 三项失败复测通过。",
+        "390/320 无横向溢出；Media tab 与深链 axe 0 violations。",
+        "验收对照 visual-review-content-fixes-v1.0.0-20261212-230634.html；证据 evidence/review-fixes-20261212/。"
+      ],
+      "nextStep": "胡先生按 Review 修复对照页验收。",
+      "pendingDecisions": []
     }
   ]
 }
