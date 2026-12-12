@@ -27,9 +27,9 @@
 ## Identity 姓名字号收敛方案（2026-12-11）
 
 - 胡先生反馈 Identity 名称与字体偏大，显得突兀和刻意。已采集 My Identity 与公开主页的桌面/手机真实截图和计算样式，并交付[字号方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-identity-name-scale-v1.0.0-20261211-215054.html)，状态 needs-review；业务原型未修改。
-- 当前桌面姓名 40px 衬线 600；My Identity 手机 32px；公开主页手机 26px。推荐方案 A 统一为 24px Sans / 600（手机 22px），另有 B 28px Serif / 500、C 20px 紧凑应用身份行、D 26px Serif / 400 三个方向。
-- 验证：方案页 HTTP 200，390/320 无横向溢出，方案切换通过，mockup axe 0 violations、0 incomplete。
-- 下一步：胡先生选择方案 A、B、C 或 D，确认后实施。
+- 当前桌面姓名 40px 衬线 600；My Identity 手机 32px；公开主页手机 26px。胡先生已选择方案 C，实施为桌面 20px Sans/500、手机 18px、头像 48px，Review/Ready 姓名 18px Sans/500。
+- 验证：`npm run build/check` 通过；1440/390/320 无横向溢出；浅深色公开主页与 My Identity axe 0 violations、0 incomplete。
+- 下一步：胡先生按 Identity 方案 C 对照页验收；内容多媒体与标签原型继续实现。
 
 ## Artifact 原型符合性评审（2026-12-06）
 

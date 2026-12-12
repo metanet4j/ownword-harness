@@ -8,9 +8,9 @@
 
 2026-12-11 新增 R24：公开主页 Like/Unlike、Reply、Repost 高保真实现。已提交 `a5b9e33`（`v1.0.0-r1`），状态 `needs-review`，等待胡先生视觉验收。
 
-2026-12-11 新增 R25：Identity 姓名字号与头部层级收敛方案。已采集真实基准并交付可切换方案页，状态 `needs-review`；业务原型尚未修改。
+2026-12-12 完成 R25：胡先生选择方案 C，Identity 姓名收敛为桌面 20px Sans/500、手机 18px，头像 48px；已提交 `764eeff`（`v1.0.0-r2`），状态 `needs-review`。
 
-原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `a5b9e33`（`v1.0.0-r1`，内容版本 `v1.0.0`）。
+原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `764eeff`（`v1.0.0-r2`，内容版本 `v1.0.0`）。
 
 | 事项 | 提交 | 对照页 | 状态 |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@
 | R22 Content 多媒体管理 1.0.0 方案 | 待实施 | `design-proposal-media-management-v1.0.0-20261211-101700.html` | needs-review |
 | R23 Content Tags 1.0.0 方案 | 待实施 | `design-proposal-content-tags-v1.0.0-20261211-121833.html` | needs-review |
 | R24 公开主页社交动作 | `a5b9e33` | `visual-review-social-actions-v1.0.0-20261211-140200.html` | needs-review |
-| R25 Identity 姓名字号方案 | 待实施 | `design-proposal-identity-name-scale-v1.0.0-20261211-215054.html` | needs-review |
+| R25 Identity 姓名字号方案 | `764eeff` | `visual-review-identity-name-c-v1.0.0-20261212-150500.html` | needs-review |
 
 共同验证：每项 `npm run build` 与 `npm run check` 通过；146 条通用模型断言、13 个 Artifact 模型组及 Content/Homepage 检查通过。浏览器走通身份创建/编辑/复制/轮换、Content 空态/失败恢复/四视图/发布/阅读/历史、Artifact 创建到关联/转移/查找/公开身份、评论跟进分享/名单/关系过时/签名复制。受影响页面 axe 无 violations；320px 无横向溢出。
 
@@ -36,6 +36,6 @@ R23 验证：方案页 HTTP 200；1440/390/320 无横向溢出；标签添加、
 
 R24 验证：`npm run build/check` 通过；146 模型断言、社交动作生命周期与组件边界通过。浏览器实际走通 Unlike、Reply、Repost、重复转发拦截和连接后意图恢复；1440/390/320 无横向溢出；浅深色主页 axe 均 0 violations、0 incomplete。证据见 `evidence/social-actions-design-20261211/`。
 
-R25 验证：当前桌面姓名 40px，My Identity 手机 32px，公开主页手机 26px；方案页 HTTP 200，390/320 无横向溢出，方案 A/B 切换通过，mockup axe 0 violations、0 incomplete。证据见 `evidence/identity-type-design-20261211/`。
+R25 验证：桌面姓名 20px Sans/500、手机 18px、头像 48px；build/check 通过；1440/390/320 无横向溢出；浅深色公开主页与 My Identity axe 均 0 violations、0 incomplete。证据见 `evidence/identity-type-design-20261211/`。
 
-下一步：胡先生选择 R25 方案 A（24px Sans，推荐）、B（28px Serif）、C（20px 紧凑）或 D（26px 轻衬线）。R24 继续等待社交动作验收，R22/R23 仍等待范围与标签决策。
+下一步：胡先生按 R25 对照页验收 Identity 方案 C。内容多媒体与标签原型尚未实现，将继续推进；R24 继续等待社交动作验收。

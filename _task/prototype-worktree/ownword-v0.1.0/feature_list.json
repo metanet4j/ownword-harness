@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "a5b9e33",
-    "headVersion": "v1.0.0-r1",
+    "headCommit": "764eeff",
+    "headVersion": "v1.0.0-r2",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -635,24 +635,20 @@
         "胡先生确认方案 A–D 后再实施"
       ],
       "confirmation": {
-        "decidedBy": "待胡先生确认",
+        "decidedBy": "胡先生 2026-12-12 选择方案 C",
         "scope": "Identity 姓名字号与头部层级",
         "plan": "design-proposal-identity-name-scale-v1.0.0-20261211-215054.html",
-        "review": "待实施后产出"
+        "review": "visual-review-identity-name-c-v1.0.0-20261212-150500.html"
       },
-      "pendingConfirmations": [
-        "选择方案 A：24px Sans / 600（推荐）",
-        "选择方案 B：28px Serif / 500",
-        "选择方案 C：20px Sans / 500 紧凑应用身份行",
-        "选择方案 D：26px Serif / 400 低字重编辑感"
-      ],
+      "pendingConfirmations": [],
       "evidence": [
-        "基准截图与计算样式：evidence/identity-type-design-20261211/",
-        "当前桌面姓名 40px；My Identity 手机 32px；公开主页手机 26px",
-        "方案页 HTTP 200；390/320 无横向溢出；方案 A–D 切换通过；mockup axe 0 violations、0 incomplete"
+        "提交 764eeff，v1.0.0-r2",
+        "桌面姓名 20px Sans/500、手机 18px、头像 48px；Review/Ready 姓名 18px Sans/500",
+        "build/check 通过；1440/390/320 无横向溢出；浅深色公开主页与 My Identity axe 0 violations、0 incomplete",
+        "证据：evidence/identity-type-design-20261211/"
       ],
-      "implementationStatus": "design-proposal-delivered-awaiting-confirmation",
-      "reviewStatus": "awaiting-user-confirmation"
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review"
     }
   ]
 }
