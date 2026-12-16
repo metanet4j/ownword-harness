@@ -1,5 +1,11 @@
 # 当前交接
 
+## Artifact 创建与绑定时序梳理（2026-12-16）
+
+- 交付[时序图文档](spec/backend/artifact/时序图-Artifact-创建与绑定-20261216-141513.md)，状态 needs-review；覆盖创建（写入门禁与 Review、钱包铭文与 SIGMA、sync 校验、观测回读）与绑定（资格、钱包双签、sync 校验与唯一约束、刷新），并列出 11 条现状观察。
+- 基线：前端 `30a2820`、后端 `0d0a0a7`；PlantUML 1.2024.7 无头渲染 10/10 通过，文档相对链接 6/6 可解析；未修改代码、契约、设计文档与原型。
+- 下一步：胡先生确定优化目标（一致性、交互步数或 live 广播闭环）与优先级，再决定是否调整流程。
+
 ## Content 多媒体管理 1.0.0 方案（2026-12-11）
 
 - 已交付[设计方案](spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；业务原型和核心认知未修改。

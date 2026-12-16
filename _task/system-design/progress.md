@@ -2,6 +2,14 @@
 
 当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
 
+## Artifact 创建与绑定时序梳理（2026-12-16）
+
+- 胡先生要求梳理 Artifact 创建与绑定的完整时序，用于后续流程优化；交付[时序图文档](spec/backend/artifact/时序图-Artifact-创建与绑定-20261216-141513.md)，状态 needs-review。
+- 文档含 10 张 PlantUML 图：创建（写入门禁与 Review、钱包铭文与 SIGMA、sync 校验落库、观测回读）、绑定（资格输入、钱包双签、sync 校验与唯一约束、绑定后刷新）与失败/幂等/恢复表；基线为前端 `30a2820`、后端 `0d0a0a7`。
+- 第 6 节列出 11 条现状观察：BIND 写路径跨三表无事务、`advance` 未接线、创建先广播后登记且同一 Review 不可重发、live 绑定不广播但更新投影、创建后三次观测往返、服务端未接资格与最新顺序策略、前端资格注释过期等。
+- 验证：PlantUML 1.2024.7 无头渲染 10/10 通过（exit 0）；文档相对链接 6/6 可解析；未修改代码、OpenAPI、Contracts、领域/实现设计与原型。
+- 下一步：胡先生复核时序与观察项，确定优化目标和优先级后再决定流程改动。
+
 ## Content 多媒体管理 1.0.0 方案（2026-12-11）
 
 - 胡先生要求 Content 增加多媒体文件管理，版本直接作为 1.0.0。本轮交付[设计方案](spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)与[高保真方案页](../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)，状态 needs-review；未修改业务原型或生产代码。

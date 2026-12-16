@@ -2281,6 +2281,38 @@
       ],
       "nextStep": "胡先生按 Review 修复对照页验收。",
       "pendingDecisions": []
+    },
+    {
+      "id": "artifact-sequence-diagrams-v010",
+      "name": "Artifact 创建与绑定时序梳理",
+      "status": "needs-review",
+      "goal": "按 standard/engineering/sequence-diagram.md，基于当前前后端代码与契约梳理 Artifact 创建（CREATE）与绑定（BIND/REMOVE）的完整调用时序，产出可直接用于流程优化的时序图文档。",
+      "scope": "只新增 _task/system-design/spec/backend/artifact 下的时序梳理文档并在该目录 README 增加入口；不修改代码、OpenAPI、Contracts、领域/实现设计或原型。",
+      "dependencies": [
+        "artifact-v010-implementation"
+      ],
+      "doneCriteria": [
+        "创建主时序覆盖 Review 冻结、钱包签名与广播、sync 登记、投影写入与结果页",
+        "绑定主时序覆盖资格输入、详情读取、钱包 BAP/owner 双签、sync 校验、唯一约束与投影更新",
+        "失败、幂等与恢复分支（202/409/422/200 重放）在图中或图外明确",
+        "participant、入口、表名符合 standard/engineering/sequence-diagram.md",
+        "文中列出的代码入口、表与 SQL 可在当前基线代码/DDL 中定位",
+        "人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/system-design/spec/backend/artifact/时序图-Artifact-创建与绑定-20261216-141513.md",
+      "implementationStatus": "documentation-complete-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "交付《Artifact 创建与绑定时序（现状梳理）》，10 张 PlantUML 时序图：创建主时序、写入门禁与 Review、钱包铭文与 SIGMA、sync 校验落库、创建后观测；绑定主时序、资格输入、钱包双签、sync 校验与唯一约束、绑定后刷新；另含失败/幂等/恢复表。",
+        "事实基线：前端 30a2820、后端 0d0a0a7；participant、API 入口、方法入口与表名逐条对照代码与 DDL，第 6 节观察项均给出文件与行号。",
+        "PlantUML 1.2024.7 无头渲染校验：10/10 图通过，exit 0；文档相对链接自检 6/6 可解析。",
+        "第 6 节列出 11 条现状观察，覆盖事务边界、未决操作推进、创建登记顺序、live 不广播、观测往返、服务端资格与最新顺序缺口、前端过期注释；均未改动代码或契约。",
+        "backend/artifact/README.md 已增加文档入口；未修改业务代码、OpenAPI、Contracts、领域/实现设计与原型。"
+      ],
+      "nextStep": "胡先生复核时序图与第 6 节观察项，确定优化目标与优先级后再决定是否改流程。",
+      "pendingDecisions": []
     }
   ]
 }

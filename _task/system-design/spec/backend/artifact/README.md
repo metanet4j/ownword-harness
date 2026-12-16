@@ -1,5 +1,6 @@
 # Backend / Artifact
 
+- **创建与绑定时序（现状梳理，needs-review）**：[Artifact 创建与绑定时序](时序图-Artifact-创建与绑定-20261216-141513.md)：CREATE 与 BIND/REMOVE 的完整调用链、钱包签名与广播边界、失败与幂等分支，以及待裁决的流程观察项。
 - **实现设计（needs-review）**：[Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)：读写行为、同步/观测/查找流程、表与索引、幂等/错误映射、验收矩阵。
 - **代码结构设计（needs-review）**：[Artifact 代码结构设计](代码结构设计-Artifact-v0.1.0-20261205-145354.md)：目标包结构、能力类、领域结构映射、端口、查询模型、持久化提议、6 条 proposed API、命名与测试 seam。
 - **实现状态（2026-12-05）**：**无 Artifact 业务代码**。最新 `dev` 后端 `280ecfe5` 的 `metanet4j-ownword` 只有 `common/content/identity/transaction` 包；无 Artifact 路由、表或测试。本文全部为目标设计，不代表已实现或已验证。
