@@ -21,6 +21,7 @@ If baseline verification is failing, repair that first before adding new scope.
 - **Verification required**: Don't claim done without running verification commands
 - **Update artifacts**: Before ending session, update `progress.md` and `feature_list.json`
 - **Stay in scope**: Don't modify files unrelated to the current feature
+- **Prototype reference**: If `feature_list.json` has a non-null `prototype`, compare its `branchHead` with the prototype repository HEAD and confirm affected pages before changing implementation; update the reference only after verification
 - **Leave clean state**: Next session must be able to run `./init.sh` immediately
 
 ## Required Artifacts

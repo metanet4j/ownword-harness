@@ -9,6 +9,46 @@
       "pattern": "^feat-\\d+$",
       "description": "当前进行中的功能 ID；无进行中功能时为 null"
     },
+    "prototype": {
+      "type": ["object", "null"],
+      "description": "实现所参照的原型快照；无原型引用时为 null。原型变更后用 branchHead..HEAD 的提交与 diff 确认修改范围。",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "description": "原型仓库路径，相对本文件所在目录"
+        },
+        "branch": {
+          "type": "string",
+          "description": "参照的原型分支"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "原型版本，例如 v0.4.0-r22；与 versionFile 中的版本一致"
+        },
+        "versionFile": {
+          "type": "string",
+          "description": "版本文件路径，例如 version.json"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "该版本的交付提交，通常带 Prototype-Version trailer"
+        },
+        "branchHead": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "记录时参照分支的 HEAD，用于 git log/diff branchHead..HEAD 比对原型变更"
+        },
+        "recordedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "记录参照的日期，格式 YYYY-MM-DD"
+        }
+      },
+      "required": ["repository", "branch", "version", "commit"]
+    },
     "environment": {
       "type": "object",
       "description": "当前工作目录及本地 Git 仓库事实，开始工作和提交后核实更新",
@@ -71,6 +111,28 @@
               "type": "string"
             },
             "description": "Feature IDs that must be done before this one"
+          },
+          "prototypeRef": {
+            "type": ["object", "null"],
+            "description": "该功能实现或验收时对齐的原型快照；存在时优先于顶层 prototype。",
+            "properties": {
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "description": "该功能依据的原型版本"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$",
+                "description": "该功能对齐的原型提交，作为比对基线"
+              },
+              "alignedAt": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "实现或验收对齐的日期，格式 YYYY-MM-DD"
+              }
+            },
+            "required": ["version", "commit"]
           },
           "status": {
             "type": "string",
