@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "artifact-v010-implementation",
+  "activeItem": "artifact-unified-idempotency-v100",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2313,6 +2313,44 @@
       ],
       "nextStep": "胡先生复核时序图与第 6 节观察项，确定优化目标与优先级后再决定是否改流程。",
       "pendingDecisions": []
+    },
+    {
+      "id": "artifact-unified-idempotency-v100",
+      "name": "Artifact 统一幂等与 v1.0-refactor 工作区",
+      "status": "needs-review",
+      "goal": "用平台统一幂等表与组件替换 Artifact 操作台账，同步收敛为 200 成功或 4xx 失败，前端只组装与提交；develop-spaces 只放任务 harness，代码 worktree 保持在 _task/*-worktree。",
+      "scope": "工作区迁移与旧路径软链、统一幂等 DDL/模块/接入方案、Artifact 去 artifact_operation、前端与结果页改造设计；本轮只出方案，不改业务代码。",
+      "dependencies": [
+        "artifact-v010-implementation",
+        "artifact-sequence-diagrams-v010"
+      ],
+      "doneCriteria": [
+        "develop-spaces/v1.0-refactor 任务 harness 就绪；代码 worktree 保留在 _task/backend-worktree、_task/fronted-worktree、_task/prototype-worktree，全部 worktree 指针修复",
+        "统一幂等表与 metanet4j-component-idempotency 组件的表结构、执行语义、事务与并发规则明确",
+        "Artifact 去 artifact_operation、同步 200、无 202、结果页按 txid 的方案完整",
+        "前端只组装与提交的改动范围和删除项明确",
+        "风险与待确认项列出，人工复核前保持 needs-review"
+      ],
+      "prdVersion": "v0.1.0",
+      "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
+      "output": "_task/develop-spaces/v1.0-refactor；_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md",
+      "implementationStatus": "design-complete-awaiting-review",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "建立 _task/develop-spaces 作为任务 harness 入口；代码 worktree 保留在 _task/backend-worktree、_task/fronted-worktree、_task/prototype-worktree，全部执行 git worktree repair。",
+        "使用 harness-creator 初始化 _task/develop-spaces/v1.0-refactor：AGENTS.md、feature_list.json、progress.md、session-handoff.md、init.sh、doc/；任务登记只保留本次 v1.0-refactor。",
+        "交付《Artifact 统一幂等改造方案（v1.0-refactor）》，含 idempotency_record DDL、组件模块与装配、record-at-end 语义、Artifact/前端/其他入口改造、迁移与验收。",
+        "已将后端 artifact 最新分支与 reviewfix、前端 reviewfix 合入 dev；后端 reactor 513 run/0 fail/1 skip，前端 486 pass/0 fail/23 skip，typecheck/lint 通过。",
+        "从合并后的 dev 建 feature/v1.0-refactor：backend 532bacb、frontend c4104f9；原型保持 10201c5，未合入 dev。",
+        "本轮只出方案、合并与工作区调整，未开始业务代码改造。",
+        "2026-12-17 Phase 2 后端：Artifact sync 改按 txid 幂等并统一 200，删除 artifact_operation/202/未决接口，binding_id 改 UUID v5；后端 480 run/0 fail/1 skip、Checkstyle 0，提交 a02eaa4；本地库已执行 v0.2.0 迁移。"
+      ],
+      "nextStep": "胡先生复核方案后，在 feature/v1.0-refactor 上先实施幂等组件与 store-sql 表，再改 Artifact 与前端。",
+      "pendingDecisions": [
+        "幂等记录保留期与清理策略",
+        "transactions/sync 能否整体纳入同一事务",
+        "核心认知中 OUTCOME_UNKNOWN/202 表述的同步修订范围"
+      ]
     }
   ]
 }

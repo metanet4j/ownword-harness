@@ -1,0 +1,81 @@
+{
+  "activeFeature": "v1.0-refactor",
+  "environment": {
+    "worktree": ".",
+    "repositories": [
+      {
+        "path": "../../backend-worktree/reviewfix-stateless/metanet4j-component",
+        "role": "backend",
+        "branch": "feature/v1.0-refactor",
+        "baseBranch": "dev",
+        "commit": "532bacb",
+        "upstream": null
+      },
+      {
+        "path": "../../fronted-worktree/reviewfix/ownword-web",
+        "role": "frontend",
+        "branch": "feature/v1.0-refactor",
+        "baseBranch": "dev",
+        "commit": "c4104f9",
+        "upstream": null
+      },
+      {
+        "path": "../../prototype-worktree/ownword-v0.1.0/ownword-prototype",
+        "role": "prototype",
+        "branch": "codex/prototype-v0.1.0",
+        "commit": "10201c5",
+        "upstream": null
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "v1.0-refactor",
+      "name": "Artifact 统一幂等与前后端收敛",
+      "description": "用平台统一幂等表与组件替换 Artifact 操作台账，同步收敛为 200 成功或 4xx 失败；前端只组装与提交，结果页按 txid 保留。",
+      "dependencies": [],
+      "status": "needs-review",
+      "goal": "一次已签交易对应一条幂等记录；Artifact 删除 artifact_operation 与 202/operationId，前端不再维护操作状态。",
+      "scope": "develop-spaces/v1.0-refactor 工作区；后端 idempotency_record 与 metanet4j-component-idempotency；Artifact sync/结果页；前端提交路径；Contracts 与 DDL 同步。",
+      "nonGoals": [
+        "钱包失败、钱包成功但同步失败、同步丢失后的恢复",
+        "本地 outbox、钱包回取交易、后端按 txid 对账",
+        "一笔交易承载多个操作",
+        "Identity/Content 的 202 语义调整"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md",
+        "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md",
+        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
+        "frontendDesign": "_task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md"
+      },
+      "doneCriteria": [
+        "develop-spaces/v1.0-refactor 下 backend/frontend/prototype 三个 worktree 结构就绪，worktree 指针与旧路径软链可用",
+        "新增 idempotency_record DDL、metanet4j-component-idempotency 模块、store-sql 实现与 ownword 装配",
+        "幂等组件按 txid 判重：同 operation/hash 回放，不同内容 409；record-at-end 与并发 DuplicateKey 有测试",
+        "Artifact sync 成功统一 200，删除 201/202、artifact_operation 与未决操作接口",
+        "Artifact 结果页按 txid 可读，刷新不依赖本地状态",
+        "前端去掉 operationId/Idempotency-Key/未决恢复，只保留组装与提交",
+        "transactions/sync 接入幂等表，历史交易仍按 alreadyApplied 返回 200",
+        "Contracts、DDL 与前端实现设计同步；相关单元、契约、集成与前端测试通过",
+        "不修改无关模块，不 push"
+      ],
+      "evidence": [
+        "任务 harness：_task/develop-spaces/v1.0-refactor 只保留 AGENTS.md、feature_list.json、progress.md、session-handoff.md、init.sh、doc/；代码工作副本回到三个管理器，worktree 指针已修复。",
+        "从合并后的 dev 建 feature/v1.0-refactor：backend 532bacb、frontend c4104f9；原型保持 codex/prototype-v0.1.0 @ 10201c5。",
+        "本轮只出方案、合并与 harness 初始化，未开始业务代码改造。",
+        "2026-12-16 Phase 1：新增 metanet4j-component-idempotency 与 idempotency_record DDL/存储，ownword 导入幂等配置；后端 reactor 513 run/0 fail/1 skip，Checkstyle 0，提交 c985510。",
+        "2026-12-17 已在 bap_user 执行 idempotency-v0.1.0.sql：idempotency_record 主键/CHECK/索引创建成功；插入成功，重复 txid 被主键拒绝，测试行已清理。",
+        "2026-12-17 Phase 2 后端：sync 改按 txid 幂等并统一 200，删除 artifact_operation/202/未决接口，binding_id 改 UUID v5；后端 480 run/0 fail/1 skip，Checkstyle 0，提交 a02eaa4；本地库已 drop artifact_operation 并 TRUNCATE 三表。",
+        "2026-12-17 Phase 2 前端：sync 去 operationId/txid/Idempotency-Key，成功 200 按 txid 跳转，结果页按 txid 只读回执；删除未决恢复/阶段机；typecheck/lint 通过，tests 502/479 pass/0 fail/23 skip，提交 a90ca11。",
+        "契约与文档：新增 Contracts-Artifact-v0.2.0 与 Frontend Artifact v0.2.0 增量，更新索引；任务 harness 与方案基线同步。"
+      ],
+      "nextStep": "人工复核 + 真实后端/E2E 联调；`transactions/sync` 幂等接入与核心认知 202 表述收缩列为后续项。",
+      "pendingDecisions": [
+        "幂等记录保留期与清理策略",
+        "transactions/sync 能否整体纳入同一事务",
+        "核心认知中 OUTCOME_UNKNOWN/202 表述的同步修订范围"
+      ]
+    }
+  ]
+}

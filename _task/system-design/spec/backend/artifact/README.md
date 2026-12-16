@@ -1,5 +1,6 @@
 # Backend / Artifact
 
+- **统一幂等改造方案（needs-review）**：[Artifact 统一幂等改造方案](改造方案-Artifact统一幂等-20261216-171527.md)：新增平台幂等表与组件，Artifact 删除 `artifact_operation`，同步成功统一 200，结果页按 txid 保留，前端只组装与提交。
 - **创建与绑定时序（现状梳理，needs-review）**：[Artifact 创建与绑定时序](时序图-Artifact-创建与绑定-20261216-141513.md)：CREATE 与 BIND/REMOVE 的完整调用链、钱包签名与广播边界、失败与幂等分支，以及待裁决的流程观察项。
 - **实现设计（needs-review）**：[Artifact 读写与投影实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)：读写行为、同步/观测/查找流程、表与索引、幂等/错误映射、验收矩阵。
 - **代码结构设计（needs-review）**：[Artifact 代码结构设计](代码结构设计-Artifact-v0.1.0-20261205-145354.md)：目标包结构、能力类、领域结构映射、端口、查询模型、持久化提议、6 条 proposed API、命名与测试 seam。

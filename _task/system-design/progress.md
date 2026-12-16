@@ -2,6 +2,13 @@
 
 当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
 
+## Artifact 统一幂等方案与 v1.0-refactor 工作区（2026-12-16）
+
+- 胡先生确定任务名 `v1.0-refactor`。`_task/develop-spaces` 只放任务 harness；代码 worktree 保留在 `_task/backend-worktree`、`_task/fronted-worktree`、`_task/prototype-worktree`，全部执行 `git worktree repair`。任务 harness 使用 harness-creator 初始化。
+- 交付[改造方案](spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md)，状态 needs-review：统一 `idempotency_record` 与 `metanet4j-component-idempotency`；Artifact 删除 `artifact_operation`，同步成功统一 200、无 202；前端只组装与提交；结果页按 txid 保留。
+- 方案覆盖 record-at-end、并发 DuplicateKey 处理、txid 单键假设、`transactions/sync` 历史兜底、迁移与验收；未修改业务代码、契约或 DDL。
+- 下一步：胡先生复核目标、幂等表与 record-at-end，确认后建分支实施。
+
 ## Artifact 创建与绑定时序梳理（2026-12-16）
 
 - 胡先生要求梳理 Artifact 创建与绑定的完整时序，用于后续流程优化；交付[时序图文档](spec/backend/artifact/时序图-Artifact-创建与绑定-20261216-141513.md)，状态 needs-review。

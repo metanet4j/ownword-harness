@@ -1,5 +1,13 @@
 # 当前交接
 
+## Artifact 统一幂等与 v1.0-refactor 工作区（2026-12-16）
+
+- 任务 harness：`_task/develop-spaces/v1.0-refactor`（AGENTS、feature_list、progress、session-handoff、init.sh、doc）。代码 worktree 保留在 `_task/backend-worktree/reviewfix-stateless/metanet4j-component`、`_task/fronted-worktree/reviewfix/ownword-web`、`_task/prototype-worktree/ownword-v0.1.0/ownword-prototype`。
+- 交付[改造方案](spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md)，状态 needs-review：统一幂等表/组件、Artifact 去 `artifact_operation`、同步 200、前端只组装提交、结果页按 txid。
+- 已合入 dev：后端 artifact 最新分支 + reviewfix，前端 reviewfix；后端 reactor 513 run/0 fail/1 skip，前端 486 pass/0 fail/23 skip。
+- 从合并后的 dev 建 `feature/v1.0-refactor`：backend `532bacb`、frontend `c4104f9`；原型保持 `10201c5`，未合入 dev。
+- 下一步：胡先生复核方案后，在 `feature/v1.0-refactor` 上实施幂等组件与 store-sql 表，再改 Artifact 与前端。
+
 ## Artifact 创建与绑定时序梳理（2026-12-16）
 
 - 交付[时序图文档](spec/backend/artifact/时序图-Artifact-创建与绑定-20261216-141513.md)，状态 needs-review；覆盖创建（写入门禁与 Review、钱包铭文与 SIGMA、sync 校验、观测回读）与绑定（资格、钱包双签、sync 校验与唯一约束、刷新），并列出 11 条现状观察。

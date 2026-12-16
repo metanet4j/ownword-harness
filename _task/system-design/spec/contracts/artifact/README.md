@@ -1,13 +1,14 @@
-# Contracts / Artifact（v0.1.0）
+# Contracts / Artifact（v0.2.0）
 
-> 状态：**frozen v1**（2026-12-05）。用户已授权直接冻结；本目录是 Artifact 后端 P2/P3 与前端契约门禁的进入条件。
-> 权威关系：业务事实以[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)为准；接口形状、错误码、Binding 编码以[冻结稿](Contracts-Artifact-v0.1.0-20261205.md)为准；核心认知与本文冲突时停止实现，先裁决再改契约。
+> 状态：**frozen v2**（2026-12-17）。v1.0-refactor 替换写侧幂等；本目录是 Artifact 后端与前端契约门禁的进入条件。
+> 权威关系：业务事实以[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)为准；写侧接口以[增量冻结稿](Contracts-Artifact-v0.2.0-20261217.md)为准，其余接口与 Binding 编码仍以[v0.1.0 冻结稿](Contracts-Artifact-v0.1.0-20261205.md)为准；冲突时停止实现，先裁决再改契约。
 
 ## 本目录有什么
 
 | 文件 | 用途 |
 | --- | --- |
-| [Contracts-Artifact-v0.1.0-20261205.md](Contracts-Artifact-v0.1.0-20261205.md) | 冻结稿：7 条 API、信封与错误码、OwnWord Binding v1、4 表持久化契约、内容读取、外部依赖 |
+| [Contracts-Artifact-v0.2.0-20261217.md](Contracts-Artifact-v0.2.0-20261217.md) | v1.0-refactor 增量：sync 按 txid 幂等、统一 200、结果查询按 txid、删除未决列表与操作台账 |
+| [Contracts-Artifact-v0.1.0-20261205.md](Contracts-Artifact-v0.1.0-20261205.md) | 基础冻结稿：其余 API、信封与错误码、OwnWord Binding v1、内容读取、外部依赖 |
 | [验收清单-Artifact-v0.1.0-20261205.md](../acceptance/验收清单-Artifact-v0.1.0-20261205.md) | A01–A09、核心 §11 与 `artifact.feature` 的用例映射、依赖分类与放行条件；状态全部未执行 |
 | [DDL-Artifact-v0.1.0.sql](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql) | 可执行 PostgreSQL DDL：4 张 `artifact_*` 表、全部索引与 `CHECK`、注释、手工执行与回滚说明 |
 
@@ -31,24 +32,24 @@
 | `F-API-AR-01` | GET | `/api/v1/artifacts/{inscriptionId}` | 200 | 安全方法 | 否 |
 | `F-API-AR-02` | GET | `/api/v1/artifact-inventory?bapId={bapId}` | 200 | 安全方法 | 否 |
 | `F-API-AR-03` | GET | `/api/v1/artifacts/by-number/{number}` | 200 / 202 | 安全方法 | 是（编号源） |
-| `F-API-AR-04` | POST | `/api/v1/artifact-operations/sync` | 200 / 201 / 202 | `Idempotency-Key = operationId` | 是（证据/Ordinal/归属） |
-| `F-API-AR-05` | GET | `/api/v1/artifact-operations/{operationId}` | 200 | 安全方法 | 否 |
+| `F-API-AR-04` | POST | `/api/v1/artifact-operations/sync` | 200 | `txid`（服务端从 `rawTx` 派生） | 是（证据/Ordinal/归属） |
+| `F-API-AR-05` | GET | `/api/v1/artifact-operations/{txid}` | 200 | 安全方法 | 否 |
 | `F-API-AR-06` | POST | `/api/v1/artifacts/{inscriptionId}/observations` | 200 / 202 | `(inscription_id, observed_at, source)` | 是（编号/Ordinal） |
 | `F-API-AR-07` | GET | `/api/v1/artifacts/{inscriptionId}/content` | 200 | 安全方法 | 是（内容源） |
 
-`fid` 使用 `F-API-AR-01`～`F-API-AR-07`，与既有 `F-API-nn`、`F-ID-nn` 并列；不覆盖既有编号。OpenAPI 契约测试的 `EXPECTED_PATHS` 从 7 条增至 14 条，并新增 `Artifact` tag。
+`fid` 使用 `F-API-AR-01`～`F-API-AR-07`，与既有 `F-API-nn`、`F-ID-nn` 并列；不覆盖既有编号。v0.2.0 删除 `F-API-AR-08` 未决列表。
 
 ## 错误码索引
 
 | 状态 | 错误码 | 出现端点 | 说明 |
 | --- | --- | --- | --- |
-| 400 | `INVALID_REQUEST` | 01、04、06 | 键集、类型、`kind`、`Idempotency-Key` 不合法 |
+| 400 | `INVALID_REQUEST` | 01、04、06 | 键集、类型、`kind` 不合法 |
 | 400 | `INVALID_IDENTIFIER` | 01、02、04、05、06、07 | 标识形态非法 |
 | 400 | `INVALID_NUMBER` | 03 | 数字 ID 非规范十进制串 |
 | 403 | `ORIGIN_MISMATCH` | 04、06 | 过滤器：`Origin` 不在白名单；无 `field`/`details` |
 | 404 | `ARTIFACT_NOT_FOUND` | 01、03、06、07 | 本平台投影未登记；不表示链上不存在 |
-| 404 | `ARTIFACT_OPERATION_NOT_FOUND` | 05 | 操作未登记 |
-| 409 | `ARTIFACT_OPERATION_CONFLICT` | 04 | 幂等键换内容、未终结操作冲突 |
+| 404 | `ARTIFACT_OPERATION_NOT_FOUND` | 05 | txid 未登记 |
+| 409 | `ARTIFACT_OPERATION_CONFLICT` | 04 | 同 txid 换 operation/内容 |
 | 409 | `ARTIFACT_BINDING_CONFLICT` | 04 | `ACTIVE` 双向唯一冲突 |
 | 413 | `REQUEST_TOO_LARGE` | 04、06 | 过滤器：POST 请求体超过 6 MiB；无 `field`/`details` |
 | 413 | `CONTENT_TOO_LARGE` | 07 | 内容超过 2 MiB |
@@ -61,12 +62,12 @@
 | 502 | `UPSTREAM_UNAVAILABLE` | 03、04、06、07 | 上游不可用；`retryable=true` |
 | 503 | `STORAGE_UNAVAILABLE` | 01～07 | 本仓存储不可用；`retryable=true` |
 
-202 是成功信封，业务待核实由 `data` 表达：`ARTIFACT_ATTRIBUTION_UNKNOWN`、`ARTIFACT_EVIDENCE_PENDING` 只作为前端分支名，不作为 `error.code`。409/422 的 `error.details` 形状与原因枚举见冻结稿 §5.3、§5.4。
+`F-API-AR-04` 不再返回 202；`ARTIFACT_ATTRIBUTION_UNKNOWN`、`ARTIFACT_EVIDENCE_PENDING` 不再用于写侧。编号/观测接口的 202 语义仍按 v0.1.0。409/422 的 `error.details` 形状与原因枚举见 v0.1.0 §5.3、§5.4。
 
 ## 阅读顺序
 
 1. 先读[核心认知 §7.14、§9.4、§11](../../domain/artifact/核心认知-Artifact.md)，确认产品事实。
-2. 再读[冻结稿](Contracts-Artifact-v0.1.0-20261205.md) §2–§6，按 7 条 API 与 Binding v1 实现。
+2. 先读写侧[增量冻结稿](Contracts-Artifact-v0.2.0-20261217.md)；其余 API 与 Binding v1 读[v0.1.0](Contracts-Artifact-v0.1.0-20261205.md) §2–§6。
 3. 数据层读冻结稿 §7 与 [DDL](../../../../../backend/metanet4j-component/metanet4j-store-sql/src/main/resources/ddl/artifact-v0.1.0.sql)。
 4. 验收读[清单](../acceptance/验收清单-Artifact-v0.1.0-20261205.md)；状态列只表示设计与执行依赖，不表示通过。
 
