@@ -2,6 +2,8 @@
 
 > 本文件是 Artifact 子域产品事实的唯一事实来源，只保留 Artifact 子域章节（原统一核心认知的 §6.1、§7.6、§7.7、§8、§9.4、§10.4、§11、§12），原有章节与小节编号沿用原文，新增小节在本文接续编号。跨领域通用部分见[共有核心认知](../核心认知-共有.md)；身份、内容与链上查询规则分别见 [Identity](../identity/核心认知-Identity.md)、[Content](../content/核心认知-Content.md) 与[支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) §7。
 
+> v1.0-refactor 范围（2026-12-17）：Artifact 写侧 sync 取消 201/202 与 operationId，成功统一 200；本文中写侧 202 条目以 [Contracts v0.2.0](../../contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md) 为准。编号、观测、查找的 202 语义不变。
+
 ## 6. 功能
 
 ### 6.1 MVP
@@ -461,8 +463,8 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 42 | 铭文已确认但索引未回填编号时显示编号解析中且不显示编号；新交易接收成功不自动分配编号，等待时间不自动增加确认数；查询失败保留带时点的上次结果并标待核实，不伪造确认数递增，也不把待核实显示为空编号或已稳定；检测到重组时显示编号重新核实中，与查询失败的待核实分别表达、互不覆盖。 |
 | 43 | OwnWord Binding 交易花费并重锁 Artifact 当前 1-sat 输出；BAP 签名覆盖 Binding 载荷、owner 花费签名覆盖整笔交易；缺少任一签名不得成为 ACTIVE；转移或 UNBIND 后旧关联转历史。 |
 | 44 | 编号未分配、解析中、重组或待核实时仍可建立 Current；编号只影响展示、按编号查找与稳定性提示，不作为关联资格原因。 |
-| 45 | 创建交易的铭文输出带完整 SIGMA tape，签名地址、65 字节 compact 签名与 vin 齐全；验证通过且投影写入成功返回 201 registered，投影 `inscriptionId=origin=currentOutpoint=txid_vout`、`owner` 取 1-sat 输出 P2PKH 地址、`creatorBapId` 取 SIGMA 地址、`ownership_status=PENDING`、`coverage=PARTIAL`、`contentUri` 为 Inscription ID；素材缺失或不完整为 202 evidence-pending，素材齐全但签名、地址派生或 vin 确定不成立为 422 `ARTIFACT_SIGNATURE_INVALID`，两种失败都不写投影。 |
-| 46 | `rawTx` 接受 raw、EF（BRC-30）、BEEF（BRC-62）三种编码，服务端按格式识别；EF/BEEF 提供每个输入 prevout 后，BIND/REMOVE 验证 owner 花费签名并写 `ACTIVE`/`HISTORICAL`、返回 201（重放 200）；raw 不含 prevout 时 BIND/REMOVE 仍返回 202；任一格式解析失败为 422。 |
+| 45 | 创建交易的铭文输出带完整 SIGMA tape，签名地址、65 字节 compact 签名与 vin 齐全；验证通过且投影写入成功返回 200（v0.2.0；原 201），投影 `inscriptionId=origin=currentOutpoint=txid_vout`、`owner` 取 1-sat 输出 P2PKH 地址、`creatorBapId` 取 SIGMA 地址、`ownership_status=PENDING`、`coverage=PARTIAL`、`contentUri` 为 Inscription ID；素材缺失、不完整或签名、地址派生、vin 确定不成立统一 422 `ARTIFACT_SIGNATURE_INVALID`（原 202/422 分流），失败不写投影。 |
+| 46 | `rawTx` 接受 raw、EF（BRC-30）、BEEF（BRC-62）三种编码，服务端按格式识别；EF/BEEF 提供每个输入 prevout 后，BIND/REMOVE 验证 owner 花费签名并写 `ACTIVE`/`HISTORICAL`、返回 200（重放 200）；raw 不含 prevout 时 BIND/REMOVE 返回 422（原 202）；任一格式解析失败为 422。 |
 | 47 | 与 Yours 参考实现的 CREATE 对照：铭文输出脚本在归一化签名字段后逐字节一致，输入 outpoint、输出顺序与金额、OP_RETURN 位置与 1-sat 输出一致；Node 与 Java 双向验签通过。Binding 是 OwnWord 独有协议，没有 Yours 对照物，只要求 P2PKH 花费、1 sat 重锁与 OP_RETURN 位置符合 1Sat 形态，不声称与 Yours 互通。 |
 
 本节是可观察的判定条件，不代表已在原型或生产环境验证；编号 `2`、`4`、`5`、`12`–`15` 沿用原分册编号与语义，`45`–`47` 为 2026-12-05 交易格式与 SIGMA 决策新增。生产证据要求见 §10.4.5，BDD 场景见 [artifact.feature](../../contracts/acceptance/artifact.feature)。

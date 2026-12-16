@@ -68,9 +68,11 @@
         "2026-12-17 已在 bap_user 执行 idempotency-v0.1.0.sql：idempotency_record 主键/CHECK/索引创建成功；插入成功，重复 txid 被主键拒绝，测试行已清理。",
         "2026-12-17 Phase 2 后端：sync 改按 txid 幂等并统一 200，删除 artifact_operation/202/未决接口，binding_id 改 UUID v5；后端 480 run/0 fail/1 skip，Checkstyle 0，提交 a02eaa4；本地库已 drop artifact_operation 并 TRUNCATE 三表。",
         "2026-12-17 Phase 2 前端：sync 去 operationId/txid/Idempotency-Key，成功 200 按 txid 跳转，结果页按 txid 只读回执；删除未决恢复/阶段机；typecheck/lint 通过，tests 502/479 pass/0 fail/23 skip，提交 a90ca11。",
-        "契约与文档：新增 Contracts-Artifact-v0.2.0 与 Frontend Artifact v0.2.0 增量，更新索引；任务 harness 与方案基线同步。"
+        "契约与文档：新增 Contracts-Artifact-v0.2.0 与 Frontend Artifact v0.2.0 增量，更新索引；任务 harness 与方案基线同步。",
+        "2026-12-17 transactions/sync 接入幂等记录：成功按 TRANSACTION_SYNC 记录并回放，202 不记录；后端 481 run/0 fail/1 skip，Checkstyle 0，提交 24ccccc。",
+        "2026-12-17 Artifact PostgreSQL 集成测试 7 run/0 fail/0 skip 通过（真实 bap_user 三表）。核心认知写侧 201/202 表述已收缩为 200/422，编号/观测 202 不变。"
       ],
-      "nextStep": "人工复核 + 真实后端/E2E 联调；`transactions/sync` 幂等接入与核心认知 202 表述收缩列为后续项。",
+      "nextStep": "人工复核 + 真实 HTTP E2E（创建/绑定/结果页刷新）；其余代码与文档已收口。",
       "pendingDecisions": [
         "幂等记录保留期与清理策略",
         "transactions/sync 能否整体纳入同一事务",

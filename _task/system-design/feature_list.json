@@ -2343,7 +2343,8 @@
         "已将后端 artifact 最新分支与 reviewfix、前端 reviewfix 合入 dev；后端 reactor 513 run/0 fail/1 skip，前端 486 pass/0 fail/23 skip，typecheck/lint 通过。",
         "从合并后的 dev 建 feature/v1.0-refactor：backend 532bacb、frontend c4104f9；原型保持 10201c5，未合入 dev。",
         "本轮只出方案、合并与工作区调整，未开始业务代码改造。",
-        "2026-12-17 Phase 2 后端：Artifact sync 改按 txid 幂等并统一 200，删除 artifact_operation/202/未决接口，binding_id 改 UUID v5；后端 480 run/0 fail/1 skip、Checkstyle 0，提交 a02eaa4；本地库已执行 v0.2.0 迁移。"
+        "2026-12-17 Phase 2 后端：Artifact sync 改按 txid 幂等并统一 200，删除 artifact_operation/202/未决接口，binding_id 改 UUID v5；后端 480 run/0 fail/1 skip、Checkstyle 0，提交 a02eaa4；本地库已执行 v0.2.0 迁移。",
+        "2026-12-17 前端 a90ca11、transactions/sync 24ccccc；Artifact PG 集成 7/0；核心认知写侧 202 已收缩为 200/422。"
       ],
       "nextStep": "胡先生复核方案后，在 feature/v1.0-refactor 上先实施幂等组件与 store-sql 表，再改 Artifact 与前端。",
       "pendingDecisions": [

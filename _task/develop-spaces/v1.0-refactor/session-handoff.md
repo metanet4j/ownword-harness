@@ -3,7 +3,7 @@
 ## Current Objective
 
 - Goal：用统一交易幂等表/组件替换 Artifact 操作台账，收敛同步状态码与前端提交路径。
-- Current status：`in-progress`；Phase 1（幂等组件）`c985510` 与 Phase 2 后端（Artifact 收敛）`a02eaa4` 已完成；Phase 2 前端待改。
+- Current status：实现完成，待人工复核与真实 HTTP E2E；Phase 1 `c985510`、Phase 2 后端 `a02eaa4`、前端 `a90ca11`、transactions/sync `24ccccc`。
 - Branch / commit：backend `feature/v1.0-refactor @ 532bacb`；frontend `feature/v1.0-refactor @ c4104f9`；prototype `codex/prototype-v0.1.0 @ 10201c5`（不改）。
 - Task harness：`_task/develop-spaces/v1.0-refactor`；代码工作副本在三个管理器目录。
 
@@ -15,6 +15,8 @@
 - [x] 交付统一幂等改造方案。
 - [x] Phase 1：`metanet4j-component-idempotency`、`idempotency_record` DDL/存储、ownword 装配与测试。
 - [x] Phase 2 后端：Artifact sync 200/txid 幂等、删除操作台账、binding_id v5；测试 480/0/1。
+- [x] Phase 2 前端：按 txid 回执与结果页，删除未决恢复/阶段机；tests 479/0/23。
+- [x] transactions/sync 幂等记录；后端 481/0/1；Artifact PG 集成 7/0。
 - [x] 在 `bap_user` 执行 `idempotency-v0.1.0.sql`，表、约束与索引创建成功。
 
 ## Verification Evidence
@@ -52,4 +54,4 @@
 
 ## Recommended Next Step
 
-- 实施 Phase 2 前端：去掉 operationId/Idempotency-Key/202/未决恢复，结果页按 txid；再补 `transactions/sync` 与 Contracts。
+- 人工复核；启动后端+前端做真实 HTTP E2E（创建/绑定/结果页刷新）。

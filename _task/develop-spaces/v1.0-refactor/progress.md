@@ -19,6 +19,9 @@
 - [x] 2026-12-17 在 `bap_user` 执行 `idempotency-v0.1.0.sql`；表、主键、CHECK 与索引创建成功，重复 txid 被拒绝，测试行已清理。
 - [x] Phase 2 后端：sync 改按 txid 幂等并统一 200，删除 `artifact_operation`/202/未决接口，`binding_id` 改 UUID v5；测试 480 run / 0 fail / 1 skip，Checkstyle 0，提交 `a02eaa4`。
 - [x] 执行 `artifact-v0.2.0-drop-operation.sql`：删除 `artifact_operation`，TRUNCATE 投影/编号/关联三表。
+- [x] Phase 2 前端：sync 无 operationId/Idempotency-Key，结果页按 txid；tests 502/479 pass/0 fail/23 skip，提交 a90ca11。
+- [x] `transactions/sync` 接入 `TRANSACTION_SYNC` 幂等记录；后端 481 run/0 fail/1 skip，提交 24ccccc。
+- [x] Artifact PostgreSQL 集成测试 7 run/0 fail 通过；Contracts/Frontend/核心认知文档同步。
 
 ### What's In Progress
 
@@ -26,9 +29,8 @@
 
 ### What's Next
 
-1. Phase 2 前端：去掉 operationId/Idempotency-Key/202/未决恢复，结果页按 txid。
-2. `transactions/sync` 接入幂等表，保留历史 alreadyApplied 兜底。
-3. 同步 Contracts/DDL/前端实现设计，跑全量验证。
+1. 人工复核。
+2. 真实 HTTP E2E：创建/绑定/结果页刷新。
 
 ## Blockers / Risks
 
