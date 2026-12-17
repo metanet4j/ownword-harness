@@ -20,13 +20,13 @@
 - [x] 发布结果页保留并改为 `/content/operations/{txid}` 只读回执，按 `GET /contents/{txid}` 展示成功信息；不存在只提示不可读。
 - [x] 文档同步：Contracts-Content v0.2.0、Frontend Content v0.2.0 增量、核心认知写侧 200/4xx、旧实现设计增量说明、四类索引。
 - [x] 代码提交：后端 `2a0f01e`，前端 `e690ecc`，E2E 工程 `78ab4d1`（不 push）。
-- [x] 真实 HTTP：8080 默认真实后端全量 496/496 pass、0 fail、0 skip；内容发布/修订、身份与头像回归通过。
-- [x] E2E 独立栈：`e2e:reset` 后 Playwright 47/47 pass；Content 模块 5/5；Artifact 结果页按 64 位 txid 与新回执断言。
+- [x] 真实 HTTP（2026-12-17 复跑）：`OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm test` 496/496 pass、0 skip；test-gate 496/496。
+- [x] E2E 独立栈（2026-12-17 复跑）：当前 backend/frontend 产物 `e2e:ci` → 47/47 pass、0 fail、0 skip，2.6m；Content 5/5、Artifact 5/5。
 - [x] 兼容修复：`transactions/sync` 顺序重放统一 200；B+MAP+AIP 图片保留头像兼容路由，身份头像流程不回归。
 
 ### What's In Progress
 
-- [ ] 人工复核方案、契约、核心认知措辞与实现。
+- [ ] 人工复核方案、契约、核心认知措辞与实现（真实 HTTP E2E 已完成）。
 - [ ] 真实 PostgreSQL 内容同步并发/崩溃窗口集成验证（可选）。
 
 ### What's Next

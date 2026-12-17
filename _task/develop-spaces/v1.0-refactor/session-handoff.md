@@ -17,7 +17,7 @@
 - [x] 发布结果页保留并改为 `/content/operations/{txid}` 只读回执。
 - [x] 前端 typecheck/lint/test：496 run / 477 pass / 0 fail / 19 skip。
 - [x] 真实 HTTP：8080 全量 496/496 pass、0 fail、0 skip；内容发布/修订、身份与头像回归通过。
-- [x] E2E 独立栈：reset 后 Playwright 47/47 pass，Content 5/5；Artifact 结果页按 64 位 txid 与新回执断言。
+- [x] E2E 独立栈（2026-12-17 复跑）：当前 backend/frontend 产物 `e2e:ci` 47/47 pass、0 fail、0 skip；Content 5/5、Artifact 5/5。
 - [x] 兼容修复：`transactions/sync` 顺序重放统一 200；B+MAP+AIP 图片保留头像兼容路由。
 - [x] 文档：Contracts-Content v0.2.0、Frontend Content v0.2.0 增量、核心认知写侧 200/4xx、旧实现设计增量说明、索引。
 - [x] 代码提交：backend `2a0f01e`、frontend `e690ecc`、E2E `78ab4d1`。
@@ -33,9 +33,9 @@
 | Frontend typecheck | `npm run typecheck` | exit 0 | |
 | Frontend lint | `npm run lint` | exit 0 | 2 条既有 warning |
 | Frontend tests | `npm test` | 496 run / 477 pass / 0 fail / 19 skip | live 内容测试 3 条跳过 |
-| Live HTTP | `OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm test` | 496 / 496 pass / 0 skip | 默认真实后端 |
+| Live HTTP | `OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm test` | 496 / 496 pass / 0 skip | 2026-12-17 复跑，8080 真实后端 |
 | test-gate | `OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm run verify:test-gate` | 496 / 496 pass / 0 skip | 结果通过 |
-| Playwright | `npm run e2e:reset` + `npx playwright test` | 47 / 47 pass | 独立 E2E 栈，reset 后 |
+| Playwright | `OWNWORD_BACKEND_JAR=.../refactor-v1.0/...jar OWNWORD_WEB_DIR=.../refactor-v1.0/ownword-web E2E_POSTGRES_PORT=55435 npm run e2e:ci` | 47 / 47 pass / 0 fail / 0 skip | 当前产物，2.6m |
 | Content E2E | `npx playwright test tests/content` | 5 / 5 pass | 发布→阅读、取消保留草稿、读者/历史/分享 |
 | Content sync controller | `-Dtest=ContentSyncControllerTest` | 11 / 0 | 200、重放、409、422、503、请求形态 |
 | Transaction sync | `-Dtest=TransactionSyncApiTest` | 11 / 0 | 内容路由 422，身份 200/201/202 |

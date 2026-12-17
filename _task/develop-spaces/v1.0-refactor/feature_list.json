@@ -70,9 +70,10 @@
         "2026-12-17 Phase 2 前端：sync 去 operationId/txid/Idempotency-Key，成功 200 按 txid 跳转，结果页按 txid 只读回执；删除未决恢复/阶段机；typecheck/lint 通过，tests 502/479 pass/0 fail/23 skip，提交 a90ca11。",
         "契约与文档：新增 Contracts-Artifact-v0.2.0 与 Frontend Artifact v0.2.0 增量，更新索引；任务 harness 与方案基线同步。",
         "2026-12-17 transactions/sync 接入幂等记录：成功按 TRANSACTION_SYNC 记录并回放，202 不记录；后端 481 run/0 fail/1 skip，Checkstyle 0，提交 24ccccc。",
-        "2026-12-17 Artifact PostgreSQL 集成测试 7 run/0 fail/0 skip 通过（真实 bap_user 三表）。核心认知写侧 201/202 表述已收缩为 200/422，编号/观测 202 不变。"
+        "2026-12-17 Artifact PostgreSQL 集成测试 7 run/0 fail/0 skip 通过（真实 bap_user 三表）。核心认知写侧 201/202 表述已收缩为 200/422，编号/观测 202 不变。",
+        "2026-12-17 真实 HTTP E2E 复跑（当前 backend 2a0f01e / frontend e690ecc 构建产物）：Playwright 47/47 pass、0 fail、0 skip，2.6m；前端 live 测试对 8080 真实后端 496/496 pass、0 skip；test-gate 通过。"
       ],
-      "nextStep": "人工复核 + 真实 HTTP E2E（创建/绑定/结果页刷新）；其余代码与文档已收口。",
+      "nextStep": "人工复核；真实 HTTP E2E 已完成，可选补 PG 并发/崩溃窗口验证。",
       "pendingDecisions": [
         "幂等记录保留期与清理策略",
         "transactions/sync 能否整体纳入同一事务",
