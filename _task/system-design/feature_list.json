@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "artifact-unified-idempotency-v100",
+  "activeItem": "artifact-bap-ownership-transfer",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2356,7 +2356,7 @@
     {
       "id": "artifact-bap-ownership-transfer",
       "name": "Artifact BAP 归属与转移",
-      "status": "needs-review",
+      "status": "in-progress",
       "goal": "把 Artifact 归属从地址判断改为 ownerBapId：CREATE 创建者 BAP 为初始 owner，TRANSFER 为 BAP→BAP 并复用 MAP toBapId，BIND 只选 Current；广播即生效，后端实时确认；重组与定时任务列待办。",
       "scope": "artifact_projection 创建快照、artifact_transfer 账本、artifact_binding Current、转移协议与 API、前端交互、核心认知与领域设计同步；本轮只出方案，不改代码。",
       "dependencies": [
@@ -2371,15 +2371,16 @@
       ],
       "prdVersion": "v0.1.0",
       "prdSource": "_task/system-design/spec/prd/v0.1/设计文档v0.1.md",
-      "output": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md；Contracts-Artifact-v0.3.0-20261217.md（draft）；核心认知与领域设计已同步",
+      "output": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md；Contracts-Artifact-v0.3.0-20261217.md；Frontend Artifact v0.3.0；核心认知与领域设计已同步",
       "implementationStatus": "design-complete-awaiting-review",
       "reviewStatus": "awaiting-user-review",
       "evidence": [
         "2026-12-17 胡先生对齐：CREATE/BIND 分开；归属按 BAP；转移复用 MAP toBapId；BIND 只选 Current；广播即生效；不做定时任务；重组待办。",
         "新增方案文档，更新 Artifact 核心认知（ownerBapId、§7.15 转移协议、§9.4.5、§11/§12）与领域设计（D-AR-17、端口、事件、OQ-AR-13/14）。",
-        "2026-12-17 三个子代理评审完成：文档链接 0 失效；已按裁决使用 BAP 可签名 Artifact 地址（默认 signing address，不使用 root），转移强制 BAP 身份签名，补 Contracts v0.3.0、账本 tx_index/from_outpoint 唯一、迁移与响应。"
+        "2026-12-17 三个子代理评审完成：文档链接 0 失效；已按裁决使用 BAP 可签名 Artifact 地址（默认 signing address，不使用 root），转移强制 BAP 身份签名，补 Contracts v0.3.0、账本 tx_index/from_outpoint 唯一、迁移与响应。",
+        "2026-12-17 后端实现 87e29ee，./init.sh backend 全绿（9/64/537，1 skip）；前端设计 v0.3.0 已交付，前端实现中。"
       ],
-      "nextStep": "胡先生复核 root 可花费性与 BAP 签名 SDK 缺口；确认后冻结 Contracts v0.3.0 并实施。"
+      "nextStep": "后端已实现（87e29ee）；前端实现中；之后真实 E2E。"
     }
   ]
 }
