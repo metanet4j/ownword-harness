@@ -1,12 +1,13 @@
-# Contracts / Artifact（v0.2.0）
+# Contracts / Artifact（v0.3.0）
 
-> 状态：**frozen v2**（2026-12-17）。v1.0-refactor 替换写侧幂等；本目录是 Artifact 后端与前端契约门禁的进入条件。
+> 状态：**draft v3**（2026-12-17）。v1.0-refactor 替换写侧幂等；v0.3.0 增加 BAP 归属与转移。本目录是 Artifact 后端与前端契约门禁的进入条件。
 > 权威关系：业务事实以[Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)为准；写侧接口以[增量冻结稿](Contracts-Artifact-v0.2.0-20261217.md)为准，其余接口与 Binding 编码仍以[v0.1.0 冻结稿](Contracts-Artifact-v0.1.0-20261205.md)为准；冲突时停止实现，先裁决再改契约。
 
 ## 本目录有什么
 
 | 文件 | 用途 |
 | --- | --- |
+| [Contracts-Artifact-v0.3.0-20261217.md](Contracts-Artifact-v0.3.0-20261217.md) | BAP 归属与转移增量：新增 `/artifact-transfers/sync`、MAP `toBapId`、BAP 身份签名、root address、`artifact_transfer` 账本 |
 | [Contracts-Artifact-v0.2.0-20261217.md](Contracts-Artifact-v0.2.0-20261217.md) | v1.0-refactor 增量：sync 按 txid 幂等、统一 200、结果查询按 txid、删除未决列表与操作台账 |
 | [Contracts-Artifact-v0.1.0-20261205.md](Contracts-Artifact-v0.1.0-20261205.md) | 基础冻结稿：其余 API、信封与错误码、OwnWord Binding v1、内容读取、外部依赖 |
 | [验收清单-Artifact-v0.1.0-20261205.md](../acceptance/验收清单-Artifact-v0.1.0-20261205.md) | A01–A09、核心 §11 与 `artifact.feature` 的用例映射、依赖分类与放行条件；状态全部未执行 |
