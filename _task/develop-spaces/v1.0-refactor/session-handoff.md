@@ -3,8 +3,8 @@
 ## Current Objective
 
 - Goal：按 Artifact 统一幂等模式改造 Content —— 新增 `POST /api/v1/contents/sync` 与 `CONTENT_SYNC` 幂等记录，成功统一 200、未归属 422；`transactions/sync` 只保留身份/头像；前端发布只维护草稿，结果页按 txid 只读。
-- Current status：实现、真实 HTTP 与全量 E2E 已完成，待人工复核。
-- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ e690ecc`；prototype `codex/prototype-v0.1.0 @ 10201c5`（不改）。
+- Current status：Content 实现、真实 HTTP 与全量 E2E 已完成；另完成 Identity 轮换密钥门禁实机验证，均待人工复核。
+- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ d38b1f1`；prototype `codex/prototype-v0.1.0 @ 10201c5`（不改）。
 - Task harness：`_task/develop-spaces/v1.0-refactor`；代码工作副本在三个管理器目录。
 
 ## Completed This Session
@@ -19,8 +19,11 @@
 - [x] 真实 HTTP：8080 全量 496/496 pass、0 fail、0 skip；内容发布/修订、身份与头像回归通过。
 - [x] E2E 独立栈（2026-12-17 复跑）：当前 backend/frontend 产物 `e2e:ci` 47/47 pass、0 fail、0 skip；Content 5/5、Artifact 5/5。
 - [x] 兼容修复：`transactions/sync` 顺序重放统一 200；B+MAP+AIP 图片保留头像兼容路由。
+- [x] 排查 `/transactions/sync` 422 `IDENTITY_MISMATCH`：共享钱包账户 2 的 BAP 密钥序已到 seq4，`bap_user` 只记录 seq1；按序补同步 `0aa1d81b` → `8106263c` → `ce76f9`，原请求重放 200，key-history 与钱包 seq4 对齐。
+- [x] Identity 轮换门禁：Review 与授权前读取 key-history 当前地址，与钱包当前签名地址比对；不一致时提示 `rotationKeyMismatch` 并阻止签名。
+- [x] Identity 同步失败态：4xx 不再把已签名轮换降级为 FAILED，保留 OUTCOME_UNKNOWN 与原 TxID/rawTx，恢复只重试原交易。
 - [x] 文档：Contracts-Content v0.2.0、Frontend Content v0.2.0 增量、核心认知写侧 200/4xx、旧实现设计增量说明、索引。
-- [x] 代码提交：backend `2a0f01e`、frontend `e690ecc`、E2E `78ab4d1`。
+- [x] 代码提交：backend `2a0f01e`、frontend `e690ecc` + `d38b1f1`、E2E `78ab4d1`。
 
 ## Verification Evidence
 
@@ -40,11 +43,16 @@
 | Content sync controller | `-Dtest=ContentSyncControllerTest` | 11 / 0 | 200、重放、409、422、503、请求形态 |
 | Transaction sync | `-Dtest=TransactionSyncApiTest` | 11 / 0 | 内容路由 422，身份 200/201/202 |
 | OpenAPI | `-Dtest=OpenApiContractTest` | 1 / 0 | 23 条路由 |
+| Frontend rotation | `node --import tsx --test --test-isolation=none --test-concurrency=1 tests/identity-rotation.test.mts tests/identity-security-r22.test.tsx` | 27 / 27 pass | 4xx 保持 unknown、signer 门禁、view 文案 |
+| Frontend full | `npm test` | 499 run / 480 pass / 0 fail / 19 skip | 2026-12-17 复跑 |
+| Guard live | 隔离预览 5091（18181，钱包领先）/ 5092（8080，已对齐） | 不一致停留 security + 提示；一致进入 Review | 未点击 Authorize，无新交易 |
+| Data repair | 按序 POST `0aa1d81b`、`8106263c`、`ce76f9` | 3 × 201；原 curl 重放 200 | `bap_user` current=125tuz… |
 
 ## Files Changed
 
 - 后端：`content/web/ContentSyncController.java`、`content/app/dto/ContentSyncDtos.java`、`transaction/TransactionSyncApi.java`、`identity/domain/AvatarProtocol.java`、`common/api/OpenApiConfig.java`、`content/web/ContentController.java`、`TransactionSyncApiTest`、`ContentSyncControllerTest`、`OpenApiContractTest`。
 - 前端：`lib/content/{api,publish,copy}.ts`、`app/content-state.tsx`、`app/content-app.tsx`、`app/content/[[...screen]]/page.tsx`、`app/content/_components/{ContentPublicationScreen,ContentReviewScreen,ContentWorkbench}.tsx`、`app/api/[...path]/route.ts`、内容测试。
+- Identity 轮换：`app/identity/_components/IdentitySecurityScreen.tsx`、`lib/identity/rotation.ts`、`lib/domain/copy.ts`、`tests/identity-rotation.test.mts`、`tests/identity-security-r22.test.tsx`。
 - 设计：`backend/content/改造方案-Content统一幂等-20261217-132934.md`、`contracts/content/Contracts-Content-v0.2.0-20261217.md`、`frontend/content/实现设计-Content-v0.2.0-20261217.md`、`domain/content/核心认知-Content.md`、旧实现设计头部增量说明、索引。
 - Harness：`feature_list.json`、`progress.md`、`session-handoff.md`、`AGENTS.md`。
 - E2E：`frontend/ownword-e2e` 的 schema、seed、内容/Artifact 页面断言与 Postgres 端口配置。
@@ -63,6 +71,8 @@
 - `transactions/sync` 内容路由改为 422 属破坏性变更，外部调用方需迁移。
 - 读取侧 202（历史未归属行、关系 incomplete）保持原语义。
 - 幂等记录保留期与清理策略沿用 Artifact 待确认项。
+- 手动栈（3000 → 8080/bap_user）与 E2E 栈（5090 → 18181/ownword_e2e）共用钱包账户 2；跑 E2E 前先 `npm run e2e:reset`，否则钱包密钥序会领先 e2e 库。
+- 同步 4xx 永久保留原交易后，人工放弃/对账入口仍待产品决定。
 
 ## Next Session Startup
 
@@ -73,4 +83,4 @@
 
 ## Recommended Next Step
 
-- 人工复核方案、契约、核心认知措辞与实现；随后启动后端+前端执行真实 HTTP E2E（发布/重放/409/422/结果页刷新），可选补 PG 并发/回滚集成验证。
+- 人工复核 Content 与 Identity 轮换门禁；跑 E2E 前先 `npm run e2e:reset`，再执行 `e2e:ci` 与 security rotation 用例；可选补 PG 并发/回滚集成验证。

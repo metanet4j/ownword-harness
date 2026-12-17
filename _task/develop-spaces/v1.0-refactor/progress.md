@@ -2,9 +2,10 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17 15:00
+**Last Updated:** 2026-12-17 16:30
 **Active Feature:** content-unified-idempotency - Content 统一幂等与前端草稿态收敛
-**Status:** needs-review（实现、真实 HTTP 与全量 E2E 已完成，待人工复核）
+**Additional Fix:** identity-rotation-key-guard - Identity 轮换密钥一致性门禁（needs-review）
+**Status:** needs-review（Content 实现、真实 HTTP 与全量 E2E 已完成；Identity 轮换门禁已实机验证，待人工复核）
 
 ## Status
 
@@ -23,6 +24,9 @@
 - [x] 真实 HTTP（2026-12-17 复跑）：`OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm test` 496/496 pass、0 skip；test-gate 496/496。
 - [x] E2E 独立栈（2026-12-17 复跑）：当前 backend/frontend 产物 `e2e:ci` → 47/47 pass、0 fail、0 skip，2.6m；Content 5/5、Artifact 5/5。
 - [x] 兼容修复：`transactions/sync` 顺序重放统一 200；B+MAP+AIP 图片保留头像兼容路由，身份头像流程不回归。
+- [x] 排查 `/transactions/sync` 422 `IDENTITY_MISMATCH`：测试钱包账户 2 的 BAP 密钥序已到 seq4，而 `bap_user` 只记录 seq1；按序补同步 `0aa1d81b` → `8106263c` → `ce76f9`，原请求重放 200，key-history 与钱包 seq4 对齐。
+- [x] Identity 轮换门禁：Review 与授权前比对钱包当前签名地址与后端 key-history current；不一致时提示 `rotationKeyMismatch` 并阻止签名。
+- [x] Identity 同步失败态：4xx 不再把已签名轮换降级为 FAILED，保留 OUTCOME_UNKNOWN 与原 TxID/rawTx，恢复只重试原交易；前端提交 `d38b1f1`。
 
 ### What's In Progress
 
@@ -56,6 +60,7 @@
 
 - 后端：`content/web/ContentSyncController.java`、`content/app/dto/ContentSyncDtos.java`、`transaction/TransactionSyncApi.java`、`identity/domain/AvatarProtocol.java`、`OpenApiConfig.java`、`ContentController.java`、相关测试。
 - 前端：`lib/content/{api,publish,copy}.ts`、`app/content-state.tsx`、`app/content-app.tsx`、`app/content/[[...screen]]/page.tsx`、`app/content/_components/{ContentPublicationScreen,ContentReviewScreen,ContentWorkbench}.tsx`、`app/api/[...path]/route.ts`、相关测试。
+- Identity 轮换：`app/identity/_components/IdentitySecurityScreen.tsx`、`lib/identity/rotation.ts`、`lib/domain/copy.ts`、`tests/identity-rotation.test.mts`、`tests/identity-security-r22.test.tsx`。
 - E2E：`frontend/ownword-e2e` 的 schema、seed、内容/Artifact 页面断言与 Postgres 端口配置。
 - 设计：`backend/content/改造方案-Content统一幂等-20261217-132934.md`、`contracts/content/Contracts-Content-v0.2.0-20261217.md`、`frontend/content/实现设计-Content-v0.2.0-20261217.md`、`domain/content/核心认知-Content.md`、旧实现设计增量说明与索引。
 - Harness：`feature_list.json`、`progress.md`、`session-handoff.md`、`AGENTS.md`。
@@ -71,6 +76,9 @@
 - [x] 真实 HTTP：`OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm test` → 496/496 pass、0 skip。
 - [x] test-gate：`OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm run verify:test-gate` → 496/496、0 skip，通过。
 - [x] E2E：`npm run e2e:reset` + `npx playwright test` → 47/47 pass；`tests/content` → 5/5 pass。
+- [x] 前端（轮换门禁）：typecheck exit 0；lint exit 0（2 条既有 warning）；`npm test` 499 run / 480 pass / 0 fail / 19 skip；定向 rotation+security 27/27。
+- [x] 实机门禁：隔离预览 5091（e2e 后端，钱包领先）点击轮换停留 security 并提示密钥不一致；5092（bap_user，钱包与后端一致）进入 Review，未签名。
+- [x] 数据修复：`/identities/2aHV…` currentAddress `125tuz…`，key-history 4 条；原 curl 重放 200。
 - [ ] 真实 PG 并发/崩溃窗口：未执行。
 
 ## Notes for Next Session
@@ -79,3 +87,4 @@
 - 先读 `AGENTS.md` 与两份方案/契约，再动代码。
 - 内容写侧只走 `/contents/sync`；`transactions/sync` 只用于身份与头像。
 - 不把 live 测试跳过写成通过；真实 E2E 证据单独记录。
+- 手动栈（3000 → 8080/bap_user）与 E2E 栈（5090 → 18181/ownword_e2e）共用钱包账户 2；跑 E2E 前先 `npm run e2e:reset`，否则钱包密钥序会领先 e2e 库。
