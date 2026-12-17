@@ -1,19 +1,30 @@
 # 前端任务工作区
 
-OwnWord 根仓库只跟踪本目录第一级文件；所有任务子目录均由根 `.gitignore` 忽略，新的任务目录自动适用。
+OwnWord 根仓库只跟踪本目录第一级文件；任务子目录由根 `.gitignore` 忽略，新建任务目录自动适用。
 
-本目录当前有任务目录 `identity-v0.1.0`：`feature/ownword-v0.1.0` 的 worktree，用于 v0.1.0 身份的创建、编辑、查询实现。v0.1.0 和 v0.2.0 的验收报告、任务状态快照及已有环境登记已迁入[前端知识库](../../知识库/前端/README.md)，旧任务脚本、证据与构建缓存已清理。
+## 当前任务
 
-## 代码与本地数据
+| 目录 | 分支 / 提交 | 状态 |
+| --- | --- | --- |
+| `refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ a90ca11` | Artifact 无状态化已完成，已合入本地 `dev`（`ff3db91`），未 push |
 
-- 完整前端仓库及 Git 数据库位于根目录 `frontend/ownword-web/`，远端为 `https://github.com/metanet4j/ownword-web.git`。
-- 主仓库检出 `feature/ownword-v0.2.0`，提交 `6f9bcca`，与远端一致；任务 worktree `identity-v0.1.0/` 检出 `feature/ownword-v0.1.0`，提交 `04bb127`，与远端一致。两个版本分支尚未合并到 `master`（`34353ef` 脚手架）。
-- worktree 首次构建需在 `identity-v0.1.0/` 执行 `npm ci`；本机 SWC 原生缓存受沙箱目录权限限制，构建命令为 `SWC_NATIVE_BINDING_CACHE=$PWD/.swc-cache SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1 npm run build`。
-- 私有钱包、服务配置和头像数据保存在 `.local-state/frontend/ownword-v0.1.0/` 与 `.local-state/frontend/ownword-v0.2.0/`，已逐文件核对，继续在本地保留并由根 Git 忽略。
-- 原任务启动脚本已清理，知识库中的旧启动命令属于实施记录；重新启动服务时需按当前目录准备环境。
+完整前端仓库及 Git 数据库在 `frontend/ownword-web/`，远端 `https://github.com/metanet4j/ownword-web.git`；主仓库当前 `dev @ ff3db91`。任务分支合并后保留该 worktree，供任务 harness 和人工复核使用。
+
+## 已清理
+
+以下任务均已完成、分支已合入 `dev`、工作区无未提交改动，worktree 已删除；分支保留在主仓库：
+
+- `artifact-v0.1.0/ownword-web`（`feature/artifact-v0.1.0-web`）
+- `homepage-remaining-v0.1.0/ownword-web`（`feature/homepage-remaining-r22`）
+- `identity-v0.1.0`（`feature/ownword-v0.1.0`）
+- `identity-v0.1.0-parity`（`feature/identity-v0.1.0-parity`）
+- `identity-v0.1.0-v0.2.0`（`feature/identity-v0.1.0-on-v0.2.0`）
+- `ownword-v0.2.0-custom-ui`（`feature/ownword-v0.2.0-custom-ui`）
+
+删除后执行了 `git worktree prune`；当前 `git worktree list` 只剩主仓库、当前任务和本任务的后端/原型 worktree。
 
 ## 约定
 
 - 源码在独立前端仓库提交和推送；根仓库管理知识库与工作区说明。
-- 临时任务资料保存在本地任务目录，需长期保存的文档迁入知识库。
-- 清理任务目录前，先保存文档、代码引用与私有持久化数据。
+- 清理 worktree 前确认：分支已合入 `dev`、`git status --porcelain` 为空、任务文档已归档/迁移。
+- 任务目录只放工作副本与临时资料；长期文档迁入知识库。

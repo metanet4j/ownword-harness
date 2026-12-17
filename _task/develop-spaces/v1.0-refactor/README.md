@@ -17,8 +17,8 @@ v1.0-refactor/
 
 | 仓库 | 路径 | 分支 / 提交 |
 | --- | --- | --- |
-| 后端 | `../../backend-worktree/reviewfix-stateless/metanet4j-component` | `feature/v1.0-refactor @ 532bacb` |
-| 前端 | `../../fronted-worktree/reviewfix/ownword-web` | `feature/v1.0-refactor @ c4104f9` |
+| 后端 | `../../backend-worktree/reviewfix-stateless/metanet4j-component` | `feature/v1.0-refactor @ 24ccccc` |
+| 前端 | `../../fronted-worktree/refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ a90ca11` |
 | 原型 | `../../prototype-worktree/ownword-v0.1.0/ownword-prototype` | `codex/prototype-v0.1.0 @ 10201c5`（本任务不改） |
 
 改造方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`。
