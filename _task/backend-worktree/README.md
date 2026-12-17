@@ -25,17 +25,12 @@ OwnWord 根仓库只跟踪本目录第一级文件，包括 [AGENTS.md](AGENTS.m
 - `ownword-identity-refactor/metanet4j-base`（`feature/ownword-identity-storage-routing`）
 - `ownword-identity-refactor/metanet4j-sdk`（`feature/ownword-identity-code-structure`）
 
-任务文档、DDL、评审与证据仍保留在对应任务目录：
-
-- `artifact-v0.1.0/doc/`
-- `ownword-identity-refactor/doc/`、`evidence/`、`tools/`
-
-`artifact-v0.1.0` 原 worktree 的运行时资产已移到 `artifact-v0.1.0/runtime-assets/ownword-assets/`，未随 worktree 删除。
+`artifact-v0.1.0/` 与 `ownword-identity-refactor/` 两个任务目录（含文档、DDL、证据、工具与运行时资产）已按用户要求整体移除。
 
 清理后已对 `metanet4j-component`、`metanet4j-base`、`metanet4j-sdk` 执行 `git worktree prune`。
 
 ## 约定
 
 - 工程与环境规则见 [AGENTS.md](AGENTS.md)，Maven 命令见 [mvn-command.md](mvn-command.md)。
-- 删除 worktree 前确认：分支已合入目标分支、`git status --porcelain` 为空、任务文档已保留。
+- 删除 worktree 或任务目录前确认：分支已合入目标分支、`git status --porcelain` 为空；需要保留的文档先迁入知识库。
 - 临时资料在任务目录维护；长期文档迁入知识库，源码在对应独立仓库提交。
