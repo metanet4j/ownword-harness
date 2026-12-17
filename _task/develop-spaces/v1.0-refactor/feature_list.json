@@ -1,5 +1,5 @@
 {
-  "activeFeature": "artifact-bap-frontend",
+  "activeFeature": "artifact-bap-e2e",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -274,7 +274,7 @@
         "artifact-bap-prototype",
         "artifact-bap-backend"
       ],
-      "status": "in-progress",
+      "status": "done",
       "goal": "让用户在 OwnWord 中按 BAP 完成创建、Current 与转移，不暴露地址归属语义。",
       "scope": "frontend worktree：Artifact 创建/详情/库存、BIND、转移页、结果页、API 客户端与状态、测试；不改后端/原型。",
       "nonGoals": [
@@ -302,7 +302,10 @@
       ],
       "evidence": [
         "2026-12-17 任务创建：依赖后端契约；尚未实施前端代码。",
-        "顺序：backend 完成并通过契约后启动。"
+        "顺序：backend 完成并通过契约后启动。",
+        "2026-12-17 前端提交 e6f9f34（BAP 创建/BIND/转移/结果页）+ 4f71c71（CWI signArtifactTransfer 双签）。",
+        "./init.sh frontend exit 0：typecheck/lint 0 error（2 既有 warning）；npm test 519 run / 500 pass / 0 fail / 19 skip。",
+        "已知风险：真实钱包 createAction 本机 funding 阶段探针挂起（参数校验通过）；MAP 为独立 OP_RETURN MAP\\0+SET；钱包找零若恰为 1 sat 会触发唯一 1-sat 校验；后端库存仍只按 binding。"
       ],
       "nextStep": "后端契约冻结后实现页面、API 客户端与结果页。",
       "pendingDecisions": [
@@ -325,7 +328,7 @@
       "dependencies": [
         "artifact-bap-frontend"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "用真实后端、前端、钱包与 E2E 种子栈证明 BAP 归属与转移端到端成立。",
       "scope": "frontend/ownword-e2e：seed、Playwright 场景、真实 HTTP 契约与证据；不改业务实现。",
       "nonGoals": [
