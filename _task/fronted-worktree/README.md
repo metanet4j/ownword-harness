@@ -6,9 +6,15 @@ OwnWord 根仓库只跟踪本目录第一级文件；任务子目录由根 `.git
 
 | 目录 | 分支 / 提交 | 状态 |
 | --- | --- | --- |
-| `refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ a90ca11` | Artifact 无状态化已完成，已合入本地 `dev`（`ff3db91`），未 push |
+| `refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ 7248a48` | Artifact、Content、Identity 契约重构已合入 `dev`（`395566b`）；任务分支领先 1 个 README 提交，未推送 |
 
-完整前端仓库及 Git 数据库在 `frontend/ownword-web/`，远端 `https://github.com/metanet4j/ownword-web.git`；主仓库当前 `dev @ ff3db91`。任务分支合并后保留该 worktree，供任务 harness 和人工复核使用。
+完整前端仓库及 Git 数据库在 `frontend/ownword-web/`，远端 `https://github.com/metanet4j/ownword-web.git`；主仓库当前 `dev @ 395566b`。任务分支合并后保留该 worktree，供任务 harness 和人工复核使用。
+
+### 原型基线
+
+- 前端代码的原型基线为 `designs/own-word-prototype-pick` 的 `v0.4.0-r22`，交付提交 `fbe812f`；原型 `dev` 的合并提交为 `7f6cc1a`，两者树一致。实现截止在该版本。
+- 原型后续 `v1.0.0-r1`～`v1.0.0-r6`（`a5b9e33`、`764eeff`、`8d95976`、`50ea111`、`5985f61`、`10201c5`）只在原型 `codex/prototype-v0.1.0` 分支实现，状态为 `needs-review`，前端尚未实现。
+- 权威记录是前端仓库 `feature_list.json` 的 `prototype` 与功能项 `prototypeRef`。当前 worktree 分支未含 `dev` 上的 `ae42ea5` 登记提交，`roadmap` 中记录的版本与提交相同。
 
 ## 已清理
 
