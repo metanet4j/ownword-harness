@@ -24,6 +24,8 @@ v1.0-refactor/
 
 当前任务队列：`artifact-bap-prototype → artifact-bap-backend → artifact-bap-frontend → artifact-bap-e2e`，顺序执行，不并行。
 
+`artifact-bap-frontend` 对齐 `artifact-bap-prototype` 的最终提交/版本；`10201c5 / v1.0.0-r6` 只是原型改动前基线，不是最终交互。
+
 方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`；Contracts v0.3.0：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md`。
 
 说明：

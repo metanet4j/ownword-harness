@@ -18,6 +18,7 @@
 
 - 依赖已写入 `feature_list.json`；上一个 feature 未完成并提交前，不启动下一个。
 - 当前只创建了任务，没有改代码、没有跑测试。
+- `artifact-bap-frontend` 的原型基线：当前 `10201c5 / v1.0.0-r6`，最终对齐版本以 `artifact-bap-prototype` 交付为准。
 - 统一验证入口：`./init.sh baseline|prototype|backend|frontend|e2e`。
 
 ## Status

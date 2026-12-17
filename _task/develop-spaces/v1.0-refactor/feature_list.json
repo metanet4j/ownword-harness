@@ -263,6 +263,7 @@
       "name": "前端：Artifact BAP 归属与转移实现",
       "description": "按 Contracts v0.3.0 实现创建/BIND/转移 UI：BAP 选择、Artifact 地址解析、BAP 签名请求、广播后事件上报、Current 失效与错误态。",
       "dependencies": [
+        "artifact-bap-prototype",
         "artifact-bap-backend"
       ],
       "status": "not-started",
@@ -280,13 +281,16 @@
         "frontendDesign": "_task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.2.0-20261217.md"
       },
       "doneCriteria": [
+        "以 artifact-bap-prototype 的最终提交/版本为对齐基线，不直接按 10201c5 的旧交互实现",
         "CREATE 后显示创建者 BAP 为 owner、未关联；提供独立 BIND 入口，不自动设 Current",
         "BIND 仅对 ownerBapId 可用；成功后 Current 生效、旧 Current 转历史",
         "转移只选接收 BAP；调用 Artifact 地址接口显示默认 signing 地址；不显示 root/地址输入",
         "转移请求带 BAP 身份签名与 owner 花费签名；广播成功后发送 transfer sync，成功即显示新 ownerBapId",
         "旧 Current 失效；BAP_ADDRESS_UNAVAILABLE/BAP_SIGNATURE_REQUIRED 等错误按契约展示",
         "删除死字段 setCurrent/artifactAssociateCurrent 与“归属待确认”旧文案；结果页刷新按 txid/operation 可读",
-        "typecheck、lint、test 实际通过；不 push"
+        "typecheck、lint、test 实际通过；不 push",
+        "原型先改并记录新版本；前端不得先于原型自行发明 BAP 转移交互",
+        "BAP 前端实现设计增量在原型确认后补齐，再进入实现"
       ],
       "evidence": [
         "2026-12-17 任务创建：依赖后端契约；尚未实施前端代码。",
@@ -294,8 +298,17 @@
       ],
       "nextStep": "后端契约冻结后实现页面、API 客户端与结果页。",
       "pendingDecisions": [
-        "结果页使用 txid 还是 transferId 作为路由键"
-      ]
+        "结果页使用 txid 还是 transferId 作为路由键",
+        "BAP 前端实现设计 v0.3.0 增量（原型确认后）"
+      ],
+      "prototype": {
+        "repository": "../../prototype-worktree/ownword-v0.1.0/ownword-prototype",
+        "branch": "codex/prototype-v0.1.0",
+        "baselineCommit": "10201c5",
+        "baselineVersion": "v1.0.0-r6",
+        "alignedCommit": null,
+        "alignedVersion": "pending artifact-bap-prototype"
+      }
     },
     {
       "id": "artifact-bap-e2e",

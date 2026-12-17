@@ -21,7 +21,7 @@
    - 方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`
    - Contracts：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md`
    - 核心认知/领域设计：`_task/system-design/spec/domain/artifact/核心认知-Artifact.md`、`领域设计-Artifact-v0.1.0-20261205-145354.md`
-   - 原型任务另读原型仓库与 `prototype-versioning`；后端任务另读现有 DDL/控制器；E2E 任务另读 `frontend/ownword-e2e`。
+   - 原型任务另读原型仓库与 `prototype-versioning`；frontend 任务必须读 `artifact-bap-prototype` 的最终版本/提交，不按 10201c5 旧交互实现；后端任务另读现有 DDL/控制器；E2E 任务另读 `frontend/ownword-e2e`。
 4. 读 `feature_list.json`、`progress.md`；跨会话再读 `session-handoff.md`。
 5. 确认代码工作副本：
    - 后端 `../../backend-worktree/refactor-v1.0/metanet4j-component`，分支 `feature/v1.0-refactor`；
