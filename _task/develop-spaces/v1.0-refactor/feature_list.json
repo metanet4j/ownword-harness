@@ -1,5 +1,5 @@
 {
-  "activeFeature": "artifact-bap-prototype",
+  "activeFeature": "artifact-bap-backend",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -187,7 +187,7 @@
       "name": "原型：Artifact BAP 归属与转移",
       "description": "在原型中把 Artifact 归属从地址改为 BAP：CREATE 创建者 BAP 为初始 owner；BIND 只选 Current；转移选择接收 BAP、显示 BAP Artifact 地址、要求 BAP 身份签名；广播即成功，不显示归属待确认。",
       "dependencies": [],
-      "status": "needs-review",
+      "status": "done",
       "goal": "先冻结 BAP 归属/转移的交互与文案，作为后端、前端和 E2E 的产品基线。",
       "scope": "原型 worktree（codex/prototype-v0.1.0）：Artifact 创建/详情/库存、BIND、转移、结果页、错误态与 en/zh copy；不改前后端代码。",
       "nonGoals": [
@@ -215,7 +215,8 @@
         "验证：./init.sh baseline exit 0（后端 9/54/484 run，前端 typecheck/lint/499 tests 通过）；SWC 缓存环境下 ./init.sh prototype build/check exit 0（146 模型断言、13 Artifact 模型组、1011 双语 key）。",
         "浏览器：agent-browser 实机走通 CREATE、BIND、TRANSFER、接收 BAP 库存、两类错误态；1440×1000 截图与 390×844 无横向溢出验证通过。",
         "交付：design-proposal-artifact-bap-20261217-183000.html；visual-review-artifact-bap-20261217-185000.html；证据 evidence/artifact-bap-prototype-20261217/。",
-        "未验证：真实钱包/链上交易、中文与深色主题逐页截图、全量浏览器回归。"
+        "未验证：真实钱包/链上交易、中文与深色主题逐页截图、全量浏览器回归。",
+        "2026-12-17 胡先生确认原型已实现并继续后续任务；交付 cafdbfd / v1.0.0-r7。"
       ],
       "nextStep": "胡先生按对照页验收原型；验收后再启动 artifact-bap-backend。",
       "pendingDecisions": [
@@ -229,7 +230,7 @@
       "dependencies": [
         "artifact-bap-prototype"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "让后端能按 ownerBapId 判定归属、校验 BAP 转移、维护 Current，并提供真实可测的契约。",
       "scope": "backend worktree：store-sql DDL/迁移、ownword Artifact 域/控制器/验证器、Identity 地址读取、OpenAPI、单元/集成测试；不改前端/原型。",
       "nonGoals": [
