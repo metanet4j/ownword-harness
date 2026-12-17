@@ -2,10 +2,23 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17 16:45
-**Active Feature:** content-unified-idempotency - Content 统一幂等与前端草稿态收敛
-**Additional Fix:** identity-rotation-key-guard - Identity 轮换密钥一致性门禁（needs-review）
-**Status:** needs-review（Content 实现、真实 HTTP 与全量 E2E 已完成；Identity 轮换门禁已实机验证，待人工复核）
+**Last Updated:** 2026-12-17 18:15
+**Active Feature:** artifact-bap-prototype - 原型：Artifact BAP 归属与转移（not-started，队列首个）
+**Previous Features:** v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（均 needs-review，不与本轮并行）
+**Status:** 任务已建，尚未开始原型/后端/前端/E2E 实现
+
+## Artifact BAP 任务队列（2026-12-17）
+
+按顺序执行，禁止并行：
+
+1. `artifact-bap-prototype`：原型先改，冻结 BAP 归属/转移的交互与文案。
+2. `artifact-bap-backend`：完整后端，含 Contracts v0.3.0、DDL/迁移、transfer sync、BAP 签名校验、BAP Artifact 地址、BIND/Current。
+3. `artifact-bap-frontend`：按后端契约实现创建/BIND/转移/结果页。
+4. `artifact-bap-e2e`：真实 HTTP + 浏览器全链路 E2E。
+
+- 依赖已写入 `feature_list.json`；上一个 feature 未完成并提交前，不启动下一个。
+- 当前只创建了任务，没有改代码、没有跑测试。
+- 统一验证入口：`./init.sh baseline|prototype|backend|frontend|e2e`。
 
 ## Status
 
@@ -35,9 +48,9 @@
 
 ### What's Next
 
-1. 人工复核本次交付与 [Contracts-Content v0.2.0](../../system-design/spec/contracts/content/Contracts-Content-v0.2.0-20261217.md)。
-2. 复核 E2E 证据与结果页文案/视觉；如需留档，补充截图与运行日志。
-3. 可选：在 `bap_user` 补内容同步 + 幂等记录并发 DuplicateKey 与崩溃窗口集成验证。
+1. 启动 `artifact-bap-prototype`：按方案改原型交互/文案，运行 `./init.sh prototype`。
+2. 原型提交后启动 `artifact-bap-backend`；再依次 frontend、e2e。
+3. 上一轮 Content/Identity 任务保留待人工复核，不与本轮并行。
 
 ## Blockers / Risks
 

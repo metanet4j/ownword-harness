@@ -1,5 +1,5 @@
 {
-  "activeFeature": "content-unified-idempotency",
+  "activeFeature": "artifact-bap-prototype",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -16,7 +16,7 @@
         "role": "frontend",
         "branch": "feature/v1.0-refactor",
         "baseBranch": "dev",
-        "commit": "e690ecc",
+        "commit": "7248a48",
         "upstream": null
       },
       {
@@ -24,6 +24,14 @@
         "role": "prototype",
         "branch": "codex/prototype-v0.1.0",
         "commit": "10201c5",
+        "upstream": null
+      },
+      {
+        "path": "../../frontend/ownword-e2e",
+        "role": "e2e",
+        "branch": "main",
+        "baseBranch": "main",
+        "commit": "78ab4d1",
         "upstream": null
       }
     ]
@@ -172,6 +180,159 @@
       "pendingDecisions": [
         "手动环境与 E2E 栈长期共用账户 2 的隔离方案",
         "同步 4xx 永久保留原交易时的人工放弃/对账入口"
+      ]
+    },
+    {
+      "id": "artifact-bap-prototype",
+      "name": "原型：Artifact BAP 归属与转移",
+      "description": "在原型中把 Artifact 归属从地址改为 BAP：CREATE 创建者 BAP 为初始 owner；BIND 只选 Current；转移选择接收 BAP、显示 BAP Artifact 地址、要求 BAP 身份签名；广播即成功，不显示归属待确认。",
+      "dependencies": [],
+      "status": "not-started",
+      "goal": "先冻结 BAP 归属/转移的交互与文案，作为后端、前端和 E2E 的产品基线。",
+      "scope": "原型 worktree（codex/prototype-v0.1.0）：Artifact 创建/详情/库存、BIND、转移、结果页、错误态与 en/zh copy；不改前后端代码。",
+      "nonGoals": [
+        "生产 API/DDL",
+        "钱包真实签名实现",
+        "E2E 自动化"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md",
+        "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
+        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
+        "domainDesign": "_task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md"
+      },
+      "doneCriteria": [
+        "CREATE 结果页显示创建者 BAP 为初始 owner，不自动 BIND，不出现“Set as Current after creation”",
+        "转移页只选择接收 BAP，不输入接收地址；显示解析出的 BAP Artifact 地址（默认 signing），不出现 root address 文案",
+        "转移 Review 明确 BAP 身份签名 + owner 花费签名；缺少签名显示 BAP_SIGNATURE_REQUIRED",
+        "广播成功后直接显示已转移给接收 BAP，不显示“归属待确认”；旧 Current 失效",
+        "详情/库存展示 ownerBapId、当前 outpoint 与 Current 状态；BAP 无地址显示 BAP_ADDRESS_UNAVAILABLE",
+        "en/zh copy 同步；npm run build 与 npm run check 实际执行通过",
+        "原型版本与提交按 prototype-versioning 记录；不 push"
+      ],
+      "evidence": [
+        "2026-12-17 任务创建：依赖方案、核心认知、领域设计与 Contracts v0.3.0；尚未修改原型。",
+        "顺序：prototype → backend → frontend → e2e；本 feature 为队列首个。"
+      ],
+      "nextStep": "按方案改原型交互与文案，先交付可浏览的原型对照页。",
+      "pendingDecisions": [
+        "BAP Artifact 地址默认取 signing address，专用派生地址作为 Identity 后续能力"
+      ]
+    },
+    {
+      "id": "artifact-bap-backend",
+      "name": "后端：Artifact BAP 归属与转移完整实现",
+      "description": "实现 Contracts v0.3.0：artifact_projection 创建快照、artifact_transfer 账本、BIND/Current、/artifact-transfers/sync、BAP 身份签名与 owner 花费校验、BAP Artifact 地址接口与 DDL/测试。",
+      "dependencies": [
+        "artifact-bap-prototype"
+      ],
+      "status": "not-started",
+      "goal": "让后端能按 ownerBapId 判定归属、校验 BAP 转移、维护 Current，并提供真实可测的契约。",
+      "scope": "backend worktree：store-sql DDL/迁移、ownword Artifact 域/控制器/验证器、Identity 地址读取、OpenAPI、单元/集成测试；不改前端/原型。",
+      "nonGoals": [
+        "钱包侧 BAP 签名 SDK 实现",
+        "重组处理",
+        "定时任务/外部转移发现"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md",
+        "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
+        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
+        "domainDesign": "_task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md"
+      },
+      "doneCriteria": [
+        "Contracts v0.3.0 冻结：转移端点、MAP、BAP 签名、Artifact 地址、错误码与 BIND/REMOVE 账本语义",
+        "artifact_projection 只保留创建快照；DDL/迁移含 created_*、artifact_transfer(tx_index, from_outpoint 唯一) 与 binding 必要字段",
+        "POST /api/v1/artifact-transfers/sync 校验 BAP 身份签名 + owner 花费签名、MAP、1-sat、BAP Artifact 地址；同 txid 幂等",
+        "GET /api/v1/identities/{bapId}/artifact-address 返回 signing/专用地址，不使用 root；缺失 422",
+        "BIND 只做 Current，ownerBapId 不匹配拒绝；转移后旧 binding 转 HISTORICAL；REMOVE 独立",
+        "当前 outpoint 从 created_outpoint 沿 from→to 推导；同 outpoint 冲突 409；实时查询仅升级 CONFIRMED",
+        "后端单元/集成测试、Checkstyle、OpenAPI 校验实际通过；不 push"
+      ],
+      "evidence": [
+        "2026-12-17 任务创建：方案与 Contracts v0.3.0 已就绪；尚未实施代码。",
+        "前置风险：普通转移的 BAP 身份签名 SDK 封装未闭环，后端先按契约实现校验与测试向量。"
+      ],
+      "nextStep": "原型确认后冻结契约，执行 DDL 与后端实现。",
+      "pendingDecisions": [
+        "Identity 地址接口归属到 Identity 还是 Artifact 模块"
+      ]
+    },
+    {
+      "id": "artifact-bap-frontend",
+      "name": "前端：Artifact BAP 归属与转移实现",
+      "description": "按 Contracts v0.3.0 实现创建/BIND/转移 UI：BAP 选择、Artifact 地址解析、BAP 签名请求、广播后事件上报、Current 失效与错误态。",
+      "dependencies": [
+        "artifact-bap-backend"
+      ],
+      "status": "not-started",
+      "goal": "让用户在 OwnWord 中按 BAP 完成创建、Current 与转移，不暴露地址归属语义。",
+      "scope": "frontend worktree：Artifact 创建/详情/库存、BIND、转移页、结果页、API 客户端与状态、测试；不改后端/原型。",
+      "nonGoals": [
+        "钱包 SDK 的 BAP 签名底层实现",
+        "E2E 测试工程",
+        "root address 兼容"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md",
+        "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
+        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
+        "frontendDesign": "_task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.2.0-20261217.md"
+      },
+      "doneCriteria": [
+        "CREATE 后显示创建者 BAP 为 owner、未关联；提供独立 BIND 入口，不自动设 Current",
+        "BIND 仅对 ownerBapId 可用；成功后 Current 生效、旧 Current 转历史",
+        "转移只选接收 BAP；调用 Artifact 地址接口显示默认 signing 地址；不显示 root/地址输入",
+        "转移请求带 BAP 身份签名与 owner 花费签名；广播成功后发送 transfer sync，成功即显示新 ownerBapId",
+        "旧 Current 失效；BAP_ADDRESS_UNAVAILABLE/BAP_SIGNATURE_REQUIRED 等错误按契约展示",
+        "删除死字段 setCurrent/artifactAssociateCurrent 与“归属待确认”旧文案；结果页刷新按 txid/operation 可读",
+        "typecheck、lint、test 实际通过；不 push"
+      ],
+      "evidence": [
+        "2026-12-17 任务创建：依赖后端契约；尚未实施前端代码。",
+        "顺序：backend 完成并通过契约后启动。"
+      ],
+      "nextStep": "后端契约冻结后实现页面、API 客户端与结果页。",
+      "pendingDecisions": [
+        "结果页使用 txid 还是 transferId 作为路由键"
+      ]
+    },
+    {
+      "id": "artifact-bap-e2e",
+      "name": "E2E：Artifact BAP 创建、BIND、转移全链路",
+      "description": "在真实 HTTP + 浏览器链路验证：创建者 BAP 初始 owner、独立 BIND、BAP→BAP 转移、BAP 签名、Current 失效、地址/签名错误与广播即成功。",
+      "dependencies": [
+        "artifact-bap-frontend"
+      ],
+      "status": "not-started",
+      "goal": "用真实后端、前端、钱包与 E2E 种子栈证明 BAP 归属与转移端到端成立。",
+      "scope": "frontend/ownword-e2e：seed、Playwright 场景、真实 HTTP 契约与证据；不改业务实现。",
+      "nonGoals": [
+        "单元测试替代",
+        "模拟链替代真实栈",
+        "重组/定时任务"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md",
+        "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
+        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md"
+      },
+      "doneCriteria": [
+        "E2E 栈与种子就绪：创建者 BAP、接收 BAP、双方 Artifact 地址与钱包账户",
+        "CREATE：创建者 BAP 为 owner，未自动 BIND；result/detail 回读一致",
+        "BIND：owner BAP 成功设 Current；非 owner 拒绝；旧 Current 转历史",
+        "TRANSFER：选择接收 BAP，BAP 身份签名 + owner 花费签名通过；广播后立即显示新 ownerBapId，不出现归属待确认",
+        "转移后旧 Current 失效；接收方重新 BIND 可恢复 Current",
+        "错误场景：BAP 无地址 422、缺 BAP 签名 422、同 txid 换内容 409、outpoint 冲突 409",
+        "npm run e2e:ci 实际执行；pass/fail/skip 计数写入 evidence；不 push"
+      ],
+      "evidence": [
+        "2026-12-17 任务创建：依赖 backend + frontend；尚未编写 E2E 场景。",
+        "基线：frontend/ownword-e2e main @ 78ab4d1；正式运行时先 npm run e2e:reset。"
+      ],
+      "nextStep": "后端/前端可用后补 seed 与 Playwright 场景，执行 e2e:ci。",
+      "pendingDecisions": [
+        "E2E 钱包账户与手动测试账户隔离方案"
       ]
     }
   ]

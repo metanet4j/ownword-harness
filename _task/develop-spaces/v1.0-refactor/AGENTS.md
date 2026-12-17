@@ -2,23 +2,38 @@
 
 本目录是任务 harness，只放任务登记、状态与验证入口；代码工作副本仍在前端/后端/原型管理器里。
 
-任务目标：用平台统一幂等表与组件替换 Artifact 操作台账，并复用到 Content 内容写侧；同步收敛为 200 成功或 4xx 失败；前端只组装与提交（Content 只保留草稿），结果页按 txid 保留。
+## 当前任务队列（2026-12-17）
+
+当前目标：Artifact BAP 归属与转移。按以下顺序**一个一个**完成，不并行：
+
+1. `artifact-bap-prototype`（原型）
+2. `artifact-bap-backend`（完整后端）
+3. `artifact-bap-frontend`（前端实现）
+4. `artifact-bap-e2e`（真实前后端 E2E）
+
+每个 feature 的依赖已在 `feature_list.json` 固定；只有前一个完成并提交后，才启动下一个。上一轮统一幂等、Content、Identity 任务保留为 `needs-review`，不与本轮并行。
 
 ## Startup Workflow
 
 1. `pwd` 应为 `/home/haodev/ownword/_task/develop-spaces/v1.0-refactor`。
 2. 完整读本文件。
-3. 读改造方案：Artifact `_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`；Content `_task/system-design/spec/backend/content/改造方案-Content统一幂等-20261217-132934.md`。
+3. 读当前 feature 的方案与契约：
+   - 方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`
+   - Contracts：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md`
+   - 核心认知/领域设计：`_task/system-design/spec/domain/artifact/核心认知-Artifact.md`、`领域设计-Artifact-v0.1.0-20261205-145354.md`
+   - 原型任务另读原型仓库与 `prototype-versioning`；后端任务另读现有 DDL/控制器；E2E 任务另读 `frontend/ownword-e2e`。
 4. 读 `feature_list.json`、`progress.md`；跨会话再读 `session-handoff.md`。
 5. 确认代码工作副本：
    - 后端 `../../backend-worktree/refactor-v1.0/metanet4j-component`，分支 `feature/v1.0-refactor`；
    - 前端 `../../fronted-worktree/refactor-v1.0/ownword-web`，分支 `feature/v1.0-refactor`；
-   - 原型 `../../prototype-worktree/ownword-v0.1.0/ownword-prototype`，分支 `codex/prototype-v0.1.0`（本任务不改原型）。
-6. 运行 `./init.sh` 校验基线和测试。
+   - 原型 `../../prototype-worktree/ownword-v0.1.0/ownword-prototype`，分支 `codex/prototype-v0.1.0`（本轮要改）；
+   - E2E `../../frontend/ownword-e2e`，分支 `main`。
+6. 运行 `./init.sh baseline` 校验当前代码基线；按当前 feature 运行 `./init.sh prototype|backend|frontend|e2e`。
 
 ## Working Rules
 
-- **One feature at a time**：一次只做一个 feature，以 `feature_list.json` 为准。
+- **One feature at a time**：一次只做一个 feature，以 `feature_list.json` 与依赖顺序为准；禁止并行启动下一个。
+- **Only the active feature**：`activeFeature` 是唯一当前任务；上一个 feature 未完成/未提交前不开始下一个。
 - **Stay in scope**：只改当前 feature 的 `doneCriteria` 覆盖范围，不顺手重构无关模块。
 - 代码只改管理器里的工作副本；本目录不复制源码、不放构建产物。
 - 验证必须实际执行，不把跳过、设计级断言或未执行写成通过。
@@ -30,14 +45,16 @@
 - `feature_list.json`：任务登记与完成证据（唯一状态源）。
 - `progress.md`：会话进展与风险。
 - `session-handoff.md`：跨会话交接。
-- `init.sh`：后端与前端标准验证入口。
+- `init.sh`：支持 `baseline|prototype|backend|frontend|e2e` 的分阶段验证入口；不把跳过的测试写成通过。
 - `doc/`：补充材料，方案正文在 system-design，不在此复制。
 
 ## Definition of Done
 
 - `feature_list.json` 的 `doneCriteria` 全部满足。
-- 后端 `metanet4j-store-sql` 与 `metanet4j-ownword` 测试实际执行并通过。
-- 前端 `typecheck`、`lint`、`test`（按范围）实际执行并通过。
+- 后端 `metanet4j-store-sql` 与 `metanet4j-ownword` 测试实际执行并通过（backend feature）。
+- 前端 `typecheck`、`lint`、`test`（按范围）实际执行并通过（frontend feature）。
+- 原型 `npm run build`、`npm run check` 实际执行并通过（prototype feature）。
+- E2E `npm run e2e:ci` 实际执行，pass/fail/skip 计数与日志留存（e2e feature）。
 - 命令、退出码、执行数写入 evidence 与 `progress.md`。
 - 人工复核前保持 `needs-review`。
 
@@ -51,7 +68,11 @@
 ## Verification Commands
 
 ```bash
-./init.sh
+./init.sh baseline     # 后端 + 前端基线
+./init.sh prototype    # 原型 build + check
+./init.sh backend      # 后端模块测试
+./init.sh frontend     # 前端 typecheck + lint + test
+./init.sh e2e          # E2E typecheck + e2e:ci（需要栈与种子）
 ```
 
 单独执行：
@@ -66,11 +87,21 @@ JAVA_HOME=$HOME/.sdkman/candidates/java/25.0.4.1-tem \
 # 前端
 cd ../../fronted-worktree/refactor-v1.0/ownword-web
 npm run typecheck && npm run lint && npm test
+
+# 原型
+cd ../../prototype-worktree/ownword-v0.1.0/ownword-prototype
+npm run build && npm run check
+
+# E2E
+cd ../../frontend/ownword-e2e
+npm run typecheck && npm run e2e:ci
 ```
 
 ## References
 
-- 改造方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`
+- 当前方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`
+- 当前 Contracts：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md`
+- 历史幂等方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`
 - Content 方案：`_task/system-design/spec/backend/content/改造方案-Content统一幂等-20261217-132934.md`
 - Contracts：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md`
 - Content Contracts：`_task/system-design/spec/contracts/content/Contracts-Content-v0.2.0-20261217.md`

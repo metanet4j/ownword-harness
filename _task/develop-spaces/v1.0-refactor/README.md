@@ -17,11 +17,14 @@ v1.0-refactor/
 
 | 仓库 | 路径 | 分支 / 提交 |
 | --- | --- | --- |
-| 后端 | `../../backend-worktree/refactor-v1.0/metanet4j-component` | `feature/v1.0-refactor @ 24ccccc` |
-| 前端 | `../../fronted-worktree/refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ a90ca11` |
-| 原型 | `../../prototype-worktree/ownword-v0.1.0/ownword-prototype` | `codex/prototype-v0.1.0 @ 10201c5`（本任务不改） |
+| 后端 | `../../backend-worktree/refactor-v1.0/metanet4j-component` | `feature/v1.0-refactor @ 2a0f01e` |
+| 前端 | `../../fronted-worktree/refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ 7248a48` |
+| 原型 | `../../prototype-worktree/ownword-v0.1.0/ownword-prototype` | `codex/prototype-v0.1.0 @ 10201c5`（本轮要改） |
+| E2E | `../../frontend/ownword-e2e` | `main @ 78ab4d1` |
 
-改造方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`。
+当前任务队列：`artifact-bap-prototype → artifact-bap-backend → artifact-bap-frontend → artifact-bap-e2e`，顺序执行，不并行。
+
+方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`；Contracts v0.3.0：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md`。
 
 说明：
 

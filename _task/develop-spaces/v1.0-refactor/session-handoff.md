@@ -2,10 +2,17 @@
 
 ## Current Objective
 
-- Goal：按 Artifact 统一幂等模式改造 Content —— 新增 `POST /api/v1/contents/sync` 与 `CONTENT_SYNC` 幂等记录，成功统一 200、未归属 422；`transactions/sync` 只保留身份/头像；前端发布只维护草稿，结果页按 txid 只读。
-- Current status：Content 实现、真实 HTTP 与全量 E2E 已完成；Identity 轮换密钥门禁已实机验证并用新 build 复跑全量 E2E（47/47），均待人工复核。
-- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ d38b1f1`；prototype `codex/prototype-v0.1.0 @ 10201c5`（不改）。
-- Task harness：`_task/develop-spaces/v1.0-refactor`；代码工作副本在三个管理器目录。
+- Goal：Artifact BAP 归属与转移，按顺序完成原型 → 完整后端 → 前端实现 → 真实前后端 E2E。
+- Current status：任务已创建，`artifact-bap-prototype` 为 activeFeature（not-started）；尚未改代码或跑测试。
+- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ 7248a48`；prototype `codex/prototype-v0.1.0 @ 10201c5`；E2E `main @ 78ab4d1`。
+- Task harness：`_task/develop-spaces/v1.0-refactor`；方案 `_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`；Contracts v0.3.0 draft。
+
+### Queue（不并行）
+
+1. `artifact-bap-prototype`：原型交互/文案，`./init.sh prototype`。
+2. `artifact-bap-backend`：Contracts、DDL、transfer sync、BAP 签名、地址接口、BIND/Current，`./init.sh backend`。
+3. `artifact-bap-frontend`：创建/BIND/转移/结果页，`./init.sh frontend`。
+4. `artifact-bap-e2e`：真实 HTTP + 浏览器，`./init.sh e2e`。
 
 ## Completed This Session
 
