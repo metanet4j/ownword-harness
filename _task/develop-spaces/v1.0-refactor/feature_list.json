@@ -1,5 +1,5 @@
 {
-  "activeFeature": "v1.0-refactor",
+  "activeFeature": "content-unified-idempotency",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -8,7 +8,7 @@
         "role": "backend",
         "branch": "feature/v1.0-refactor",
         "baseBranch": "dev",
-        "commit": "24ccccc",
+        "commit": "2a0f01e",
         "upstream": null
       },
       {
@@ -16,7 +16,7 @@
         "role": "frontend",
         "branch": "feature/v1.0-refactor",
         "baseBranch": "dev",
-        "commit": "a90ca11",
+        "commit": "e690ecc",
         "upstream": null
       },
       {
@@ -77,6 +77,60 @@
         "幂等记录保留期与清理策略",
         "transactions/sync 能否整体纳入同一事务",
         "核心认知中 OUTCOME_UNKNOWN/202 表述的同步修订范围"
+      ]
+    },
+    {
+      "id": "content-unified-idempotency",
+      "name": "Content 统一幂等与前端草稿态收敛",
+      "description": "新增 /api/v1/contents/sync 与 CONTENT_SYNC 幂等记录，内容写侧统一 200/4xx；transactions/sync 只保留身份与头像；前端内容发布只维护草稿，删除 Journal 与未决恢复，结果页按 txid 保留。",
+      "dependencies": [
+        "v1.0-refactor"
+      ],
+      "status": "needs-review",
+      "goal": "一次已签内容交易对应一条 CONTENT_SYNC 幂等记录；成功统一 200，未归属/协议/修订失败 422；前端发布只依赖草稿与一次提交。",
+      "scope": "develop-spaces/v1.0-refactor 工作区；后端 content 写侧入口、transactions/sync 瘦身、单测与 OpenAPI 契约；前端 lib/content/publish、content-state、content-app、PublicationScreen 删除、请求与页面测试；Contracts、核心认知与前后端实现设计同步。",
+      "nonGoals": [
+        "钱包拒绝、广播成功但同步失败、同步丢失后的恢复",
+        "本地 outbox、钱包回取交易、后端按 txid 对账",
+        "读取侧 202（历史未归属行、关系 incomplete）调整",
+        "身份/头像路由 201/202 语义调整"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/backend/content/改造方案-Content统一幂等-20261217-132934.md",
+        "contracts": "_task/system-design/spec/contracts/content/Contracts-Content-v0.2.0-20261217.md",
+        "coreCognition": "_task/system-design/spec/domain/content/核心认知-Content.md",
+        "frontendDesign": "_task/system-design/spec/frontend/content/实现设计-Content-v0.2.0-20261217.md"
+      },
+      "doneCriteria": [
+        "新增 POST /api/v1/contents/sync：body 恰为 bapId+rawTx，服务端派生 txid，成功统一 200",
+        "内容写侧接入 idempotency_record：operation=CONTENT_SYNC，同 txid 同请求回放，换 bapId 409",
+        "未归属内容返回 422 IDENTITY_UNATTRIBUTED 且不落库；协议/修订/签名失败均为 4xx",
+        "transactions/sync 不再写内容：Markdown/音视频路由返回 422 CONTENT_SYNC_REQUIRED；B+MAP+AIP 图片保留头像兼容路由，身份 200/201/202 与头像 201 不变",
+        "前端内容发布只保留草稿、Review 与一次提交；删除 Operation/Journal、恢复/继续/放弃与阶段机",
+        "发布成功按 txid 进入 /content/operations/{txid} 只读结果页；失败显示错误码并保留草稿",
+        "结果页刷新后按 txid 可读，只展示成功回执，不提供 pending/unknown/恢复分支",
+        "Contracts、核心认知与前后端实现设计同步；后端与前端测试实际执行通过",
+        "不修改无关模块，不 push"
+      ],
+      "evidence": [
+        "2026-12-17 方案：新增 backend/content/改造方案-Content统一幂等-20261217-132934.md，按 A 案（专用 /contents/sync，transactions/sync 内容路由迁出）落地。",
+        "2026-12-17 后端：新增 POST /api/v1/contents/sync（F-API-10），请求仅 bapId+rawTx、服务端派生 txid、CONTENT_SYNC 幂等、成功统一 200、未归属 422；transactions/sync 不再写内容，Markdown/音视频 422 CONTENT_SYNC_REQUIRED，B+MAP+AIP 图片保留头像兼容路由；顺序重放按 F-ID-02 映射 200；OpenAPI 23 条；提交 2a0f01e。",
+        "2026-12-17 后端验证：idempotency 9 run/0 fail、store-sql 54/0、ownword 484/0/1，BUILD SUCCESS，Checkstyle 0；TransactionSyncApiTest 12/0、ContentSyncControllerTest 11/0。",
+        "2026-12-17 并发语义最小实验：PostgreSQL 重复键后同一事务返回 25P02（current transaction is aborted），据此内容采用“投影行主键幂等 + 成功后登记幂等记录”的回放缓存语义，不把两者包进同一事务。",
+        "2026-12-17 前端：发布改为单次提交（钱包 prepare/broadcast + POST /contents/sync），成功清理未被编辑的草稿并进入 /content/operations/{txid} 只读回执；删除 Operation/Journal、未决恢复、阶段机与 operationId 路由；提交 e690ecc。",
+        "2026-12-17 前端验证：typecheck exit 0；lint exit 0（2 条既有 warning）；离线 npm test 496 run/477 pass/0 fail/19 skip。",
+        "2026-12-17 文档：新增 Contracts-Content v0.2.0 与 Frontend Content v0.2.0 增量，核心认知写侧 201/202 收缩为 200/4xx，旧实现设计增加写侧增量说明，Contracts/Domain/Frontend/Backend 索引更新。",
+        "2026-12-17 真实 HTTP：8080 默认真实后端上 OWNWORD_API_TEST_URL 全量 496/496 pass、0 fail、0 skip；内容发布/修订/同步失败、身份与头像回归均通过。",
+        "2026-12-17 test-gate：OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm run verify:test-gate → 496/496 pass、0 skip，结果通过。",
+        "2026-12-17 E2E：独立 E2E 栈（Postgres 55435 / Backend 18181 / Wallet 5050 / Frontend 5090）reset 后 Playwright 47/47 pass；Content 模块 5/5（发布到阅读、取消保留草稿、读者/历史/分享）。",
+        "2026-12-17 E2E 工程：schema 更新到 idempotency_record、内容 seed 改用 /contents/sync、Content/Artifact 结果页按 64 位 txid 与新回执断言；提交 78ab4d1。",
+        "未执行：真实 PostgreSQL 内容同步并发 DuplicateKey 与崩溃窗口集成验证。"
+      ],
+      "nextStep": "人工复核实现、契约与 E2E 证据；可选在 bap_user 补内容同步 + 幂等记录并发/崩溃窗口集成验证。",
+      "pendingDecisions": [
+        "内容同步失败后重新发布生成新交易的产品边界已写入核心认知，待复核措辞",
+        "真实 PostgreSQL 并发 DuplicateKey 与业务回滚未在本轮执行",
+        "幂等记录保留期与清理策略沿用 Artifact 待确认项"
       ]
     }
   ]

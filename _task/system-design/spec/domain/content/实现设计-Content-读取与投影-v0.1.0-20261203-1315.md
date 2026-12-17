@@ -1,5 +1,7 @@
 # 实现设计：Content 读取与投影（v0.1.0）
 
+> 写侧增量（2026-12-17）：内容写入口、成功状态、未归属与幂等已按[改造方案-Content统一幂等](../../backend/content/改造方案-Content统一幂等-20261217-132934.md)与 [Contracts-Content v0.2.0](../../contracts/content/Contracts-Content-v0.2.0-20261217.md) 收敛为 `POST /contents/sync` + 200/4xx；本文 §5.1、§6.1 同步行、§6.2 同步错误、§7.1–§7.3 的旧写侧表述以增量文档为准。读侧与投影字段不变。
+
 > 状态：needs-review（2026-12-04）。P0–P4 代码结构重构与单线修订校验、正文无变化拒绝、两个契约扩展错误码、读侧去链、本地快照 Proof、同一 TxID 幂等均已实现（component `b9aa262`），并通过 E2E 验收：`20261204-2005-content-revision-final` 11 批 81/81 通过、0 失败、0 跳过（测试工程 `iteration-tests-java` `cd756e9`、`iteration-tests-python` `34583e4`；jar sha256 `6f0a956d…`）。本轮测试证据另含 `metanet4j-ownword` 202 执行／0 失败／0 错误／1 跳过、Checkstyle 0、`component-bsocial` 78/78 与 reactor 14 模块全绿。仍未执行：真实链上 proof／确认与主网验证、OpenAPI 持久化重生成、不同作者并发同 TxID 的固定 201+409（E2E 已覆盖同作者并发 `[200,201]` 与单行；更大并发／不同作者未稳定构造）。当前实现行为见 §1.3、§7.1、§10.2。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 的 Content 同步写侧内容投影，以及单条、作者列表、修订版本三条读侧路径。
 > 定位：Content 不属于当前 v0.1.0 Identity-only 产品交付范围。本文只写当前行为与已确认设计；实体、属性与产品状态以[核心认知 · Content](核心认知-Content.md) §7.4、§7.5、§9.3、§10.3、§11 为准，本文不新增产品字段、状态或协议；契约扩展只限 409 `REVISION_CONFLICT` 与 422 `REVISION_UNCHANGED` 两个错误码。读取路径不依赖 Chain Query：Proof/确认来自本地快照，缺失为 `null` 或省略；停用、销毁、空根等读侧边界不变。

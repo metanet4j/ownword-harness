@@ -2,13 +2,13 @@
 
 本目录是任务 harness，只放任务登记、状态与验证入口；代码工作副本仍在前端/后端/原型管理器里。
 
-任务目标：用平台统一幂等表与组件替换 Artifact 操作台账，同步收敛为 200 成功或 4xx 失败；前端只组装与提交，结果页按 txid 保留。
+任务目标：用平台统一幂等表与组件替换 Artifact 操作台账，并复用到 Content 内容写侧；同步收敛为 200 成功或 4xx 失败；前端只组装与提交（Content 只保留草稿），结果页按 txid 保留。
 
 ## Startup Workflow
 
 1. `pwd` 应为 `/home/haodev/ownword/_task/develop-spaces/v1.0-refactor`。
 2. 完整读本文件。
-3. 读改造方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`。
+3. 读改造方案：Artifact `_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`；Content `_task/system-design/spec/backend/content/改造方案-Content统一幂等-20261217-132934.md`。
 4. 读 `feature_list.json`、`progress.md`；跨会话再读 `session-handoff.md`。
 5. 确认代码工作副本：
    - 后端 `../../backend-worktree/refactor-v1.0/metanet4j-component`，分支 `feature/v1.0-refactor`；
@@ -71,6 +71,10 @@ npm run typecheck && npm run lint && npm test
 ## References
 
 - 改造方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`
+- Content 方案：`_task/system-design/spec/backend/content/改造方案-Content统一幂等-20261217-132934.md`
 - Contracts：`_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md`
+- Content Contracts：`_task/system-design/spec/contracts/content/Contracts-Content-v0.2.0-20261217.md`
 - 核心认知：`_task/system-design/spec/domain/artifact/核心认知-Artifact.md`
+- Content 核心认知：`_task/system-design/spec/domain/content/核心认知-Content.md`
 - 前端实现设计：`_task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.2.0-20261217.md`
+- Content 前端实现设计：`_task/system-design/spec/frontend/content/实现设计-Content-v0.2.0-20261217.md`

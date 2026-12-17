@@ -7,6 +7,7 @@
 | OpenAPI | [Artifact v0.1.0 快照](openapi/ownword-generated-v0.1.0-artifact-20261205.yaml) | **needs-review**：代码注解生成的 14 条路由（Artifact 7 条），见[生成说明](openapi/ownword-generated-v0.1.0-artifact-README.md)；[v0.4.0 历史快照](openapi/ownword-generated-v0.4.0-20261126-1800.yaml) 保留为 10 条路由对照 |
 | Acceptance | [BDD 入口](acceptance/README.md) | **needs-review**：Identity 38 个场景（Outline 含 8 行映射）、支撑域 18 个、Artifact 3 个（含 OwnWord Binding 与转移失效设计场景）；均尚未接入执行框架。Artifact 的实施验收见[验收清单](acceptance/验收清单-Artifact-v0.1.0-20261205.md)，场景扩充属后续工作 |
 | Artifact | [Artifact 契约入口](artifact/README.md) | **frozen v1（2026-12-05）**：7 条 API、错误码/`fid`、OwnWord Binding v1、4 表持久化契约与内容读取；实施中 |
+| Content | [Content 契约 v0.2.0](content/Contracts-Content-v0.2.0-20261217.md) | **frozen v2（2026-12-17）**：新增 `F-API-10` 内容同步（200/4xx、`CONTENT_SYNC` 幂等、未归属 422），`transactions/sync` 内容路由迁出；读侧 `F-API-06`~`F-API-09` 与 golden 不变 |
 | Upstream | [Yours 与 1sat 接入依据](upstream/接入依据-Yours与1sat-20261118-164032.md) | **needs-review**：外部接口、鉴权与固定版本源码证据；不等同于 OwnWord 已批准 HTTP 契约 |
 
 开发规则：

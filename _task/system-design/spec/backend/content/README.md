@@ -1,5 +1,6 @@
 # Backend / Content
 
+- **统一幂等改造方案（needs-review，2026-12-17）**：[Content 统一幂等改造方案](改造方案-Content统一幂等-20261217-132934.md)：`POST /api/v1/contents/sync`（`F-API-10`，`bapId`+`rawTx`，服务端派生 txid，成功统一 200、未归属 422、`CONTENT_SYNC` 幂等）；`transactions/sync` 只保留身份/头像。实现已落地，待人工复核。
 - **代码结构设计（needs-review）**：[Content 代码结构设计](代码结构设计-Content-v0.1.0-20261203-122935.md)：分层落位、领域模型、端口与持久化、DTO 与契约、测试 seam；只定义结构重构，不新增产品能力。
 - **实现状态（2026-12-04）**：代码结构 P0–P4 与单线修订、两个错误码、读侧去链、本地快照 Proof、TxID 幂等已落地，提交 `b9aa262`；ownword 202/0/0/1、Checkstyle 0、`component-bsocial` 78/78、reactor 14 模块全绿；E2E 11 批 81/81（run `20261204-2005-content-revision-final`）。不同作者并发固定 201+409、真实链上确认与 OpenAPI 持久化生成未验证。
 - **范围**：Content 不属于 v0.1.0 Identity-only 产品交付范围；本文是 Content 代码结构的实现设计，供重构实施使用。

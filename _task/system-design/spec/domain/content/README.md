@@ -8,6 +8,8 @@
 | --- | --- | --- |
 | [Content 领域设计](领域设计-Content-v0.1.0-20261203-1315.md) | needs-review | 七维领域设计：目的、结构、功能、关系、属性、状态、边界；含 §11 第 7~11 项验收映射与 11 项待确认事项 |
 | [Content 实现设计（读取与投影）](实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) | needs-review | 同步写侧的内容投影，以及单条、作者列表、修订版本三条读侧路径；实现已落地（`b9aa262`），单测/合同测试通过，E2E 11 批 81/81 通过；不同作者并发与主网未验证，不代表已验收 |
+| [Content 统一幂等改造方案](../../backend/content/改造方案-Content统一幂等-20261217-132934.md) | needs-review | 写侧迁出为 `POST /contents/sync`：200/4xx、`CONTENT_SYNC` 幂等、未归属 422；前端只保留草稿；替换实现设计 §5.1、§6、§7 的旧写侧表述 |
+| [Contracts · Content v0.2.0](../../contracts/content/Contracts-Content-v0.2.0-20261217.md) | frozen v2 | `F-API-10` 请求/响应/错误码与 `transactions/sync` 内容路由迁出；读侧契约不变 |
 | [Content 设计评审报告](评审报告-Content-v0.1.0-20261203-1328.md) | needs-review | 四份设计的交叉核对；2 个 P0、5 个 P1、3 个 P2，含 2026-12-03 用户裁决、未验证范围与下一步；实现落地状态见审查报告 §9.1 |
 | [Content 设计审查报告](评审报告-Content设计审查-20261204-0759.md) | needs-review | 验收、状态/一致性、事务/功能符合性三轴审查；4 个 P0、22 个 P1、P2；2026-12-04 修复结果见 §9，实现落地状态、执行证据与仍未验证项见 §9.1 |
 | [Content BDD 草案](../../contracts/acceptance/content.feature) | needs-review | 15 个设计级场景；`ACC-08` 以钱包广播成功 + OwnWord 写入 + 本地可读为准，不依赖 indexer/pending；legacy 场景按已登记例外可执行；`ACC-09` 第三方互通迁移后单独验收，不阻塞本轮；实现已落地并通过 E2E 81/81，但场景未接入 BDD 执行器，主网/第三方协议未验证 |
