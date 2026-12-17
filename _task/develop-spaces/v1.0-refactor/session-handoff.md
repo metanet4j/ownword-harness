@@ -3,8 +3,8 @@
 ## Current Objective
 
 - Goal：Artifact BAP 归属与转移，按顺序完成原型 → 完整后端 → 前端实现 → 真实前后端 E2E。
-- Current status：任务已创建，`artifact-bap-prototype` 为 activeFeature（not-started）；尚未改代码或跑测试。
-- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ 7248a48`；prototype `codex/prototype-v0.1.0 @ 10201c5`；E2E `main @ 78ab4d1`。
+- Current status：`artifact-bap-prototype` 已实现、验证并提交 `cafdbfd / v1.0.0-r7`，状态 `needs-review`；后端/前端/E2E 未启动。
+- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ 7248a48`；prototype `codex/prototype-v0.1.0 @ cafdbfd`；E2E `main @ 78ab4d1`。
 - Task harness：`_task/develop-spaces/v1.0-refactor`；方案 `_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`；Contracts v0.3.0 draft。
 
 ### Queue（不并行）
@@ -16,6 +16,8 @@
 
 ## Completed This Session
 
+- [x] `artifact-bap-prototype`：Artifact 归属改为 `ownerBapId`；CREATE 初始 owner 且不自动 BIND；BIND 只 Current；BAP-to-BAP 转移、解析 BAP Artifact 地址、双签名 Review、交易接受即生效、旧 Current 失效；详情/库存展示 ownerBapId/outpoint/Current；补齐错误态与 en/zh copy。
+- [x] 原型提交 `cafdbfd / v1.0.0-r7`；方案页 `design-proposal-artifact-bap-20261217-183000.html`，对照页 `visual-review-artifact-bap-20261217-185000.html`，证据 `evidence/artifact-bap-prototype-20261217/`。
 - [x] 交付 Content 统一幂等改造方案（A 案：专用 `/contents/sync`）。
 - [x] 后端新增 `ContentSyncController`（`F-API-10`）：`bapId`+`rawTx`、服务端派生 txid、`CONTENT_SYNC` 幂等、200/4xx、未归属 422、重放原响应；幂等记录在业务写入成功后登记。
 - [x] 后端 `transactions/sync` 删除内容写入；内容路由 422 `CONTENT_SYNC_REQUIRED`；身份/头像行为不变。
@@ -37,6 +39,9 @@
 
 | Check | Command | Result | Notes |
 |---|---|---|---|
+| Prototype baseline | `./init.sh baseline` | exit 0 | backend 9/54/484 run；frontend typecheck/lint/499 tests |
+| Prototype build/check | `SWC_NATIVE_BINDING_CACHE=... SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1 ./init.sh prototype` | exit 0 | 146 model assertions；13 Artifact groups；1011 copy keys |
+| Prototype browser | agent-browser CREATE/BIND/TRANSFER/errors/mobile | passed | 1440×1000 screenshots；390×844 no horizontal overflow |
 | Backend idempotency | `mvn -pl metanet4j-component-idempotency,metanet4j-store-sql,metanet4j-ownword clean test -DexcludedGroups=integration,external` | 9 run / 0 fail | |
 | Backend store-sql | 同上 | 54 run / 0 fail | |
 | Backend ownword | 同上 | 482 run / 0 fail / 1 skip | BUILD SUCCESS |
@@ -59,6 +64,7 @@
 
 ## Files Changed
 
+- 原型：`artifact-model.js`、`artifact-transfer.jsx`、`artifact-operations.jsx`、`artifact-detail.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact.jsx`、`artifact.css`、`copy.js`、Artifact/copy 检查、版本与构建产物、方案页、对照页、截图证据。
 - 后端：`content/web/ContentSyncController.java`、`content/app/dto/ContentSyncDtos.java`、`transaction/TransactionSyncApi.java`、`identity/domain/AvatarProtocol.java`、`common/api/OpenApiConfig.java`、`content/web/ContentController.java`、`TransactionSyncApiTest`、`ContentSyncControllerTest`、`OpenApiContractTest`。
 - 前端：`lib/content/{api,publish,copy}.ts`、`app/content-state.tsx`、`app/content-app.tsx`、`app/content/[[...screen]]/page.tsx`、`app/content/_components/{ContentPublicationScreen,ContentReviewScreen,ContentWorkbench}.tsx`、`app/api/[...path]/route.ts`、内容测试。
 - Identity 轮换：`app/identity/_components/IdentitySecurityScreen.tsx`、`lib/identity/rotation.ts`、`lib/domain/copy.ts`、`tests/identity-rotation.test.mts`、`tests/identity-security-r22.test.tsx`。
@@ -94,4 +100,4 @@
 
 ## Recommended Next Step
 
-- 人工复核 Content 与 Identity 轮换门禁；跑 E2E 前先 `npm run e2e:reset`，再执行 `e2e:ci` 与 security rotation 用例；可选补 PG 并发/回滚集成验证。
+- 胡先生按 `visual-review-artifact-bap-20261217-185000.html` 验收 `artifact-bap-prototype`；验收后再启动 `artifact-bap-backend`，前端对齐 `cafdbfd / v1.0.0-r7`。

@@ -2,10 +2,10 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17 18:15
-**Active Feature:** artifact-bap-prototype - 原型：Artifact BAP 归属与转移（not-started，队列首个）
+**Last Updated:** 2026-12-17 18:56
+**Active Feature:** artifact-bap-prototype - 原型：Artifact BAP 归属与转移（needs-review，队列首个）
 **Previous Features:** v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（均 needs-review，不与本轮并行）
-**Status:** 任务已建，尚未开始原型/后端/前端/E2E 实现
+**Status:** 原型已实现、验证并提交 `cafdbfd / v1.0.0-r7`，等待胡先生验收；后端/前端/E2E 未启动
 
 ## Artifact BAP 任务队列（2026-12-17）
 
@@ -17,14 +17,16 @@
 4. `artifact-bap-e2e`：真实 HTTP + 浏览器全链路 E2E。
 
 - 依赖已写入 `feature_list.json`；上一个 feature 未完成并提交前，不启动下一个。
-- 当前只创建了任务，没有改代码、没有跑测试。
-- `artifact-bap-frontend` 的原型基线：当前 `10201c5 / v1.0.0-r6`，最终对齐版本以 `artifact-bap-prototype` 交付为准。
+- `artifact-bap-prototype` 已提交 `cafdbfd / v1.0.0-r7`，状态 `needs-review`。
+- `artifact-bap-frontend` 的原型对齐基线已更新为 `cafdbfd / v1.0.0-r7`。
 - 统一验证入口：`./init.sh baseline|prototype|backend|frontend|e2e`。
 
 ## Status
 
 ### What's Done
 
+- [x] `artifact-bap-prototype`：Artifact 归属改为 `ownerBapId`；CREATE 创建者 BAP 为初始 owner 且不自动 BIND；BIND 只 Current；转移只选接收 BAP、显示解析地址、Review 双签名、交易接受即生效、旧 Current 失效；详情/库存展示 ownerBapId、outpoint 与 Current；补齐两类错误态和 en/zh copy。
+- [x] 原型方案页、前后对照页与截图证据已交付；`./init.sh baseline` 和 SWC 缓存环境下 `./init.sh prototype` 均通过；agent-browser 实机走通 CREATE/BIND/TRANSFER、接收 BAP 库存、错误态与 390px 布局。
 - [x] 交付 Content 改造方案：`POST /contents/sync` 专用入口、`CONTENT_SYNC` 幂等、成功统一 200、未归属 422、`transactions/sync` 内容路由迁出、前端只维护草稿。
 - [x] 后端新增 `ContentSyncController` 与 `ContentSyncDtos`：`bapId`+`rawTx`，服务端派生 txid，接入 `idempotency_record`，重放原 200 响应。
 - [x] 并发语义最小实验：PostgreSQL 重复键会使当前事务返回 `25P02`；内容改为投影行主键幂等 + 成功后登记幂等记录，避免正常并发被映射成 503。
@@ -44,13 +46,14 @@
 
 ### What's In Progress
 
+- [ ] 胡先生按 `visual-review-artifact-bap-20261217-185000.html` 验收原型。
 - [ ] 人工复核方案、契约、核心认知措辞与实现（真实 HTTP E2E 已完成）。
 - [ ] 真实 PostgreSQL 内容同步并发/崩溃窗口集成验证（可选）。
 
 ### What's Next
 
-1. 启动 `artifact-bap-prototype`：按方案改原型交互/文案，运行 `./init.sh prototype`。
-2. 原型提交后启动 `artifact-bap-backend`；再依次 frontend、e2e。
+1. 胡先生验收 `artifact-bap-prototype` 对照页。
+2. 原型验收后启动 `artifact-bap-backend`；再依次 frontend、e2e。
 3. 上一轮 Content/Identity 任务保留待人工复核，不与本轮并行。
 
 ## Blockers / Risks
@@ -72,6 +75,7 @@
 
 ## Files Modified This Session
 
+- 原型：`artifact-model.js`、`artifact-transfer.jsx`、`artifact-operations.jsx`、`artifact-detail.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact.jsx`、`artifact.css`、`copy.js`、`check-artifact.cjs`、`check-copy.cjs`、版本与构建产物；方案页 `design-proposal-artifact-bap-20261217-183000.html`、对照页 `visual-review-artifact-bap-20261217-185000.html`、证据 `evidence/artifact-bap-prototype-20261217/`。
 - 后端：`content/web/ContentSyncController.java`、`content/app/dto/ContentSyncDtos.java`、`transaction/TransactionSyncApi.java`、`identity/domain/AvatarProtocol.java`、`OpenApiConfig.java`、`ContentController.java`、相关测试。
 - 前端：`lib/content/{api,publish,copy}.ts`、`app/content-state.tsx`、`app/content-app.tsx`、`app/content/[[...screen]]/page.tsx`、`app/content/_components/{ContentPublicationScreen,ContentReviewScreen,ContentWorkbench}.tsx`、`app/api/[...path]/route.ts`、相关测试。
 - Identity 轮换：`app/identity/_components/IdentitySecurityScreen.tsx`、`lib/identity/rotation.ts`、`lib/domain/copy.ts`、`tests/identity-rotation.test.mts`、`tests/identity-security-r22.test.tsx`。
@@ -81,6 +85,10 @@
 
 ## Evidence of Completion
 
+- [x] 原型基线：`./init.sh baseline` exit 0；后端 9/54/484 run，前端 typecheck/lint/499 tests 通过。
+- [x] 原型交付：`cafdbfd / v1.0.0-r7`；`./init.sh prototype` build/check exit 0；146 模型断言、13 Artifact 模型组、1011 双语 key 通过。
+- [x] Harness 验证记录：`evidence/artifact-bap-prototype-20261217-185700.md`。
+- [x] 浏览器证据：CREATE、BIND、TRANSFER、接收 BAP 库存、BAP_ADDRESS_UNAVAILABLE、BAP_SIGNATURE_REQUIRED、390×844 无横向溢出；详见原型证据目录。
 - [x] 后端：`metanet4j-component-idempotency` 9 run/0 fail；`metanet4j-store-sql` 54/0；`metanet4j-ownword` 484/0/1；BUILD SUCCESS。
 - [x] 后端 Checkstyle：0 violations。
 - [x] 前端：`npm run typecheck` exit 0；`npm run lint` exit 0（2 条既有 warning）。
@@ -98,6 +106,7 @@
 
 ## Notes for Next Session
 
+- `artifact-bap-prototype` 已提交 `cafdbfd / v1.0.0-r7`，等待胡先生按对照页验收；不要按旧 `10201c5 / v1.0.0-r6` 实现前端。
 - 任务 harness 不复制代码；修改代码先 `cd` 到对应管理器工作副本。
 - 先读 `AGENTS.md` 与两份方案/契约，再动代码。
 - 内容写侧只走 `/contents/sync`；`transactions/sync` 只用于身份与头像。
