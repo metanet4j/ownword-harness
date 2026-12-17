@@ -4,7 +4,7 @@
 
 - Goal：Artifact BAP 归属与转移，按顺序完成原型 → 完整后端 → 前端实现 → 真实前后端 E2E。
 - Current status：`artifact-bap-prototype` 已实现、验证并提交 `cafdbfd / v1.0.0-r7`，状态 `needs-review`；后端/前端/E2E 未启动。
-- Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ 7248a48`；prototype `codex/prototype-v0.1.0 @ cafdbfd`；E2E `main @ 78ab4d1`。
+- Branch / commit：backend `feature/v1.0-refactor @ 87e29ee`；frontend `feature/v1.0-refactor @ 7248a48`；prototype `codex/prototype-v0.1.0 @ cafdbfd`；E2E `main @ 78ab4d1`。
 - Task harness：`_task/develop-spaces/v1.0-refactor`；方案 `_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md`；Contracts v0.3.0 draft。
 
 ### Queue（不并行）

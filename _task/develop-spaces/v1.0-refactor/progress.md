@@ -2,10 +2,10 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17 19:47
-**Active Feature:** artifact-bap-backend - 后端：Artifact BAP 归属与转移完整实现（in-progress）
-**Previous Features:** artifact-bap-prototype（done，cafdbfd / v1.0.0-r7）；v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
-**Status:** 原型已实现并被接受；开始后端实现，前端/E2E 未启动
+**Last Updated:** 2026-12-17 21:00
+**Active Feature:** artifact-bap-frontend - 前端：Artifact BAP 归属与转移实现（in-progress）
+**Previous Features:** artifact-bap-prototype（done，cafdbfd / v1.0.0-r7）；artifact-bap-backend（done，87e29ee）；v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
+**Status:** 后端实现与测试完成；开始前端实现，E2E 未启动
 
 ## Artifact BAP 任务队列（2026-12-17）
 
@@ -18,8 +18,8 @@
 
 - 依赖已写入 `feature_list.json`；上一个 feature 未完成并提交前，不启动下一个。
 - `artifact-bap-prototype` 已提交 `cafdbfd / v1.0.0-r7`，状态 `done`；胡先生确认继续后续任务。
-- `artifact-bap-frontend` 的原型对齐基线已更新为 `cafdbfd / v1.0.0-r7`。
-- 当前 activeFeature 为 `artifact-bap-backend`。
+- `artifact-bap-backend` 已提交 `87e29ee`，状态 `done`；`./init.sh backend` 全绿。
+- `artifact-bap-frontend` 的原型对齐基线为 `cafdbfd / v1.0.0-r7`；当前 activeFeature 为前端。
 - 统一验证入口：`./init.sh baseline|prototype|backend|frontend|e2e`。
 
 ## Status

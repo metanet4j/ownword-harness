@@ -1,5 +1,5 @@
 {
-  "activeFeature": "artifact-bap-backend",
+  "activeFeature": "artifact-bap-frontend",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -230,7 +230,7 @@
       "dependencies": [
         "artifact-bap-prototype"
       ],
-      "status": "in-progress",
+      "status": "done",
       "goal": "让后端能按 ownerBapId 判定归属、校验 BAP 转移、维护 Current，并提供真实可测的契约。",
       "scope": "backend worktree：store-sql DDL/迁移、ownword Artifact 域/控制器/验证器、Identity 地址读取、OpenAPI、单元/集成测试；不改前端/原型。",
       "nonGoals": [
@@ -242,7 +242,8 @@
         "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md",
         "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
         "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
-        "domainDesign": "_task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md"
+        "domainDesign": "_task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md",
+        "implementation": "_task/backend-worktree/refactor-v1.0/metanet4j-component/doc/Artifact-BAP转移实现说明-20261217-205200.md"
       },
       "doneCriteria": [
         "Contracts v0.3.0 冻结：转移端点、MAP、BAP 签名、Artifact 地址、错误码与 BIND/REMOVE 账本语义",
@@ -255,7 +256,10 @@
       ],
       "evidence": [
         "2026-12-17 任务创建：方案与 Contracts v0.3.0 已就绪；尚未实施代码。",
-        "前置风险：普通转移的 BAP 身份签名 SDK 封装未闭环，后端先按契约实现校验与测试向量。"
+        "前置风险：普通转移的 BAP 身份签名 SDK 封装未闭环，后端先按契约实现校验与测试向量。",
+        "2026-12-17 后端实现提交 87e29ee（基于 2a0f01e）：artifact_projection created_*、artifact_transfer 账本、transfer sync、BAP 签名/owner 花费校验、BAP Artifact 地址、BIND/REMOVE 账本、详情/观测读侧。",
+        "验证：./init.sh backend exit 0；idempotency 9/0、store-sql 64/0、ownword 537/0/0/1 skip；OpenAPI 25 路由；Checkstyle 新增 0；DDL 临时 PG 实测通过。",
+        "已知风险：库存仍按 artifact_binding（已接收未 BIND 不显示）；真实 PG 集成测试未跑；旧 projection 可变列保留；SDK signWithBAP 封装未补；重组/定时任务不在本轮。"
       ],
       "nextStep": "原型确认后冻结契约，执行 DDL 与后端实现。",
       "pendingDecisions": [
@@ -270,7 +274,7 @@
         "artifact-bap-prototype",
         "artifact-bap-backend"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "让用户在 OwnWord 中按 BAP 完成创建、Current 与转移，不暴露地址归属语义。",
       "scope": "frontend worktree：Artifact 创建/详情/库存、BIND、转移页、结果页、API 客户端与状态、测试；不改后端/原型。",
       "nonGoals": [

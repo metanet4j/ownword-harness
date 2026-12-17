@@ -35,6 +35,9 @@
 - 交易必须花费当前 Artifact outpoint。
 - 必须同时携带并通过：
   - BAP 身份签名，覆盖 `OW|ARTIFACT_TRANSFER|v1|origin|fromBapId|toBapId|outpoint` canonical 载荷；签名放在独立 OP_RETURN 或 Identity 规定字段，不能只依赖 owner 花费签名；
+  - 当前实现冻结的线格式为单次 push：
+    `OWBAP1|ARTIFACT_TRANSFER|v1|<origin>|<fromBapId>|<toBapId>|<outpoint>|<signer>|<base64sig>`；
+    `base64sig` 为 BSM compact 签名（65 字节），`signer` 为 P2PKH 地址且 `BapId.derive(signer)==fromBapId`；缺该输出返回 422 `BAP_SIGNATURE_REQUIRED`。
   - owner 花费签名，覆盖整笔交易。
 - 1-sat 输出必须锁到 `toBapId` 的 BAP Artifact 地址。
 - MAP 必须包含：`app=ownword`、`type=artifact-transfer`、`origin`、`toBapId`。
