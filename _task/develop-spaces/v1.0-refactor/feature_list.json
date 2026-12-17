@@ -305,7 +305,8 @@
         "顺序：backend 完成并通过契约后启动。",
         "2026-12-17 前端提交 e6f9f34（BAP 创建/BIND/转移/结果页）+ 4f71c71（CWI signArtifactTransfer 双签）。",
         "./init.sh frontend exit 0：typecheck/lint 0 error（2 既有 warning）；npm test 519 run / 500 pass / 0 fail / 19 skip。",
-        "已知风险：真实钱包 createAction 本机 funding 阶段探针挂起（参数校验通过）；MAP 为独立 OP_RETURN MAP\\0+SET；钱包找零若恰为 1 sat 会触发唯一 1-sat 校验；后端库存仍只按 binding。"
+        "已知风险：真实钱包 createAction 本机 funding 阶段探针挂起（参数校验通过）；MAP 为独立 OP_RETURN MAP\\0+SET；钱包找零若恰为 1 sat 会触发唯一 1-sat 校验；后端库存仍只按 binding。",
+        "2026-12-17 E2E 阻塞修复 202caea：Current 资产保留钱包控制权，详情/转移入口恢复；frontend 520 tests / 501 pass / 0 fail / 19 skip。"
       ],
       "nextStep": "后端契约冻结后实现页面、API 客户端与结果页。",
       "pendingDecisions": [
@@ -328,7 +329,7 @@
       "dependencies": [
         "artifact-bap-frontend"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "用真实后端、前端、钱包与 E2E 种子栈证明 BAP 归属与转移端到端成立。",
       "scope": "frontend/ownword-e2e：seed、Playwright 场景、真实 HTTP 契约与证据；不改业务实现。",
       "nonGoals": [
@@ -339,7 +340,8 @@
       "documents": {
         "plan": "_task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md",
         "contracts": "_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
-        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md"
+        "coreCognition": "_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
+        "evidence": "frontend/ownword-e2e/docs/artifact-bap-e2e-20261217.md"
       },
       "doneCriteria": [
         "E2E 栈与种子就绪：创建者 BAP、接收 BAP、双方 Artifact 地址与钱包账户",
@@ -352,7 +354,11 @@
       ],
       "evidence": [
         "2026-12-17 任务创建：依赖 backend + frontend；尚未编写 E2E 场景。",
-        "基线：frontend/ownword-e2e main @ 78ab4d1；正式运行时先 npm run e2e:reset。"
+        "基线：frontend/ownword-e2e main @ 78ab4d1；正式运行时先 npm run e2e:reset。",
+        "2026-12-17 E2E 提交 dc9461e：栈指向当前后端 jar/前端 .next，schema 含 Artifact v0.3.0；新增 tests/artifact/transfer.spec.ts。",
+        "E2E：npx playwright test tests/artifact --project=chromium 7 passed；E2E_POSTGRES_PORT=55435 npm run e2e:ci exit 0，48 passed / 0 failed / 1 skipped / 0 flaky，245.7s。",
+        "已覆盖：CREATE 创建者 BAP owner、未自动 BIND；BIND Current；Current 资产可见 Transfer；只选接收 BAP；自转/422 地址错误；钱包双签+sync 200；同 txid 重放 200/换 toBapId 409；结果页新 owner；旧 Current 失效。",
+        "未覆盖/known gap（未写成通过）：接收方重新 BIND（test.fixme，MockServices 链不共享转移交易）；缺 BAP 签名 422（真实钱包总双签）；outpoint 冲突 409（UI 不产生该输入）。"
       ],
       "nextStep": "后端/前端可用后补 seed 与 Playwright 场景，执行 e2e:ci。",
       "pendingDecisions": [

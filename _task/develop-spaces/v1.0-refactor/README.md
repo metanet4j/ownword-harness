@@ -17,10 +17,10 @@ v1.0-refactor/
 
 | 仓库 | 路径 | 分支 / 提交 |
 | --- | --- | --- |
-| 后端 | `../../backend-worktree/refactor-v1.0/metanet4j-component` | `feature/v1.0-refactor @ 2a0f01e` |
-| 前端 | `../../fronted-worktree/refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ 7248a48` |
+| 后端 | `../../backend-worktree/refactor-v1.0/metanet4j-component` | `feature/v1.0-refactor @ 87e29ee` |
+| 前端 | `../../fronted-worktree/refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ 202caea` |
 | 原型 | `../../prototype-worktree/ownword-v0.1.0/ownword-prototype` | `codex/prototype-v0.1.0 @ 10201c5`（本轮要改） |
-| E2E | `../../frontend/ownword-e2e` | `main @ 78ab4d1` |
+| E2E | `../../frontend/ownword-e2e` | `main @ dc9461e` |
 
 当前任务队列：`artifact-bap-prototype → artifact-bap-backend → artifact-bap-frontend → artifact-bap-e2e`，顺序执行，不并行。
 
