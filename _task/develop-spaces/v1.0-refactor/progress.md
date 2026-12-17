@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17 16:30
+**Last Updated:** 2026-12-17 16:45
 **Active Feature:** content-unified-idempotency - Content 统一幂等与前端草稿态收敛
 **Additional Fix:** identity-rotation-key-guard - Identity 轮换密钥一致性门禁（needs-review）
 **Status:** needs-review（Content 实现、真实 HTTP 与全量 E2E 已完成；Identity 轮换门禁已实机验证，待人工复核）
@@ -79,6 +79,7 @@
 - [x] 前端（轮换门禁）：typecheck exit 0；lint exit 0（2 条既有 warning）；`npm test` 499 run / 480 pass / 0 fail / 19 skip；定向 rotation+security 27/27。
 - [x] 实机门禁：隔离预览 5091（e2e 后端，钱包领先）点击轮换停留 security 并提示密钥不一致；5092（bap_user，钱包与后端一致）进入 Review，未签名。
 - [x] 数据修复：`/identities/2aHV…` currentAddress `125tuz…`，key-history 4 条；原 curl 重放 200。
+- [x] E2E 全量（新 build `IxuMT…`）：`e2e:ci` → 47/47 pass、0 fail、0 skip，3.7m；security rotation 2/2（取消保留、实际轮换）通过；跑完已把手动栈钱包还原到 seq4 并对齐 `bap_user`。
 - [ ] 真实 PG 并发/崩溃窗口：未执行。
 
 ## Notes for Next Session

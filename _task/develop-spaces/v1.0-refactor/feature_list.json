@@ -165,9 +165,10 @@
         "数据修复：按序同步 0aa1d81b（seq2）→ 8106263c（seq3）→ ce76f9（seq4），均 201；原请求重放 200，key-history 4 条且 current=125tuz… 与钱包 seq4 一致。",
         "前端验证：typecheck exit 0；lint exit 0（2 条既有 warning）；npm test 499 run / 480 pass / 0 fail / 19 skip；定向 rotation+security 27/27。",
         "实机门禁：隔离预览 5091（e2e 后端、钱包领先）点击轮换停留 security 并提示密钥不一致；5092（bap_user、钱包与后端一致）进入 Review，未签名。",
+        "E2E 全量（新 build IxuMT…，e2e:ci）：47/47 pass、0 fail、0 skip，3.7m；security rotation 2/2（取消保留、实际轮换）通过。",
         "提交：frontend feature/v1.0-refactor d38b1f1。"
       ],
-      "nextStep": "人工复核门禁与失败态文案；跑 E2E 前先 npm run e2e:reset，确保共享钱包账户 2 与 e2e 库一起回到基线。",
+      "nextStep": "人工复核门禁与失败态文案；E2E 已用新 build 全量通过，后续运行前先 npm run e2e:reset，确保共享钱包账户 2 与 e2e 库一起回到基线。",
       "pendingDecisions": [
         "手动环境与 E2E 栈长期共用账户 2 的隔离方案",
         "同步 4xx 永久保留原交易时的人工放弃/对账入口"

@@ -3,7 +3,7 @@
 ## Current Objective
 
 - Goal：按 Artifact 统一幂等模式改造 Content —— 新增 `POST /api/v1/contents/sync` 与 `CONTENT_SYNC` 幂等记录，成功统一 200、未归属 422；`transactions/sync` 只保留身份/头像；前端发布只维护草稿，结果页按 txid 只读。
-- Current status：Content 实现、真实 HTTP 与全量 E2E 已完成；另完成 Identity 轮换密钥门禁实机验证，均待人工复核。
+- Current status：Content 实现、真实 HTTP 与全量 E2E 已完成；Identity 轮换密钥门禁已实机验证并用新 build 复跑全量 E2E（47/47），均待人工复核。
 - Branch / commit：backend `feature/v1.0-refactor @ 2a0f01e`；frontend `feature/v1.0-refactor @ d38b1f1`；prototype `codex/prototype-v0.1.0 @ 10201c5`（不改）。
 - Task harness：`_task/develop-spaces/v1.0-refactor`；代码工作副本在三个管理器目录。
 
@@ -22,6 +22,7 @@
 - [x] 排查 `/transactions/sync` 422 `IDENTITY_MISMATCH`：共享钱包账户 2 的 BAP 密钥序已到 seq4，`bap_user` 只记录 seq1；按序补同步 `0aa1d81b` → `8106263c` → `ce76f9`，原请求重放 200，key-history 与钱包 seq4 对齐。
 - [x] Identity 轮换门禁：Review 与授权前读取 key-history 当前地址，与钱包当前签名地址比对；不一致时提示 `rotationKeyMismatch` 并阻止签名。
 - [x] Identity 同步失败态：4xx 不再把已签名轮换降级为 FAILED，保留 OUTCOME_UNKNOWN 与原 TxID/rawTx，恢复只重试原交易。
+- [x] E2E 新 build 复跑：`e2e:ci` 47/47 pass、0 fail、0 skip，3.7m；security rotation 2/2 通过；跑完还原手动栈钱包 seq4。
 - [x] 文档：Contracts-Content v0.2.0、Frontend Content v0.2.0 增量、核心认知写侧 200/4xx、旧实现设计增量说明、索引。
 - [x] 代码提交：backend `2a0f01e`、frontend `e690ecc` + `d38b1f1`、E2E `78ab4d1`。
 
@@ -39,6 +40,7 @@
 | Live HTTP | `OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm test` | 496 / 496 pass / 0 skip | 2026-12-17 复跑，8080 真实后端 |
 | test-gate | `OWNWORD_API_TEST_URL=http://127.0.0.1:8080 npm run verify:test-gate` | 496 / 496 pass / 0 skip | 结果通过 |
 | Playwright | `OWNWORD_BACKEND_JAR=.../refactor-v1.0/...jar OWNWORD_WEB_DIR=.../refactor-v1.0/ownword-web E2E_POSTGRES_PORT=55435 npm run e2e:ci` | 47 / 47 pass / 0 fail / 0 skip | 当前产物，2.6m |
+| E2E after guard | 同上，新 build `IxuMT…` | 47 / 47 pass / 0 fail / 0 skip | 3.7m；security rotation 2/2（取消保留、实际轮换） |
 | Content E2E | `npx playwright test tests/content` | 5 / 5 pass | 发布→阅读、取消保留草稿、读者/历史/分享 |
 | Content sync controller | `-Dtest=ContentSyncControllerTest` | 11 / 0 | 200、重放、409、422、503、请求形态 |
 | Transaction sync | `-Dtest=TransactionSyncApiTest` | 11 / 0 | 内容路由 422，身份 200/201/202 |
@@ -72,6 +74,8 @@
 - 读取侧 202（历史未归属行、关系 incomplete）保持原语义。
 - 幂等记录保留期与清理策略沿用 Artifact 待确认项。
 - 手动栈（3000 → 8080/bap_user）与 E2E 栈（5090 → 18181/ownword_e2e）共用钱包账户 2；跑 E2E 前先 `npm run e2e:reset`，否则钱包密钥序会领先 e2e 库。
+- 本次 E2E 跑完后钱包已还原为 seq4 并对齐 `bap_user`；e2e 库停在 seq3，下次 `e2e:reset` 会一起回到基线。
+- `.next` 已用新 build 重建；3000 手动预览服务器仍是旧 build 的内存清单，静态 chunk 会 500，需重启该预览进程后才能加载门禁改动。
 - 同步 4xx 永久保留原交易后，人工放弃/对账入口仍待产品决定。
 
 ## Next Session Startup
