@@ -14,7 +14,7 @@ _task/
 
 - 任务 harness 只登记任务、状态、验证入口和补充文档，不复制源码或构建产物。
 - `v1.0-refactor` 的代码工作副本：
-  - `../../backend-worktree/reviewfix-stateless/metanet4j-component`
+  - `../../backend-worktree/refactor-v1.0/metanet4j-component`
   - `../../fronted-worktree/refactor-v1.0/ownword-web`
   - `../../prototype-worktree/ownword-v0.1.0/ownword-prototype`
 - 移动 worktree 后已执行 `git worktree repair`；如再移动，需对相应主仓库重新执行。

@@ -17,7 +17,7 @@ v1.0-refactor/
 
 | 仓库 | 路径 | 分支 / 提交 |
 | --- | --- | --- |
-| 后端 | `../../backend-worktree/reviewfix-stateless/metanet4j-component` | `feature/v1.0-refactor @ 24ccccc` |
+| 后端 | `../../backend-worktree/refactor-v1.0/metanet4j-component` | `feature/v1.0-refactor @ 24ccccc` |
 | 前端 | `../../fronted-worktree/refactor-v1.0/ownword-web` | `feature/v1.0-refactor @ a90ca11` |
 | 原型 | `../../prototype-worktree/ownword-v0.1.0/ownword-prototype` | `codex/prototype-v0.1.0 @ 10201c5`（本任务不改） |
 

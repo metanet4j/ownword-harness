@@ -11,7 +11,7 @@
 3. 读改造方案：`_task/system-design/spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md`。
 4. 读 `feature_list.json`、`progress.md`；跨会话再读 `session-handoff.md`。
 5. 确认代码工作副本：
-   - 后端 `../../backend-worktree/reviewfix-stateless/metanet4j-component`，分支 `feature/v1.0-refactor`；
+   - 后端 `../../backend-worktree/refactor-v1.0/metanet4j-component`，分支 `feature/v1.0-refactor`；
    - 前端 `../../fronted-worktree/refactor-v1.0/ownword-web`，分支 `feature/v1.0-refactor`；
    - 原型 `../../prototype-worktree/ownword-v0.1.0/ownword-prototype`，分支 `codex/prototype-v0.1.0`（本任务不改原型）。
 6. 运行 `./init.sh` 校验基线和测试。
@@ -58,7 +58,7 @@
 
 ```bash
 # 后端
-cd ../../backend-worktree/reviewfix-stateless/metanet4j-component
+cd ../../backend-worktree/refactor-v1.0/metanet4j-component
 JAVA_HOME=$HOME/.sdkman/candidates/java/25.0.4.1-tem \
   $HOME/.sdkman/candidates/maven/3.9.16/bin/mvn -o -s $HOME/.m2/metanet4j-settings.xml -B \
   -pl metanet4j-component-idempotency,metanet4j-store-sql,metanet4j-ownword clean test -DexcludedGroups=integration,external

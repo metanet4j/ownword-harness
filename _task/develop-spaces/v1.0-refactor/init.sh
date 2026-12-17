@@ -2,7 +2,7 @@
 set -euo pipefail
 
 TASK_DIR="$(cd "$(dirname "$0")" && pwd)"
-BACKEND="$TASK_DIR/../../backend-worktree/reviewfix-stateless/metanet4j-component"
+BACKEND="$TASK_DIR/../../backend-worktree/refactor-v1.0/metanet4j-component"
 FRONTEND="$TASK_DIR/../../fronted-worktree/refactor-v1.0/ownword-web"
 
 export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.4.1-tem"

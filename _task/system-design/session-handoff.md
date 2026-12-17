@@ -2,7 +2,7 @@
 
 ## Artifact 统一幂等与 v1.0-refactor 工作区（2026-12-16）
 
-- 任务 harness：`_task/develop-spaces/v1.0-refactor`（AGENTS、feature_list、progress、session-handoff、init.sh、doc）。代码 worktree 保留在 `_task/backend-worktree/reviewfix-stateless/metanet4j-component`、`_task/fronted-worktree/refactor-v1.0/ownword-web`、`_task/prototype-worktree/ownword-v0.1.0/ownword-prototype`。
+- 任务 harness：`_task/develop-spaces/v1.0-refactor`（AGENTS、feature_list、progress、session-handoff、init.sh、doc）。代码 worktree 保留在 `_task/backend-worktree/refactor-v1.0/metanet4j-component`、`_task/fronted-worktree/refactor-v1.0/ownword-web`、`_task/prototype-worktree/ownword-v0.1.0/ownword-prototype`。
 - 交付[改造方案](spec/backend/artifact/改造方案-Artifact统一幂等-20261216-171527.md)，状态 needs-review：统一幂等表/组件、Artifact 去 `artifact_operation`、同步 200、前端只组装提交、结果页按 txid。
 - 已合入 dev：后端 artifact 最新分支 + reviewfix，前端 reviewfix；后端 reactor 513 run/0 fail/1 skip，前端 486 pass/0 fail/23 skip。
 - 从合并后的 dev 建 `feature/v1.0-refactor`：backend `532bacb`、frontend `c4104f9`；原型保持 `10201c5`，未合入 dev。
