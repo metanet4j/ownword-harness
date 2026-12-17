@@ -4,6 +4,8 @@
 
 > v1.0-refactor 范围（2026-12-17）：Artifact 写侧 sync 取消 201/202 与 operationId，成功统一 200；本文中写侧 202 条目以 [Contracts v0.2.0](../../contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md) 为准。编号、观测、查找的 202 语义不变。
 
+> 2026-12-17 归属修订：Artifact 归属按 `ownerBapId` 判断；CREATE 的创建者 BAP 为初始 owner，TRANSFER 后为最新 `toBapId`。地址只表达链上控制，不参与归属比较；BAP 地址轮换不改变归属。转移为 BAP → BAP，复用 MAP 的 `toBapId`；BIND 只做 Current 选择。方案见 [Artifact BAP 归属与转移改造方案](../../backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md)。
+
 ## 6. 功能
 
 ### 6.1 MVP
@@ -13,11 +15,11 @@
 | 编号 | 功能/用例 | 输入与可验证结果 |
 | --- | --- | --- |
 | F-AR-01 | ArtifactInventory | 当前 BAP ID 与钱包会话 → 库存视图 `Q-AR-02`：区分 Current、其他钱包持有资产与关联历史，分别计数；空库存、加载中、读取失败分别表达，读取失败不显示为空库存；没有 Artifact 时 Identity、Content 与查找照常可用 |
-| F-AR-02 | CreateArtifact | 内容来源（默认内容或单张 PNG/JPEG）、名称、当前 BAP ID → 本地草稿与 Review 快照；经钱包逐笔授权，创建交易在铭文输出脚本尾部写入 SIGMA 身份签名（分隔符、`SIGMA`/`BSM`、签名地址、65 字节 compact 签名、vin）；SIGMA 验证通过且创建投影写入成功为 201 registered，素材缺失或不完整为 202 evidence-pending，素材齐全但签名、签名地址派生或 vin 明确不成立为 422 `ARTIFACT_SIGNATURE_INVALID`；创建成功后资产可读取（Inscription ID、内容、creator），编号为空或待确认，尚未关联；取消或失败保留草稿、不产生 Artifact |
-| F-AR-03 | SetCurrentArtifact | 钱包持有的 Artifact、当前 BAP ID、Review 快照 → 资格 `V-AR-02` 与规则 `AR-04`、`AR-05` 校验通过后逐笔签名；成功时新 Binding 为 `ACTIVE`、原 `ACTIVE` 转 `HISTORICAL`；失败或取消保留原 Current；重复设置当前资产不触发授权 |
+| F-AR-02 | CreateArtifact | 内容来源（默认内容或单张 PNG/JPEG）、名称、当前 BAP ID → 本地草稿与 Review 快照；经钱包逐笔授权，创建交易在铭文输出脚本尾部写入 SIGMA 身份签名（分隔符、`SIGMA`/`BSM`、签名地址、65 字节 compact 签名、vin）；SIGMA 验证通过且创建投影写入成功为 200 registered，素材缺失/不完整或签名、签名地址派生、vin 确定不成立为 422 `ARTIFACT_SIGNATURE_INVALID`；创建成功后资产可读取（Inscription ID、内容、creator），创建者 BAP 自动成为初始 ownerBapId，编号为空或待确认，不自动 BIND；取消或失败保留草稿、不产生 Artifact |
+| F-AR-03 | SetCurrentArtifact | 当前 ownerBapId 的 Artifact、当前 BAP ID、Review 快照 → 资格 `V-AR-02` 与规则 `AR-04`、`AR-05` 校验通过后逐笔签名；成功时新 Binding 为 `ACTIVE`、原 `ACTIVE` 转 `HISTORICAL`；BIND 只做 Current 选择，不改变 ownerBapId；失败或取消保留原 Current；重复设置当前资产不触发授权 |
 | F-AR-04 | GetArtifactDetail | Inscription ID 或详情入口 → 详情视图 `Q-AR-03`：数字 ID 与编号状态、关联身份、内容、持有、Proof 与关联历史分层展示；没有有效关联时明确“当前没有关联身份”；creator、signer、owner 与关联身份分别标注 |
 | F-AR-05 | ObserveInscriptionNumber | Inscription ID 或 Origin 与 network → 编号观测 `V-AR-01`：未入块为待确认，已确认未回填为解析中，达到稳定阈值前为已分配，达到阈值为稳定，检测到重组为重新核实中，来源不可用或查询失败为待核实；查询失败保留带时点的上次结果；不本地发号；状态判定见 §9.4.2 |
-| F-AR-06 | TransferArtifact | 当前钱包控制的资产输出、接收地址、network → 接收地址校验通过并取得新鲜 WalletOutput 与所需 BEEF 后 Review；转移交易逐笔身份签名；转移结果与 ownership、Binding 重验分开表达；结果待核实期间禁止再次转移与设置 Current |
+| F-AR-06 | TransferArtifact | 当前 owner BAP 的资产输出、接收方 BAP Identity、network → 解析接收方 BAP 的 root address，取得新鲜 WalletOutput 与所需 BEEF 后 Review；转移交易把 1-sat 输出锁到接收方 root address，并在 MAP 写 `toBapId`；广播后发送事件，后端实时校验并更新 ownerBapId；归属按 BAP 判断，不按地址；广播即生效，不显示“归属待确认” |
 | F-AR-07 | RemoveOrReplaceBinding | 当前 BAP ID、失效关联及其原因 → Review 明确只改变关联；移除后 `ACTIVE` 转 `HISTORICAL` 并保留结束原因与时点；资产、Identity、关联历史与 Proof 不删除；身份页回到无 Current，或替换为其他已通过资格校验的资产 |
 | F-AR-08 | FindArtifactByNumber | 数字 ID 查询输入 → 查找结果 `Q-AR-01`：去除首尾空格后接受 `0` 或非零开头的十进制数字串，并允许一个前置 `#`；负数、小数、科学计数法、分隔符与多个 `#` 判为输入无效并提示修正，前导零提示规范形式；全程按字符串处理，不转换为数值类型，以免超出安全整数范围时丢失精度；先按编号定位 Artifact，再核验 Origin 与当前 `ACTIVE` Binding，最后展示关联 BAP ID；分别返回找到且有关联、找到但无关联、编号待核实、确定未找到、输入无效与服务错误 |
 
@@ -60,7 +62,7 @@ Burn 与重铭刻编辑
 
 ### 7.6 `BapNFT`
 
-E-AR-01 是 Artifact 的产品实体：Inscription ID 是资产身份，Origin 是当前 1Sat 单聪输出链的定位键，Inscription Number 是外部索引事实，owner 是输出控制者。它不持有 Binding，关联由 E-AR-02 表达；不持有 BAP Identity 或 Profile，也不因持有或创建而推定任何 BAP 归属。
+E-AR-01 是 Artifact 的产品实体：Inscription ID 是资产身份，Origin 是当前 1Sat 单聪输出链的定位键，Inscription Number 是外部索引事实，`owner` 地址只表达当前输出控制者，`ownerBapId` 表达归属。CREATE 的创建者 BAP 是初始 `ownerBapId`；TRANSFER 后为最新 `toBapId`；地址轮换不改变 `ownerBapId`。它不持有 Current Binding，关联由 E-AR-02 表达；不持有 BAP Identity 或 Profile。
 
 | 编号 | 属性/类型 | 必填与默认 | 唯一性、可变性与格式/来源 |
 | --- | --- | --- | --- |
@@ -71,18 +73,18 @@ E-AR-01 是 Artifact 的产品实体：Inscription ID 是资产身份，Origin �
 | AR-A05 | `numberObservedAt?: datetime` | 随成功观测存在 | 最近一次成功核实编号、确认数、主链归属与来源的时点；只读派生；不得用请求到达时间或缓存刷新时间补造 |
 | AR-A06 | `ordinalNumber?: decimal string` | 解析后存在 | 标识具体 satoshi 的十进制字符串；超出安全整数范围仍须保真；缺失表示未解析，不表示不存在 |
 | AR-A07 | `origin: string` | 必填，无默认 | 当前 1Sat 单聪输出链起点，格式 `txid_vout`；作为关联与查询的领域定位键；输出被打包进大于 1 satoshi 的输出后不再延续，原 Origin 失效（可视为 burn）；再次进入单聪输出会产生新 Origin，旧 Binding 不得沿用 |
-| AR-A08 | `currentOutpoint: string` | 必填，无默认 | 当前持有输出的 `txid_vout`；转移核实后更新；过期输出不得用于转移或关联资格判定 |
+| AR-A08 | `currentOutpoint: string` | 必填，无默认 | 当前持有输出的 `txid_vout`；由 `artifact_transfer` 账本推导，投影只保存 `created_outpoint`；过期输出不得用于转移或关联资格判定 |
 | AR-A09 | `currentSequence?: int` | 可缺，无默认 | 当前转移链位置（OrdFS `seq`）；由 Indexer 解析结果提供；只表达链条位置，不用于推算编号、确认数或 ownership |
 | AR-A10 | `contentType: MIME string` | 完整模型必填 | 铭文原始内容类型；用于预览安全判定 `V-AR-04`；存在类型不等于可预览 |
 | AR-A11 | `contentUri?: string` | 可缺，无默认 | 受控内容源读取引用；创建 201 为 Inscription ID 原值；只作读取来源，不替代内容字节、Origin 或 ownership 证据 |
 | AR-A12 | `inscriptionName?: string` | 可缺，无默认 | 铭文内容中的原始名称（如 `ord` MAP 的 `name`）；创建后不随 MAP 更新改变；缺失显示未记录，不补造 |
 | AR-A13 | `mapName?: string` | 可缺，无默认 | 沿转移链合并后的当前 MAP 名称，后写覆盖前写；变化不修改 AR-A12，也不修改铭文图片 |
-| AR-A14 | `owner?: address` | ownership 核实前可缺 | 当前输出控制者的地址观测；创建 201 可先写入铭文 1-sat 输出的 P2PKH 地址并保持 `ownership_status=PENDING`；失去控制权后保留带时点的上次观测并标待核实；不得解释为 BAP ID、creator 或身份归属 |
+| AR-A14 | `owner?: address` | 可缺 | 当前输出控制者的地址观测，只表达链上控制；创建时可写入铭文 1-sat 输出的 P2PKH 地址；转移后可记录接收 root address；不得解释为 BAP ID、`ownerBapId`、creator 或 Current 关联 |
 | AR-A15 | `creator?: string（BAP ID）` | 有归属证据时存在 | 创建操作的操作身份；创建场景由 [Identity V-ID-06](../identity/核心认知-Identity.md#710-identity-证明与查询模型)的 SIGMA 签名形式判定：铭文输出 SIGMA tape 中已验证的签名地址经 `BapId.derive` 得到 BAP ID，且必须等于操作 BAP ID；不得由 owner、AIP-only 签名、自报字段或未验证的 signer 展示推断；无证据显示未归属 |
 | AR-A16 | `status: ArtifactStatus` | 完整模型必填，不默认 `CREATED` | Artifact 产品状态，取值见 §9.4.1；不是链上交易状态，也不是编号状态 |
 | AR-A17 | `createdAt: datetime` | 完整模型必填，无默认 | 创建交易证据中的时点及其来源；不可变；不得用 HTTP 到达时间或本地草稿时间补造 |
-| AR-A18 | `ownershipVerification: enum` | 完整模型必填，不默认 `VERIFIED` | ownership 核实分层，取值 `VERIFIED / PENDING / TRANSFER_PENDING / ORIGIN_INVALID`，判定见 §9.4.5；未知不得按有效处理 |
-| AR-A19 | `transfer?: TransferEvidence` | 转移提交后存在 | 最近一次转移的证据引用：TxID、接收地址、network、提交与核实结果、确认数与观测时点；结果未知时只保存待核实记录，不把接收地址写为 owner |
+| AR-A18 | `ownerBapId: string` | 完整模型必填 | 当前 owner BAP ID；CREATE 为创建者 BAP，TRANSFER 后为最新 `toBapId`；BAP 地址轮换不改变；不等于 Current Binding |
+| AR-A19 | `transfer?: TransferEvidence` | 转移提交后存在 | 最近一次转移的证据引用：TxID、`toBapId`、接收 root address、network、提交与实时确认结果、确认数与观测时点；归属只按 `toBapId`，不把接收地址写为 ownerBapId |
 
 Inscription body、可沿链更新的 MAP metadata 与当前 ownership 必须分别展示和判定。E-AR-01 不组建跨域事务，不持有 BAP Identity、Profile 或 Current Binding；creator、signer、owner 与 Binding 是四个独立概念（[共有核心认知 §4](../核心认知-共有.md#4-全局不变量)第 5、21 项）。SIGMA 签名地址属于创建证据，creator 是该地址经 `BapId.derive` 得到的 BAP ID；signer 地址与 creator 分别展示，不与 owner 或 Binding 互推。
 
@@ -112,7 +114,7 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 | 模型 | 属性编号与逻辑内容 | 约束与来源 |
 | --- | --- | --- |
 | V-AR-01 InscriptionNumberObservation | NO-A01 `inscriptionId: string`；NO-A02 `result: enum`（取值见 §9.4.2）；NO-A03 `inscriptionNumber?: decimal string`；NO-A04 `confirmations?: int`（铭文交易）；NO-A05 `observation: object`（network/scope、来源、覆盖、`observedAt`）；NO-A06 `previous?: object`（上次已核实编号、确认数与时点） | 编号只由 Indexer 或公共索引回填，不本地发号；查询失败保留上次结果并标待核实；检测到重组时原编号只作历史信息并重新核实；同一资产可有多次观测，当前结论取最近成功观测 |
-| V-AR-02 BindingEligibility | BE-A01 `assetRef: object`；BE-A02 `bapId: string`；BE-A03 `result: ELIGIBLE / INELIGIBLE`；BE-A04 `reason?: enum`（`ORIGIN_INVALID`、`OWNERSHIP_UNVERIFIED`、`NOT_OWNER`、`DUPLICATE_ACTIVE`、`UNRESOLVED_OPERATION`）；BE-A05 `observation: object` | 资格是从 Origin、ownership 与现有 Binding 派生的判定，不写回 Binding 状态；**编号状态不是关联资格原因**；原因须对应可核实条件；未知按当前不可关联处理并允许重试，不解释为永久失效 |
+| V-AR-02 BindingEligibility | BE-A01 `assetRef: object`；BE-A02 `bapId: string`；BE-A03 `result: ELIGIBLE / INELIGIBLE`；BE-A04 `reason?: enum`（`ORIGIN_INVALID`、`NOT_OWNER`、`DUPLICATE_ACTIVE`、`UNRESOLVED_OPERATION`）；BE-A05 `observation: object` | 资格是从 Origin、`ownerBapId` 与现有 Binding 派生的判定，不写回 Binding 状态；**编号状态不是关联资格原因**；原因须对应可核实条件；未知按当前不可关联处理并允许重试，不解释为永久失效 |
 | V-AR-03 ArtifactProof | AP-A01 `inscriptionId: string`；AP-A02 `inscriptionNumber?: decimal string`；AP-A03 `ordinalNumber?: decimal string`；AP-A04 `origin: string`；AP-A05 `currentOutpoint?: string`；AP-A06 `transactions: 证据引用[]`（创建、关联、转移各自 TxID、操作 BAP ID、签名地址、签名验证结果、确认数与来源）；AP-A07 `observation: object` | 每层证据分别可追溯；签名验证结果只表达密码学归属，不证明现实身份；材料缺失显示未验证，不显示为有效 |
 | V-AR-04 ContentPreviewSafety | CP-A01 `contentType: MIME string`；CP-A02 `mode: INLINE_IMAGE / TYPE_ONLY`；CP-A03 `reason?: string`；CP-A04 `checks: object`（格式与解码检查及来源） | 由内容类型与格式、解码结果派生；只影响预览，不改变 Origin、编号、ownership 或 Binding 判定 |
 | V-AR-05 ArtifactOperationResult | OR-A01 `kind: CREATE / BIND / REMOVE / TRANSFER`；OR-A02 `result: enum`（`SUCCESS / CANCELLED / FAILED / UNKNOWN / PARTIAL`，判定见 §9.4.6）；OR-A03 `operationBapId: string`；OR-A04 `signedCoverage?: object`；OR-A05 `txid?: string`；OR-A06 `relatedOperation?: string`（创建与默认关联的子操作引用）；OR-A07 `observation: object`；OR-A08 `signatureEvidence?: object`（SIGMA 算法、签名地址、派生 `bapId`、inputHash/dataHash/messageHash、验证结论与来源；编码与验证见 Contracts §6.11，不复制 rawTx） | 每笔子操作独立结果；结果未知只查询原操作；未产生交易时不留 TxID，也不制造 tracking 引用 |
@@ -129,8 +131,8 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 | EV-AR-01 | ArtifactCreated | 创建交易已核实且资产记录可读取；附 TxID、操作 BAP ID 与签名验证结果；不证明编号已分配或已设为 Current |
 | EV-AR-02 | InscriptionNumberObserved | 编号观测成功且来源、覆盖与时点齐备；附 V-AR-01；不证明 ownership、签名或 Binding |
 | EV-AR-03 | ArtifactBindingChanged | `ACTIVE` 关联建立或结束（含替换、移除、转出）；附原因、时点与证据引用；由 OwnWord Binding 协议产生，其他客户端不保证理解 |
-| EV-AR-04 | ArtifactOwnershipObserved | ownership 在已核实与待核实之间变化；附 outpoint、来源与时点；不推断 BAP 归属 |
-| EV-AR-05 | ArtifactTransferVerified | 转移交易已确认，outpoint 与 owner 已更新并重新核实；附旧、新 outpoint 与关联重验结果 |
+| EV-AR-04 | ArtifactOwnershipObserved | 当前 outpoint/owner 地址的链上观测变化；只表达链上控制，不改变 `ownerBapId`，不推断 BAP 归属 |
+| EV-AR-05 | ArtifactTransferred | 转移事件校验通过或实时查询确认；附旧/新 outpoint、`fromBapId`/`toBapId`、root address 与确认结果；广播即发布，重组待办 |
 
 ### 7.14 OwnWord Binding 协议
 
@@ -141,7 +143,7 @@ OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。�
 - 输入花费 Artifact 当前 1-satoshi 输出；输出把同额 1-satoshi 重新锁定给同一 owner，另含 OP_RETURN Binding 载荷与找零。
 - 不重铭刻、不修改 Inscription 内容、不改变 Origin；只改变当前 outpoint/sequence。
 - 同一 BAP ID 的 `BIND` 交易按链上顺序最新有效者胜出；旧记录转 `HISTORICAL`。`UNBIND` 使当前关联结束。
-- Artifact 被转移给其他 owner、Origin 失效或出现更新的有效 Binding 时，旧 Binding 不再作为当前结果；历史保留。
+- Artifact 被转移给其他 BAP、Origin 失效或出现更新的有效 Binding 时，旧 Binding 不再作为当前结果；历史保留。
 - 交易必须同时满足：BAP 身份签名覆盖 canonical Binding 载荷；owner 花费签名覆盖整笔交易。缺少任一证据不得成为 `ACTIVE`。
 
 **载荷（逻辑字段，字节编码由实现设计与 Contracts 冻结）**
@@ -161,7 +163,7 @@ OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。�
 - 同一 BAP ID 只保留一个 `ACTIVE` Binding：最新有效 `BIND` 胜出；旧记录转 `HISTORICAL`，保留替换时点与证据。
 - 同一 Origin 只对应一个当前 BAP ID：新 BAP ID 的有效 `BIND` 使旧 BAP ID 在该 Origin 上的关联转历史。
 - Binding 不要求 Inscription Number：编号未分配、解析中、待核实或重组都不阻止 `BIND`/`UNBIND`；编号只影响展示、按编号查找与稳定性提示。
-- 转移后的新持有人必须重新 `BIND`；不能从转移接收地址、owner 或旧 Binding 推导新身份。
+- BIND 的前提是 `binding.bapId == ownerBapId`；转移后的新 owner BAP 必须重新 `BIND`，不能从接收地址、owner 地址或旧 Binding 推导身份。
 - Binding 记录不得作为 owner、creator、signer 或现实身份证明；其有效性只来自协议载荷、双签名与链上顺序。
 
 **互通边界**
@@ -170,6 +172,18 @@ OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。�
 - OwnWord 必须在协议版本变化时保留旧版本解析能力，或在核心认知 §12 登记迁移；不得用数据库字段、私有 API 或本地记录替代链上绑定证据。
 - 协议说明与字节编码必须随实现发布并可被读取；不得扩展为通用私有 Schema，也不得用于 Content、Relationship 等其他业务。
 
+
+### 7.15 Artifact 转移协议
+
+Artifact 转移是 BAP → BAP 的归属变更，不是普通地址转账。
+
+- 输入花费 Artifact 当前 1-satoshi 输出，并由当前 owner 花费签名。
+- 输出把同额 1-satoshi 锁定到接收方 BAP 的 root address；地址只表达链上控制。
+- 输出附带 MAP：`app=ownword`、`type=artifact-transfer`、`origin=<origin>`、`toBapId=<接收 BAP ID>`。
+- 归属只看 `toBapId`；接收地址、owner 地址与 BAP 地址轮换都不改变归属。
+- 钱包广播后前端发送事件；后端实时校验 rawTx 并更新 `ownerBapId`，不显示“归属待确认”。
+- 转移不需要接收方在线或签名；接收方要设为 Current 仍需重新 `BIND`。
+- 本轮不处理重组与外部钱包直接转移，见 §12 第 10、11 条。
 
 ## 8. 关系
 
@@ -287,7 +301,7 @@ HISTORICAL --> [*] : 只保留历史
 | 系统状态 | 判定条件 | 用户表达 | 不能推断 |
 | --- | --- | --- | --- |
 | `UNBOUND` | 该 BAP ID 没有 `ACTIVE` Binding | 未设置数字 ID | 钱包没有资产、身份能力缺失 |
-| `ACTIVE` | 关联通过资格与授权，Origin 可解析且证据可核实 | 当前数字 ID | 编号稳定、ownership 已核实、身份签名有效 |
+| `ACTIVE` | 关联通过资格与授权，Origin 可解析且证据可核实 | 当前数字 ID | 编号稳定、`ownerBapId == binding.bapId`、身份签名有效 |
 | `HISTORICAL` | 关联已结束且保留结束原因与时点 | 关联历史 | 资产失效、Identity 删除 |
 | `INVALID` | 资格或证据失效、结束未确认或核实失败 | 关联待核实或不可用，可重试 | 资产不存在、关联永久失效 |
 
@@ -296,7 +310,7 @@ HISTORICAL --> [*] : 只保留历史
 | 用户状态 | 判定条件 | 用户表达 | 不能推断 |
 | --- | --- | --- | --- |
 | Not Used | 没有 `ACTIVE`，也没有待核实的当前候选 | 未设置数字 ID，可设置 | 身份缺少该能力、钱包没有资产 |
-| Current | 存在 `ACTIVE` Binding 且资格复核通过 | 当前数字 ID | 编号已稳定、ownership 已核实 |
+| Current | 存在 `ACTIVE` Binding、`binding.bapId == ownerBapId` 且资格复核通过 | 当前数字 ID | 编号已稳定、链上确认已完成 |
 | Historical | 只有 `HISTORICAL` 记录，没有 `ACTIVE` | 关联历史 | 资产失效、历史关联仍可作为当前结果 |
 | Unavailable | 关联存在但资格核实失败或待核实（`INVALID` 或查询失败） | 关联待核实或不可用，提供重试 | 资产不存在、关联永久失效 |
 
@@ -305,37 +319,40 @@ HISTORICAL --> [*] : 只保留历史
 | 资格原因 | 成立条件 | 用户表达 | 不能推断 |
 | --- | --- | --- | --- |
 | `ORIGIN_INVALID` | Origin 无法解析或不再延续 | Origin 不再有效 | 资产被删除、编号已变更 |
-| `OWNERSHIP_UNVERIFIED` | ownership 未核实、来源冲突或查询失败 | 所有权待核实，请重试 | 当前钱包一定不持有 |
-| `NOT_OWNER` | 已核实当前输出不受当前钱包控制 | 当前钱包不控制此输出 | 资产属于他人身份 |
+| `NOT_OWNER` | 当前 `ownerBapId` 不等于操作 BAP ID | 不是该 Artifact 的 owner BAP | 资产不存在、可以伪造归属 |
 | `DUPLICATE_ACTIVE` | 同一 BAP ID 已有其他 `ACTIVE`，或同一 Origin 已有其他当前 BAP ID | 存在唯一性冲突，需替换或移除 | 数据被删除、可以并存两个当前关联 |
 | `UNRESOLVED_OPERATION` | 同一 BAP ID 或同一资产的先前操作结果未知 | 先前操作结果待核实，先查询 | 操作失败、可以重新签名 |
 
-编号状态不是关联资格原因：`NUMBER_PENDING`、`NUMBER_RESOLVING`、`NUMBER_REORGED`、`NUMBER_UNVERIFIED` 都不阻止 `BIND`/`UNBIND`，只影响数字 ID 展示、按编号查找与稳定性提示。关联资格只由 Origin、ownership、双向唯一与未决操作决定。
+编号状态不是关联资格原因：`NUMBER_PENDING`、`NUMBER_RESOLVING`、`NUMBER_REORGED`、`NUMBER_UNVERIFIED` 都不阻止 `BIND`/`UNBIND`，只影响数字 ID 展示、按编号查找与稳定性提示。关联资格只由 Origin、ownerBapId、双向唯一与未决操作决定。
 
-#### 9.4.5 ownership 与核实分层
+#### 9.4.5 BAP 归属
 
-ownership 只回答“当前输出由谁控制”，不回答“属于哪个 BAP Identity”。核实结论必须带来源、覆盖与时点，未知不得按有效处理，“未知”与“已核实不持有”分别表达。创建 201 写入的输出地址只作为创建证据中的 owner 观测，`ownership_status` 保持 `PENDING`；BIND/REMOVE 成功也不自动改为 `VERIFIED`，只有成功的 OWNERSHIP 观测可置 `VERIFIED`。
+Artifact 归属只回答“属于哪个 BAP Identity”，不再按 owner 地址分层。
 
-```plantuml
-@startuml
-[*] --> PENDING
-PENDING --> VERIFIED : 当前输出、owner 与主链归属已核实
-VERIFIED --> PENDING : 查询失败、来源冲突或覆盖不足
-VERIFIED --> TRANSFER_PENDING : 转移已提交，接收与所有权待核实
-TRANSFER_PENDING --> VERIFIED : 新输出与新 owner 已核实
-TRANSFER_PENDING --> PENDING : 核实失败或结果未知
-VERIFIED --> ORIGIN_INVALID : Origin 不再延续
-PENDING --> ORIGIN_INVALID : 重新解析确认 Origin 失效
-TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
-@enduml
+```text
+ownerBapId =
+  有已生效 TRANSFER → 最新 TRANSFER 的 toBapId
+  无 TRANSFER       → projection.createdBapId（CREATE 创建者 BAP）
+
+isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 ```
 
-| 取值 | 判定条件 | 用户表达 | 不能推断 |
-| --- | --- | --- | --- |
-| `VERIFIED` | 当前 outpoint 与 owner 由来源充分的最新观测确认，主链归属可核实 | 当前 owner | 身份归属、Binding 有效、编号稳定 |
-| `PENDING` | 查询失败、来源冲突或覆盖不足 | 所有权待核实，保留上次观测与时点 | 当前钱包一定持有或一定不持有 |
-| `TRANSFER_PENDING` | 转移已提交，接收与所有权尚未核实 | 转移结果待核实 | 接收者已拥有、原关联必已失效 |
-| `ORIGIN_INVALID` | 资产被打包进大于 1 satoshi 的输出，或 Origin 无法解析 | Origin 不再有效 | 资产被删除、编号已改变 |
+- CREATE 的创建者 BAP 是初始 owner BAP，不需要额外 BIND 即“属于创建者”。
+- 转移是 BAP → BAP；1-sat 输出锁到接收 BAP 的 root address，MAP 写 `toBapId`。
+- 归属只看 `toBapId`；接收地址、owner 地址、BAP 地址轮换都不改变归属。
+- 转移广播即视为生效；前端发送事件，后端实时校验并更新。结果页不显示“归属待确认”。
+- BIND 只做 Current 选择，不改变 owner BAP；Current 有效的前提是 `binding.bapId == ownerBapId`。
+- 重组暂不处理，登记为 §12 待确认；`REORGED` 只作为账本预留状态，不参与当前归属。
+
+可观察结论：
+
+| 场景 | ownerBapId | 用户表达 |
+| --- | --- | --- |
+| 刚创建，无转移 | 创建者 BAP | 属于创建者，未设为 Current |
+| 已从 A 转给 B | B | 当前归 B |
+| B 再转回 A | A | 当前归 A |
+| BAP 轮换 root address | 不变 | 归属不变 |
+| Current Binding 的 BAP 不是 ownerBapId | 不变 | Current 无效 |
 
 #### 9.4.6 结果边界与操作异常
 
@@ -381,7 +398,7 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 
 - 有效 1Sat Inscription 必须位于 1-satoshi Output；在大于 1 satoshi 的输出上铭刻不构成有效 1Sat Ordinal，也不产生可沿用的 Origin。
 - 创建、关联、移除与转移的身份签名由 Wallet 完成，遵循 [Identity §6.4](../identity/核心认知-Identity.md#64-全部链上交易的身份归属)；平台禁止获取 Private Key、Seed Phrase 或 WIF（[共有核心认知 §10.1](../核心认知-共有.md#101-安全与权限)）。
-- 关联、转移与移除只对当前钱包可控制的输出开放；BAP ID、Inscription Number、数字 ID 与钱包地址不能互相替代，也不能作为接收地址。
+- 关联、转移与移除只对当前 owner BAP 可控制的输出开放；转移的产品输入是接收方 BAP ID，root address 由 OwnWord 解析；BAP ID、Inscription Number、数字 ID 与任意钱包地址不能互相替代，BAP ID 也不能直接作为链上脚本。
 - 转移前必须取得新鲜的 WalletOutput 与所需 BEEF，并在签名前再次核查；不得只复用历史 outpoint、旧缓存或公共只读输出。
 - 账户切换、断开钱包或会话与 scope 变化必须终止未提交的 Review 与旧授权；已提交交易保留原身份归属，不宣称撤回，也不在新账户下续办。
 - 提交前必须持久化操作标识、原身份、对象与 Review 快照；保存失败不进入提交。结果未知时禁止同一 Artifact 的冲突写入与同一 BAP ID 的其他 Current 变更。
@@ -401,7 +418,7 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | AR-09 | 账户切换、旧授权与旧响应处理：§9.4.6、§10.4.1 |
 | AR-10 | 内容预览安全与元数据纯文本展示：§7.12 V-AR-04、§10.4.3 |
 | AR-11 | creator、signer、owner 与 Binding 分别表达、不互推；创建 creator 由已验证的 SIGMA 签名地址经 `BapId.derive` 判定：§7.6、§7.7、§8 |
-| AR-12 | 接收地址校验，禁止用 BAP ID 或编号代替地址：§6.1 F-AR-06、§10.4.1 |
+| AR-12 | 转移输入为接收方 BAP ID；root address 由 OwnWord 解析并写入 1-sat 输出；禁止用编号、任意地址或 BAP ID 字符串替代解析结果：§6.1 F-AR-06、§10.4.1 |
 | AR-13 | 数字 ID 以十进制字符串解析与查找：§6.1 F-AR-08、§7.12 Q-AR-01 |
 | AR-14 | 未知、未找到与服务错误分别表达：§7.12 Q-AR-01、§9.4.2、§10.4.5 |
 | AR-15 | 操作记录与结果未知时阻止冲突写入：§9.4.6、§10.4.1 |
@@ -453,8 +470,8 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 32 | Review 之后修改内容、更换目标资产或切换账户时，旧 Review 与旧授权失效；已提交交易留在原身份，不由新身份续办。 |
 | 33 | 详情分层展示数字 ID 与编号状态、关联身份、内容、持有与 Proof；creator、signer、owner 与关联身份分别标注，只有对应证据存在时才显示具体身份。 |
 | 34 | 内容为 HTML、SVG、脚本、损坏图片或元数据含标记时，不执行内容或标记，只显示类型与占位；内容无法预览不改变 Origin 与关联资格判定。 |
-| 35 | 设置 Current 只有在 Origin 可解析、ownership 已核实且双向唯一校验通过后才进入 Review 并签名；编号未分配/待核实不阻塞；成功才替换，失败或取消保留原 Current；重复设置当前资产不触发授权。 |
-| 36 | 转移前获取新鲜输出并校验接收地址；输出过期、地址无效、只有花费签名或结果待核实时阻止再次转移，不预先宣布接收者拥有或原关联失效。 |
+| 35 | 设置 Current 只有在 Origin 可解析、`ownerBapId == binding.bapId` 且双向唯一校验通过后才进入 Review 并签名；编号未分配/待核实不阻塞；成功才替换，失败或取消保留原 Current；重复设置当前资产不触发授权。 |
+| 36 | 转移前获取新鲜输出并解析接收 BAP 的 root address；输出过期、BAP 无 root address、只有花费签名或事件校验失败时阻止；广播后即更新 ownerBapId，不预先宣布 Current。 |
 | 37 | 移除关联只改变关联：资产、Identity、关联历史与 Proof 保留，身份页回到无 Current 或替换为其他有效资产；服务临时不可用显示待核实并允许重试。 |
 | 38 | 数字 ID 查找按字符串处理：`165` 与 `#165` 结果一致；前导零、负数、小数、科学计数法与多个 `#` 提示修正；超出安全整数范围的数字串不丢精度；快速更换查询时旧响应不覆盖新结果。 |
 | 39 | 查找结果区分找到且有关联、找到但无关联、编号待核实、确定未找到、输入无效与服务错误；待核实状态下不提供未经核实的身份跳转。 |
@@ -463,11 +480,12 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 42 | 铭文已确认但索引未回填编号时显示编号解析中且不显示编号；新交易接收成功不自动分配编号，等待时间不自动增加确认数；查询失败保留带时点的上次结果并标待核实，不伪造确认数递增，也不把待核实显示为空编号或已稳定；检测到重组时显示编号重新核实中，与查询失败的待核实分别表达、互不覆盖。 |
 | 43 | OwnWord Binding 交易花费并重锁 Artifact 当前 1-sat 输出；BAP 签名覆盖 Binding 载荷、owner 花费签名覆盖整笔交易；缺少任一签名不得成为 ACTIVE；转移或 UNBIND 后旧关联转历史。 |
 | 44 | 编号未分配、解析中、重组或待核实时仍可建立 Current；编号只影响展示、按编号查找与稳定性提示，不作为关联资格原因。 |
-| 45 | 创建交易的铭文输出带完整 SIGMA tape，签名地址、65 字节 compact 签名与 vin 齐全；验证通过且投影写入成功返回 200（v0.2.0；原 201），投影 `inscriptionId=origin=currentOutpoint=txid_vout`、`owner` 取 1-sat 输出 P2PKH 地址、`creatorBapId` 取 SIGMA 地址、`ownership_status=PENDING`、`coverage=PARTIAL`、`contentUri` 为 Inscription ID；素材缺失、不完整或签名、地址派生、vin 确定不成立统一 422 `ARTIFACT_SIGNATURE_INVALID`（原 202/422 分流），失败不写投影。 |
-| 46 | `rawTx` 接受 raw、EF（BRC-30）、BEEF（BRC-62）三种编码，服务端按格式识别；EF/BEEF 提供每个输入 prevout 后，BIND/REMOVE 验证 owner 花费签名并写 `ACTIVE`/`HISTORICAL`、返回 200（重放 200）；raw 不含 prevout 时 BIND/REMOVE 返回 422（原 202）；任一格式解析失败为 422。 |
+| 45 | 创建交易的铭文输出带完整 SIGMA tape，签名地址、65 字节 compact 签名与 vin 齐全；验证通过且投影写入成功返回 200；投影写 `created_txid`、`created_outpoint=txid_vout`、`created_owner_address`、`created_bap_id=创建者 BAP`、`contentUri`；不写 `ownership_status/source/observed_at`，不自动 BIND；素材缺失、不完整或签名、地址派生、vin 确定不成立统一 422 `ARTIFACT_SIGNATURE_INVALID`，失败不写投影。 |
+| 46 | `rawTx` 接受 raw、EF（BRC-30）、BEEF（BRC-62）三种编码，服务端按格式识别；EF/BEEF 提供每个输入 prevout 后，BIND/REMOVE 验证 owner 花费签名并写 `ACTIVE`/`HISTORICAL`、返回 200（重放 200），同时写 `artifact_transfer(kind=BIND/REMOVE)` 更新当前 outpoint；raw 不含 prevout 时返回 422；任一格式解析失败为 422。 |
 | 47 | 与 Yours 参考实现的 CREATE 对照：铭文输出脚本在归一化签名字段后逐字节一致，输入 outpoint、输出顺序与金额、OP_RETURN 位置与 1-sat 输出一致；Node 与 Java 双向验签通过。Binding 是 OwnWord 独有协议，没有 Yours 对照物，只要求 P2PKH 花费、1 sat 重锁与 OP_RETURN 位置符合 1Sat 形态，不声称与 Yours 互通。 |
+| 48 | Artifact 转移为 BAP → BAP：接收方由 BAP Identity 指定，root address 由 OwnWord 接口解析；1-sat 输出锁到该地址，MAP 写 `toBapId`；钱包广播后前端发送事件，后端实时校验 rawTx 并更新 `ownerBapId`；归属不按地址比较，BAP 地址轮换不改变归属；广播即生效，不显示“归属待确认”；重组暂不处理，登记待办。 |
 
-本节是可观察的判定条件，不代表已在原型或生产环境验证；编号 `2`、`4`、`5`、`12`–`15` 沿用原分册编号与语义，`45`–`47` 为 2026-12-05 交易格式与 SIGMA 决策新增。生产证据要求见 §10.4.5，BDD 场景见 [artifact.feature](../../contracts/acceptance/artifact.feature)。
+本节是可观察的判定条件，不代表已在原型或生产环境验证；编号 `2`、`4`、`5`、`12`–`15` 沿用原分册编号与语义，`45`–`48` 中 `45`–`47` 为 2026-12-05 交易格式与 SIGMA 决策新增，`48` 为 2026-12-17 BAP 归属与转移决策新增。生产证据要求见 §10.4.5，BDD 场景见 [artifact.feature](../../contracts/acceptance/artifact.feature)。
 
 ## 12. 待确认
 
@@ -482,6 +500,9 @@ TRANSFER_PENDING --> ORIGIN_INVALID : 转移输出不满足单聪链
 | 7 | **内容读取与预览安全**：2026-12-05 用户裁决 v0.1.0 增加受限内容读取，仅对静态 PNG/JPEG 内联预览，其他类型仍 TYPE_ONLY；仍需确定内容读取端点、字节上限、格式/解码检查、缓存与超时、恶意内容 fixtures（HTML、SVG 脚本、动图、损坏图片、含标记元数据）。由 Artifact 前后端实施任务负责，以端点契约、安全测试与浏览器验证关闭；关闭前按 §10.4.3 只显示类型与占位，不得内联 HTML/SVG/脚本。 |
 | 8 | **编号、ownership 与关联历史的存储与索引覆盖**：编号观测、确认数、主链归属、Origin 流转与关联历史的保存位置、保留期、重建方式与覆盖范围未定；是否新增 Artifact 表或复用平台既有存储由平台存储负责人裁决。由 metanet4j 与平台存储负责人负责，以覆盖说明、重建演练与重组样例关闭；关闭前只保存可重建投影，不宣称已覆盖全网。 |
 | 9 | **Artifact 操作的归属证据（设计已关闭，2026-12-05）**：创建交易的归属证据采用 SIGMA tape，位于铭文输出脚本尾部（分隔符 + `SIGMA`/`BSM`/签名地址/65 字节 compact 签名/vin）；`inputHash = SHA256(outpointBytes(vin))`、`dataHash = SHA256(scriptPrefix)`、`messageHash = SHA256(inputHash \|\| dataHash)`，以 BSM compact 签名验证，`creatorBapId` 由签名地址经 `BapId.derive` 取得。编码、验证顺序与 201/202/422 边界见 [Contracts §6.11](../../contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md)；验证器为 `SigmaArtifactSignatureVerifier`。关闭依据：[决策记录：Artifact 交易格式与 SIGMA](决策记录-Artifact交易格式与SIGMA-v0.1.0-20261205.md)、参考 `Sigma.computeInputHash/computeDataHash/computeMessageHash` 与 Java `Sigma`/`AipHelper`。剩余实现、真实交易向量与 Yours parity 由 `OQ-BE-AR-11` 与 test-java `artifact_v010` 承接，Binding 验证器由 `OQ-BE-AR-04` 承接；关闭前不得自造其他私有字段。转移的身份签名见第 5 条。 |
+| 10 | **转移重组处理**：本轮按“广播即生效”更新 ownerBapId，重组、未确认和替换交易暂不处理；`REORGED` 只预留状态。待办：重组回退、恢复上一条有效 transfer、重算当前 outpoint/ownerBapId 与 Current。 |
+| 11 | **转移发现范围**：本轮只处理经过 `POST /api/v1/artifact-transfers/sync` 上报的转移；用户在其他钱包直接转走、未发送事件时，OwnWord 不会自动发现。待办：定时任务扫描与外部转移对账。 |
+
 
 ## 依据
 

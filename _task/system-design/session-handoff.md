@@ -1,5 +1,11 @@
 # 当前交接
 
+## Artifact BAP 归属与转移方案（2026-12-17）
+
+- 交付[Artifact BAP 归属与转移改造方案](spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md)，状态 needs-review：CREATE 创建者 BAP 为初始 owner；TRANSFER 为 BAP → BAP，复用 MAP `toBapId`；BIND 只选 Current；广播即生效，前端事件 + 后端实时确认；不做定时任务，重组待办。
+- 核心认知已更新 `ownerBapId`、§7.15 转移协议、§9.4.5 BAP 归属、§11/§12；领域设计已更新 `D-AR-17`、端口、事件、`OQ-AR-13/14`。
+- 下一步：胡先生复核方案、DDL、转移协议与待办，确认后再实施。
+
 ## Artifact 统一幂等与 v1.0-refactor 工作区（2026-12-16）
 
 - 任务 harness：`_task/develop-spaces/v1.0-refactor`（AGENTS、feature_list、progress、session-handoff、init.sh、doc）。代码 worktree 保留在 `_task/backend-worktree/refactor-v1.0/metanet4j-component`、`_task/fronted-worktree/refactor-v1.0/ownword-web`、`_task/prototype-worktree/ownword-v0.1.0/ownword-prototype`。

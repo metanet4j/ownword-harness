@@ -2,6 +2,12 @@
 
 当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
 
+## Artifact BAP 归属与转移方案（2026-12-17）
+
+- 交付[Artifact BAP 归属与转移改造方案](spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md)，状态 needs-review：CREATE 的创建者 BAP 为初始 owner；TRANSFER 为 BAP → BAP，复用 MAP `toBapId`；BIND 只选 Current；广播即生效，前端事件 + 后端实时确认；不做定时任务，重组待办。
+- 同步更新[Artifact 核心认知](spec/domain/artifact/核心认知-Artifact.md)（ownerBapId、§7.15 转移协议、§9.4.5、§11/§12）与[领域设计](spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)（D-AR-17、端口、事件、OQ-AR-13/14）。
+- 下一步：胡先生复核方案、DDL、转移协议与待办，确认后再实施。
+
 ## Artifact 统一幂等方案与 v1.0-refactor 工作区（2026-12-16）
 
 - 胡先生确定任务名 `v1.0-refactor`。`_task/develop-spaces` 只放任务 harness；代码 worktree 保留在 `_task/backend-worktree`、`_task/fronted-worktree`、`_task/prototype-worktree`，全部执行 `git worktree repair`。任务 harness 使用 harness-creator 初始化。
