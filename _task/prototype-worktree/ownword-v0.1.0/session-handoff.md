@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `5985f61`（`v1.0.0-r5`，内容版本 `v1.0.0`）。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `10201c5`（`v1.0.0-r6`，内容版本 `v1.0.0`）。
 - R17–R21 均已实现、验证并提交，状态均为 `needs-review`。
 - R22 为 OwnWord 1.0.0 Content 多媒体文件管理方案，已随 R26 实现，状态 `needs-review`。
 - R23 为 BitcoinSchema Content Tags 方案，已随 R26 实现，状态 `needs-review`。
@@ -16,6 +16,8 @@
 - 预览：原型与方案页 `http://127.0.0.1:4311/`。
 - 当前门禁为 `npm run check`；`copy.js` CommonJS 兼容已修复，`./init.sh` 尚未复跑。
 
+- R29 为评论修复 A01–A08 与 B01–B02，已实现、验证并提交 `10201c5`（`v1.0.0-r6`）；方案页 `design-proposal-comment-fixes-20261214-192619.html`，对照页 `visual-review-comment-fixes-20261214-194940.html`，截图在 `ownword-prototype/evidence/comment-triage-20261214/`。
+
 ## 唯一下一步
 
-等待胡先生按 R28 对照页验收 Review 修复；R24/R25/R26/R27 继续等待对应功能验收。
+等待胡先生按 R29 对照页验收评论修复；R24/R25/R26/R27/R28 继续等待对应功能验收。

@@ -32,6 +32,7 @@
 | R26 Content 媒体库与标签 | `8d95976` | `visual-review-content-media-tags-v1.0.0-20261212-160100.html` | needs-review |
 | R27 三层评论列表 | `50ea111` | `visual-review-comment-list-v1.0.0-20261212-213500.html` | needs-review |
 | R28 Content 与评论 Review 修复 | `5985f61` | `visual-review-content-fixes-v1.0.0-20261212-230634.html` | needs-review |
+| R29 评论修复 A01–A08 与 B01–B02 | `10201c5` | `visual-review-comment-fixes-20261214-194940.html` | needs-review |
 
 共同验证：每项 `npm run build` 与 `npm run check` 通过；146 条通用模型断言、13 个 Artifact 模型组及 Content/Homepage 检查通过。浏览器走通身份创建/编辑/复制/轮换、Content 空态/失败恢复/四视图/发布/阅读/历史、Artifact 创建到关联/转移/查找/公开身份、评论跟进分享/名单/关系过时/签名复制。受影响页面 axe 无 violations；320px 无横向溢出。
 
@@ -53,4 +54,8 @@ R27 验证：`npm run build/check` 通过；三层评论树、旧数据迁移、
 
 R28 验证：`npm run build/check` 通过；146 模型断言、Content/Media/Social/Homepage/组件边界与 986 key copy 契约通过。浏览器 13 项回归通过，blob 预览、私有阅读、Media axe 三项失败复测通过；390/320 无横向溢出；Media tab 与深链 axe 0 violations。证据见 `evidence/review-fixes-20261212/` 与 `evidence/comment-review-fix-20261212/`。
 
-下一步：胡先生按 R28 对照页验收 Review 修复；R24/R25/R26/R27 继续等待对应功能验收。
+R29 验证：`npm run build` 与 `npm run check` 通过（模型、Content、Media、copy 契约、Artifact、Homepage、社交、组件边界）。实际走通点赞（Like → Review → 签名）与关注（Follow → Review → 签名 → 批准）流程；公开身份页、内容详情页、Find 页在 1366/390/320 下无横向溢出。My Identity 页头主区宽度由 190px 恢复为 712px，姓名单行；标识区两列顶部对齐；Artifacts 筛选改为官方 S2 Picker（160×50，与视图切换同高）；草稿行改为行尾 44px 图标按钮；社交动作三个按钮统一 50×44、背景透明，已按态图标与计数为强调色；评论列表与正文同轴（x=303、宽 760）；Find 页内容轴 960px。未验证：B01 两条新短句未实机触发，深色与中文未逐页复核，axe 未重跑。
+
+原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `10201c5`（`v1.0.0-r6`，内容版本 `v1.0.0`）。
+
+下一步：胡先生按 R29 对照页验收评论修复；R24/R25/R26/R27/R28 继续等待对应功能验收。
