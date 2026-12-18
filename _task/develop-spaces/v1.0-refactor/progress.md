@@ -2,17 +2,20 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17 23:15
-**Active Feature:** artifact-bap-e2e - E2E：Artifact BAP 创建、BIND、转移全链路（in-progress，方案 2）
-**Previous Features:** artifact-bap-prototype（done，cafdbfd）；artifact-bap-backend（done，87e29ee）；artifact-bap-frontend（done，e6f9f34 + 4f71c71 + 202caea）；v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
-**Status:** E2E 主路径真实栈通过（48/0/1）；胡先生选择方案 2，继续补 3 个边界
+**Last Updated:** 2026-12-18 18:20
+**Active Feature:** review-stateless-relationship - Relationship 前端：Review 无快照与去除 Journal（in-progress）
+**Previous Features:** review-stateless-docs（done）；artifact-bap-prototype/backend/frontend（done）；artifact-bap-e2e、v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
+**Status:** Review 无快照文档评审已通过；按 docs → content → relationship → artifact → wallet → identity → e2e 顺序实施。
 
 ## Review 无快照改造（2026-12-18）
 
 - 胡先生确认：所有模块 Review 只展示当前值；删除 Review 快照/失效判断/Journal/恢复/unknown/部分创建恢复；仅 Content 草稿保存；钱包切换清空重填；状态优先后端维护。
 - 文档已按模块目录完成；文档评审子代理通过（P0/P1 清零），代码未启动。
 - `feature_list.json` 已建 7 个顺序任务：docs → content → relationship → artifact → wallet → identity → e2e（按实现评审建议，Identity 最后）。
-- 代码未开始；等待胡先生确认后启动 `review-stateless-content`。
+- 胡先生已授权完成全部代码任务、真实后端 E2E 与关键节点截图；`review-stateless-content` 已启动。
+- 基线 `./init.sh baseline` exit 0：后端 9/64/537（1 skip）；前端 typecheck/lint 通过，520 run / 501 pass / 0 fail / 19 skip。
+- Content 已提交 `0e06921`：Review 当前草稿、发布前保存、无修订预检/写锁/恢复副本；全量 513/494/0/19，真实后端发布测试 10/10。
+- Relationship 已启动，保持一次一个 feature。
 
 ## Artifact BAP 任务队列（2026-12-17）
 

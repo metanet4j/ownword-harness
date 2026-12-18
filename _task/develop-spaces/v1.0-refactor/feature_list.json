@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-content",
+  "activeFeature": "review-stateless-relationship",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -468,7 +468,7 @@
       "dependencies": [
         "review-stateless-docs"
       ],
-      "status": "not-started",
+      "status": "needs-review",
       "goal": "Content 唯一保留草稿持久化，Review 只确认当前草稿。",
       "scope": "app/content-state.tsx、lib/content/{drafts.ts,workspace.ts,publish.ts,revision-check.ts}、Content Review/Publication、测试。",
       "nonGoals": [
@@ -486,8 +486,13 @@
         "钱包切换清空 Review 与未保存输入，草稿按 BAP 隔离保留",
         "typecheck/lint/test 实际通过"
       ],
-      "evidence": [],
-      "nextStep": "等待 Identity 代码完成。"
+      "evidence": [
+        "2026-12-18 基线：./init.sh baseline exit 0；后端 idempotency 9/0、store-sql 64/0、ownword 537/0/1 skip；前端 typecheck/lint exit 0（2 条既有 warning），npm test 520 run / 501 pass / 0 fail / 19 skip。",
+        "2026-12-18 实现：删除 ReviewSnapshot/REVIEW_EXPIRED/修订预检/Web Lock/保存代数/恢复副本；Review 直接读取当前草稿，发布前保存当前草稿，同步失败显示 TxID 与 Bitails，成功仅清理未变化草稿；旧恢复副本读取时过滤。",
+        "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；定向 Content 101 run / 94 pass / 0 fail / 7 skip；全量 npm test 513 run / 494 pass / 0 fail / 19 skip；OWNWORD_API_TEST_URL=http://127.0.0.1:8080 的 content-publish 10/10 pass、0 skip。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor 0e06921；未 push。"
+      ],
+      "nextStep": "人工复核 Content 改造与真实后端发布证据。"
     },
     {
       "id": "review-stateless-relationship",
@@ -496,7 +501,7 @@
       "dependencies": [
         "review-stateless-content"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "关系操作只保留当前输入与后端结果。",
       "scope": "lib/relationship/{journal.ts,execute.ts,api.ts}、app/u/_components/RelationshipActions.tsx、测试。",
       "nonGoals": [
@@ -513,8 +518,10 @@
         "钱包切换清空输入并重新操作",
         "typecheck/lint/test 实际通过"
       ],
-      "evidence": [],
-      "nextStep": "等待 Content 代码完成。"
+      "evidence": [
+        "2026-12-18 Content 已提交 0e06921 并通过全量与真实后端发布测试；按顺序启动 Relationship。"
+      ],
+      "nextStep": "删除 Relationship Journal/已签材料/恢复状态，Review 只确认当前操作。"
     },
     {
       "id": "review-stateless-wallet",
