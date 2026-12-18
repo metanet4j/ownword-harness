@@ -3,9 +3,9 @@
 ## Current State
 
 **Last Updated:** 2026-12-17 23:15
-**Active Feature:** artifact-bap-e2e - E2E：Artifact BAP 创建、BIND、转移全链路（needs-review）
+**Active Feature:** artifact-bap-e2e - E2E：Artifact BAP 创建、BIND、转移全链路（in-progress，方案 2）
 **Previous Features:** artifact-bap-prototype（done，cafdbfd）；artifact-bap-backend（done，87e29ee）；artifact-bap-frontend（done，e6f9f34 + 4f71c71 + 202caea）；v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
-**Status:** E2E 主路径真实栈通过（48 pass / 0 fail / 1 skip）；3 个边界未覆盖，待人工复核
+**Status:** E2E 主路径真实栈通过（48/0/1）；胡先生选择方案 2，继续补 3 个边界
 
 ## Artifact BAP 任务队列（2026-12-17）
 
@@ -20,7 +20,7 @@
 - `artifact-bap-prototype` 已提交 `cafdbfd / v1.0.0-r7`，状态 `done`；胡先生确认继续后续任务。
 - `artifact-bap-backend` 已提交 `87e29ee`，状态 `done`；`./init.sh backend` 全绿。
 - `artifact-bap-frontend` 已提交 `e6f9f34` + `4f71c71` + E2E 阻塞修复 `202caea`，状态 `done`；最新 520/501/0/19。
-- `artifact-bap-e2e` 已提交 `dc9461e`，状态 `needs-review`；`e2e:ci` 48 pass / 0 fail / 1 skip / 0 flaky，245.7s。
+- `artifact-bap-e2e` 已提交 `dc9461e` + `666a23e`，状态 `needs-review`；最终 `e2e:ci` 51 pass / 0 fail / 0 skip / 0 flaky，293.1s。
 - 统一验证入口：`./init.sh baseline|prototype|backend|frontend|e2e`。
 
 ## Status

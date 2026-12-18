@@ -2380,9 +2380,10 @@
         "2026-12-17 三个子代理评审完成：文档链接 0 失效；已按裁决使用 BAP 可签名 Artifact 地址（默认 signing address，不使用 root），转移强制 BAP 身份签名，补 Contracts v0.3.0、账本 tx_index/from_outpoint 唯一、迁移与响应。",
         "2026-12-17 后端实现 87e29ee，./init.sh backend 全绿（9/64/537，1 skip）；前端设计 v0.3.0 已交付，前端实现中。",
         "2026-12-17 后端 87e29ee：init backend 9/64/537（1 skip）；前端 202caea：init frontend 520/501/0/19；E2E dc9461e：e2e:ci 48/0/1，245.7s。",
-        "E2E 已覆盖 CREATE/BIND/转移/旧 Current 失效/同 txid 重放/换 toBapId 409；未覆盖接收方重新 BIND（test.fixme）、缺 BAP 签名 422、outpoint 冲突 409。"
+        "E2E 已覆盖 CREATE/BIND/转移/旧 Current 失效/同 txid 重放/换 toBapId 409；未覆盖接收方重新 BIND（test.fixme）、缺 BAP 签名 422、outpoint 冲突 409。",
+        "2026-12-18 E2E 666a23e：e2e:ci 51/0/0/0，293.1s；接收方重新 BIND、缺 BAP 签名 422、outpoint 冲突 409 全部真实通过。"
       ],
-      "nextStep": "胡先生复核 E2E 主路径与 3 个未覆盖边界（接收方重新 BIND、缺 BAP 签名 422、outpoint 冲突 409）；确认后决定是否补 mock 链共享。"
+      "nextStep": "胡先生验收 E2E 51/0/0/0 与测试钱包证明桥接例外；验收后把 develop-spaces 的 e2e 标 done。"
     }
   ]
 }

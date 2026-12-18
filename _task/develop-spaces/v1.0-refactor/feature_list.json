@@ -358,7 +358,11 @@
         "2026-12-17 E2E 提交 dc9461e：栈指向当前后端 jar/前端 .next，schema 含 Artifact v0.3.0；新增 tests/artifact/transfer.spec.ts。",
         "E2E：npx playwright test tests/artifact --project=chromium 7 passed；E2E_POSTGRES_PORT=55435 npm run e2e:ci exit 0，48 passed / 0 failed / 1 skipped / 0 flaky，245.7s。",
         "已覆盖：CREATE 创建者 BAP owner、未自动 BIND；BIND Current；Current 资产可见 Transfer；只选接收 BAP；自转/422 地址错误；钱包双签+sync 200；同 txid 重放 200/换 toBapId 409；结果页新 owner；旧 Current 失效。",
-        "未覆盖/known gap（未写成通过）：接收方重新 BIND（test.fixme，MockServices 链不共享转移交易）；缺 BAP 签名 422（真实钱包总双签）；outpoint 冲突 409（UI 不产生该输入）。"
+        "未覆盖/known gap（未写成通过）：接收方重新 BIND（test.fixme，MockServices 链不共享转移交易）；缺 BAP 签名 422（真实钱包总双签）；outpoint 冲突 409（UI 不产生该输入）。",
+        "2026-12-17 胡先生选择方案 2：继续补接收方重新 BIND、缺 BAP 签名 422、outpoint 冲突 409，再收口。",
+        "2026-12-18 E2E 收口提交 666a23e：接收方重新 BIND 全 UI 通过；缺 BAP 签名 422、outpoint 冲突 409 真实 API 通过；无 test.fixme/known-gap skip。",
+        "E2E 最终：npm run typecheck exit 0；tests/artifact 连续两次 10/10；E2E_POSTGRES_PORT=55435 npm run e2e:ci exit 0，51 passed / 0 failed / 0 skipped / 0 flaky，293.1s。",
+        "测试基础设施例外：仅 E2E 钱包对跨钱包导入的 BEEF 放宽 MockServices 证明校验；每个 txid 必须来自导入集合/本地链，脚本/签名/后端校验不变，生产钱包不加载。"
       ],
       "nextStep": "后端/前端可用后补 seed 与 Playwright 场景，执行 e2e:ci。",
       "pendingDecisions": [
