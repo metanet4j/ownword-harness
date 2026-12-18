@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-docs",
+  "activeFeature": "review-stateless-artifact",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -376,7 +376,7 @@
       "name": "Review 无快照：文档与评审",
       "description": "在核心认知/ADR/各模块目录完成 Review 无快照、后端状态权威、Content 草稿例外、钱包切换清空重填的文档改造，并完成子代理评审。",
       "dependencies": [],
-      "status": "needs-review",
+      "status": "done",
       "goal": "文档先冻结目标，评审通过后才进入代码。",
       "scope": "共有核心认知、ADR、Artifact/Identity/Content/Relationship/Wallet 文档；只改文档。",
       "nonGoals": [
@@ -399,7 +399,8 @@
         "不修改代码"
       ],
       "evidence": [
-        "2026-12-18 文档已由五个文档子代理完成；两个评审子代理进行中。"
+        "2026-12-18 文档已由五个文档子代理完成；两个评审子代理进行中。",
+        "2026-12-18 文档评审通过（P0 0/P1 0，P2 2 已记录）；文档已定稿，代码未启动。"
       ],
       "nextStep": "等待文档评审结果；通过后启动 Artifact 代码任务。"
     },

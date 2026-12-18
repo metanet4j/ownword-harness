@@ -1,5 +1,6 @@
 # Frontend Artifact v0.1.0 实现设计（工作台 / 创建 / 详情 / 数字 ID / Current / 无效关联 / 查找）
 
+> 状态取代（2026-12-18）：本文的 Review 快照、创建草稿持久化、操作 Journal/恢复与 unknown 分支已由[Review 与本地状态改造说明](改造说明-Review无快照-20261218-170000.md)取代；页面路由、读侧端口与 API 仍适用。
 > 状态：needs-review。本文是 v0.1.0 Artifact 的**前端目标实现设计**，不代表已实现、已接入或已验证；人工复核前不标记完成。
 > 定位：只写前端如何消费、呈现、失败与验收，不重定义产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)），不重写领域规则（[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)），不改写接口形状（[后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)）。
 > 产品事实来源：核心认知 §6.1 / §6.7 / §7.6 / §7.7 / §7.12 / §9.4 / §10.4 / §11 / §12；领域设计 §2–§7 与「验收映射」「待确认」；[Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md) §3–§6；原型 `v0.4.0-r6` 载体中的 Artifact 模块。
@@ -8,7 +9,7 @@
 > 当前实现状态：**无 Artifact 前端代码**。`app/` 只有 `identity` / `content` / `read` / `api` 四组路由，无 `/artifacts`；`app/providers.tsx` 只组合 `IdentityProvider → ContentProvider`，无 Artifact Provider；`lib/` 只有 `content` / `domain` / `wallet`，无 `lib/artifact`；`app/api/[...path]/route.ts` 的 `allowed` 正则不含任何 Artifact 路径；`app` 与 `lib` 内检索 `artifact` 为 0 命中。本文全部为目标。
 > 原型载体：`designs/own-word-prototype-pick`（`v0.4.0-r6`，`7e093a0`）中的 **Artifact 模块**（`artifact.jsx`、`artifact-components.jsx`、`artifact-compose.jsx`、`artifact-detail.jsx`、`artifact-find.jsx`、`artifact-operations.jsx`、`artifact-transfer.jsx`、`artifact-model.js`、`copy.js`）。原型使用确定性模拟数据，不证明钱包、索引或主网能力。
 > 视觉与组件：沿用现有 Spectrum S2 绑定（`@react-spectrum/s2`，与 `app/providers.tsx` 同版本），不新增第二套设计系统。本文不写变更历史。
-> 状态归属（2026-12-10 裁决）：Artifact 前端不保存本地操作 Journal；操作意图、冲突、未决查询与恢复以后端 `artifact_operation` 为唯一状态源。前端本地只保留草稿、图片与写锁。
+> 状态归属（2026-12-10 裁决，2026-12-18 修订）：Artifact 前端不保存本地操作 Journal；Review 只展示当前值，不保存快照。前端不持久化草稿、图片与写锁，只保留当前页面内存。
 > 决策：OwnWord Binding 上链、编号不阻塞 Current、v0.1.0 不含 Transfer、详情静态图片可预览，详见[决策记录](../../domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)。
 
 ## 1. 目标与范围

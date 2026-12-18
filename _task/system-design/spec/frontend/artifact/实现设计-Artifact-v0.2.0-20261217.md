@@ -1,5 +1,6 @@
 # Frontend / Artifact v0.2.0（v1.0-refactor 增量）
 
+> 状态取代（2026-12-18）：本文的 Review 快照、草稿与未决/恢复分支已由[Review 与本地状态改造说明](改造说明-Review无快照-20261218-170000.md)取代；sync 按 txid 与结果页仍适用。
 > 状态：**实现设计增量**（2026-12-17）。仅替换 [v0.1.0 实现设计](实现设计-Artifact-v0.1.0-20261205-145354.md) 中
 > Artifact 写侧（Review、sync、结果页、状态与错误映射）；读侧详情、库存、查找、内容读取与原型依据不变。
 > 接口形状以 [Contracts v0.2.0](../../contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md) 为准。

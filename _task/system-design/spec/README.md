@@ -46,4 +46,6 @@ Artifact 当前设计（产品目标 `v0.1.0`）：[核心认知](domain/artifac
 
 支撑域入口按领域语义、上游接入依据、钱包实现和 Java 实现分层导航；HTTP 路径、凭据与源码取证归 Contracts，跨仓库调用与代码示例归各自实现设计。版本含义与发布快照遵循[统一版本规则](versions/README.md)。
 
+**Review 无快照改造**：2026-12-18 决策见 [ADR-Review无快照](decisions/ADR-Review无快照-20261218-170000.md)；模块文档在 `frontend/{artifact,identity,content,relationship,supporting}/改造说明-Review无快照-20261218-170000.md`。
+
 **当前待评审**：v0.1.0 目标与清单（Identity + Artifact 设计）、重命名后的简化设计文档、Identity 领域边界（已合并前后端设计）、身份本地可用性（停用/启用）、协议销毁（DESTROYED）、全链业务数据身份归属与数据维护边界、Binding 公共协议和 Mainnet 验收缺口；Artifact 的核心认知、七维领域设计与前后端实现设计（2026-12-05，needs-review，协议闭环前不代表可实施契约）。v0.4.0 清单已删除，相关文档只作历史资料。设计编写完成不自动将任何任务标为 `done`。

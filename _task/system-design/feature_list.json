@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "artifact-bap-ownership-transfer",
+  "activeItem": "frontend-stateless-review",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2384,6 +2384,36 @@
         "2026-12-18 E2E 666a23e：e2e:ci 51/0/0/0，293.1s；接收方重新 BIND、缺 BAP 签名 422、outpoint 冲突 409 全部真实通过。"
       ],
       "nextStep": "胡先生验收 E2E 51/0/0/0 与测试钱包证明桥接例外；验收后把 develop-spaces 的 e2e 标 done。"
+    },
+    {
+      "id": "frontend-stateless-review",
+      "name": "前端 Review 无快照与后端状态权威",
+      "status": "in-progress",
+      "goal": "Review 只展示当前输入，提交当前值；删除跨模块 Review 快照、失效判断、Journal/恢复/unknown；仅 Content 草稿持久化；钱包切换清空重填；状态优先由后端统一维护。",
+      "scope": "核心认知共有 §6.3/§4、ADR、Artifact/Identity/Content/Relationship/Wallet 文档与后续代码；前端不持久化 Review/操作恢复状态。",
+      "dependencies": [
+        "artifact-bap-ownership-transfer"
+      ],
+      "documents": {
+        "artifact": "spec/frontend/artifact/改造说明-Review无快照-20261218-170000.md",
+        "identity": "spec/frontend/identity/改造说明-Review无快照-20261218-170000.md",
+        "content": "spec/frontend/content/改造说明-Review无快照-20261218-170000.md",
+        "relationship": "spec/frontend/relationship/改造说明-Review无快照-20261218-170000.md",
+        "wallet": "spec/frontend/supporting/改造说明-Review无快照-20261218-170000.md",
+        "adr": "spec/decisions/ADR-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "核心认知明确 Review=当前值确认、前端不维护快照/恢复、后端状态权威、Content 草稿例外",
+        "五个模块文档在各自目录更新，删除 ReviewSnapshot/失效判断/Journal/恢复/unknown 设计",
+        "文档评审通过后再改代码；代码删除对应快照与恢复状态并通过测试",
+        "钱包切换清空当前输入并重新填写；Content 草稿按 BAP 隔离保留",
+        "不修改无关模块，不 push"
+      ],
+      "evidence": [
+        "2026-12-18 胡先生确认：全部模块都改；仅 Content 草稿保存；Journal/恢复材料一起删；状态优先后端维护。",
+        "2026-12-18 文档评审通过；七个任务顺序已在 develop-spaces/v1.0-refactor 建好。"
+      ],
+      "nextStep": "文档评审已通过；按 artifact → identity → content → relationship → wallet → e2e 顺序改代码。"
     }
   ]
 }

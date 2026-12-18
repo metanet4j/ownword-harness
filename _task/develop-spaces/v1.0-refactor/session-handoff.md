@@ -4,7 +4,7 @@
 
 - 文档已完成，按模块目录：ADR、共有核心认知、Artifact/Identity/Content/Relationship/Wallet。
 - `feature_list.json` 已建 7 个顺序任务：docs → artifact → identity → content → relationship → wallet → e2e；当前 activeFeature 为 `review-stateless-docs`（needs-review）。
-- 评审子代理进行中；代码未开始，评审通过后再进入 Artifact 代码任务。
+- 文档评审已通过；代码未开始，等待胡先生确认后进入 Artifact 代码任务。
 
 ## Current Objective
 

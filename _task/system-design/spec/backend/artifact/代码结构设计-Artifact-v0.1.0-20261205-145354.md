@@ -193,7 +193,7 @@ com.metanet4j.ownword.artifact
 | `ArtifactProof` / `TransferEvidence` | `V-AR-03`、`AR-A19`、`D-AR-13`、`D-AR-14` | `domain/ArtifactProof`、`TransferEvidence` + 投影/操作表的证据引用列 | 只登记引用，不复制 rawTx 正文；每层独立可追溯 | 未实现 |
 | `ArtifactEligibility` | `V-AR-02`、`D-AR-10`、`AR-05` | `domain/BindingEligibility` + `BindingEligibilityPolicy` + `ArtifactDtos` 资格字段 | 7 类原因；派生判定，不写回 Binding 状态；未知不等于永久失效 | 未实现 |
 | `ArtifactOperation`（含 `V-AR-05`） | `V-AR-05`、`D-AR-01`~`D-AR-03` | `domain/ArtifactOperation` + `artifact_operation` 行 + `app/VerifiedArtifactOperation` | `operationId` 幂等；`txid` 可对应多个子操作，子操作独立结论 | 未实现 |
-| `ReviewSnapshot` / `OperationJournal` | `D-AR-02`、`D-AR-03` | **不落地**：前端持有；后端只存“受理引用 + 技术状态” | 后端不复刻客户端意图状态机；不作为业务事实 | 不落地 |
+| `ReviewSnapshot` / `OperationJournal` | `D-AR-02`、`D-AR-03` | **已废弃**：Review 只展示当前值，前端不持有快照/Journal；后端只存操作事实 | 后端不复刻客户端意图状态机；不作为业务事实 | 已废弃（2026-12-18 ADR） |
 | `NumberLookupState` | `D-AR-11`、`Q-AR-01` | `domain/NumberLookupResult` + 用例阶段 + `ArtifactDtos.NumberLookupView` | 阶段与结论分开；旧代次不覆盖新查询（客户端持有代次） | 未实现 |
 | `ArtifactInventoryProjection` | `Q-AR-02`、`D-AR-06` | 由 `artifact_binding` 按 `bap_id` 派生（不建库存表）+ `ArtifactDtos.InventoryView` | 三组分别计数不合并；钱包持有由前端合并 | 未实现 |
 | `ContentPreviewView` | `V-AR-04`、`D-AR-12` | **不落地**：前端渲染；后端只给 `contentType` 与内容引用 | 只影响预览，不改变 Origin、编号、ownership 或资格 | 不落地 |

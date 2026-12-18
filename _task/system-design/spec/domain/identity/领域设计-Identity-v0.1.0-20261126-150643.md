@@ -1,6 +1,6 @@
 # Identity 领域设计（OwnWord v0.1.0）
 
-> 口径变更：后端本地同步记录已按 2026-12-01 决策删除；本文的“回执/操作结构”只描述领域与前端恢复语义，不再要求后端保存同步记录。实现以[简化设计](实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)为准。
+> 口径变更：后端本地同步记录已按 2026-12-01 决策删除；2026-12-18 决策删除 Review 快照、`OperationJournal`、`OUTCOME_UNKNOWN` 恢复与部分创建恢复，前端只保留当前输入，状态由后端统一维护。本文的“操作结构”只描述会话、意图与当前输入。实现以[简化设计](实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)与[Review 无快照改造说明](../../frontend/identity/改造说明-Review无快照-20261218-170000.md)为准。
 
 > 状态：needs-review。本文是 `SD-01` Identity 的唯一领域设计，合并原跨端契约、客户端领域设计与服务侧领域设计；一个子域一个模型，运行位置用「承载方」表达，不按执行端分节。
 > 定位：术语、产品实体/属性、关系、业务状态、事件契约与不变量由[核心认知 · Identity](核心认知-Identity.md)和[核心认知 · 共有](../核心认知-共有.md)定义，两文件保留原 `§a.b` 编号；本文只回答为什么这样、谁来编排、失败怎么办、范围到哪，不复制定义表。
@@ -15,7 +15,7 @@
 | --- | --- |
 | 子域编号与类型 | [§5.1.1](../核心认知-共有.md#511-子域类型) `SD-01` Identity，核心域 |
 | 模块职责 | [§5.1](../核心认知-共有.md#51-模块) Identity 行：身份生命周期、Profile、BAP ID、全部链上业务数据的身份归属判定，以及当前有效数字 ID 的引用 |
-| 支撑能力责任 | [§5.4](../核心认知-共有.md#54-支撑能力与产品领域的责任)：本人身份、密钥与签名委托 Wallet；链上事实经 Transaction 与 Chain Query 观测；OwnWord 负责 Review 冻结、恢复材料、结果校验与归属判定 |
+| 支撑能力责任 | [§5.4](../核心认知-共有.md#54-支撑能力与产品领域的责任)：本人身份、密钥与签名委托 Wallet；链上事实经 Transaction 与 Chain Query 观测；OwnWord 负责 Review 展示当前输入、提交编排、结果校验与归属判定 |
 | 权威来源 | Bitcoin、公共 BAP 与平台可用性记录（[§5.1.2](../核心认知-共有.md#512-限界上下文)）；本人钱包身份与能力经 Wallet 观测，本域不自行查询节点 |
 | 投入深度 | 深模型：归属判定、签名时路径、销毁与可用性边界按核心认知 §7、§9 完整表达，不做“够用即可”的简化 |
 | 分类依据 | 去掉本域，[§3](../核心认知-共有.md#3-目标) 第 2、4、5、10 项能力消失，Content、Artifact、Relationship 也没有可消费的作者归属 |
@@ -26,7 +26,7 @@
 本域支撑 [§3](../核心认知-共有.md#3-目标) 的身份相关能力，并为其他域提供作者归属。逐条对应如下，功能定义见[§6.1](核心认知-Identity.md#61-mvp)：
 
 - `F-ID-01` ResolveMyIdentity：连接后分别得到钱包观测（`Q-ID-02`）、公共结果（`Q-ID-01`）与资料完整度（`V-ID-04`），不合并为单一状态。
-- `F-ID-02` PublishIdentity：经 Review 与钱包授权请求已有发布能力，跟踪原执行并独立回读；不新增 OwnWord 初始化许可协议。
+- `F-ID-02` PublishIdentity：经 Review 与钱包授权提交当前资料，提交后跟踪并独立回读；不新增 OwnWord 初始化许可协议。
 - `F-ID-03` UpdateBapProfile：校验并更新资料，新声明生效后更新公共投影；组合首次身份与资料时逐笔跟踪。
 - `F-ID-04` RotateIdentityKey：钱包执行轮换，验证稳定 BAP ID 与有效历史；不自行管理钱包密钥序号。
 - `F-ID-05` GetPublicIdentity：按完整 BAP ID 返回 Identity、Profile、Proof 与来源覆盖，供本人视图与公开读取消费。
@@ -47,14 +47,14 @@
 - 不用停用删除已存证据、改写 `IdentityStatus` 或 `IdentityResolution`，也不伪造 404、未发布与空列表。
 - 不因索引器缺少销毁支持、地址 `0` 解析失败、`REVOKE` 交易或本地停用记录推断 `DESTROYED`。
 - 不为无身份签名、验签失败或历史不足的数据伪造作者，也不用付款地址、owner、creator、Binding 或自报 `bapId` 推断归属。
-- 不把 HTTP 成功、钱包回执或本地 Journal 写入当作公开身份已发布；公共结果必须回读。
+- 不把 HTTP 成功或钱包回执当作公开身份已发布；公共结果必须回读。
 - 不写页面结构、组件、Token 与文案细节（PRD、原型、实现设计）；不定义接口形状、错误码与传输字段（Contracts）。
 
 ### 1.4 与相邻领域的边界（Wallet、Transaction、Chain Query、Content、Artifact、Relationship、Explorer）
 
 | 相邻领域 | 归它（不归本域） | 本域提供或消费 | 交叉点与翻译位置 |
 | --- | --- | --- | --- |
-| Wallet | 会话、账户上下文、权限、密钥派生、签名与执行、广播 | 意图、Review、执行引用、恢复材料、归属与门禁结论 | `WalletIdentityPort`、`WalletExecutionPort`；Wallet Adapter 归一化错误与结果未知，不复制钱包状态机 |
+| Wallet | 会话、账户上下文、权限、密钥派生、签名与执行、广播 | 意图、Review 当前输入、执行回执、归属与门禁结论 | `WalletIdentityPort`、`WalletExecutionPort`；Wallet Adapter 归一化错误，不复制钱包状态机 |
 | Transaction | 接收已签原交易、形状与 TxID 校验、幂等、原始证据、提交回执 | 证据引用、验签结论、归属、投影、门禁结论 | `TransactionEvidenceReader`、`SignedTransactionSyncPort`；本域不重复接收 |
 | Chain Query | 原交易、主链归属、确认数、reorg、Ordinal 观测 | 覆盖判定、签名时路径、销毁终态的判定输入 | `ChainObservationReader`；参数变化不改投影键 |
 | Content | 草稿、发布、Revision、内容规则；消费归属 | `V-ID-06` 归属结论、`EV-ID-09`、`EV-ID-10` | `IdentityAttributionReader`、`IdentityAvailabilityReader`、`IdentityDestructionReader` |
@@ -69,13 +69,13 @@
 
 ### 2.1 结构清单（本域无可写聚合；证据引用、可重建投影、只追加可用性记录）
 
-合并后本域不再有执行端模型之分，也**没有可写聚合**。链上事实的写侧权威在 Wallet（签名与执行）、Transaction（原交易、幂等与回执）与 Chain Query（链上观测）；本域只有三类业务结构（证据引用、可重建投影、只追加可用性记录）和一组操作结构（会话、意图、Review、Journal、Draft）。
+合并后本域不再有执行端模型之分，也**没有可写聚合**。链上事实的写侧权威在 Wallet（签名与执行）、Transaction（原交易、幂等与回执）与 Chain Query（链上观测）；本域只有三类业务结构（证据引用、可重建投影、只追加可用性记录）和一组操作结构（会话、意图、当前输入）。Review 是当前输入的确认页，`ReviewSnapshot` 与 `OperationJournal` 已按 2026-12-18 决策删除。
 
 合并前客户端文档把会话与意图列为聚合根；合并后二者降为**操作结构**（不承载业务事实、不产生业务写权），证据、投影与可用性记录才是本域的结构对象。这是按「一个领域一个模型」与「无可写聚合」作的调整，业务规则与不变量不变；原编号对应关系见文末迁移表。
 
 | 结构 | 标识 | 成员与内容 | 存在理由 | 核心引用 |
 | --- | --- | --- | --- | --- |
-| 操作结构（无业务写权） | `IdentitySession`、`IdentityIntent`（`D-ID-01`、`D-ID-02`），成员含 `ReviewSnapshot`、`OperationJournal`、`ProfileDraft` | 会话代次、账户与网络；一次操作的冻结输入、执行引用与恢复材料 | 用户意图必须先于 Wallet 授权被冻结并可恢复，且不能因账户切换串号 | [§6.3](../核心认知-共有.md#63-统一高影响操作流)、[§9.2.4](核心认知-Identity.md#924-本人操作与结果边界) |
+| 操作结构（无业务写权） | `IdentitySession`、`IdentityIntent`（`D-ID-01`、`D-ID-02`），成员含 `ProfileDraft`（当前输入） | 会话代次、账户与网络；当前输入与提交中的请求 | 用户意图与当前输入必须绑定当前会话，账户切换即清空，不能串号 | [§6.3](../核心认知-共有.md#63-统一高影响操作流)、[§9.2.4](核心认知-Identity.md#924-本人操作与结果边界) |
 | 身份可用性记录（唯一可写） | `IdentityAvailabilityRecord`（`D-ID-16`），按 `network+scope+bapId` 形成序列 | 无内部实体；只追加记录 | 平台维护决定必须留不可变审计，且不能由链上证据重建 | [§7.2 `ID-A09`](核心认知-Identity.md#72-bapidentity)、[§9.2.5](核心认知-Identity.md#925-身份可用性)、`ID-13` |
 | 身份、资料与密钥历史投影（读模型） | `IdentityProjection`、`ProfileProjection`、`IdentityKeyHistoryProjection`（`D-ID-10`~`D-ID-12`），按 `network+scope+bapId` 定位 | 无内部实体 | 可丢弃并从证据引用重建的公共读取结果 | [§7.10 `Q-ID-01`](核心认知-Identity.md#710-identity-证明与查询模型)、[§9.2](核心认知-Identity.md#92-identity) |
 | 证据引用（只读） | `AttributionEvidence`、`IdentityDestructionProof`（`D-ID-08`、`D-ID-19`） | 无内部实体 | 保存对 Transaction 证据与 Chain Query 观测的引用，不复制原交易正文 | [§7.10 `V-ID-03`/`V-ID-05`](核心认知-Identity.md#710-identity-证明与查询模型) |
@@ -106,18 +106,16 @@
 | `Q-ID-01` | `IdentityResolution` | 查询结果 | 公共查询结论，不加入业务生命周期 | `OwnWord` | Bitcoin 与公共 BAP | [§9.2.2](核心认知-Identity.md#922-公共身份查询) |
 | `Q-ID-02` | `WalletIdentityState` | 查询结果 | 钱包观测，不证明公共已发布 | `Wallet` | Wallet | [§7.10](核心认知-Identity.md#710-identity-证明与查询模型) |
 
-本域本地对象共 21 个，编号与职责如下；具体字段见 §5.4。
+本域本地对象共 19 个，编号与职责如下；原 `D-ID-03 ReviewSnapshot` 与 `D-ID-04 OperationJournal` 已按 2026-12-18 决策删除，编号保留不复用。具体字段见 §5.4。
 
 | 编号 | 对象 | 类别 | 职责 | 承载方 | 事实源 |
 | --- | --- | --- | --- | --- | --- |
 | `D-ID-01` | `IdentitySession` | 操作结构 | 当前 Wallet 会话、账户、网络与会话代次 | `OwnWord` | Wallet |
-| `D-ID-02` | `IdentityIntent` | 操作结构 | 一次身份操作的冻结意图、Review 引用、执行与恢复状态 | `OwnWord` | 用户意图与 Wallet 结果引用 |
-| `D-ID-03` | `ReviewSnapshot` | 值对象 | 冻结的操作 BapId、scope、账户、业务字段、目标与执行路径 | `OwnWord` | 意图与检查时点读取结果 |
-| `D-ID-04` | `OperationJournal` | 持久化实体 | operationId、flowId、钱包引用、TxID/rawTx、同步与恢复证据 | `OwnWord` | Wallet 回执与同步结果 |
-| `D-ID-05` | `ProfileDraft` | 编辑态值对象 | 用户正在编辑的资料字段，验证后才能进入 Review | `OwnWord` | 用户输入 |
+| `D-ID-02` | `IdentityIntent` | 操作结构 | 当前一次提交的意图、会话代次与提交状态，只在内存中 | `OwnWord` | 用户意图与 Wallet 结果引用 |
+| `D-ID-05` | `ProfileDraft` | 编辑态值对象 | 用户正在编辑的资料字段（当前输入），验证后才能进入 Review | `OwnWord` | 用户输入 |
 | `D-ID-06` | `AvailabilityView` | 只读视图 | 可用性状态、生效时点、观测时点与通用说明 | `OwnWord` | 可用性记录（`D-ID-16`） |
 | `D-ID-07` | `DestructionView` | 只读视图 | `DESTROYED`、销毁 TxID、root 校验与观测时点 | `OwnWord` | `V-ID-05`（`D-ID-19`） |
-| `D-ID-08` | `AttributionEvidence` | 证据引用 | network/scope/txid、operationId、Proof 引用、观测引用；不保存原交易正文 | `OwnWord` | Transaction、Chain Query |
+| `D-ID-08` | `AttributionEvidence` | 证据引用 | network/scope/txid、Proof 引用、观测引用；不保存原交易正文 | `OwnWord` | Transaction、Chain Query |
 | `D-ID-09` | `SignatureAttribution` | 验证结果值对象 | 签名者、覆盖与签名时有效路径；不重定义 Proof | `OwnWord` | `V-ID-03`、[§6.4](核心认知-Identity.md#64-全部链上交易的身份归属) |
 | `D-ID-10` | `IdentityProjection` | 读模型 | 公共身份、`IdentityResolution`、Proof 引用、覆盖率与观测时点 | `OwnWord` | 证据引用与观测 |
 | `D-ID-11` | `ProfileProjection` | 读模型 | 当前有效 Profile 的证据引用、覆盖率与观测时点 | `OwnWord` | 资料声明证据 |
@@ -139,14 +137,13 @@
 | 部分 | 稳定性 | 处理方式 |
 | --- | --- | --- |
 | 归属判定规则、签名时路径、投影键 | 稳定 | 留在 `D-ID-13`、`D-ID-15` 与投影模型内 |
-| 会话代次、`operationId` 唯一性、Review 冻结 | 稳定 | 留在操作结构（`D-ID-01`~`D-ID-04`） |
+| 会话代次、当前输入、提交中互斥 | 稳定 | 留在操作结构（`D-ID-01`、`D-ID-02`、`D-ID-05`） |
 | 公共覆盖门槛、来源与验证器版本 | 待确认（`OQ-ID-06`、`OQ-ID-12`） | 由观测携带，策略按参数判定；不改投影键 |
 | 轮换生效链序与同块顺序 | 待确认（`OQ-ID-07`） | 由历史解析器按交易向量判决，未决保持未决 |
 | 销毁判定门槛与链序裁决 | 待确认（`OQ-ID-11`） | 策略内按候选证据判决，证据不足保持未决 |
 | Binding 公共验证契约与摘要 | 待确认（`OQ-ID-08`） | 只读端口，摘要未核验时组合视图降级 |
 | 可用性维护操作规程 | 待确认（`OQ-ID-10`） | 记录结构固定，操作方与权限在部署侧 |
 | 事件 schema 与错误码 | 待确认（`OQ-ID-13`） | 由 Contracts 定义，本文只给语义与幂等键 |
-| 恢复引用与 Wallet Action 返回材料 | 待确认（`OQ-ID-01`、`OQ-ID-02`） | 恢复策略按实际材料降级，不重建交易 |
 
 ### 2.4 编号缺口
 
@@ -158,20 +155,19 @@
 
 ## 三、功能
 
-### 3.1 命令（含成功结果与失败分支：拒绝/取消/结果未知）
+### 3.1 命令（含成功结果与失败分支：拒绝/取消/失败）
 
-命令按承载方归口：`OwnWord` 承载意图、Review、执行跟踪与恢复，也承载证据登记、验签归属、投影、门禁与可用性记录；意图类与证据类命令共用同一 `operationId` 语义，不构成两个模型。Wallet 只执行，Transaction 与 Chain Query 只提供证据。
+命令按承载方归口：`OwnWord` 承载意图、Review 当前输入与提交编排，也承载证据登记、验签归属、投影、门禁与可用性记录；意图类与证据类命令不共用本地操作记录，不构成两个模型。Wallet 只执行，Transaction 与 Chain Query 只提供证据。
 
 | 功能引用 | 命令 | 触发方（承载方） | 编排顺序 | 协作方 | 成功结果 | 失败分支 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `F-ID-02` | `PublishIdentity` | 用户意图（`OwnWord`） | 门禁 → 意图与 Review 冻结 → Wallet 授权执行 → 登记 Journal → 提交同步 → 等待验签与投影 → 回读 | `WalletExecutionPort`、`IdentityAvailabilityReadPort`、`IdentityDestructionReadPort`、`SignedTransactionSyncPort`、`BackendIdentityReadPort` | 执行已知、公共结果可见、Proof 入口可用 | 拒绝：可用性、销毁或规则不允许；取消：确认未提交；未知：超时或丢回执，按原引用恢复 |
-| `F-ID-03` | `UpdateBapProfile` | 用户意图（`OwnWord`） | ProfileDraft 校验 → 字段映射 → Review → Wallet 执行 → Journal → 回读 | 同上，另加 `ProfileProjection` | 资料声明结果与公开回读分别表达 | 拒绝：字段不合法；取消：钱包关闭；未知：超时；部分完成：多笔各自结论 |
-| `F-ID-04` | `RotateIdentityKey` | 用户意图（`OwnWord`） | 读取当前身份与能力 → 门禁 → Review → Wallet 轮换 → 跟踪原执行 → 服务侧验证 | `WalletIdentityPort`、`WalletExecutionPort`、`RotationHistoryResolver`、`IdentityKeyHistoryProjection` | BAP ID 不变，历史路径可验证 | 拒绝：钱包拒绝或历史不足；取消；未知：保留原执行与路径引用 |
+| `F-ID-02` | `PublishIdentity` | 用户意图（`OwnWord`） | 门禁 → Review 展示当前资料 → Wallet 授权执行 → 提交同步 → 等待验签与投影 → 回读 | `WalletExecutionPort`、`IdentityAvailabilityReadPort`、`IdentityDestructionReadPort`、`SignedTransactionSyncPort`、`BackendIdentityReadPort` | 执行已知、公共结果可见、Proof 入口可用 | 拒绝：可用性、销毁或规则不允许；取消：确认未提交；失败：展示钱包或后端错误，用户重新发起 |
+| `F-ID-03` | `UpdateBapProfile` | 用户意图（`OwnWord`） | ProfileDraft 校验 → 字段映射 → Review 展示当前输入 → Wallet 执行 → 提交同步 → 回读 | 同上，另加 `ProfileProjection` | 资料声明结果与公开回读分别表达 | 拒绝：字段不合法；取消：钱包关闭；失败：展示错误；部分完成：多笔各自结论 |
+| `F-ID-04` | `RotateIdentityKey` | 用户意图（`OwnWord`） | 读取当前身份与能力 → 门禁 → Review 展示当前输入 → Wallet 轮换 → 提交与验签 → 服务侧验证 | `WalletIdentityPort`、`WalletExecutionPort`、`RotationHistoryResolver`、`IdentityKeyHistoryProjection` | BAP ID 不变，历史路径可验证 | 拒绝：钱包拒绝或历史不足；取消；失败：展示错误，不自动重发 |
 | `F-ID-06` | `DisableIdentity` | 受控数据维护（`OwnWord`，非 HTTP 管理接口） | 校验 BAP ID 与操作摘要 → 追加停用记录 → 发布 `EV-ID-09` | `IdentityAvailabilityRepository`、`DomainEventPublisher` | 停用生效，记录可追溯 | 拒绝：参数不合法、已销毁；失败：写入失败保持原状态；重复：状态不变并追加记录 |
 | `F-ID-06` | `EnableIdentity` | 受控数据维护（`OwnWord`） | 追加启用记录 → 发布 `EV-ID-09` | 同上 | 恢复可用，历史保留 | 重复启用幂等；写入失败不改现状；已销毁拒绝 |
-| `ID-13`、`ID-14` | `GateIdentityOperation` | 操作入口与 Review（`OwnWord`） | 读取生命周期、可用性与销毁结论 → 已销毁、停用或未知则拒绝 → 允许才生成意图与 Review | `BackendIdentityReadPort`、`IdentityAvailabilityReadPort`、`IdentityDestructionReadPort` | 允许进入下一步 | 拒绝：`DESTROYED`/`DISABLED`；未知：状态或可用性读取失败；快照过期必须重读 |
-| `ID-10`、`ID-11` | `SwitchAccount` | Wallet 账户事件（`OwnWord` 响应） | 提升 `sessionEpoch` → 作废未提交意图 → 重读身份 | `WalletIdentityPort`、`OperationJournalPort` | 新账户视图 | 旧授权失效；已提交交易保留原归属；未知执行保留原账户材料 |
-| `ID-11` | `ResumeOperation` | 启动、重试或账户恢复（`OwnWord`） | 读取 Journal → 按原 reference 或 TxID 恢复 → 必要时回读 | `OperationJournalPort`、`SignedTransactionSyncPort`、`BackendIdentityReadPort` | 原操作结果已知或保持未知 | 无恢复材料时不得重建交易；不得改用新账户继续 |
+| `ID-13`、`ID-14` | `GateIdentityOperation` | 操作入口与 Review（`OwnWord`） | 读取生命周期、可用性与销毁结论 → 已销毁、停用或未知则拒绝 → 允许才进入 Review | `BackendIdentityReadPort`、`IdentityAvailabilityReadPort`、`IdentityDestructionReadPort` | 允许进入下一步 | 拒绝：`DESTROYED`/`DISABLED`；未知：状态或可用性读取失败；提交前重新读取 |
+| `ID-10` | `SwitchAccount` | Wallet 账户事件（`OwnWord` 响应） | 提升 `sessionEpoch` → 清空当前输入与未提交意图 → 重读身份 | `WalletIdentityPort` | 新账户视图：已有身份进入更新，未查到才允许创建 | 旧授权失效；已提交交易保留原归属，不保留恢复材料 |
 | — | `ConsumeVerifiedEvidence` | Transaction 证据就绪（`OwnWord`） | 读取证据引用 → 校验引用一致性 → 登记归属证据 → 标记可重放 | `TransactionEvidenceReader`、`ChainObservationReader`、`IdentityProjectionRepository` | 证据可验证、可重放 | 拒绝：引用缺失或不一致（`EVIDENCE_INCOMPLETE`）；未知：来源不可用，保留原引用 |
 | `ID-15` | `AttributeChainData` | Content、Artifact、Relationship、Explorer 的数据进入业务模型时（`OwnWord`） | 取签名覆盖 → 取签名时有效路径 → 核对 identityKey 身份属性与签名一致 → 生成 `V-ID-06` | `IdentitySignatureVerifier`、`PublicBapHistoryResolver`、`IdentityAttributionReader` | `ATTRIBUTED`、`UNATTRIBUTED`、`UNKNOWN`、`CONFLICT` 之一，附证据 | 拒绝：签名缺失或无效、覆盖不符；未决：历史或来源不足；冲突：显式字段与签名不一致 |
 | `F-ID-04` | `VerifyKeyRotation` | 已同步的轮换交易（`OwnWord`） | 校验旧/新路径授权 → 稳定 BAP ID → 生效链序 → 保留历史引用 | `RotationHistoryResolver`、`IdentityKeyHistoryProjection` | 轮换有效，历史保留 | 拒绝：旧路径无效；未决：链序不明；冲突：多来源互斥 |
@@ -201,7 +197,7 @@
 ```text
 用户意图（OwnWord）
   → 门禁：IdentityStatus + IdentityAvailability + IdentityDestruction
-  → Review 冻结（ReviewSnapshot / operationId）
+  → Review 确认当前输入
   → Wallet 授权与执行（唯一交易入口）
   → 原交易同步（Transaction：接收、校验、幂等、回执）
   → 证据观测（Chain Query：主链归属、确认、reorg）
@@ -214,9 +210,9 @@
 | 功能 | 端到端编排 | 成功判据 | 关键失败点 | 证据不可替代点 |
 | --- | --- | --- | --- | --- |
 | `F-ID-01` | 连接或账户事件 → 读 `Q-ID-02` → 并行读 `Q-ID-01`、可用性与销毁 → 派生资料完整度 → 组合本人视图 | 钱包观测、公共结果、完整度、销毁或缺失原因分别可见 | 钱包不可用、公共 `UNKNOWN`、scope 不符、读取超时 | 钱包观测不证明公共已发布；公共 `UNKNOWN` 不证明未发布 |
-| `F-ID-02` | 意图 → 门禁 → Review → Wallet → Journal → 同步 → 验签与归属 → 投影 → 回读 | 执行已知、公共结果可见、Proof 可查 | 拒绝、取消、结果未知、同步或投影未完成 | 钱包签名不证明网络接收；提交回执不证明投影与可发现性 |
-| `F-ID-03` | ProfileDraft 校验 → 映射 → 门禁 → Review → Wallet（可能多笔）→ 每笔 Journal → 同步 → 验签 → Profile 投影 → 回读 | 资料结果与公开回读分别表达，BAP ID 不变 | 字段不合法、钱包拒绝、多笔部分完成、后续取消 | 本地编辑态不证明公开资料；单笔成功不代表整体成功 |
-| `F-ID-04` | 读当前身份与能力 → 门禁 → Review → Wallet 轮换 → 跟踪原执行 → 同步 → 验签与签名时路径 → KeyHistory 投影 → 回读 | BAP ID 不变，旧交易仍按签名时路径可验证 | 钱包拒绝、结果未知、历史不足、链序冲突 | 轮换交易本身不证明历史归属；历史验证不证明当前权限 |
+| `F-ID-02` | 意图 → 门禁 → Review → Wallet → 同步 → 验签与归属 → 投影 → 回读 | 执行已知、公共结果可见、Proof 可查 | 拒绝、取消、提交失败、同步或投影未完成 | 钱包签名不证明网络接收；提交回执不证明投影与可发现性 |
+| `F-ID-03` | ProfileDraft 校验 → 映射 → 门禁 → Review → Wallet（可能多笔）→ 每笔同步 → 验签 → Profile 投影 → 回读 | 资料结果与公开回读分别表达，BAP ID 不变 | 字段不合法、钱包拒绝、多笔部分完成、后续取消 | 本地编辑态不证明公开资料；单笔成功不代表整体成功 |
+| `F-ID-04` | 读当前身份与能力 → 门禁 → Review → Wallet 轮换 → 提交 → 验签与签名时路径 → KeyHistory 投影 → 回读 | BAP ID 不变，旧交易仍按签名时路径可验证 | 钱包拒绝、提交失败、历史不足、链序冲突 | 轮换交易本身不证明历史归属；历史验证不证明当前权限 |
 | `F-ID-05` | 查询请求（本人或公开读取）→ 投影与可用性、销毁证明 → 组合 `IdentityResolution` → 表达来源、覆盖与时点 | 公开结果与证据可查，结论与来源一致 | 404、超时、覆盖不足、来源冲突 | 索引缺失不等于未发布；停用与销毁结论优先于投影内容 |
 | `F-ID-06` | 受控数据维护 → 校验 → 追加记录 → 发布 `EV-ID-09` → 门禁与公开读取生效 | 记录可追溯、门禁拒绝新操作、公开表达不可用 | 参数不合法、已销毁、写入失败 | 记录不证明链上状态变化；启用不伪造停用期间的事实 |
 
@@ -232,7 +228,7 @@
 | 投影与 Proof | Identity | 可查询的公共结论与证据引用 | 钱包仍有权操作、所有子交易完成 |
 | 公共回读 | Identity 查询 | 投影与证据一致、可供展示 | 内容、关系或资产自身的业务规则 |
 
-门禁在意图创建、Review 确认与提交同步三处重新读取，并在创建意图与提交同步两处拦阻：`OwnWord` 不能单独决定放行，服务侧也不能只依赖客户端已检查；`DESTROYED` 优先于 `DISABLED`，且不能被启用覆盖。结果未知时按原 reference 或 TxID 恢复，不自动创建另一笔交易。
+门禁在进入 Review 与提交前重新读取，并在提交入口拦阻：`OwnWord` 不能单独决定放行，服务侧也不能只依赖客户端已检查；`DESTROYED` 优先于 `DISABLED`，且不能被启用覆盖。提交失败展示钱包或后端错误，由用户重新发起，不自动创建另一笔交易。
 
 ### 3.4 领域服务（验签、签名时路径归属、覆盖判定、销毁验证）
 
@@ -248,22 +244,21 @@
 
 公共未发布覆盖门槛作为 `PublicBapHistoryResolver` 的输入参数，语义待 `OQ-ID-06` 关闭；本域不为无证据数据造默认作者，也不把密码学验签成功直接升级为有效 BAP 归属。
 
-### 3.5 失败分支与恢复（Cancelled、结果未知、账户切换、重试）
+### 3.5 失败分支（拒绝、取消、账户切换、重试）
 
 | 结果类别 | 判定条件 | 本域处理 | 保留材料 | 禁止动作 |
 | --- | --- | --- | --- | --- |
 | 拒绝（规则） | 字段不合法、类型不支持、已销毁 | 不调用 Wallet，不创建意图 | Draft 与上次读取结果 | 不生成替代交易，不改写已存结论 |
 | 拒绝（可用性） | `DISABLED` 或可用性未知 | 不进入 Review 与 Wallet，提示可重试 | 未提交内容、可用性与销毁观测时点 | 不用缓存或旧 Review 放行 |
-| 取消（`Cancelled`） | 用户关闭 Wallet 或明确中止，且确认未提交 | 标记取消，保留编辑态 | Wallet 操作引用、Review 快照 | 不宣称失败，不自动重发 |
-| 结果未知 | 超时、丢回执、Adapter 无法确认 | 进入 `OUTCOME_UNKNOWN`，按原 reference 或 TxID 恢复 | 原引用、TxID/rawTx、同步状态 | 不创建第二笔交易，不把未知写成失败 |
+| 取消（`Cancelled`） | 用户关闭 Wallet 或明确中止，且确认未提交 | 标记取消，保留当前输入 | Wallet 操作引用与当前输入 | 不宣称失败，不自动重发 |
 | 已销毁 | 已验证 `V-ID-05` | 拒绝新操作，展示 `DESTROYED` 与证据 | 全部历史证据 | 不提供恢复或启用入口，不解释为停用 |
-| 账户切换 | Wallet 账户事件 | 作废 `EDITING`、`REVIEWED`；保留 `IN_EXECUTION`、`OUTCOME_UNKNOWN` 的原账户材料 | 原 `network`、`scope`、`accountRef` | 不用新账户继续旧提交 |
-| 重试 | 读取失败、同步失败、索引未就绪 | 同一 `operationId` 重试，证据引用不变 | 原引用与时点 | 不改 `operationId` 逃逸幂等 |
-| 部分成功 | 一次操作拆成多笔子交易 | 每笔独立 `operationId` 与结论 | 每笔证据 | 不合并为整体成功或整体失败 |
+| 账户切换 | Wallet 账户事件 | 清空 `EDITING`、`REVIEWED` 的当前输入；已提交交易保留原归属 | 原 `network`、`scope`、`accountRef` | 不用新账户继续旧提交，不保留恢复材料 |
+| 重试 | 读取失败、同步失败、索引未就绪 | 用户以当前输入重新提交；后端按 txid 幂等 | 当前输入与时点 | 前端不自动重发，不改写已有结论 |
+| 部分成功 | 一次操作拆成多笔子交易 | 每笔独立结论 | 每笔证据 | 不合并为整体成功或整体失败 |
 | 查询失败或 404 | 读取超时、索引缺失 | 表达未知与上次已核实结果 | source 与 `observedAt` | 不表达未发布或不存在 |
 | 来源冲突 | 多来源互斥、链序冲突 | 保留各来源证据，投影 `CONFLICT` | 各来源证据与差异 | 不选最后写入，不静默择一 |
 
-结果必须分成五类表达：拒绝、取消、不可用、已销毁、结果未知。钱包拒绝文本、网络超时或丢回执都不能单独证明未提交；已提交的子交易不因后续步骤取消而回滚。
+结果必须分成五类表达：拒绝、取消、不可用、已销毁、失败。钱包拒绝文本、网络超时或丢回执都不能单独证明未提交；已提交的子交易不因后续步骤取消而回滚。
 
 ## 四、关系
 
@@ -273,16 +268,16 @@
 
 | 成员 | 依附于 | 生命周期由谁决定 | 外部可否直接访问 |
 | --- | --- | --- | --- |
-| `ReviewSnapshot`、`OperationJournal` | `IdentityIntent`（`D-ID-02`，操作结构） | 意图与其 `sessionEpoch`；作废即终止 | 否，只经意图访问 |
-| `ProfileDraft` | `IdentitySession`（`D-ID-01`，编辑态） | 会话代次；切换账户即丢弃 | 否 |
+| `ProfileDraft`（当前输入） | `IdentitySession`（`D-ID-01`，编辑态） | 会话代次；切换账户即丢弃 | 否 |
+| `IdentityIntent` | `IdentitySession`（`D-ID-01`，操作结构） | 会话代次；提交结束或账户切换即终止，不落盘 | 否 |
 | 无内部实体 | 本域没有可写聚合（证据引用、投影、可用性记录） | 不适用 | 只经端口访问 |
 
 聚合间只用 ID 或引用字段，不持有对方对象：
 
 | 主体 | 客体 | 引用字段 | 方向 | 一致性 |
 | --- | --- | --- | --- | --- |
-| 意图与 Journal | Wallet 会话与执行引用 | `accountRef`、`walletReference`、`sessionEpoch` | 本域 → Wallet | 最终一致；只保存实际取得的材料，不复制钱包状态 |
-| 证据引用与投影 | Transaction 原交易证据 | `network/scope/txid`、`operationId` | 本域 → Transaction | 最终一致；只读已保存材料，不重复接收 |
+| 意图与 Wallet | Wallet 会话与执行回执 | `accountRef`、`walletReference`、`sessionEpoch` | 本域 → Wallet | 最终一致；只引用本次实际取得的材料，不复制钱包状态 |
+| 证据引用与投影 | Transaction 原交易证据 | `network/scope/txid` | 本域 → Transaction | 最终一致；只读已保存材料，不重复接收 |
 | 证据引用与投影 | Chain Query 观测 | `network/scope/txid`、观测引用 | 本域 → Chain Query | 最终一致；来源不可用返回 `UNKNOWN` |
 | `IdentityAttribution` | 业务数据 | `dataRef`（`network/scope/txid/vout/protocol`） | 本域 → 消费方 | 只读消费；一条数据最多一个结论 |
 | 公共身份组合视图 | Artifact Binding 摘要 | `bapId`、`origin` | 本域 → Artifact | 只读；Binding 变化不改变 BAP ID |
@@ -301,7 +296,7 @@
 
 | 对方 | 依赖方向 | 映射模式 | 翻译位置 | 对方变化时的影响 |
 | --- | --- | --- | --- | --- |
-| Wallet | 上游 | 客户-供应商 + 防腐层 | Wallet Adapter 归一化能力、拒绝与结果未知 | 钱包能力或 Action 返回变化只影响意图映射与恢复材料，不改归属规则 |
+| Wallet | 上游 | 客户-供应商 + 防腐层 | Wallet Adapter 归一化能力与拒绝 | 钱包能力或 Action 返回变化只影响意图映射与错误映射，不改归属规则 |
 | Transaction | 上游；同时下游消费本域门禁 | 客户-供应商 + 发布语言 | `TransactionEvidenceReader`、`SignedTransactionSyncPort` | 原交易材料缺失时保持未决，不自行接收；门禁变化影响新同步准入 |
 | Chain Query | 上游 | 遵奉者 + 防腐层 | `ChainObservationReader` | 确认数、reorg 与覆盖语义变化只影响判定参数，不改投影键 |
 | Content | 下游只读 | 发布语言 | `IdentityAttributionReader`、`IdentityAvailabilityReader` 与 `EV-ID-09` | 作者归属与不可用表达依赖本域结论；本域不写内容模型 |
@@ -318,13 +313,12 @@
 | 端口 | 提供方 | 方向 | 职责 | 失败语义 |
 | --- | --- | --- | --- | --- |
 | `WalletIdentityPort` | Wallet（定义在支撑域） | 出 | 读取本人 BapId、钱包发布记录、Profile 与轮换能力；不持有私钥 | 钱包不可用则本人视图缺失，不推断未发布 |
-| `WalletExecutionPort` | Wallet | 出 | 委托 Action 或两阶段执行；`execute`/`recover`/`abort`，结果未知不重建 | 拒绝映射为取消或规则拒绝；未知保留原引用 |
+| `WalletExecutionPort` | Wallet | 出 | 委托 Action 或两阶段执行：准备与广播 | 拒绝映射为取消或规则拒绝；失败返回错误，不重建交易 |
 | `BackendIdentityReadPort` | 本域 | 出 | 查询公共身份、Profile、Proof、覆盖与可用性 | 404 与超时都不等于未发布；返回 `UNKNOWN` 附原因 |
 | `IdentityAvailabilityReadPort` | 本域 | 出 | 在意图、Review 与同步前读取 `IdentityAvailability` | 停用或未知即拒绝；不缓存为权威 |
 | `IdentityDestructionReadPort` | 本域 | 出 | 读取已验证的销毁结论与证据 | 未验证或冲突按未知处理，不据缺失推断销毁 |
-| `SignedTransactionSyncPort` | Transaction | 出 | 交付已签原交易、TxID 与回执 | 失败保留原材料；重试沿用同一 `operationId` |
+| `SignedTransactionSyncPort` | Transaction | 出 | 交付已签原交易、TxID 与回执 | 失败返回错误；重试沿用同一 txid |
 | `ArtifactBindingReadPort` | Artifact | 出 | 读取当前有效 Binding 摘要 | 只读失败时组合视图降级，不判断 Binding 是否有效 |
-| `OperationJournalPort` | 本域（本地） | 本地 | 保存与恢复 `operationId`、意图、执行引用、TxID/rawTx 与同步状态 | 无材料时表达 `UNKNOWN`，不制造 TxID 或引用 |
 | `TransactionEvidenceReader` | Transaction | 入 | 读取已保存的原交易证据、签名证明与提交回执 | 缺失返回 `EVIDENCE_INCOMPLETE`；不重新接收或保存原交易 |
 | `ChainObservationReader` | Chain Query | 入 | 读取主链归属、确认数、reorg 与 Ordinal 观测 | 来源不可用返回 `UNKNOWN` |
 | `IdentitySignatureVerifier` | 本域适配（验证器） | 本地 | 验证 BAP 签名覆盖；不解析签名时路径 | 材料不足返回 `UNKNOWN`，无效返回 `REJECTED` |
@@ -370,8 +364,7 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 | 身份、资料与密钥历史投影 | `D-ID-10`~`D-ID-12` | 读模型 | `network+scope+bapId` | 可丢弃重建，重建后键不变 |
 | 本地可用性 | `ID-A09`、[§9.2.5](核心认知-Identity.md#925-身份可用性) | 本地控制状态 | `network+scope+bapId` 的最后一条已生效记录 | 无记录为 `ENABLED`；读取失败为未知 |
 | 可用性记录 | `D-ID-16` | 只追加记录 | `recordId`，按 `network+scope+bapId` 成序列 | 当前状态取最后一条已生效记录 |
-| 操作意图 | `D-ID-02` | 操作结构 | `operationId` 与 `sessionEpoch` | 跨会话不重用 |
-| 执行日志 | `D-ID-04` | 持久化实体 | `operationId` 与 `network/scope` | 只保存实际取得的材料 |
+| 操作意图 | `D-ID-02` | 操作结构 | `sessionEpoch` 与当前账户 | 只在当前会话内有效，账户切换即作废，不落盘 |
 
 证据模型的属性编号组由核心认知定义，本域只登记用途，不复制字段：
 
@@ -397,7 +390,6 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 | 证据 | `AttributionEvidence`、`IdentitySignatureProof` | 交易、附件、`valid=true` | 证据引用不保存原交易正文 |
 | 未知 | `UNKNOWN` 加原因 | 未发布、不存在、404 | `UNKNOWN` 不等于 `NOT_PUBLISHED` |
 | 钱包身份 | `WalletIdentityState` | `Verified Identity`、登录账号、已发布 | 钱包连接与签名能力不证明公共发布 |
-| 本地日志 | `OperationJournal` | Published、已提交、已确认 | 本地写入不证明网络接收或投影 |
 | 编辑态 | `ProfileDraft` | 公开 Profile、当前资料 | 编辑态不覆盖公开投影 |
 | 身份已发布 | `ACTIVE`、`PUBLISHED` 按所在状态维度使用 | 当作钱包仍可操作的保证 | 钱包权限由 Wallet 观测，公共状态不推断这些 |
 
@@ -413,8 +405,8 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 | 已 `DESTROYED` 的 BAP ID 不接受停用或启用写入 | `IdentityAvailabilityPolicy` | 拒绝写入，已有记录只作历史 |
 | 投影重建后 BAP ID 不变 | `RebuildProjection` | 与证据不一致时转 `CONFLICT` 并保留旧投影 |
 | 主网与模拟 scope 的投影、证据与观测互不混用 | 投影仓储与读取 | 模拟证据不进入主网投影 |
-| 同一 `operationId` 只对应一笔原执行 | `IdentityIntent` 与 `OperationJournal` | 重复点击不产生第二次 Wallet 调用；不同交易复用同号则拒绝 |
-| 一次操作一个主意图，子交易各自 `operationId` | 意图与 Journal | 多笔不合并结论；跨会话不重用 |
+| 同一页面同一时刻只允许一次提交 | `IdentityIntent` 与提交中锁 | 重复点击不产生第二次 Wallet 调用 |
+| 一次操作一个主意图，多笔交易各自结论 | `IdentityIntent` | 多笔不合并结论；不持久化，不跨会话重用 |
 | 意图与会话、账户绑定 | `sessionEpoch` 与 `accountRef` | 旧意图不得改成新账户的意图 |
 | 同一身份同一时刻只有一个可见结论 | 投影组合视图 | `DESTROYED` 优先于 `DISABLED`；停用不被投影覆盖 |
 
@@ -427,10 +419,8 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 | 对象 | 关键字段 | 必须保持的约束 |
 | --- | --- | --- |
 | `IdentitySession` | `sessionEpoch`、`accountRef`、`network`、`walletIdentityState` | 当前会话必填；账户切换递增代次；不保存私钥 |
-| `IdentityIntent` | `operationId`、`intentType`、`sessionEpoch`、`accountRef`、`reviewSnapshot`、`journal`、`availabilityAtReview`、`destructionAtReview`、`status` | `operationId` 唯一；一次操作一个主意图；子操作独立编号；跨会话不重用；快照只证明检查时点 |
-| `ReviewSnapshot` | `operationBapId`、`scope`、`accountRef`、业务字段、目标、执行路径 | 确认后冻结；字段或目标改变必须重新 Review |
-| `OperationJournal` | `operationId`、`flowId`、`network`、`scope`、`accountRef`、`walletReference`、`txid?`、`rawTx?`、`businessSnapshotRef`、`lastObservedAt` | 以 `operationId` 与 `network/scope` 定位；只保存实际取得的材料；缺失表达 `UNKNOWN`，不制造 TxID 或引用 |
-| `ProfileDraft` | `name`、`description`、`image`、`type`、脏字段 | 编辑态；绑定 `sessionEpoch`；切换账户即丢弃；不写入 Journal，不能直接写公开 Profile |
+| `IdentityIntent` | `intentType`、`sessionEpoch`、`accountRef`、当前输入、`availabilityAtReview`、`destructionAtReview` | 一次操作一个主意图；只在当前会话有效；不保存 Review 快照或操作记录；账户切换即作废 |
+| `ProfileDraft`（当前输入） | `name`、`description`、`image`、`type`、脏字段 | 只在页面内存；绑定 `sessionEpoch`；切换账户即清空；不落盘，不能直接写公开 Profile |
 | `AvailabilityView` | `state`、`effectiveAt`、`observedAt`、`message` | 只读；以本次读取为准；不持久化为权威；不提供停用或启用入口；未知与停用分开表达 |
 | `DestructionView` | `state`、`destroyedTxid`、`rootSignatureVerified`、`observedAt`、`message` | 只读；仅在证据充分时展示 `DESTROYED`；不提供恢复；与停用分别表达 |
 
@@ -438,7 +428,7 @@ Wallet 端口的完整定义在[支撑域领域设计](../supporting/领域设�
 
 | 对象 | 关键字段与内容 | 必须保持的约束 |
 | --- | --- | --- |
-| `AttributionEvidence` | `network/scope/txid`、`operationId`、Proof 引用、观测引用 | 不保存原交易正文；引用缺失不得登记为已核实 |
+| `AttributionEvidence` | `network/scope/txid`、Proof 引用、观测引用 | 不保存原交易正文；引用缺失不得登记为已核实 |
 | `SignatureAttribution` | 签名者、覆盖、签名时有效路径 | 不重定义 Proof；路径不明给 `UNKNOWN` |
 | `IdentityProjection` | `resolution`、`profileRef`、`proofRefs`、`coverage`、`observedAt` | 按 `network+scope+bapId` 定位；不存 `IdentityStatus`，不存可用性 |
 | `ProfileProjection` | 证据引用、覆盖、时点 | 字段定义引用[§7.3](核心认知-Identity.md#73-bapprofile)，不复写；不默认完整 |
@@ -501,7 +491,7 @@ UNKNOWN --> SIGNATURE_VERIFIED : 重新观测
 ```plantuml
 @startuml
 [*] --> EDITING
-EDITING --> REVIEWED : 用户确认冻结
+EDITING --> REVIEWED : 用户确认当前输入
 EDITING --> REJECTED : 可用性或规则不允许
 REVIEWED --> REJECTED : 可用性停用或未知
 REJECTED --> EDITING : 重新读取可用性后修改
@@ -509,24 +499,20 @@ REVIEWED --> IN_EXECUTION : 请求 Wallet 授权/执行
 REVIEWED --> CANCELLED : 用户取消且未提交
 IN_EXECUTION --> COMPLETED : 业务结果已知且回读完成
 IN_EXECUTION --> FAILED : 核实明确失败
-IN_EXECUTION --> OUTCOME_UNKNOWN : 超时、丢回执或无法确认
-OUTCOME_UNKNOWN --> COMPLETED : 按原 reference/TxID 恢复
-OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 @enduml
 ```
 
 | 意图状态 | Wallet 操作状态（[支撑域 §6.1](../supporting/领域设计-支撑域-20261118-141904.md)） | 说明 |
 | --- | --- | --- |
-| `EDITING` | `DRAFT` | 本地编辑，未冻结 |
-| `REVIEWED` | `REVIEWED` | 已冻结，未调用 Wallet |
+| `EDITING` | `DRAFT` | 本地编辑，未提交 |
+| `REVIEWED` | `REVIEWED` | 已确认当前输入，未调用 Wallet |
 | `REJECTED` | — | 规则或可用性不允许，未调用 Wallet；保留编辑态 |
 | `IN_EXECUTION` | `WALLET_PENDING`、`PREPARED`、`SUBMITTED`、`READING_BACK` | 已调用 Wallet，具体阶段看支撑域 |
 | `COMPLETED` | `COMPLETED` | 业务结果已知且回读完成 |
 | `FAILED` | `FAILED` | 已核实失败 |
-| `OUTCOME_UNKNOWN` | `OUTCOME_UNKNOWN` | 保留原 reference 或 TxID，恢复中 |
 | `CANCELLED` | `CANCELLED` | 确认未提交后取消 |
 
-账户切换只作废 `EDITING`、`REVIEWED`（尚未调用 Wallet）；`IN_EXECUTION`、`OUTCOME_UNKNOWN` 保留原账户的 Journal，不改成新账户，也不丢弃恢复材料。`OUTCOME_UNKNOWN` 不能直接转 `FAILED`，也不能触发第二笔交易。意图状态只用于展示；`IdentityStatus` 的 `PUBLISHING`、`ROTATING` 由本域结合 `Q-ID-02` 与意图派生，`ACTIVE` 只消费已核实的公共事实。`IdentityAvailability` 与 `DESTROYED` 不进入意图状态，只作为准入条件与不可用、已销毁的展示；两者都不能替代 `IdentityStatus` 的链上判定。`DESTROYED` 只消费已验证结果，不由停用记录、`REVOKE` 或索引缺失派生；因 reorg 退出销毁时按新回读更新。
+账户切换清空 `EDITING`、`REVIEWED` 的当前输入；已发起的提交保留原账户与归属，不改成新账户，也不保留恢复材料。前端不保存 `OUTCOME_UNKNOWN`，提交失败直接展示钱包或后端错误。意图状态只用于展示；`IdentityStatus` 的 `PUBLISHING`、`ROTATING` 由本域结合 `Q-ID-02` 与意图派生，`ACTIVE` 只消费已核实的公共事实。`IdentityAvailability` 与 `DESTROYED` 不进入意图状态，只作为准入条件与不可用、已销毁的展示；两者都不能替代 `IdentityStatus` 的链上判定。`DESTROYED` 只消费已验证结果，不由停用记录、`REVOKE` 或索引缺失派生；因 reorg 退出销毁时按新回读更新。
 
 ### 6.4 资料完整度
 
@@ -548,7 +534,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | --- | --- | --- |
 | 记录 | `IdentityAvailabilityRecord`（`D-ID-16`） | 只追加；至少含 BAP ID、network/scope、变更后状态、操作方、原因、生效时点与记录引用；公开响应不回传原因原文与操作方 |
 | 当前状态 | `IdentityAvailabilityPolicy`（`D-ID-17`） | 取最后一条已生效记录；无记录为 `ENABLED`；读取失败为未知，不按无记录处理 |
-| 门禁 | `GateIdentityOperation`、`CheckOperationAdmission` | 意图创建、Review 确认、提交同步三处重新读取；停用或未知即拒绝；服务侧不依赖客户端已检查 |
+| 门禁 | `GateIdentityOperation`、`CheckOperationAdmission` | 进入 Review 与提交前重新读取；停用或未知即拒绝；服务侧不依赖客户端已检查 |
 | 展示 | `AvailabilityView`（`D-ID-06`）、`IdentityAvailabilityView`（`D-ID-21`） | 表达不可用、生效时点与通用说明；不用未发布、不存在或空列表替代 |
 | 优先级 | 全域名 | `DESTROYED` 优先于 `DISABLED`；缓存中的 `PUBLISHED`、`ENABLED`、`ACTIVE` 不能绕过任一状态 |
 | 变更入口 | 受控数据维护 | 本期无管理接口与运营账号；已销毁拒绝写入；维护凭据不进入用户端或浏览器 |
@@ -574,7 +560,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 | 规则 | 本域执行责任 | 保护位置与迁移 |
 | --- | --- | --- |
-| `ID-01` | BAP ID 稳定，轮换不改变标识；Review 冻结展示值 | 投影键、`ReviewSnapshot` |
+| `ID-01` | BAP ID 稳定，轮换不改变标识；Review 展示当前值 | 投影键、当前输入 |
 | `ID-02` | 区分钱包派生与公共证据；公共解析、覆盖与 Proof 分别表达 | `Q-ID-01`、`Q-ID-02`、投影 |
 | `ID-03` | 资料校验、映射、Review；声明解析与投影 | `ProfileDraft`、`ProfileProjection` |
 | `ID-04` | 验签、历史路径、逐笔覆盖；历史交易按签名时路径验证 | `SigningPathAt`、`IdentityKeyHistoryProjection` |
@@ -584,7 +570,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | `ID-08` | 不判定编号；只读 Artifact 与 Indexer 的编号状态 | 边界（§1.4） |
 | `ID-09` | 未知与不存在分开表达，返回来源、覆盖与原因 | §6.9 与投影 |
 | `ID-10` | 账户切换提升会话代次、作废未提交、隔离旧账户数据 | `IdentitySession` |
-| `ID-11` | 单 `operationId` 单执行；按原引用恢复，不重建交易 | `IdentityIntent`、`OperationJournal`、`ResumeOperation` |
+| `ID-11` | 单次提交只调用一次钱包；结果由后端维护，不重建交易 | `IdentityIntent`、提交结果 |
 | `ID-12` | Profile 类型映射与展示；声明层类型变更待[§12.7](核心认知-Identity.md#12-待确认) | §2.3 与声明解析 |
 | `ID-13` | 只追加可用性记录、三处门禁、不可用表达与审计 | §6.5、`IdentityAvailabilityPolicy` |
 | `ID-14` | 验证 root 签名销毁与链序；终态、不可恢复、历史保留 | §6.6、`IdentityDestructionPolicy` |
@@ -615,7 +601,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 归属 | → `UNATTRIBUTED` | 缺身份属性、签名缺失或覆盖不符 | `ID-15`、§4 不变量 20 | 无 | `IdentityAttributionPolicy` |
 | 归属 | → `UNKNOWN` | 历史、来源或验证器版本不足 | `ID-09`、`ID-15` | 无 | `IdentityAttributionPolicy` |
 | 归属 | → `CONFLICT` | 显式字段与签名不一致、多来源互斥 | `ID-15`、§4 不变量 20 | 无 | `IdentityAttributionPolicy` |
-| 操作 | `EDITING` → `REVIEWED` | 用户确认冻结 | `ID-11`、§6.3 | `EV-ID-02`（领域） | `IdentityIntent` |
+| 操作 | `EDITING` → `REVIEWED` | 用户确认当前输入 | `ID-11`、§6.3 | `EV-ID-02`（领域） | `IdentityIntent` |
 | 操作 | `EDITING` → `REJECTED` | 可用性或规则不允许 | `ID-13`、[§9.2.4](核心认知-Identity.md#924-本人操作与结果边界) | 无 | `GateIdentityOperation` |
 | 操作 | `REVIEWED` → `REJECTED` | 可用性停用或未知 | `ID-13` | 无 | `GateIdentityOperation` |
 | 操作 | `REJECTED` → `EDITING` | 重新读取可用性后修改 | `ID-13` | 无 | `IdentityIntent` |
@@ -623,8 +609,6 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 操作 | `REVIEWED` → `CANCELLED` | 用户取消且确认未提交 | §4 不变量 12 | 无 | Wallet 结果映射 |
 | 操作 | `IN_EXECUTION` → `COMPLETED` | 业务结果已知且回读完成 | `ID-02` | 无：结果由 `EV-ID-05`、`EV-ID-06`、`EV-ID-07` 证实 | 公共回读 |
 | 操作 | `IN_EXECUTION` → `FAILED` | 核实明确失败 | `ID-09` | 无 | 执行结果映射 |
-| 操作 | `IN_EXECUTION` → `OUTCOME_UNKNOWN` | 超时、丢回执或无法确认 | `ID-09`、`ID-11` | 无 | 执行结果映射 |
-| 操作 | `OUTCOME_UNKNOWN` → `COMPLETED` 或 `FAILED` | 按原 reference 或 TxID 恢复 | `ID-11` | 无 | `ResumeOperation` |
 | 操作 | 任意未提交状态 → 作废 | 账户切换提升 `sessionEpoch` | `ID-10` | 无 | `IdentitySession` |
 
 操作层的迁移只描述操作状态，不写业务状态。跨维度优先级：停用优先于写入口与公开组合；销毁优先于停用与启用；重建投影不能清除停用；任何缓存中的 `PUBLISHED`、`ENABLED`、`ACTIVE` 都不能绕过其中任一状态。
@@ -636,9 +620,9 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 编号 | 事件 | 类型 | 方向 | 触发与可信度 | 幂等键与消费方 |
 | --- | --- | --- | --- | --- | --- |
 | `EV-ID-01` | `WalletIdentityObserved` | 领域事件 | 本域内 | 读取钱包本人身份与能力，附会话来源；不证明公共发布 | 本域会话与本人视图 |
-| `EV-ID-02` | `IdentityPublicationRequested` | 领域事件 | 本域内 | 用户确认发布意图；不证明钱包签名或链上生效 | `operationId` |
-| `EV-ID-03` | `WalletExecutionRecorded` | 领域事件 | 本域内 | 记录实际 Action、reference 与可得交易；不单独证明网络接受 | `operationId` |
-| `EV-ID-04` | `BroadcastResultObserved` | 集成事件 | 消费 | Transaction 获得可追溯提交回执；仍需按链证据核实 | `operationId`/`txid`，本域 |
+| `EV-ID-02` | `IdentityPublicationRequested` | 领域事件 | 本域内 | 用户确认当前资料并请求发布；不证明钱包签名或链上生效 | `sessionEpoch` 与请求序号 |
+| `EV-ID-03` | `WalletExecutionRecorded` | 领域事件 | 本域内 | 记录本次提交的 Action、reference 与可得交易；不单独证明网络接受 | `txid` 或 reference |
+| `EV-ID-04` | `BroadcastResultObserved` | 集成事件 | 消费 | Transaction 获得可追溯提交回执；仍需按链证据核实 | `txid`，本域 |
 | `EV-ID-05` | `IdentityPublicationVerified` | 集成事件 | 发布 | 初始声明、身份签名归属与公共 BAP 事实充分 | `txid`；Content、Artifact、Explorer |
 | `EV-ID-06` | `ProfileUpdateVerified` | 集成事件 | 发布 | 有效资料更新已核实，附交易与版本，不改变 BAP ID | `txid`；Explorer |
 | `EV-ID-07` | `IdentityKeyRotatedVerified` | 集成事件 | 发布 | 轮换授权、旧/新路径与链序已验证，保留路径引用 | `txid`；Content、Artifact、Explorer |
@@ -654,17 +638,16 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | --- | --- | --- | --- | --- |
 | 查询失败 | 不改 | 未知 | 稍后重试 | 上次已核实结果与时点 |
 | 来源冲突 | 不改；投影 `CONFLICT` | 冲突 | 待核实，不选来源 | 各来源证据与差异 |
-| 结果未知（证据未齐或执行未决） | 不改 | 待恢复 | 待核实 | 原 reference 或 TxID、观测 |
 | 拒绝（规则） | 不改 | 拒绝 | 不符合条件与原因 | 编辑态、拒绝原因 |
-| 取消 | 不改 | 取消 | `Cancelled`（确认未提交） | Wallet 操作引用、Review 快照 |
+| 取消 | 不改 | 取消 | `Cancelled`（确认未提交） | Wallet 操作引用、当前输入 |
 | 停用 | 不改链上状态 | 拒绝 | `IDENTITY_DISABLED` 与生效时点 | 可用性记录 |
 | 可用性读取失败 | 不改 | 拒绝并可重试 | `IDENTITY_AVAILABILITY_UNKNOWN` | 上次可用性结论 |
 | 销毁 | 不改历史 | 拒绝 | 已销毁与 `V-ID-05` | 销毁证明 |
 | 销毁证据不足 | 不改 | 待核实 | `IDENTITY_DESTRUCTION_UNKNOWN` | 候选证据 |
 | 归属未定 | 不改 | 未归属、未知或冲突 | 不显示作者 | 签名与路径证据 |
-| 账户切换 | 不改 | 作废未提交，保留已提交 | 新账户视图，附原操作恢复入口 | 原账户 Journal |
+| 账户切换 | 不改 | 清空未提交输入，保留已提交 | 新账户视图，不提供恢复入口 | 原账户交易与回执 |
 
-未知、冲突与部分成功都必须保留来源与时点，不落到任何业务状态上；五类结果（拒绝、取消、不可用、已销毁、结果未知）在界面与 Journal 中分别表达。
+未知、冲突与部分成功都必须保留来源与时点，不落到任何业务状态上；五类结果（拒绝、取消、不可用、已销毁、失败）在界面中分别表达。
 
 ### 6.10 归属结果
 
@@ -690,7 +673,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 权威来源 | Bitcoin 与公共 BAP；本人钱包身份与能力经 Wallet 观测，见[§5.1.2](../核心认知-共有.md#512-限界上下文) |
 | 承载的子域编号 | `SD-01` |
 | 对应业务模块 | Identity |
-| 负责 | 意图与 Review、执行引用与恢复、签名归属判定与签名时路径、公共身份与 Profile 与 Proof 的投影、操作回执查询、销毁验证与终态、本地可用性记录与门禁、全链业务数据归属结果 |
+| 负责 | 意图与 Review 当前输入、提交结果、签名归属判定与签名时路径、公共身份与 Profile 与 Proof 的投影、操作回执查询、销毁验证与终态、本地可用性记录与门禁、全链业务数据归属结果 |
 | 不负责（承担方） | 原交易接收、幂等与原始证据（Transaction）；链上观测（Chain Query）；Binding、编号与 ownership（Artifact）；内容与关系规则（Content、Relationship）；私钥、交易构造与广播（Wallet）；后台管理（不实现） |
 | 绝不放在这里 | 私钥、Seed Phrase、WIF、交易构造与广播、Wallet 会话状态机副本、第二份身份表、Binding 写模型、内容规则、运营账号与权限、链上投影以外的第二份业务状态 |
 | 划分依据 | 语言与模型：同一套身份语言下的意图、证据、归属与投影；运行位置不构成模型边界 |
@@ -701,7 +684,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 | 结构 | 什么必须同时正确 | 事务边界 | 跨结构一致性手段 |
 | --- | --- | --- | --- |
-| 操作结构（会话、意图、Journal） | 会话代次、`operationId` 与原执行一一对应、恢复材料完整 | 意图写入与 Journal 追加在同一本地事务 | 无跨域事务；账户切换按代次作废 |
+| 操作结构（会话、意图） | 会话代次、当前输入与提交中互斥 | 只存在页面与会话内，不落盘 | 无跨域事务；账户切换按代次清空 |
 | 可用性记录 | 追加记录与状态生效、审计字段齐全 | 单记录事务，记录与事件同一事务或 Outbox | 无跨聚合事务；读取序列判定当前状态 |
 | 身份、资料与密钥历史投影 | `network+scope+bapId` 唯一、重建幂等 | 单投影幂等写入 | 只依赖已存证据引用与观测 |
 | 销毁证明 | 销毁交易、root 归属、签名与链序裁决 | 证据引用写入为单事务 | 与轮换或重组链序比对，必要时保持未决 |
@@ -711,9 +694,9 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 | 归属 | 拥有内容 | 术语解释权 |
 | --- | --- | --- |
-| Identity（本文） | 意图、Review、Journal、Draft 的策略；签名归属、签名时路径、身份与 Profile 投影、销毁证明、可用性记录、归属结果 | BAP ID 归属、签名时路径、`IdentityResolution`、`IdentityAvailability`、`DESTROYED`、`V-ID-06`、意图状态 |
+| Identity（本文） | 意图、Review 当前输入与 Draft 的策略；签名归属、签名时路径、身份与 Profile 投影、销毁证明、可用性记录、归属结果 | BAP ID 归属、签名时路径、`IdentityResolution`、`IdentityAvailability`、`DESTROYED`、`V-ID-06`、意图状态 |
 | Wallet | 会话、账户、权限、密钥派生、签名与执行 | 授权、钱包执行状态、密钥路径 |
-| Transaction | 原交易接收、形状与 TxID 校验、幂等与原始证据 | rawTx、`operationId`、提交结果 |
+| Transaction | 原交易接收、形状与 TxID 校验、幂等与原始证据 | rawTx、提交结果 |
 | Chain Query | 主链归属、确认数、reorg、Ordinal 观测 | 主链归属、观测覆盖 |
 | Artifact | Binding、编号、Origin、ownership | Current Binding、Current Artifact、数字 ID 状态 |
 | Content、Relationship | 内容、Revision、关系规则与人数 | 内容状态、关系状态 |
@@ -721,21 +704,20 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 单人项目，团队边界按上下文划分，不按人员划分；运行与仓库安排见[职责结构](../../职责结构.md)。
 
-### 7.4 数据一致性约束（会话、意图、Journal、Draft、缓存、回读、账户切换、部分成功）
+### 7.4 数据一致性约束（会话、意图、当前输入、缓存、回读、账户切换、部分成功）
 
-同一 Identity 或 operation 在会话、意图、Journal、视图与回读之间不能互相矛盾或覆盖。数据来源分层见[§5.3](../核心认知-共有.md#53-事实来源)，状态维度见[§9.2](核心认知-Identity.md#92-identity)。设计系统负责组件、Token、交互与无障碍的一致性，本文不重复。
+同一 Identity 或 operation 在会话、意图、视图与回读之间不能互相矛盾或覆盖。数据来源分层见[§5.3](../核心认知-共有.md#53-事实来源)，状态维度见[§9.2](核心认知-Identity.md#92-identity)。设计系统负责组件、Token、交互与无障碍的一致性，本文不重复。
 
 | 数据层 | 权威或来源 | 一致性约束 |
 | --- | --- | --- |
-| 会话与账户 | Wallet | 按 `sessionEpoch`、`accountRef` 隔离；账户切换提升代次、作废旧未提交意图；已提交 Journal 保留原账户 |
-| 意图与 Review | 本域 | 同一 `operationId` 只对应一笔原执行；Review 确认后冻结，字段或目标改变必须重新 Review |
-| Journal 与恢复材料 | 本域 | 只保存实际取得的材料；缺失表达 `UNKNOWN`，不制造 TxID 或引用；意图、Journal 与页面状态指向同一记录 |
-| Draft | 本域 | 编辑态，不与公开 Profile 共用一份数据；切换账户即丢弃；保存后以回读更新 |
+| 会话与账户 | Wallet | 按 `sessionEpoch`、`accountRef` 隔离；账户切换提升代次、清空未提交意图；已提交交易保留原账户 |
+| 意图与 Review | 本域 | 一次操作一个主意图；Review 展示当前输入，确认即提交当前值；不保存快照与失效判断 |
+| Draft | 本域 | 当前输入，只在页面内存；不与公开 Profile 共用一份数据；切换账户即清空；保存后以回读更新 |
 | 公共查询与回读 | 投影与观测 | 带 source 与 `observedAt`；旧缓存不覆盖已核实的新事实；stale 必须显示或重查 |
 | 缓存 | 只读视图 | 不升级为权威；可用性与销毁缓存不得放行停用、销毁或未知状态的操作 |
 | 可用性 | 记录序列 | 每次操作前重读；停用不覆盖链上证据或时点；启用不伪造停用期间的事实 |
 | 销毁 | `V-ID-05` | 只来自可重放证据；缓存或停用记录不得升级为 `DESTROYED`；reorg 退出时按新回读更新 |
-| 多笔子操作 | `operationId` | 每笔独立保存与结论；部分成功不合并为整体成功或失败 |
+| 多笔子操作 | 每笔交易 | 每笔独立结论；部分成功不合并为整体成功或失败 |
 | 归属 | `V-ID-06` | 只消费归属结果；未归属、未知或冲突显示待核实，不用地址、owner、creator 或自报 `bapId` 补齐 |
 | 未知与失效 | 全层 | 保留来源与时点，不把未知当空值或不存在 |
 
@@ -755,7 +737,7 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | 如果… | 边界怎么变 |
 | --- | --- |
 | 目的依据变化（`SD-01` 类型或 `§5.1.2` 划分变化） | 按新承载子域调整职责；投影键与归属结果不变 |
-| 操作结构复杂度上升（多账户并行、离线恢复） | 仍在操作结构内扩字段与代次，不新建业务聚合 |
+| 操作结构复杂度上升（多账户并行） | 仍在操作结构内扩字段与代次，不新建业务聚合 |
 | 销毁证明关闭且发现可被后续事实覆盖（`OQ-ID-11`） | `DESTROYED` 终态语义按新事实调整；证据与重放模型不变 |
 | 可用性扩展为后台管理功能 | 只增加管理与鉴权边界，不改变只追加记录与门禁语义 |
 | 归属协议覆盖扩大（`OQ-ID-12`） | 由验证器与 fixtures 扩展，不新增第二套验签 |
@@ -769,10 +751,10 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 
 | 需求权威 | 领域规则 | 验证承载方 |
 | --- | --- | --- |
-| §5.4、§6.1、§10.8 | `ID-02`、`ID-09`、`ID-11` | `OwnWord`（钱包观测、Review、执行恢复）、`OwnWord`（覆盖、归属、投影） |
+| §5.4、§6.1、§10.8 | `ID-02`、`ID-09`、`ID-11` | `OwnWord`（钱包观测、Review、提交结果）、`OwnWord`（覆盖、归属、投影） |
 | §7.2、§7.3、§11.17 | `ID-01`、`ID-03`、`ID-12` | `OwnWord`（字段映射、校验、Review）、`OwnWord`（声明解析、Profile 投影） |
 | §6.4、§11.17 | `ID-04`、`ID-05` | `OwnWord`（Proof 展示、历史结果消费）、`OwnWord`（验签、历史路径、覆盖） |
-| §10.8、§11.10 | `ID-10`、`ID-11` | `OwnWord`（账户切换、Journal 恢复）、`Transaction`（证据引用与回执） |
+| §10.8、§11.10 | `ID-10`、`ID-11` | `OwnWord`（账户切换、重新解析）、`Transaction`（证据引用与回执） |
 | §11.2、§11.15 | `ID-06`、`ID-07` | `OwnWord`（Binding 展示）、`Artifact`（Binding 事实） |
 | §11.4、§11.13、§11.14 | `ID-08` | `OwnWord`（编号展示）、`Artifact` 与 `Indexer`（编号状态） |
 | §9.2.5、§11.21、§11.22 | `ID-13` | `OwnWord`（门禁与不可用展示）、`OwnWord`（记录与判定） |
@@ -814,12 +796,12 @@ OUTCOME_UNKNOWN --> FAILED : 核实明确失败
 | A32 | 资料 DTO 一一映射 | `ID-03`、§7.3 | `VerifyProfileDeclaration` | `Profile DTO fields map to one domain profile without changing identity type` | 应有验证 |
 | A33 | 钱包拒绝或关闭授权 | §9.2.4、§4 不变量 12 | `PublishIdentity` | 无独立场景（契约待补） | 应有验证 |
 | A34 | 账户切换时存在未提交意图 | `ID-10`、§4 不变量 11 | `SwitchAccount` | `Switching wallet identity invalidates unsubmitted authorization` | 应有验证 |
-| A35 | 账户切换时执行结果未知 | `ID-10`、`ID-11` | `SwitchAccount`、`ResumeOperation` | `Unknown broadcast outcome must be recovered by the original transaction` | 应有验证 |
-| A36 | 重复点击发布 | 同一 `operationId` 只一次 Wallet 调用 | `PublishIdentity` | 无独立场景 | 应有验证 |
-| A37 | 丢回执或超时 | `ID-11`、§6.3 | `ResumeOperation` | `Unknown broadcast outcome must be recovered by the original transaction` | 应有验证 |
+| A35 | 提交失败展示错误 | `ID-11`、§9.2.4 | `PublishIdentity` | 无独立场景 | 应有验证 |
+| A36 | 重复点击发布 | 同一页面只一次 Wallet 调用 | `PublishIdentity` | 无独立场景 | 应有验证 |
+| A37 | 重新进入解析已有身份 | `ID-02`、§9.2.4 | `ResolveMyIdentity` | 无独立场景（待补） | 应有验证 |
 | A38 | HTTP 成功但公共回读未完成 | `ID-02` | `GetPublicIdentity` | 无独立场景 | 应有验证 |
-| A39 | Journal 恢复 | `ID-11` | `ResumeOperation` | 无独立场景 | 应有验证 |
-| A40 | 意图、Journal 与页面状态一致 | `ID-11`、§7.4 | `PublishIdentity` | 无独立场景 | 应有验证 |
+| A39 | Review 展示当前输入 | §6.3、§9.2.4 | `PublishIdentity` | 无独立场景 | 应有验证 |
+| A40 | 无 Review 快照与本地操作记录 | `ID-11`、§7.4 | `PublishIdentity` | 无独立场景 | 应有验证 |
 | A41 | 本地缓存与公共回读 | `ID-02`、§7.4 | `GetPublicIdentity` | 无独立场景 | 应有验证 |
 | A42 | ProfileDraft 与公开 Profile | `ID-03` | `UpdateBapProfile` | 无独立场景 | 应有验证 |
 | A43 | 多笔子操作 | `ID-03`、§7.4 | `UpdateBapProfile` | 无独立场景 | 应有验证 |
@@ -833,9 +815,7 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 
 | 编号 | 事项 | 拥有方 | 关闭证据 | 未关闭的影响 |
 | --- | --- | --- | --- | --- |
-| `OQ-ID-01` | 当前 Wallet Action 不返回 actionId 或 reference，跨会话恢复未实现 | Wallet Adapter | 固定版本 Action 的实际返回材料，或补持久关联适配 | 恢复只能依赖 TxID，跨会话可能长期保持未知 |
-| `OQ-ID-02` | `operationId` 与 Wallet 记录的关联方式未定 | Identity 与 Wallet Adapter | 实际调用样例与恢复测试 | 同一 `operationId` 的去重与恢复无法验证 |
-| `OQ-ID-03` | Profile 多笔交易的恢复顺序与部分成功展示未验证 | Identity | 多笔 fixtures 与账户切换测试 | 部分成功可能被误表达为整体成功 |
+| `OQ-ID-03` | Profile 多笔交易的结果顺序与部分成功展示未验证 | Identity | 多笔 fixtures 与账户切换测试 | 部分成功可能被误表达为整体成功 |
 | `OQ-ID-04` | 停用状态的用户可见说明、申诉引导与维护通知渠道未定 | Identity 与平台维护 | 文案与流程评审、可用性状态样例 | 不可用表达可能被理解为未发布 |
 | `OQ-ID-05` | 销毁状态的公开文案、历史内容展示与作者标记未定；参考实现无销毁 Action | Identity 与 BAP 验证器 | 文案评审、销毁交易样例与真实回读 | 销毁展示缺少可验收样例 |
 | `OQ-ID-06` | 公共未发布覆盖门槛、来源与时点语义未定 | Identity 与 Indexer | 覆盖定义与故障注入样例 | 保持 `UNKNOWN` 而非 `NOT_PUBLISHED` |
@@ -847,6 +827,8 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 | `OQ-ID-12` | 全链归属的协议覆盖、主网历史与 checkpoint、第三方数据规则未核实 | Identity 与验证器、Indexer | 各协议真实交易向量、轮换与重组 fixtures（[§12.11](核心认知-Identity.md#12-待确认)） | 未覆盖数据保持未归属或 `UNKNOWN` |
 | `OQ-ID-13` | 集成事件 schema 与版本策略未定义 | Identity 与 Contracts | 事件 schema 与兼容性样例 | 消费方按交易或记录引用幂等重放 |
 
+`OQ-ID-01`、`OQ-ID-02` 已按 2026-12-18 决策删除（不再提供跨会话恢复），编号保留不复用。
+
 ## 编号迁移（D-FE/D-BE → D-ID、OQ-BE → OQ-ID）
 
 原编号只用于追溯，不再在新文档中使用；正文只用 `D-ID-*` 与 `OQ-ID-*`。
@@ -857,8 +839,8 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 | --- | --- | --- | --- |
 | `D-FE-01` | `D-ID-01` | `IdentitySession` | 保留操作结构定位，不再是独立聚合根 |
 | `D-FE-02` | `D-ID-02` | `IdentityIntent` | 保留操作结构定位，不再是独立聚合根 |
-| `D-FE-03` | `D-ID-03` | `ReviewSnapshot` | 值对象，依附意图 |
-| `D-FE-04` | `D-ID-04` | `OperationJournal` | 持久化实体，依附意图 |
+| `D-FE-03` | `D-ID-03` | `ReviewSnapshot` | 已删除（2026-12-18），编号保留不复用 |
+| `D-FE-04` | `D-ID-04` | `OperationJournal` | 已删除（2026-12-18），编号保留不复用 |
 | `D-FE-05` | `D-ID-05` | `ProfileDraft` | 编辑态，绑定会话代次 |
 | `D-FE-06` | `D-ID-06` | `AvailabilityView` | 只读视图，不缓存为权威 |
 | `D-FE-07` | `D-ID-07` | `DestructionView` | 只读视图，不提供恢复入口 |
@@ -886,9 +868,9 @@ BDD 场景文件：[identity.feature](../../contracts/acceptance/identity.featur
 
 | 原编号 | 新编号 | 事项 | 说明 |
 | --- | --- | --- | --- |
-| `OQ-FE-01` | `OQ-ID-01` | Wallet Action 返回材料不足，跨会话恢复未实现 | 合并后仍属本域操作状态与 Wallet 协作 |
-| `OQ-FE-02` | `OQ-ID-02` | `operationId` 与 Wallet 记录关联未定 | 同上 |
-| `OQ-FE-03` | `OQ-ID-03` | Profile 多笔恢复顺序与部分成功展示 | 同上 |
+| `OQ-FE-01` | `OQ-ID-01` | Wallet Action 返回材料不足，跨会话恢复未实现 | 已删除（2026-12-18），编号保留不复用 |
+| `OQ-FE-02` | `OQ-ID-02` | `operationId` 与 Wallet 记录关联未定 | 已删除（2026-12-18），编号保留不复用 |
+| `OQ-FE-03` | `OQ-ID-03` | Profile 多笔结果顺序与部分成功展示 | 同上 |
 | `OQ-FE-04` | `OQ-ID-04` | 停用状态的用户可见说明与通知渠道 | 与可用性展示合并 |
 | `OQ-FE-05` | `OQ-ID-05` | 销毁状态的公开文案与历史展示 | 与销毁展示合并 |
 

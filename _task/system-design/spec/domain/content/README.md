@@ -7,6 +7,7 @@
 | 文档 | 状态 | 说明 |
 | --- | --- | --- |
 | [Content 领域设计](领域设计-Content-v0.1.0-20261203-1315.md) | needs-review | 七维领域设计：目的、结构、功能、关系、属性、状态、边界；含 §11 第 7~11 项验收映射与 11 项待确认事项 |
+| [Review 无快照改造说明](../../frontend/content/改造说明-Review无快照-20261218-170000.md) | needs-review | Content Review 当前值、草稿简化、删除 ReviewSnapshot/Journal/恢复；草稿是唯一持久化例外 |
 | [Content 实现设计（读取与投影）](实现设计-Content-读取与投影-v0.1.0-20261203-1315.md) | needs-review | 同步写侧的内容投影，以及单条、作者列表、修订版本三条读侧路径；实现已落地（`b9aa262`），单测/合同测试通过，E2E 11 批 81/81 通过；不同作者并发与主网未验证，不代表已验收 |
 | [Content 统一幂等改造方案](../../backend/content/改造方案-Content统一幂等-20261217-132934.md) | needs-review | 写侧迁出为 `POST /contents/sync`：200/4xx、`CONTENT_SYNC` 幂等、未归属 422；前端只保留草稿；替换实现设计 §5.1、§6、§7 的旧写侧表述 |
 | [Contracts · Content v0.2.0](../../contracts/content/Contracts-Content-v0.2.0-20261217.md) | frozen v2 | `F-API-10` 请求/响应/错误码与 `transactions/sync` 内容路由迁出；读侧契约不变 |

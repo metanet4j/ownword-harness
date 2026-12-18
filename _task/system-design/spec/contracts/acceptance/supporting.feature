@@ -1,3 +1,4 @@
+# 2026-12-18 superseded：Review 快照、Journal/恢复、OUTCOME_UNKNOWN、同 TxID 重试等场景由 ADR-Review无快照-20261218-170000 取代，待按新规则重写；本文件其余领域断言继续有效。
 # Sources: 核心认知-共有.md §5.4/§10.8; 核心认知-Identity.md §6.4; 核心认知-Artifact.md §9.4; Domain/Supporting SUP-01..10
 # Design assertions only. No step definitions or runtime pass evidence.
 @supporting @v0_4_0 @draft
