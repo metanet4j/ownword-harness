@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-artifact",
+  "activeFeature": "review-stateless-wallet",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -411,7 +411,7 @@
       "dependencies": [
         "review-stateless-relationship"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "Artifact CREATE/BIND/REMOVE/TRANSFER 不再维护前端快照或恢复状态。",
       "scope": "app/artifacts-state.tsx、app/artifacts/_components/{review.ts,binding-review.ts,Review.tsx,ActionReview.tsx,Transfer.tsx}、lib/artifact/*、测试。",
       "nonGoals": [
@@ -431,9 +431,12 @@
         "typecheck/lint/test 实际通过"
       ],
       "evidence": [
-        "2026-12-18 Relationship 已提交 e52c8f3 并通过全量测试；按顺序启动 Artifact。"
+        "2026-12-18 Relationship 已提交 e52c8f3 并通过全量测试；按顺序启动 Artifact。",
+        "2026-12-18 实现：删除三个 Review 快照/有效性函数、草稿与图片 IndexedDB、sessionStorage 来源元数据、写锁、离开保护与 REVIEW_EXPIRED；CREATE/BIND/REMOVE/TRANSFER Review 直读当前内存值；名称确认改内存标记；资格只判 ownerBapId+控制权；钱包切换按非空 bapId 变化清空并只跳转一次；提交锁按会话隔离，旧请求 finally 不释放新会话锁。",
+        "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；verify:tailwind strict 0 warning；Artifact 定向 234 pass / 0 fail / 0 skip；全量 npm test 477 run / 458 pass / 0 fail / 19 skip。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor 54513fe；未 push。"
       ],
-      "nextStep": "删除 Artifact Review 快照、草稿/图片持久化、写锁与失效判断，保留当前值 Review。"
+      "nextStep": "人工复核 Artifact 当前值 Review、刷新重填与钱包切换归位。"
     },
     {
       "id": "review-stateless-identity",
@@ -536,7 +539,7 @@
       "dependencies": [
         "review-stateless-artifact"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "钱包执行不再维护恢复状态。",
       "scope": "lib/wallet/contracts.ts、适配器、lib/domain/journal.ts、相关测试。",
       "nonGoals": [
@@ -553,8 +556,11 @@
         "钱包切换清空当前输入；只保留旧响应不覆盖新页面的最小保护",
         "typecheck/lint/test 实际通过"
       ],
-      "evidence": [],
-      "nextStep": "等待 Relationship 代码完成。"
+      "evidence": [
+        "2026-12-18 Artifact 已提交 54513fe 并通过 Artifact 与全量测试；按顺序启动 Wallet。",
+        "2026-12-18 E2E 前置：后端当前提交重新打包成功，metanet4j-ownword-0.2.0.jar sha256=dd4f8aa56194b96bca0aed0a6495d3e77627889b2a772b8c401abc2825f20e74；E2E typecheck 与 protocol 3/3 通过。"
+      ],
+      "nextStep": "删除钱包恢复契约与通用 Journal，并机械适配 Identity 调用方保持编译。"
     },
     {
       "id": "review-stateless-e2e",
