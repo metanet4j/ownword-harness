@@ -40,4 +40,4 @@ E2E 报告：`frontend/ownword-e2e/docs/E2E-Review无快照-20261218-205500.md`�
 
 ## 唯一下一步
 
-胡先生复核 E2E 报告与 20 张关键节点截图；复核通过后再决定是否将各 `needs-review` 事项标记为 `done`。所有改动均未 push。
+胡先生复核 E2E 报告与 20 张关键节点截图；复核通过后再决定是否将各 `needs-review` 事项标记为 `done`。前端、后端、原型与根仓库已推送并合入各自 `dev`；E2E 仓库未配置 remote，`main @ 9186413` 保留本地。

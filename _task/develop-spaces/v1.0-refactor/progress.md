@@ -25,7 +25,8 @@
 - Artifact E2E 修复提交 `c1b5205`（首次输入初始化）与 `b7a5c96`（钱包切换归位竞争）；最终前端全量 459 run / 441 pass / 0 fail / 18 skip。
 - 真实后端 E2E `65 pass / 0 fail / 0 skip / 0 flaky`，265.4s；前端 build `-HF72hB_46PX4S-lnl45G`。
 - 证据报告 `frontend/ownword-e2e/docs/E2E-Review无快照-20261218-205500.md`，20 张关键节点截图与 `results.json` 已归档到 `docs/evidence/review-stateless-20261218/`。
-- 所有代码与任务提交均在本地分支，未 push。
+- 已推送：前端 `feature/v1.0-refactor` 与 `dev`（合并 `d0860bd`）、后端 `feature/v1.0-refactor` 与 `dev`（合并 `6af5d1a`）、原型 `codex/prototype-v0.1.0` 与 `dev`（合并 `9585822`）、根仓库 `dev`。
+- E2E `main @ 9186413` 已本地提交；仓库未配置 remote，无法 push。
 
 ## Artifact BAP 任务队列（2026-12-17）
 

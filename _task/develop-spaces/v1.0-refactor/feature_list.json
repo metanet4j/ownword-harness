@@ -434,7 +434,7 @@
         "2026-12-18 Relationship 已提交 e52c8f3 并通过全量测试；按顺序启动 Artifact。",
         "2026-12-18 实现：删除三个 Review 快照/有效性函数、草稿与图片 IndexedDB、sessionStorage 来源元数据、写锁、离开保护与 REVIEW_EXPIRED；CREATE/BIND/REMOVE/TRANSFER Review 直读当前内存值；名称确认改内存标记；资格只判 ownerBapId+控制权；钱包切换按非空 bapId 变化清空并只跳转一次；提交锁按会话隔离，旧请求 finally 不释放新会话锁。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；verify:tailwind strict 0 warning；Artifact 定向 234 pass / 0 fail / 0 skip；全量 npm test 477 run / 458 pass / 0 fail / 19 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor 54513fe；未 push。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor 54513fe；分支已推送，dev 合并 d0860bd 已推送。",
         "2026-12-18 E2E 修复：创建表单首次输入初始化 c1b5205；钱包切换检测与 Review 重定向竞争 b7a5c96。最终全量 npm test 459 run / 441 pass / 0 fail / 18 skip；真实后端 E2E 65/65 通过。"
       ],
       "nextStep": "人工复核 Artifact 当前值 Review、刷新重填与钱包切换归位。"
@@ -468,7 +468,7 @@
         "2026-12-18 Wallet 已提交 f6f078a 并通过全量测试；Identity 机械适配已完成，启动页面、结果与轮换收口。",
         "2026-12-18 实现：publishProfile 改 Receipt API（当前输入→准备→广播→同步→回读），删除 Operation/IdentityOutcome/operationId/flowId/OUTCOME_UNKNOWN/部分创建恢复/recoverOperation；结果页刷新回 My Identity；轮换 Journal 删除，改一次签名→同步；Security/Result/MyIdentity 删除恢复与未决入口；保留提交时身份重读、密钥一致性门禁与请求竞态保护。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；Identity+共享发布定向 104 run / 96 pass / 0 fail / 8 skip；全量 npm test 459 run / 441 pass / 0 fail / 18 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor a2b35ab；未 push。"
+        "2026-12-18 提交：frontend feature/v1.0-refactor a2b35ab；分支已推送，dev 合并 d0860bd 已推送。"
       ],
       "nextStep": "人工复核 Identity 当前值 Review、重新解析与轮换失败态。"
     },
@@ -501,7 +501,7 @@
         "2026-12-18 基线：./init.sh baseline exit 0；后端 idempotency 9/0、store-sql 64/0、ownword 537/0/1 skip；前端 typecheck/lint exit 0（2 条既有 warning），npm test 520 run / 501 pass / 0 fail / 19 skip。",
         "2026-12-18 实现：删除 ReviewSnapshot/REVIEW_EXPIRED/修订预检/Web Lock/保存代数/恢复副本；Review 直接读取当前草稿，发布前保存当前草稿，同步失败显示 TxID 与 Bitails，成功仅清理未变化草稿；旧恢复副本读取时过滤。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；定向 Content 101 run / 94 pass / 0 fail / 7 skip；全量 npm test 513 run / 494 pass / 0 fail / 19 skip；OWNWORD_API_TEST_URL=http://127.0.0.1:8080 的 content-publish 10/10 pass、0 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor 0e06921；未 push。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor 0e06921；分支已推送，dev 合并 d0860bd 已推送。",
         "2026-12-18 复核修复：直接 Review 保存失败文案、Review 直链补根 TxID、旧恢复副本保留并不再争用 revisionKey、路由切换清理旧错误、cleanup 按 txid 匹配；提交 7fc14fb。"
       ],
       "nextStep": "人工复核 Content 改造与真实后端发布证据。"
@@ -534,7 +534,7 @@
         "2026-12-18 Content 已提交 0e06921 并通过全量与真实后端发布测试；按顺序启动 Relationship。",
         "2026-12-18 实现：删除 Relationship Journal、已签材料、pending target、原操作查询与 OUTCOME_UNKNOWN；Review 只保留当前动作/接受状态/通信公钥，操作方与目标方取当前身份和页面参数；失败直接显示错误码，身份或目标变化清空并重读；代理仅保留 relationship-operations/sync POST。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；Relationship + proxy 18/18 pass；全量 npm test 513 run / 494 pass / 0 fail / 19 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor e52c8f3；未 push。"
+        "2026-12-18 提交：frontend feature/v1.0-refactor e52c8f3；分支已推送，dev 合并 d0860bd 已推送。"
       ],
       "nextStep": "人工复核 Relationship 当前值 Review 与失败展示。"
     },
@@ -567,7 +567,7 @@
         "2026-12-18 E2E 前置：后端当前提交重新打包成功，metanet4j-ownword-0.2.0.jar sha256=dd4f8aa56194b96bca0aed0a6495d3e77627889b2a772b8c401abc2825f20e74；E2E typecheck 与 protocol 3/3 通过。",
         "2026-12-18 实现：删除 recoverPreparation/abortPreparation、preparationId/broadcastState/onPreparation、TransactionDraft.operationId、unknown 广播状态、三个恢复错误码、通用 Journal 与死代码 runTransaction；CWI 显式核对账户并保留 best-effort abortAction 资源清理；Identity 调用方机械适配为内存态，结果页与轮换恢复入口留给 Identity 任务删除。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；全量 npm test 473 run / 455 pass / 0 fail / 18 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor f6f078a；未 push。"
+        "2026-12-18 提交：frontend feature/v1.0-refactor f6f078a；分支已推送，dev 合并 d0860bd 已推送。"
       ],
       "nextStep": "人工复核钱包最小契约；Identity 任务完成后统一确认恢复语义清零。"
     },
@@ -601,7 +601,7 @@
         "2026-12-18 新增 14 条 Review 无快照用例，套件总计 65 条；补齐后端/前端/钱包健康门禁、IndexedDB 白名单、无 operation GET 与关键节点截图。",
         "2026-12-18 真实后端全量：E2E_POSTGRES_PORT=55435 npm run e2e:ci exit 0；65 pass / 0 fail / 0 skip / 0 flaky，265.4s。前端 build -HF72hB_46PX4S-lnl45G；后端 jar sha256 dd4f8aa56194b96bca0aed0a6495d3e77627889b2a772b8c401abc2825f20e74。",
         "2026-12-18 证据：frontend/ownword-e2e/docs/E2E-Review无快照-20261218-205500.md；20 张关键节点截图与 results.json 位于 docs/evidence/review-stateless-20261218/。",
-        "2026-12-18 提交：E2E main 9186413；未 push。"
+        "2026-12-18 提交：E2E main 9186413；仓库未配置 remote，无法 push。"
       ],
       "nextStep": "人工复核 E2E 报告与 20 张关键节点截图。"
     }
