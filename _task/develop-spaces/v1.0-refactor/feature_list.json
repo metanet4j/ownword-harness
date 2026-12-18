@@ -306,7 +306,8 @@
         "2026-12-17 前端提交 e6f9f34（BAP 创建/BIND/转移/结果页）+ 4f71c71（CWI signArtifactTransfer 双签）。",
         "./init.sh frontend exit 0：typecheck/lint 0 error（2 既有 warning）；npm test 519 run / 500 pass / 0 fail / 19 skip。",
         "已知风险：真实钱包 createAction 本机 funding 阶段探针挂起（参数校验通过）；MAP 为独立 OP_RETURN MAP\\0+SET；钱包找零若恰为 1 sat 会触发唯一 1-sat 校验；后端库存仍只按 binding。",
-        "2026-12-17 E2E 阻塞修复 202caea：Current 资产保留钱包控制权，详情/转移入口恢复；frontend 520 tests / 501 pass / 0 fail / 19 skip。"
+        "2026-12-17 E2E 阻塞修复 202caea：Current 资产保留钱包控制权，详情/转移入口恢复；frontend 520 tests / 501 pass / 0 fail / 19 skip。",
+        "2026-12-18 修复 3872f5d：BIND 不再要求 ownership.status=VERIFIED；资格与 Review 使用 ownerBapId + 钱包控制权。frontend 520/501/0/19。"
       ],
       "nextStep": "后端契约冻结后实现页面、API 客户端与结果页。",
       "pendingDecisions": [
