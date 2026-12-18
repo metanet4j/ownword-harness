@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-artifact",
+  "activeFeature": "review-stateless-content",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -409,7 +409,7 @@
       "name": "Artifact 前端：Review 无快照与最小状态",
       "description": "删除 Artifact Review 快照/失效比较/创建草稿/复杂资格预判；Review 展示当前值并提交当前值；钱包切换清空重填。",
       "dependencies": [
-        "review-stateless-docs"
+        "review-stateless-relationship"
       ],
       "status": "not-started",
       "goal": "Artifact CREATE/BIND/REMOVE/TRANSFER 不再维护前端快照或恢复状态。",
@@ -438,7 +438,7 @@
       "name": "Identity 前端：Review 无快照与去除恢复",
       "description": "Identity 发布/编辑/轮换 Review 改为当前值确认；删除 Journal、Review 快照、OUTCOME_UNKNOWN、部分创建恢复；钱包切换清空重填。",
       "dependencies": [
-        "review-stateless-artifact"
+        "review-stateless-wallet"
       ],
       "status": "not-started",
       "goal": "Identity 前端不维护业务状态机或已签恢复材料。",
@@ -466,7 +466,7 @@
       "name": "Content 前端：Review 无快照、草稿简化",
       "description": "保留 Content 草稿；删除 ReviewSnapshot/REVIEW_EXPIRED/发布恢复/复杂修订预检/多标签写锁；Review 展示当前草稿。",
       "dependencies": [
-        "review-stateless-identity"
+        "review-stateless-docs"
       ],
       "status": "not-started",
       "goal": "Content 唯一保留草稿持久化，Review 只确认当前草稿。",
@@ -521,7 +521,7 @@
       "name": "钱包与通用前端：最小执行路径",
       "description": "删除 recoverPreparation/abortPreparation/OUTCOME_UNKNOWN/通用 Journal；保留最小签名/广播路径与请求竞态保护。",
       "dependencies": [
-        "review-stateless-relationship"
+        "review-stateless-artifact"
       ],
       "status": "not-started",
       "goal": "钱包执行不再维护恢复状态。",
@@ -548,7 +548,7 @@
       "name": "Review 无快照：跨模块 E2E",
       "description": "真实栈验证 Artifact/Identity/Content/Relationship 的 Review 当前值、钱包切换重填、Content 草稿保留、失败错误与无恢复入口。",
       "dependencies": [
-        "review-stateless-wallet"
+        "review-stateless-identity"
       ],
       "status": "not-started",
       "goal": "证明删除快照/恢复后关键流程仍可用。",
