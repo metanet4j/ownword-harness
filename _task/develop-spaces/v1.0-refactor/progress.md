@@ -2,10 +2,10 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-18 19:40
-**Active Feature:** review-stateless-e2e - Review 无快照：跨模块 E2E（in-progress）
+**Last Updated:** 2026-12-18 20:56
+**Active Feature:** review-stateless-e2e - Review 无快照：跨模块 E2E（needs-review）
 **Previous Features:** review-stateless-docs（done）；artifact-bap-prototype/backend/frontend（done）；artifact-bap-e2e、v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
-**Status:** Review 无快照文档评审已通过；按 docs → content → relationship → artifact → wallet → identity → e2e 顺序实施。
+**Status:** Review 无快照七项任务技术验证完成；真实后端 E2E 65/65 通过，等待人工复核。
 
 ## Review 无快照改造（2026-12-18）
 
@@ -22,6 +22,10 @@
 - Identity 已提交 `a2b35ab`：Receipt API、删除 Operation/恢复/轮换 Journal；全量 459/441/0/18。
 - 五个业务模块代码已收口，启动真实后端 E2E 与关键节点截图。
 - E2E 前置：后端 jar 已重新打包（sha256 `dd4f8aa…`），E2E typecheck/protocol 3/3 通过。
+- Artifact E2E 修复提交 `c1b5205`（首次输入初始化）与 `b7a5c96`（钱包切换归位竞争）；最终前端全量 459 run / 441 pass / 0 fail / 18 skip。
+- 真实后端 E2E `65 pass / 0 fail / 0 skip / 0 flaky`，265.4s；前端 build `-HF72hB_46PX4S-lnl45G`。
+- 证据报告 `frontend/ownword-e2e/docs/E2E-Review无快照-20261218-205500.md`，20 张关键节点截图与 `results.json` 已归档到 `docs/evidence/review-stateless-20261218/`。
+- 所有代码与任务提交均在本地分支，未 push。
 
 ## Artifact BAP 任务队列（2026-12-17）
 

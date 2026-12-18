@@ -434,7 +434,8 @@
         "2026-12-18 Relationship 已提交 e52c8f3 并通过全量测试；按顺序启动 Artifact。",
         "2026-12-18 实现：删除三个 Review 快照/有效性函数、草稿与图片 IndexedDB、sessionStorage 来源元数据、写锁、离开保护与 REVIEW_EXPIRED；CREATE/BIND/REMOVE/TRANSFER Review 直读当前内存值；名称确认改内存标记；资格只判 ownerBapId+控制权；钱包切换按非空 bapId 变化清空并只跳转一次；提交锁按会话隔离，旧请求 finally 不释放新会话锁。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；verify:tailwind strict 0 warning；Artifact 定向 234 pass / 0 fail / 0 skip；全量 npm test 477 run / 458 pass / 0 fail / 19 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor 54513fe；未 push。"
+        "2026-12-18 提交：frontend feature/v1.0-refactor 54513fe；未 push。",
+        "2026-12-18 E2E 修复：创建表单首次输入初始化 c1b5205；钱包切换检测与 Review 重定向竞争 b7a5c96。最终全量 npm test 459 run / 441 pass / 0 fail / 18 skip；真实后端 E2E 65/65 通过。"
       ],
       "nextStep": "人工复核 Artifact 当前值 Review、刷新重填与钱包切换归位。"
     },
@@ -577,7 +578,7 @@
       "dependencies": [
         "review-stateless-identity"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "证明删除快照/恢复后关键流程仍可用。",
       "scope": "frontend/ownword-e2e 场景与证据；不改业务代码。",
       "nonGoals": [
@@ -596,9 +597,13 @@
         "e2e:ci 实际执行，0 fail/0 skip"
       ],
       "evidence": [
-        "2026-12-18 Identity 已提交 a2b35ab 并通过全量测试；五个业务模块代码收口，启动跨模块 E2E。"
+        "2026-12-18 Identity 已提交 a2b35ab 并通过全量测试；五个业务模块代码收口，启动跨模块 E2E。",
+        "2026-12-18 新增 14 条 Review 无快照用例，套件总计 65 条；补齐后端/前端/钱包健康门禁、IndexedDB 白名单、无 operation GET 与关键节点截图。",
+        "2026-12-18 真实后端全量：E2E_POSTGRES_PORT=55435 npm run e2e:ci exit 0；65 pass / 0 fail / 0 skip / 0 flaky，265.4s。前端 build -HF72hB_46PX4S-lnl45G；后端 jar sha256 dd4f8aa56194b96bca0aed0a6495d3e77627889b2a772b8c401abc2825f20e74。",
+        "2026-12-18 证据：frontend/ownword-e2e/docs/E2E-Review无快照-20261218-205500.md；20 张关键节点截图与 results.json 位于 docs/evidence/review-stateless-20261218/。",
+        "2026-12-18 提交：E2E main 9186413；未 push。"
       ],
-      "nextStep": "补齐 Review 当前值、钱包切换、失败无恢复与 Content 草稿保留场景，执行真实后端 E2E 并留存截图。"
+      "nextStep": "人工复核 E2E 报告与 20 张关键节点截图。"
     }
   ]
 }
