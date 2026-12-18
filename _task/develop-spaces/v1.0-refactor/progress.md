@@ -2,8 +2,8 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-18 18:20
-**Active Feature:** review-stateless-relationship - Relationship 前端：Review 无快照与去除 Journal（in-progress）
+**Last Updated:** 2026-12-18 18:36
+**Active Feature:** review-stateless-artifact - Artifact 前端：Review 无快照与最小状态（in-progress）
 **Previous Features:** review-stateless-docs（done）；artifact-bap-prototype/backend/frontend（done）；artifact-bap-e2e、v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
 **Status:** Review 无快照文档评审已通过；按 docs → content → relationship → artifact → wallet → identity → e2e 顺序实施。
 
@@ -15,7 +15,9 @@
 - 胡先生已授权完成全部代码任务、真实后端 E2E 与关键节点截图；`review-stateless-content` 已启动。
 - 基线 `./init.sh baseline` exit 0：后端 9/64/537（1 skip）；前端 typecheck/lint 通过，520 run / 501 pass / 0 fail / 19 skip。
 - Content 已提交 `0e06921`：Review 当前草稿、发布前保存、无修订预检/写锁/恢复副本；全量 513/494/0/19，真实后端发布测试 10/10。
-- Relationship 已启动，保持一次一个 feature。
+- Content 复核修复提交 `7fc14fb`：直接 Review 保存、旧恢复副本迁移、错误与 cleanup 生命周期。
+- Relationship 已提交 `e52c8f3`：删除 Journal/恢复/unknown，Review 当前值；全量 513/494/0/19。
+- Artifact 已启动，保持一次一个 feature。
 
 ## Artifact BAP 任务队列（2026-12-17）
 

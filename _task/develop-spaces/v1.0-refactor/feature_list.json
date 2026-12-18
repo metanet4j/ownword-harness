@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-relationship",
+  "activeFeature": "review-stateless-artifact",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -411,7 +411,7 @@
       "dependencies": [
         "review-stateless-relationship"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "Artifact CREATE/BIND/REMOVE/TRANSFER 不再维护前端快照或恢复状态。",
       "scope": "app/artifacts-state.tsx、app/artifacts/_components/{review.ts,binding-review.ts,Review.tsx,ActionReview.tsx,Transfer.tsx}、lib/artifact/*、测试。",
       "nonGoals": [
@@ -430,8 +430,10 @@
         "前端只保留 ownerBapId+控制权基础判断，Origin/唯一性交后端",
         "typecheck/lint/test 实际通过"
       ],
-      "evidence": [],
-      "nextStep": "等待文档评审通过。"
+      "evidence": [
+        "2026-12-18 Relationship 已提交 e52c8f3 并通过全量测试；按顺序启动 Artifact。"
+      ],
+      "nextStep": "删除 Artifact Review 快照、草稿/图片持久化、写锁与失效判断，保留当前值 Review。"
     },
     {
       "id": "review-stateless-identity",
@@ -490,7 +492,8 @@
         "2026-12-18 基线：./init.sh baseline exit 0；后端 idempotency 9/0、store-sql 64/0、ownword 537/0/1 skip；前端 typecheck/lint exit 0（2 条既有 warning），npm test 520 run / 501 pass / 0 fail / 19 skip。",
         "2026-12-18 实现：删除 ReviewSnapshot/REVIEW_EXPIRED/修订预检/Web Lock/保存代数/恢复副本；Review 直接读取当前草稿，发布前保存当前草稿，同步失败显示 TxID 与 Bitails，成功仅清理未变化草稿；旧恢复副本读取时过滤。",
         "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；定向 Content 101 run / 94 pass / 0 fail / 7 skip；全量 npm test 513 run / 494 pass / 0 fail / 19 skip；OWNWORD_API_TEST_URL=http://127.0.0.1:8080 的 content-publish 10/10 pass、0 skip。",
-        "2026-12-18 提交：frontend feature/v1.0-refactor 0e06921；未 push。"
+        "2026-12-18 提交：frontend feature/v1.0-refactor 0e06921；未 push。",
+        "2026-12-18 复核修复：直接 Review 保存失败文案、Review 直链补根 TxID、旧恢复副本保留并不再争用 revisionKey、路由切换清理旧错误、cleanup 按 txid 匹配；提交 7fc14fb。"
       ],
       "nextStep": "人工复核 Content 改造与真实后端发布证据。"
     },
@@ -501,7 +504,7 @@
       "dependencies": [
         "review-stateless-content"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "关系操作只保留当前输入与后端结果。",
       "scope": "lib/relationship/{journal.ts,execute.ts,api.ts}、app/u/_components/RelationshipActions.tsx、测试。",
       "nonGoals": [
@@ -519,9 +522,12 @@
         "typecheck/lint/test 实际通过"
       ],
       "evidence": [
-        "2026-12-18 Content 已提交 0e06921 并通过全量与真实后端发布测试；按顺序启动 Relationship。"
+        "2026-12-18 Content 已提交 0e06921 并通过全量与真实后端发布测试；按顺序启动 Relationship。",
+        "2026-12-18 实现：删除 Relationship Journal、已签材料、pending target、原操作查询与 OUTCOME_UNKNOWN；Review 只保留当前动作/接受状态/通信公钥，操作方与目标方取当前身份和页面参数；失败直接显示错误码，身份或目标变化清空并重读；代理仅保留 relationship-operations/sync POST。",
+        "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；Relationship + proxy 18/18 pass；全量 npm test 513 run / 494 pass / 0 fail / 19 skip。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor e52c8f3；未 push。"
       ],
-      "nextStep": "删除 Relationship Journal/已签材料/恢复状态，Review 只确认当前操作。"
+      "nextStep": "人工复核 Relationship 当前值 Review 与失败展示。"
     },
     {
       "id": "review-stateless-wallet",
