@@ -2,8 +2,8 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-18 19:20
-**Active Feature:** review-stateless-identity - Identity 前端：Review 无快照与去除恢复（in-progress）
+**Last Updated:** 2026-12-18 19:40
+**Active Feature:** review-stateless-e2e - Review 无快照：跨模块 E2E（in-progress）
 **Previous Features:** review-stateless-docs（done）；artifact-bap-prototype/backend/frontend（done）；artifact-bap-e2e、v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
 **Status:** Review 无快照文档评审已通过；按 docs → content → relationship → artifact → wallet → identity → e2e 顺序实施。
 
@@ -19,7 +19,8 @@
 - Relationship 已提交 `e52c8f3`：删除 Journal/恢复/unknown，Review 当前值；全量 513/494/0/19。
 - Artifact 已提交 `54513fe`：删除快照/持久化/写锁/失效判断，Review 当前值；Artifact 234/0/0，全量 477/458/0/19。
 - Wallet 已提交 `f6f078a`：删除恢复契约/通用 Journal/unknown 广播，Identity 调用方机械适配；全量 473/455/0/18。
-- Identity 已启动，完成页面、结果与轮换恢复清理。
+- Identity 已提交 `a2b35ab`：Receipt API、删除 Operation/恢复/轮换 Journal；全量 459/441/0/18。
+- 五个业务模块代码已收口，启动真实后端 E2E 与关键节点截图。
 - E2E 前置：后端 jar 已重新打包（sha256 `dd4f8aa…`），E2E typecheck/protocol 3/3 通过。
 
 ## Artifact BAP 任务队列（2026-12-17）

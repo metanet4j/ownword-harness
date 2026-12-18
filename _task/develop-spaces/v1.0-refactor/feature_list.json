@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-identity",
+  "activeFeature": "review-stateless-e2e",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -445,7 +445,7 @@
       "dependencies": [
         "review-stateless-wallet"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "Identity 前端不维护业务状态机或已签恢复材料。",
       "scope": "app/identity-state.tsx、lib/domain/{journal.ts,publish.ts}、lib/identity/rotation-journal.ts、Identity 页面与测试。",
       "nonGoals": [
@@ -464,9 +464,12 @@
         "typecheck/lint/test 实际通过"
       ],
       "evidence": [
-        "2026-12-18 Wallet 已提交 f6f078a 并通过全量测试；Identity 机械适配已完成，启动页面、结果与轮换收口。"
+        "2026-12-18 Wallet 已提交 f6f078a 并通过全量测试；Identity 机械适配已完成，启动页面、结果与轮换收口。",
+        "2026-12-18 实现：publishProfile 改 Receipt API（当前输入→准备→广播→同步→回读），删除 Operation/IdentityOutcome/operationId/flowId/OUTCOME_UNKNOWN/部分创建恢复/recoverOperation；结果页刷新回 My Identity；轮换 Journal 删除，改一次签名→同步；Security/Result/MyIdentity 删除恢复与未决入口；保留提交时身份重读、密钥一致性门禁与请求竞态保护。",
+        "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；Identity+共享发布定向 104 run / 96 pass / 0 fail / 8 skip；全量 npm test 459 run / 441 pass / 0 fail / 18 skip。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor a2b35ab；未 push。"
       ],
-      "nextStep": "删除 Identity Operation/结果恢复/轮换 Journal，Review 只确认当前输入。"
+      "nextStep": "人工复核 Identity 当前值 Review、重新解析与轮换失败态。"
     },
     {
       "id": "review-stateless-content",
@@ -574,7 +577,7 @@
       "dependencies": [
         "review-stateless-identity"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "证明删除快照/恢复后关键流程仍可用。",
       "scope": "frontend/ownword-e2e 场景与证据；不改业务代码。",
       "nonGoals": [
@@ -592,8 +595,10 @@
         "Relationship 操作无 Journal/恢复",
         "e2e:ci 实际执行，0 fail/0 skip"
       ],
-      "evidence": [],
-      "nextStep": "等待 Wallet 代码完成。"
+      "evidence": [
+        "2026-12-18 Identity 已提交 a2b35ab 并通过全量测试；五个业务模块代码收口，启动跨模块 E2E。"
+      ],
+      "nextStep": "补齐 Review 当前值、钱包切换、失败无恢复与 Content 草稿保留场景，执行真实后端 E2E 并留存截图。"
     }
   ]
 }
