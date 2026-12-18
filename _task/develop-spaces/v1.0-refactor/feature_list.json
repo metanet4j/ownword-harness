@@ -1,5 +1,5 @@
 {
-  "activeFeature": "review-stateless-wallet",
+  "activeFeature": "review-stateless-identity",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -445,7 +445,7 @@
       "dependencies": [
         "review-stateless-wallet"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "goal": "Identity 前端不维护业务状态机或已签恢复材料。",
       "scope": "app/identity-state.tsx、lib/domain/{journal.ts,publish.ts}、lib/identity/rotation-journal.ts、Identity 页面与测试。",
       "nonGoals": [
@@ -463,8 +463,10 @@
         "钱包切换清空输入并重新解析",
         "typecheck/lint/test 实际通过"
       ],
-      "evidence": [],
-      "nextStep": "等待 Artifact 代码完成。"
+      "evidence": [
+        "2026-12-18 Wallet 已提交 f6f078a 并通过全量测试；Identity 机械适配已完成，启动页面、结果与轮换收口。"
+      ],
+      "nextStep": "删除 Identity Operation/结果恢复/轮换 Journal，Review 只确认当前输入。"
     },
     {
       "id": "review-stateless-content",
@@ -539,7 +541,7 @@
       "dependencies": [
         "review-stateless-artifact"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "钱包执行不再维护恢复状态。",
       "scope": "lib/wallet/contracts.ts、适配器、lib/domain/journal.ts、相关测试。",
       "nonGoals": [
@@ -558,9 +560,12 @@
       ],
       "evidence": [
         "2026-12-18 Artifact 已提交 54513fe 并通过 Artifact 与全量测试；按顺序启动 Wallet。",
-        "2026-12-18 E2E 前置：后端当前提交重新打包成功，metanet4j-ownword-0.2.0.jar sha256=dd4f8aa56194b96bca0aed0a6495d3e77627889b2a772b8c401abc2825f20e74；E2E typecheck 与 protocol 3/3 通过。"
+        "2026-12-18 E2E 前置：后端当前提交重新打包成功，metanet4j-ownword-0.2.0.jar sha256=dd4f8aa56194b96bca0aed0a6495d3e77627889b2a772b8c401abc2825f20e74；E2E typecheck 与 protocol 3/3 通过。",
+        "2026-12-18 实现：删除 recoverPreparation/abortPreparation、preparationId/broadcastState/onPreparation、TransactionDraft.operationId、unknown 广播状态、三个恢复错误码、通用 Journal 与死代码 runTransaction；CWI 显式核对账户并保留 best-effort abortAction 资源清理；Identity 调用方机械适配为内存态，结果页与轮换恢复入口留给 Identity 任务删除。",
+        "2026-12-18 验证：typecheck/lint exit 0（2 条既有 warning）；全量 npm test 473 run / 455 pass / 0 fail / 18 skip。",
+        "2026-12-18 提交：frontend feature/v1.0-refactor f6f078a；未 push。"
       ],
-      "nextStep": "删除钱包恢复契约与通用 Journal，并机械适配 Identity 调用方保持编译。"
+      "nextStep": "人工复核钱包最小契约；Identity 任务完成后统一确认恢复语义清零。"
     },
     {
       "id": "review-stateless-e2e",

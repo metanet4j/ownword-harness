@@ -2,8 +2,8 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-18 19:10
-**Active Feature:** review-stateless-wallet - 钱包与通用前端：最小执行路径（in-progress）
+**Last Updated:** 2026-12-18 19:20
+**Active Feature:** review-stateless-identity - Identity 前端：Review 无快照与去除恢复（in-progress）
 **Previous Features:** review-stateless-docs（done）；artifact-bap-prototype/backend/frontend（done）；artifact-bap-e2e、v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
 **Status:** Review 无快照文档评审已通过；按 docs → content → relationship → artifact → wallet → identity → e2e 顺序实施。
 
@@ -18,7 +18,8 @@
 - Content 复核修复提交 `7fc14fb`：直接 Review 保存、旧恢复副本迁移、错误与 cleanup 生命周期。
 - Relationship 已提交 `e52c8f3`：删除 Journal/恢复/unknown，Review 当前值；全量 513/494/0/19。
 - Artifact 已提交 `54513fe`：删除快照/持久化/写锁/失效判断，Review 当前值；Artifact 234/0/0，全量 477/458/0/19。
-- Wallet 已启动；Identity 调用方将先做机械适配，页面与结果态清理留在 Identity 任务。
+- Wallet 已提交 `f6f078a`：删除恢复契约/通用 Journal/unknown 广播，Identity 调用方机械适配；全量 473/455/0/18。
+- Identity 已启动，完成页面、结果与轮换恢复清理。
 - E2E 前置：后端 jar 已重新打包（sha256 `dd4f8aa…`），E2E typecheck/protocol 3/3 通过。
 
 ## Artifact BAP 任务队列（2026-12-17）
