@@ -1,5 +1,5 @@
 {
-  "activeFeature": "artifact-bap-e2e",
+  "activeFeature": "review-stateless-docs",
   "environment": {
     "worktree": ".",
     "repositories": [
@@ -370,6 +370,205 @@
       "pendingDecisions": [
         "E2E 钱包账户与手动测试账户隔离方案"
       ]
+    },
+    {
+      "id": "review-stateless-docs",
+      "name": "Review 无快照：文档与评审",
+      "description": "在核心认知/ADR/各模块目录完成 Review 无快照、后端状态权威、Content 草稿例外、钱包切换清空重填的文档改造，并完成子代理评审。",
+      "dependencies": [],
+      "status": "needs-review",
+      "goal": "文档先冻结目标，评审通过后才进入代码。",
+      "scope": "共有核心认知、ADR、Artifact/Identity/Content/Relationship/Wallet 文档；只改文档。",
+      "nonGoals": [
+        "代码实现",
+        "后端状态机重写",
+        "Content 草稿删除"
+      ],
+      "documents": {
+        "adr": "_task/system-design/spec/decisions/ADR-Review无快照-20261218-170000.md",
+        "artifact": "_task/system-design/spec/frontend/artifact/改造说明-Review无快照-20261218-170000.md",
+        "identity": "_task/system-design/spec/frontend/identity/改造说明-Review无快照-20261218-170000.md",
+        "content": "_task/system-design/spec/frontend/content/改造说明-Review无快照-20261218-170000.md",
+        "relationship": "_task/system-design/spec/frontend/relationship/改造说明-Review无快照-20261218-170000.md",
+        "wallet": "_task/system-design/spec/frontend/supporting/改造说明-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "共有核心认知写入 Review=当前值确认、前端不维护快照/恢复、后端状态权威、Content 草稿例外",
+        "五个模块文档在各自目录完成，删除 ReviewSnapshot/失效判断/Journal/恢复/unknown",
+        "文档子代理评审通过，阻塞项清零",
+        "不修改代码"
+      ],
+      "evidence": [
+        "2026-12-18 文档已由五个文档子代理完成；两个评审子代理进行中。"
+      ],
+      "nextStep": "等待文档评审结果；通过后启动 Artifact 代码任务。"
+    },
+    {
+      "id": "review-stateless-artifact",
+      "name": "Artifact 前端：Review 无快照与最小状态",
+      "description": "删除 Artifact Review 快照/失效比较/创建草稿/复杂资格预判；Review 展示当前值并提交当前值；钱包切换清空重填。",
+      "dependencies": [
+        "review-stateless-docs"
+      ],
+      "status": "not-started",
+      "goal": "Artifact CREATE/BIND/REMOVE/TRANSFER 不再维护前端快照或恢复状态。",
+      "scope": "app/artifacts-state.tsx、app/artifacts/_components/{review.ts,binding-review.ts,Review.tsx,ActionReview.tsx,Transfer.tsx}、lib/artifact/*、测试。",
+      "nonGoals": [
+        "后端 Artifact 业务重写",
+        "Content 草稿",
+        "E2E 工程"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/frontend/artifact/改造说明-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "删除 ArtifactReviewSnapshot/reviewIsValid/bindingReviewIsValid/transferReviewIsValid",
+        "删除 snapshot/valid/expired 分支与评审恢复入口",
+        "删除 Artifact 表单/创建草稿持久化；刷新重填",
+        "钱包切换清空当前输入并返回",
+        "前端只保留 ownerBapId+控制权基础判断，Origin/唯一性交后端",
+        "typecheck/lint/test 实际通过"
+      ],
+      "evidence": [],
+      "nextStep": "等待文档评审通过。"
+    },
+    {
+      "id": "review-stateless-identity",
+      "name": "Identity 前端：Review 无快照与去除恢复",
+      "description": "Identity 发布/编辑/轮换 Review 改为当前值确认；删除 Journal、Review 快照、OUTCOME_UNKNOWN、部分创建恢复；钱包切换清空重填。",
+      "dependencies": [
+        "review-stateless-artifact"
+      ],
+      "status": "not-started",
+      "goal": "Identity 前端不维护业务状态机或已签恢复材料。",
+      "scope": "app/identity-state.tsx、lib/domain/{journal.ts,publish.ts}、lib/identity/rotation-journal.ts、Identity 页面与测试。",
+      "nonGoals": [
+        "后端 Identity 状态机重写",
+        "Content 草稿",
+        "钱包通用恢复（另任务）"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/frontend/identity/改造说明-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "删除 OperationJournal/ReviewSnapshot/operationId/flowId/OUTCOME_UNKNOWN/部分创建恢复",
+        "删除表单持久化与恢复；失败显示错误",
+        "重新进入先解析已有身份，有则更新、无则创建，避免重复创建",
+        "钱包切换清空输入并重新解析",
+        "typecheck/lint/test 实际通过"
+      ],
+      "evidence": [],
+      "nextStep": "等待 Artifact 代码完成。"
+    },
+    {
+      "id": "review-stateless-content",
+      "name": "Content 前端：Review 无快照、草稿简化",
+      "description": "保留 Content 草稿；删除 ReviewSnapshot/REVIEW_EXPIRED/发布恢复/复杂修订预检/多标签写锁；Review 展示当前草稿。",
+      "dependencies": [
+        "review-stateless-identity"
+      ],
+      "status": "not-started",
+      "goal": "Content 唯一保留草稿持久化，Review 只确认当前草稿。",
+      "scope": "app/content-state.tsx、lib/content/{drafts.ts,workspace.ts,publish.ts,revision-check.ts}、Content Review/Publication、测试。",
+      "nonGoals": [
+        "删除 Content 草稿",
+        "后端 Content 状态机重写",
+        "阅读/历史读侧重写"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/frontend/content/改造说明-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "保留草稿保存/读取，删除多标签写锁/保存代数/复杂脏检查",
+        "删除 ReviewSnapshot/REVIEW_EXPIRED/发布 Journal/恢复/unknown",
+        "删除前端复杂修订预检，依赖后端",
+        "钱包切换清空 Review 与未保存输入，草稿按 BAP 隔离保留",
+        "typecheck/lint/test 实际通过"
+      ],
+      "evidence": [],
+      "nextStep": "等待 Identity 代码完成。"
+    },
+    {
+      "id": "review-stateless-relationship",
+      "name": "Relationship 前端：Review 无快照与去除 Journal",
+      "description": "Follow/Unfollow/Friend Review 改为当前操作确认；删除 Journal、已签材料、pending targets、恢复选择、OUTCOME_UNKNOWN。",
+      "dependencies": [
+        "review-stateless-content"
+      ],
+      "status": "not-started",
+      "goal": "关系操作只保留当前输入与后端结果。",
+      "scope": "lib/relationship/{journal.ts,execute.ts,api.ts}、app/u/_components/RelationshipActions.tsx、测试。",
+      "nonGoals": [
+        "关系协议变更",
+        "后端关系状态机重写",
+        "钱包通用恢复（另任务）"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/frontend/relationship/改造说明-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "删除 Relationship Journal/已签材料/pending targets/恢复/OUTCOME_UNKNOWN",
+        "Review 展示当前操作方/目标方/动作，提交当前值",
+        "钱包切换清空输入并重新操作",
+        "typecheck/lint/test 实际通过"
+      ],
+      "evidence": [],
+      "nextStep": "等待 Content 代码完成。"
+    },
+    {
+      "id": "review-stateless-wallet",
+      "name": "钱包与通用前端：最小执行路径",
+      "description": "删除 recoverPreparation/abortPreparation/OUTCOME_UNKNOWN/通用 Journal；保留最小签名/广播路径与请求竞态保护。",
+      "dependencies": [
+        "review-stateless-relationship"
+      ],
+      "status": "not-started",
+      "goal": "钱包执行不再维护恢复状态。",
+      "scope": "lib/wallet/contracts.ts、适配器、lib/domain/journal.ts、相关测试。",
+      "nonGoals": [
+        "钱包 SDK/协议重写",
+        "后端交易执行",
+        "Content 草稿"
+      ],
+      "documents": {
+        "plan": "_task/system-design/spec/frontend/supporting/改造说明-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "删除 recoverPreparation/abortPreparation/OUTCOME_UNKNOWN/通用 Journal",
+        "保留最小签名/广播路径；失败直接返回错误",
+        "钱包切换清空当前输入；只保留旧响应不覆盖新页面的最小保护",
+        "typecheck/lint/test 实际通过"
+      ],
+      "evidence": [],
+      "nextStep": "等待 Relationship 代码完成。"
+    },
+    {
+      "id": "review-stateless-e2e",
+      "name": "Review 无快照：跨模块 E2E",
+      "description": "真实栈验证 Artifact/Identity/Content/Relationship 的 Review 当前值、钱包切换重填、Content 草稿保留、失败错误与无恢复入口。",
+      "dependencies": [
+        "review-stateless-wallet"
+      ],
+      "status": "not-started",
+      "goal": "证明删除快照/恢复后关键流程仍可用。",
+      "scope": "frontend/ownword-e2e 场景与证据；不改业务代码。",
+      "nonGoals": [
+        "单元测试替代",
+        "mock 后端",
+        "新功能"
+      ],
+      "documents": {
+        "adr": "_task/system-design/spec/decisions/ADR-Review无快照-20261218-170000.md"
+      },
+      "doneCriteria": [
+        "Artifact 创建/BIND/转移 Review 当前值，切换钱包清空重填",
+        "Identity 发布/编辑/轮换无快照与恢复入口",
+        "Content 草稿保留，Review 当前草稿，失败保留草稿",
+        "Relationship 操作无 Journal/恢复",
+        "e2e:ci 实际执行，0 fail/0 skip"
+      ],
+      "evidence": [],
+      "nextStep": "等待 Wallet 代码完成。"
     }
   ]
 }

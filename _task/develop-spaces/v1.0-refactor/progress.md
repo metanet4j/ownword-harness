@@ -7,6 +7,13 @@
 **Previous Features:** artifact-bap-prototype（done，cafdbfd）；artifact-bap-backend（done，87e29ee）；artifact-bap-frontend（done，e6f9f34 + 4f71c71 + 202caea）；v1.0-refactor、content-unified-idempotency、identity-rotation-key-guard（needs-review）
 **Status:** E2E 主路径真实栈通过（48/0/1）；胡先生选择方案 2，继续补 3 个边界
 
+## Review 无快照改造（2026-12-18）
+
+- 胡先生确认：所有模块 Review 只展示当前值；删除 Review 快照/失效判断/Journal/恢复/unknown/部分创建恢复；仅 Content 草稿保存；钱包切换清空重填；状态优先后端维护。
+- 文档已按模块目录完成：ADR、共有核心认知、Artifact/Identity/Content/Relationship/Wallet；评审子代理进行中。
+- `feature_list.json` 已建 7 个顺序任务：docs → artifact → identity → content → relationship → wallet → e2e。
+- 代码未开始；文档评审通过后再启动 `review-stateless-artifact`。
+
 ## Artifact BAP 任务队列（2026-12-17）
 
 按顺序执行，禁止并行：
