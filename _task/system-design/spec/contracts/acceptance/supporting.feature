@@ -1,7 +1,6 @@
-# 2026-12-18 superseded：Review 快照、Journal/恢复、OUTCOME_UNKNOWN、同 TxID 重试等场景由 ADR-Review无快照-20261218-170000 取代，待按新规则重写；本文件其余领域断言继续有效。
-# Sources: 核心认知-共有.md §5.4/§10.8; 核心认知-Identity.md §6.4; 核心认知-Artifact.md §9.4; Domain/Supporting SUP-01..10
-# Design assertions only. No step definitions or runtime pass evidence.
-@supporting @v0_4_0 @draft
+# Sources: 核心认知-共有.md §4/§5.4/§5.5/§6.3/§10.8; ADR-002; ADR-Review无快照; 核心认知-支撑域.md; Domain/Supporting SUP-01..10
+# Review: needs-review. Design assertions only; execution evidence belongs to acceptance reports.
+@supporting @v1_0_0 @draft
 Feature: Wallet execution and public transaction evidence have explicit support boundaries
 
   @SUP01 @SUP02
@@ -26,69 +25,72 @@ Feature: Wallet execution and public transaction evidence have explicit support 
     Then it does not accept the message signature alone as transaction identity proof
 
   @SUP04 @wallet
-  Scenario: High-level identity execution has no caller prepare checkpoint
-    Given the locked action internally continues from createAction to signAction
-    When OwnWord invokes the high-level identity action
-    Then OwnWord records its business intent before the call
-    And it does not treat an internal unsigned signable BEEF as final signed rawTx
-    And it records the actual transaction materials returned after execution
-
-  @SUP04 @SUP05 @SUP07
-  Scenario: Final raw transaction is extracted from returned Atomic BEEF or fetched by txid
-    Given an identity action returns a txid and optional Atomic BEEF
-    When transaction materials are persisted for synchronization
-    Then the application extracts the target transaction or fetches its raw bytes by the original txid
-    And it recomputes the txid before storing rawTx hex
-    And it does not store the whole BEEF hex as rawTx
-    And unavailable lookup remains recoverable without creating a replacement transaction
-
-  @SUP04 @SUP05 @recovery
-  Scenario: Lost action response is recovered without creating another transaction
-    Given the wallet action response was lost after execution started
-    When the user resumes the operation
-    Then the application uses the original wallet correlation and txid when available
-    And unresolved execution remains UNKNOWN
-    And it does not automatically invoke a new creation action
+  Scenario: Transaction construction signing and broadcast belong to the wallet
+    Given a business operation requires a signed transaction
+    When OwnWord executes the operation
+    Then Yours Wallet constructs signs and broadcasts the transaction
+    And the frontend does not use @bsv/sdk to construct scripts or business outputs
+    And the backend only parses verifies synchronizes and projects the signed transaction
 
   @SUP04 @requires-wallet-fixture
-  Scenario: A supported custom two-phase path preserves its original materials
-    Given the adapter has verified createAction and signAction options for the locked version
-    When a custom transaction reaches its caller-controlled preparation stage
-    Then the application stores its original reference and transaction materials before continuation
-    And submission continues the same transaction through one selected submitter
+  Scenario: Unsupported custom encoding stops the operation
+    Given the locked wallet path cannot encode the required B MAP and AIP fields
+    When OwnWord requests a media tag social or artifact transaction
+    Then the operation is reported unsupported
+    And the frontend does not add a replacement transaction constructor
+    And the capability gap is returned for architecture review
+
+  @SUP03 @SUP04 @requires-protocol
+  Scenario: Plain transfer identity signing remains an explicit capability gap
+    Given the locked wallet transfer path cannot attach the required BAP identity signature
+    When OwnWord requests a transfer that requires transaction identity proof
+    Then the operation remains unsupported until a reviewed signing path is verified
+    And the application does not add a re-inscription or private protocol to bypass the limitation
+
+  @SUP04
+  Scenario: Wallet rejection is shown as a real error
+    Given the wallet rejects or cancels an operation before submission
+    When the wallet result reaches the application
+    Then the interface shows the wallet error or cancellation
+    And no Review snapshot Journal or recovery material is written
+    And Content drafts remain available by BAP identity
+
+  @SUP05
+  Scenario: Synchronization failure does not create a frontend recovery flow
+    Given the wallet returned a signed transaction
+    And the OwnWord synchronization endpoint returns a non-200 response
+    When the application handles the response
+    Then it shows the backend error and TxID when available
+    And it does not save rawTx Action references or an operation Journal
+    And it does not offer same-TxID retry continue or unknown recovery
 
   @SUP06
-  Scenario: A multi-transaction flow has separate synchronization operation identifiers
-    Given two actual transactions belong to the same business flow
-    When they are synchronized through the current four-field API
-    Then each transaction has a distinct operationId
-    And recovery of either transaction reuses its original operationId and txid
-    And the client does not add flowId to the existing request body
+  Scenario: Identical transaction synchronization is idempotent by TxID
+    Given a transaction has already been synchronized
+    When the same raw transaction and expected BAP ID are synchronized again
+    Then synchronization returns the existing receipt
+    And no duplicate verified publication fact is created
+
+  @SUP06
+  Scenario: Reusing a TxID with different content is rejected
+    Given a TxID already refers to specific signed content
+    When a different raw transaction or author is submitted with that TxID
+    Then the backend returns OPERATION_CONFLICT
+    And the original transaction evidence remains unchanged
 
   @SUP07
   Scenario: Transaction existence is distinct from acceptance and mining
-    Given a submitter returns HTTP success and a txid
+    Given a submitter returns HTTP success and a TxID
     When the application derives transaction state
     Then network acceptance and main-chain mining remain independent evidence conclusions
-    And business publication waits for its own readback conditions
+    And business publication waits for its own Contracts conditions
 
   @SUP07 @proof
-  Scenario: Transaction proof by txid returns the original transaction or an explicit unknown
-    Given a transaction was submitted and its txid is known
-    And the local operation journal has no accepted broadcast receipt
-    When the application reads the transaction proof by txid
-    Then it returns the original rawTx when the upstream transaction is observable
-    And it recomputes the txid before using rawTx for synchronization
-    And an unobservable transaction returns status unknown without asserting that it was not broadcast
-    And the client does not synthesize rawTx from a storage receipt or a whole BEEF
-
-  @SUP07 @proof
-  Scenario: Transaction proof keeps broadcast acceptance and chain observation separate
-    Given the transaction proof returns rawTx with networkAccepted false or null
-    When the client derives transaction state
-    Then wallet broadcast acceptance remains a separate wallet receipt conclusion
-    And network acceptance and mining remain separate chain evidence
-    And the client does not mark the publication as failed from proof alone
+  Scenario: Missing chain evidence remains missing
+    Given a published transaction has no local network acceptance confirmation or block observation
+    When its proof is displayed
+    Then missing fields are shown as unavailable or omitted
+    And the application does not infer mining confirmation from publication success
 
   @SUP07 @requires-indexer
   Scenario: Reorganization can downgrade current chain conclusions
@@ -97,14 +99,6 @@ Feature: Wallet execution and public transaction evidence have explicit support 
     When chain evidence is refreshed
     Then confirmations and affected public projections are recalculated
     And the old observations and original transaction are retained
-    And a new-block subscription alone is not accepted as reorganization proof
-
-  @SUP03 @SUP04 @requires-protocol
-  Scenario: Unsupported plain transfer identity signing is an explicit capability gap
-    Given the locked transfer path rejects BAP signing without an inscription
-    When OwnWord requests a plain transfer requiring transaction identity proof
-    Then the operation is unsupported until a reviewed signing path is verified
-    And the application does not add a re-inscription to bypass the limitation
 
   @SUP08 @SUP09
   Scenario: Wallet ordinal inventory is not public history
@@ -129,7 +123,7 @@ Feature: Wallet execution and public transaction evidence have explicit support 
 
   @SUP10
   Scenario: OrdFS sequence does not supply a global inscription number
-    Given metadata contains sequence, score or blockIdx but no verified global number
+    Given metadata contains sequence score or blockIdx but no verified global number
     When an artifact summary is assembled
     Then the inscription number remains unresolved
     And the raw metadata fields keep their original meanings

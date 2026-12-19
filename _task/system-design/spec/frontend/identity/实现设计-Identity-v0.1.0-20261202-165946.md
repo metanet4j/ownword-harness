@@ -1,12 +1,12 @@
 # Frontend Identity v0.1.0 实现设计（创建 / 编辑 / 查询）
 
-> 状态：needs-review。本文是 v0.1.0 Identity-only 目标的前端实现设计，只覆盖身份创建、编辑和查询的完整流程。产品事实以核心认知与 Identity 领域设计为准；本文只写前端如何映射、调用和表达，不重定义业务规则。
+> 状态：needs-review。本文是 v0.1.0 Identity 创建/编辑/查询的历史实现基线；当前 v1.0.0 的 Security/Rotation、方案 C 与 r6 视觉整改由 D2 增量收口。产品事实以核心认知与 Identity 领域设计为准；本文只写前端如何映射、调用和表达，不重定义业务规则。
 >
 > 2026-12-18 决策：Review 只展示当前输入，删除 Review 快照、`OperationJournal`、`OUTCOME_UNKNOWN` 恢复、部分创建恢复与表单持久化。本文相应章节已改为无快照口径，结论以[Review 无快照改造说明](改造说明-Review无快照-20261218-170000.md)为准。
 >
 > 基线：前端 `metanet4j/ownword-web` `feature/ownword-v0.1.0`（`04bb127`），本地 worktree 为 `_task/fronted-worktree/identity-v0.1.0`；原型 `metanet4j/ownword-design-prototype` `codex/prototype-official-s2`（`9723962`），目录为 `_task/prototype-worktree/ownword-official-s2/ownword-prototype`。
 >
-> 范围决定：2026-12-02 用户确认本期不做可用性/销毁门禁，登记为后续依赖；Key Rotation 按 [PRD v0.1 §9](../../prd/v0.1/设计文档v0.1.md) 的裁决下放 v0.1.1。
+> 范围决定：2026-12-02 用户确认本期不做可用性/销毁门禁，登记为后续依赖；Key Rotation 已在 v1.0-refactor 实现，剩余 Review 快照比较在 D2 清理。
 
 ## 1. 目标与范围
 
@@ -37,7 +37,7 @@ Connect Wallet
 
 | 项 | 处理 | 依据 |
 | --- | --- | --- |
-| Key Rotation / Identity Security 页 | 下放 v0.1.1 | PRD v0.1 §9 第 5 项 |
+| Key Rotation / Identity Security 页 | 已在 v1.0-refactor 实现；D2 收口无快照与视觉 | 当前前端 `dev` 与 v1.0.0 计划 |
 | 身份可用性停用/启用 | 本期不实现入口与门禁 | 后端无字段；用户 2026-12-02 决定延期 |
 | 身份销毁 `DESTROYED` | 本期不展示、不判定 | 同上 |
 | Content、Artifact、Relationship、Explorer | 不进入本期 | PRD v0.1 §2.2 |
@@ -483,7 +483,7 @@ PRD 共 31 条场景，减去下放 v0.1.1 的 Key Rotation 3 条，本期适用
 - [Review 无快照改造说明](改造说明-Review无快照-20261218-170000.md)
 - [Identity 简化设计 v0.1.0](../../domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)
 - [PRD v0.1](../../prd/v0.1/设计文档v0.1.md)
-- [v0.1.0 版本清单](../../versions/v0.1.0.yaml)
+- [v1.0.0 版本清单](../../versions/v1.0.0.yaml)
 - [Identity BDD](../../contracts/acceptance/identity.feature)
 - [钱包与交易执行实现设计](../supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)
 - [后端 Identity 代码结构设计](../../backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)

@@ -879,8 +879,8 @@ OWNWORD_API_TEST_URL=http://127.0.0.1:8080 \
 - [Frontend Identity v0.1.0 实现设计](../identity/实现设计-Identity-v0.1.0-20261202-165946.md)：会话 epoch、Journal、结果分类与恢复写法。
 - [前端实现设计技能](../../../../../.agents/skills/frontend-design-doc-writing-standard/SKILL.md)与[前端实现设计模板](../../../../../.agents/skills/frontend-design-doc-writing-standard/references/frontend-design-doc-template.md)：状态闭环、逐端点契约、非原子窗口、裁决符合性、BDD 标签与验收归属判据。
 - [后端 Content 代码结构设计](../../backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md)：三条内容 GET、同步契约与错误码落位。
-- [Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)：§6 三条读侧路径与 §8 E2E 批次。
+- Content 重构计划原文档已清理，§6 三条读侧路径与 §8 E2E 批次历史追溯 Git。
 - [Content 设计评审报告](../../domain/content/评审报告-Content-v0.1.0-20261203-1328.md)与[Content 设计审查报告](../../domain/content/评审报告-Content设计审查-20261204-0759.md)：契约、恢复路径与修复来源。
-- [v0.1.0 版本清单](../../versions/v0.1.0.yaml)：交付范围与门禁状态。
+- [v1.0.0 版本清单](../../versions/v1.0.0.yaml)：交付范围与门禁状态。
 - 本轮实现与证据：后端 component `b9aa262`；前端 `0506ad2`（含 `532b43a`、`7fb08e5`，当前 `dev`）；前端测试输出与截图见工作区根 `.tmp/e2e-content-run/evidence/`、`.tmp/e2e-content-run/shots/final-*.png` 与前端 `tests/`；后端 E2E 见 `.tmp/test-evidence/20261204-2005-content-revision-final/`。
 - 前端代码基线 `ownword-web` `feature/ownword-v0.2.0` @ `6f9bcca`：`app/content*`、`lib/content/*`、`lib/domain/{publish,journal,types}.ts`、`app/api/[...path]/route.ts`、`tests/content*.test.mts`。

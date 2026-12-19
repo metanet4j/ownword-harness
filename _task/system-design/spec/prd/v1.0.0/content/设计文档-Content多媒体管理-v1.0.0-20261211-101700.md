@@ -2,16 +2,16 @@
 
 > 状态：Content 媒体、标签与社交动作原型已实现并验证，待胡先生验收；生产协议与真实钱包门禁仍按待确认项推进。
 > 产品目标：OwnWord 1.0.0。  
-> 原型基线：`codex/prototype-v0.1.0` @ `5985f61`，载体版本 `v1.0.0-r5`。
+> 原型基线：`codex/prototype-v0.1.0` @ `cafdbfd`，载体版本 `v1.0.0-r7`。
 > 设计系统：项目绑定的 React Spectrum S2 `1.6.0`，沿用现有 Token、封装与源码入口。
 
 ## 1. 文档定位
 
 本文定义 OwnWord 1.0.0 中 Content 多媒体文件管理、内容标签与公开主页社交动作的原型范围、页面、流程、状态、视觉方向和验收。产品事实仍以[共有核心认知](../../../domain/核心认知-共有.md)与[Content 核心认知](../../../domain/content/核心认知-Content.md)为准；本文只提出本版本的应用方案，不定义 API、数据库或链上协议。
 
-当前存在一处需要先解决的权威边界冲突：[Content 核心认知 §10.3](../../../domain/content/核心认知-Content.md#103-content)仍写明“不据此扩展媒体发布编辑器”。本方案建议 1.0.0 将其改为“支持独立媒体 Post 的创建与发布，不实现通用 Attachment”，并在确认后同步核心认知。未完成这一步前，不应直接修改业务原型或生产代码。
+[Content 核心认知 §10.3](../../../domain/content/核心认知-Content.md#103-content)已允许独立媒体 Post 与标准 Tags，不实现通用 Attachment。生产实施仍须先冻结媒体上限/MIME、钱包编码能力与 Tags/Social/Comment Contracts。
 
-可浏览的方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)、[Content Tags · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)与[公开主页社交动作 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)。方案页用于确认目标、效果与范围，不代表功能已经实现。
+历史方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)、[Content Tags · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)与[公开主页社交动作 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)。当前功能以 r7 原型和本文件为准。
 
 ## 2. 版本目标与范围
 
@@ -41,9 +41,9 @@
 | M07 | 统一阅读 | 私有预览、私有阅读、Review 与公开阅读共用媒体解析和错误表达 |
 | M08 | 公开媒体详情 | 图片完整查看；视频/音频实际播放；离开停止；格式与资源失败明确提示 |
 | M09 | 公开主页接入 | 新发布媒体进入现有公开内容流，不重做主页布局 |
-| M10 | 状态与恢复 | 上传、保存、发布、播放、账户切换、重复操作与结果未知 |
-| M11 | 内容标签 | 文章与媒体的公开标签编辑、Review 快照、阅读展示、标签结果与 Proof |
-| M12 | 社交动作 | 公开主页与详情中的 Like/Unlike、Reply、Repost、确认、结果与恢复 |
+| M10 | 状态与错误 | 上传、保存、发布、播放、账户切换、重复操作与真实错误 |
+| M11 | 内容标签 | 文章与媒体的公开标签编辑、Review 当前值、阅读展示、标签结果与 Proof |
+| M12 | 社交动作 | 公开主页与详情中的 Like/Unlike、Reply、Repost、当前值确认与真实结果 |
 | M13 | 评论列表 | 公开主页卡片可展开评论列表；详情展示根、二级、三级评论，兼容后端 BsocialReply 字段与旧 Reply 数据 |
 
 ### 2.3 非目标
@@ -232,7 +232,7 @@ Search media…                 [All types ▾]       [Upload media]
 - 本地资料编辑后立即保存；保存失败保留内存稿并提示重试。
 - Local 且未被引用时提供 Delete local media；已发布或被草稿/文章引用时禁用删除并说明原因。
 - Published 提供 View public page、Copy link 和 Proof；不提供覆盖文件或删除已发布内容。
-- 上传或存储失败提供 Retry；发布结果未知时只查询原操作，不重复发布。
+- 上传或存储失败提供重试；发布失败直接显示错误并保留本地媒体，不保存原交易或提供恢复入口。
 
 ### 6.5 编辑器插入媒体
 
@@ -254,9 +254,9 @@ Review → Wallet Confirmation → Signing → Publishing → Published
                      └────────→ Cancelled / Failed / Unknown
 ```
 
-Review 显示当前 Identity、完整 BAP ID、媒体预览、MIME、大小、公开影响和“发布后不能覆盖”。主按钮为“签名并发布”。文章 Review 额外列出引用的媒体标题、类型和公开地址；引用变化后旧 Review 失效，必须重新检查。
+Review 显示当前 Identity、完整 BAP ID、媒体预览、MIME、大小、公开影响和“发布后不能覆盖”。主按钮为“签名并发布”。文章 Review 额外列出引用的媒体标题、类型和公开地址；Review 只确认当前值，不冻结、不比较、不判断失效。
 
-钱包广播成功后显示已发布；OwnWord 同步失败不隐藏已发布，按同一 TxID 重试。结果未知时只查询原操作。原型明确标注模拟授权与样例交易，不宣称真实上链。
+钱包广播成功且 OwnWord `/contents/sync` 返回 200 后显示已发布；同步失败直接显示错误并保留草稿，不保存原交易、不提供同 TxID 重试或恢复。原型明确标注模拟授权与样例交易，不宣称真实上链。
 
 ### 6.7 阅读与公开主页
 
@@ -279,7 +279,7 @@ Review 显示当前 Identity、完整 BAP ID、媒体预览、MIME、大小、�
 - 源码模式不把标签写入 Markdown 正文，避免把协议元数据混进正文；标签作为独立草稿字段保存。
 - 媒体详情复用同一 Tags 组件，发布时与媒体 Post 一起签名。
 
-Review 在作者信息下方增加只读 Tags 区域，并在公开影响中说明“标签将作为额外的签名 MAP 输出发布”。正文或标签变化都会使旧 Review 失效，必须重新检查。
+Review 在作者信息下方增加只读 Tags 区域，并在公开影响中说明“标签将作为额外的签名 MAP 输出发布”。Review 只展示当前草稿与当前标签，不保存快照或判断失效。
 
 公开阅读页在作者和时间下方显示标签 chips；点击标签进入 `#/tag/:tag`。标签结果页显示标签名、匹配数量和公开内容列表，支持文章与媒体混合结果、加载失败和空结果。工作区 Published 标签页提供相同标签筛选，筛选不清除已加载列表。
 
@@ -291,13 +291,13 @@ Proof 展开区增加“标签签名”状态和标签值列表，与内容签�
 
 Like/Unlike 点击后进入确认，显示当前 Identity、目标内容与公开影响；Wallet 批准后更新状态和计数。重复点击只提交一次当前动作，已点赞时再次点击进入 Unlike。
 
-Reply 打开 Markdown 回复编辑器，顶部显示目标内容和作者。编辑器保留草稿文字，Review 固定回复快照和目标 TxID；发布后回复作为新 Post 出现在目标详情和回复者主页，并在目标内容下方显示“Replying to …”。回复不改变原内容作者，也不自动形成多层评论树管理界面。
+Reply 打开 Markdown 回复编辑器，顶部显示目标内容和作者。回复草稿按 BAP 隔离保存，Review 展示当前回复文字和目标 TxID；发布后回复作为新 Post 出现在目标详情和回复者主页，并在目标内容下方显示“Replying to …”。回复不改变原内容作者，也不自动形成多层评论树管理界面。
 
 评论列表对齐后端 `BsocialReplyDO` / `BsocialReply` 的 v0.1 兼容模型：整个评论树最多 3 层，根评论为第 1 层，第 2 层可回复，第 3 层只读；如出现对第 3 层的回复，按后端 `replyRootChildTxId` 语义展平到第 2 层下。公开主页内容卡片提供“查看 N 条评论”的展开入口，详情页默认展示完整评论树。原型记录保留 `contentTxId`、`rootReply`、`rootChildReply`、`canReply`、`replyTxId`、`replyRootTxId`、`replyRootChildTxId` 与 `commentCount`；旧 Reply 数据缺少这些字段时按根评论迁移，不破坏已有事件。
 
 Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID。发布后转发者主页出现“X reposted”卡片，卡片引用原内容预览；原内容字节和作者保持不变。本版不提供撤销 Repost。
 
-社交动作复用统一确认与模拟钱包流程：Review → Wallet Confirmation → Submitting → Published / Cancelled / Failed / Unknown。未知结果只查询原操作；索引延迟单独显示；身份切换使未提交 Review 失效，已提交操作保留在原 Identity 下。原型场景面板可演示成功、拒绝、未知、索引延迟、存储失败和 Review/提交后身份切换。
+社交动作复用当前值确认与钱包执行流程：Review → Wallet Confirmation → 成功或真实错误。前端不保存操作日志、unknown 或恢复状态；读侧加载/覆盖不足按 Contracts 表达。身份切换清空未提交 Review，已提交操作保留在原 Identity 下。
 
 ## 7. 状态与异常
 
@@ -306,7 +306,7 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 | 上传 | 已选择 / 校验中 / 暂存成功 / 失败 | 逐文件反馈；失败不产生库条目；可重试 |
 | 本地保存 | 已保存 / 保存中 / 保存失败 | 失败保留内存稿，不显示已保存 |
 | 删除 | 确认 / 已取消 / 已删除 | 仅本地未发布且未被引用；取消不改变 |
-| 发布 | DRAFT / PUBLISHING / PUBLISHED / CANCELLED / FAILED / UNKNOWN | 沿用核心认知 §9.3；未知只查询 |
+| 发布 | DRAFT / PUBLISHING / PUBLISHED / CANCELLED / FAILED | 沿用核心认知 §9.3；失败显示真实错误，草稿保留，无恢复入口 |
 | 预览 | 加载中 / 可预览 / 预览不可用 | 保留卡片尺寸与标题，不显示假媒体 |
 | 播放 | 空闲 / 加载 / 播放 / 暂停 / 失败 | 用户启动；离开停止；失败保留作者与来源 |
 | 身份 | 当前身份 / 切换中 / 已断开 | 媒体库按 BAP ID 隔离；旧操作不转移给新身份 |
@@ -353,7 +353,7 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 | M04-A | 媒体未发布且未被引用 | 确认删除或取消 | 确认后移除，取消后保留 |
 | M04-B | 媒体已发布或被文章引用 | 尝试删除 | 操作不可用，并说明原因 |
 | M05-A | Local 媒体资料有效 | Review 后授权并发布 | 出现独立发布记录、公开页和 Proof；主页出现该媒体 |
-| M05-B | 发布取消、失败或结果未知 | 查看结果并恢复 | 本地媒体保留；未知只查询，不重复发布 |
+| M05-B | 发布取消或失败 | 查看结果 | 本地媒体保留；显示真实错误，不保存原交易或提供恢复 |
 | M06-A | 已发布图片可见 | 在文章光标处插入并填写替代文本 | Markdown 使用公开地址，预览、Review、阅读一致 |
 | M06-B | 已发布视频或音频可见 | 插入文章 | 生成普通链接，进入独立媒体页，不自动播放 |
 | M06-C | 媒体仍为 Local | 在文章中选择它 | 不可选并提示先发布，不生成临时协议地址 |
@@ -366,7 +366,7 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 | T01-A | 草稿没有标签 | 输入标签并按 Enter 或点击添加 | 生成 chip，保存后刷新仍存在，正文不被改写 |
 | T01-B | 输入重复、空白或超过 24 个字符 | 添加标签 | 分别提示重复、为空或超长，不生成无效 chip |
 | T01-C | 已有 5 个标签 | 继续输入 | 输入框禁用并说明上限；移除一个后可恢复 |
-| T02-A | 草稿标签已变化 | 打开 Review 后继续修改 | 旧 Review 失效，重新检查后才可发布 |
+| T02-A | 草稿标签已变化 | 打开 Review 后继续修改并重新进入 | Review 展示当前草稿与当前标签，不冻结、不判断失效 |
 | T03-A | 文章或媒体带标签 | 发布并打开公开详情 | 标签公开显示，点击进入对应标签结果 |
 | T03-B | 标签结果包含文章和媒体 | 打开 `#/tag/:tag` | 混合列表正确，空结果与加载失败分别表达 |
 | T04-A | 已发布内容有标签签名样例 | 展开 Proof | 标签签名状态独立展示，不随播放或正文签名自动推定 |
@@ -379,8 +379,8 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 | S02-D | 对三级评论尝试回复 | 检查 UI 或调用模型 | UI 不提供 Reply；模型如收到请求，按后端语义展平为第 3 层，不产生第 4 层 |
 | S03-A | 当前 Identity 未转发目标内容 | 确认 Repost 并批准 | 生成 repost 记录，主页显示转发卡片，原作者与正文不变 |
 | S03-B | 当前 Identity 已转发同一目标 | 再次尝试 Repost | 阻止重复转发并说明已有记录 |
-| S04-A | 社交动作取消、失败、未知或索引延迟 | 完成对应场景并查询 | 分别显示取消、失败、待核实和同步中，不显示虚假成功 |
-| S04-B | Review 或提交后切换 Identity | 继续操作 | 未提交 Review 失效；已提交操作保留在原 Identity 下 |
+| S04-A | 社交动作取消或失败 | 完成对应场景 | 显示取消或真实错误，不显示虚假成功，无 unknown/恢复入口 |
+| S04-B | Review 或提交后切换 Identity | 继续操作 | 未提交 Review 与输入清空；已提交操作保留在原 Identity 下 |
 | S05-A | 320px、键盘、中英、浅深主题 | 完成 Like、Reply、Repost | 无页面横向溢出，焦点可见，状态不只靠颜色 |
 
 ## 11. 实施边界与顺序
@@ -388,22 +388,22 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 确认后按以下顺序实施，每项独立验证和提交：
 
 1. **权威文档对齐**：修改 Content 核心认知 §6.1、§10.3、§12，补独立媒体 Post 的 1.0.0 边界；更新版本清单和任务说明。
-2. **媒体模型与存储**：新增 `media-model.js`，实现作者隔离、校验、IndexedDB Blob、稳定公开引用与发布快照。
+2. **媒体模型与存储**：新增 `media-model.js`，实现作者隔离、校验、IndexedDB Blob 与稳定公开引用。
 3. **媒体库与上传**：新增 `media-library.jsx`，接入 `#/media`、Media 标签、上传、筛选、详情和删除保护。
 4. **独立发布与公开读取**：复用 ContentPublication 与 ContentReader，接入公开主页和 MediaReader。
-5. **编辑器插入与标签**：新增媒体选择 Dialog、源码/可视化插入 API、Tags 组件、标签建议、Review 快照与公开标签结果。
-6. **公开主页社交动作与评论列表**：新增社交动作模型与组件，接入 Like/Unlike、Reply、Repost、确认、结果恢复、内容流、详情页与后端兼容的 3 层评论树。
-7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；版本对齐为 `v1.0.0-r4`，内容版本 `v1.0.0`。
+5. **编辑器插入与标签**：新增媒体选择 Dialog、源码/可视化插入 API、Tags 组件、标签建议、Review 当前值与公开标签结果。
+6. **公开主页社交动作与评论列表**：新增社交动作模型与组件，接入 Like/Unlike、Reply、Repost、当前值确认、内容流、详情页与后端兼容的 3 层评论树。
+7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；当前原型版本 `v1.0.0-r7`，内容版本 `v1.0.0`。
 
 主要源码接入点：`content-model.js`、`content.jsx`、`content-editor.jsx`、`content-reader.jsx`、`homepage.jsx`、`visual-editor.js`、`copy.js`、`build-prototype.mjs` 及对应检查脚本。样式优先并入现有 `content.css`，不为本版新建构建体系。
 
 ## 12. 版本策略
 
-建议本轮目标：
+当前版本目标：
 
 ```text
 产品版本：OwnWord 1.0.0
-原型载体：v1.0.0-r1
+原型载体：v1.0.0-r7
 内容版本：v1.0.0
 PRD：content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 ```
@@ -412,10 +412,12 @@ PRD：content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 
 ## 13. 待确认
 
-1. **1.0.0 的产品范围**：建议将 1.0.0 设为首个正式版本，包含现有 Identity、Artifact、Content（Markdown + 独立媒体）与公开主页读取；Relationship 写能力继续按现有开放状态处理。是否同时替代当前 `v0.1.0` 全局目标，需要胡先生确认。
-2. **发布顺序**：建议先发布媒体，再把公开地址插入文章；不实现原子发布。若要求文章与媒体一次发布，需要增加多交易 Review、部分成功和恢复设计。
-3. **公开元数据**：建议库标题和备注仅本地保存，公开媒体使用协议可验证信息；文章替代文本随 Markdown 签名。若需要公开标题/说明，先确认标准协议映射。
-4. **格式与上限**：建议采用第 6.3 节白名单和 20 MiB 原型上限；生产上限在钱包、Indexer 与浏览器读取验证后冻结。
+1. **产品范围**：胡先生已确认 v1.0.0 为唯一产品目标，范围见[v1.0.0 PRD 入口](../设计文档-OwnWord-v1.0.0-20261219-105000.md)。
+2. **发布顺序**：先发布媒体，再把公开地址插入文章；不实现原子发布。
+3. **公开元数据**：库标题和备注仅本地保存；公开媒体使用协议可验证信息，文章替代文本随 Markdown 签名。
+4. **格式与上限**：原型 20 MiB 不作为生产上限；D3 按钱包、Indexer、浏览器和 `rawTx` 限制取证后冻结唯一白名单与上限。
+5. **钱包编码能力**：按 ADR-002 验证 Yours Wallet 对媒体、Tags、Social 自定义 B/MAP/AIP 的实际支持；不支持时停止扩展并裁决。
+6. **生产 Contracts**：Tags、Social/Comment 的同步、查询、分页、错误码与幂等在 D3/D4 冻结。
 
 ## 14. 参考
 

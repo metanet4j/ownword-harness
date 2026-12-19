@@ -1,0 +1,162 @@
+productVersion: v1.0.0
+kind: design-target
+status: needs-review
+approvedForRelease: false
+observedOn: "2026-12-19"
+
+productBasis:
+  sources:
+    - design-documents
+    - prototype
+  conflictPolicy: report-to-user
+
+specification:
+  repository: metanet4j/ownword-harness
+  workingBranch: dev
+  specSnapshot: null
+  core: _task/system-design/spec/domain/核心认知-共有.md
+  domainCores:
+    - _task/system-design/spec/domain/identity/核心认知-Identity.md
+    - _task/system-design/spec/domain/content/核心认知-Content.md
+    - _task/system-design/spec/domain/artifact/核心认知-Artifact.md
+    - _task/system-design/spec/domain/relationship/核心认知-Relationship.md
+    - _task/system-design/spec/domain/explorer/核心认知-Explorer.md
+    - _task/system-design/spec/domain/supporting/核心认知-支撑域.md
+  prd: _task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md
+  contentPrd: _task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
+  contextMap: _task/system-design/spec/domain/上下文映射-20261117-175100.md
+  supportingDomain: _task/system-design/spec/domain/supporting/领域设计-支撑域-20261118-141904.md
+  supportingUpstream: _task/system-design/spec/contracts/upstream/接入依据-Yours与1sat-20261118-164032.md
+  supportingFrontend: _task/system-design/spec/frontend/supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md
+  supportingBackend: _task/system-design/spec/backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md
+  identityDomain: _task/system-design/spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md
+  identityFrontend: _task/system-design/spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md
+  identityBackend: _task/system-design/spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md
+  identityImplementation: _task/system-design/spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md
+  contentDomain: _task/system-design/spec/domain/content/领域设计-Content-v0.1.0-20261203-1315.md
+  contentFrontend: _task/system-design/spec/frontend/content/实现设计-Content-v0.2.0-20261217.md
+  contentBackend: _task/system-design/spec/backend/content/代码结构设计-Content-v0.1.0-20261203-122935.md
+  contentContract: _task/system-design/spec/contracts/content/Contracts-Content-v0.2.0-20261217.md
+  artifactDomain: _task/system-design/spec/domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md
+  artifactFrontend: _task/system-design/spec/frontend/artifact/实现设计-Artifact-v0.3.0-20261217.md
+  artifactBackend: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md
+  artifactContract: _task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md
+  acceptance: _task/system-design/spec/contracts/acceptance/
+  openapi: _task/system-design/spec/contracts/openapi/ownword-generated-v1.0.0-20261219.yaml
+  adrs:
+    - _task/system-design/spec/decisions/ADR-001-统一产品版本与文档职责-20261117-175100.md
+    - _task/system-design/spec/decisions/ADR-002-交易执行归属钱包-20261119-140000.md
+    - _task/system-design/spec/decisions/ADR-Review无快照-20261218-170000.md
+
+designBaseline:
+  observedOn: "2026-12-19"
+  repositories:
+    spec: {branch: dev, commit: 3cc4759ce01d8372dcdb5b28d4e53fe40d17abc4}
+    prototype: {branch: codex/prototype-v0.1.0, commit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1}
+    frontend: {branch: dev, commit: 6702e4ff609a5f91236b1ef947b31a92e47774fe}
+    backend: {branch: dev, commit: 6af5d1a765455dbe2fc3a9327443ed617fda5f70}
+    e2e: {branch: main, commit: affe467f0c309e2308787b1f4ac98cd47734be76}
+
+artifacts:
+  prototype:
+    repository: metanet4j/ownword-design-prototype
+    branch: codex/prototype-v0.1.0
+    observedCommit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1
+    prototypeVersion: v1.0.0-r7
+    contentVersion: v1.0.0
+    review: needs-review
+    productionVerified: false
+  frontend:
+    repository: metanet4j/ownword-web
+    branch: dev
+    observedCommit: 6702e4ff609a5f91236b1ef947b31a92e47774fe
+    packageVersion: 0.2.0
+    implementationEvidence: review-stateless-and-artifact-bap-merged; v1.0.0 media-tags-social-comments-pending
+    review: needs-review
+    productionVerified: false
+  backendOwnwordApi:
+    repository: metanet4j/metanet4j-component
+    branch: dev
+    observedCommit: 6af5d1a765455dbe2fc3a9327443ed617fda5f70
+    module: metanet4j-ownword
+    mavenParentVersion: 0.2.0
+    implementationEvidence: idempotency-content-sync-artifact-bap-merged; v1.0.0 tags-social-comments-pending
+    review: needs-review
+    productionVerified: false
+  e2e:
+    repository: local/ownword-e2e
+    branch: main
+    observedCommit: affe467f0c309e2308787b1f4ac98cd47734be76
+    implementationEvidence: 65 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-18
+    review: needs-review
+    productionVerified: false
+
+referenceEvidence:
+  sourceLock: reference/sources.lock.json
+  productionDependencyLock: pending
+
+releaseGates:
+  - id: production-wallet-sdk-lock-and-execution-recovery
+    status: open
+    source: _task/system-design/spec/domain/supporting/README.md
+  - id: adr-002-wallet-custom-transaction-encoding
+    status: open
+    source: _task/system-design/spec/decisions/ADR-002-交易执行归属钱包-20261119-140000.md
+  - id: transaction-and-ordinal-query-main-chain-reorg
+    status: open
+    source: _task/system-design/spec/domain/supporting/README.md
+  - id: artifact-number-query
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md
+  - id: artifact-binding-protocol-encoding
+    status: closed
+    evidence: 2026-12-05 Binding v1 字节编码与验证器冻结；43 项验证器测试通过
+    source: _task/system-design/spec/domain/artifact/决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md
+  - id: artifact-content-read-and-preview
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md#12-待确认
+  - id: artifact-transfer-protocol-governance
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md
+  - id: artifact-contract-v0.3.0-freeze
+    status: open
+    source: _task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md
+  - id: artifact-legacy-bind-migration
+    status: open
+    source: _task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md
+  - id: artifact-inventory-owner-bap
+    status: open
+    source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md
+  - id: artifact-signature-verifier-and-attribution
+    status: closed
+    evidence: SIGMA 验证器与 creator=BapId.derive 已实现；413 项测试与 Yours parity 双向验证通过
+    source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md
+  - id: artifact-storage-ddl-approval
+    status: closed
+    evidence: 2026-12-05 DDL 已在 dev bap_user 执行；发布 DDL 评审仍属运维门禁
+    source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md
+  - id: content-media-limit-and-mime-freeze
+    status: open
+    source: _task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
+  - id: content-tags-social-comments-contracts
+    status: open
+    source: _task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
+  - id: identity-destruction-proof-and-chain-order
+    status: open
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+  - id: all-chain-data-attribution-and-history
+    status: open
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+  - id: availability-data-maintenance-audit
+    status: open
+    source: _task/system-design/spec/domain/identity/核心认知-Identity.md
+  - id: user-review
+    status: open
+    source: _task/system-design/feature_list.json
+
+notes:
+  - Product version labels the planned deliverable; package and Maven versions remain independent.
+  - Prototype implementation is not evidence of live BAP/BSV publication.
+  - Observed Git SHAs are not approved release commits.
+  - specSnapshot stays null until an approved release baseline is locked.
+  - Unclosed v0.1.0 release gates are inherited here; closed gates retain their evidence source.

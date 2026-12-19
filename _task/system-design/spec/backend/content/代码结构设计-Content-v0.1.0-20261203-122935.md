@@ -2,8 +2,8 @@
 
 > 状态：needs-review；P0–P4 与读取侧本地快照 Proof、不实时查链、同一 TxID 并发幂等均已实现（`b9aa262`），并通过本轮 E2E 11 批 81/81（`20261204-2005-content-revision-final`）；设计待复核。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内 Content 域的结构重构；读侧与写侧内容段落到 `web/app/domain/port/persist`，外部 HTTP 契约、PostgreSQL 表与写入语义零变化。
-> 定位：Content 不属于当前 v0.1.0 Identity-only 产品交付范围；本文只定义代码结构与既有行为的落位，不新增产品字段、状态或协议。
-> 依据：[核心认知 · Content](../../domain/content/核心认知-Content.md)（§6.1、§7.4、§7.5、§10.3）、[共有核心认知](../../domain/核心认知-共有.md)、[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[v0.1.0 版本清单](../../versions/v0.1.0.yaml)、[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)（分层、端口、DTO、测试 seam）、[平台 PostgreSQL 存储实现](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（`bsocial_tx_record`）、[Content 重构计划](../../../../backend-worktree/ownword-identity-refactor/doc/计划-Content代码结构重构-20261203-1209.md)（阶段与验证）。
+> 定位：Content 属于当前 v1.0.0 产品交付范围；本文只定义代码结构与既有行为的落位，不新增产品字段、状态或协议。
+> 依据：[核心认知 · Content](../../domain/content/核心认知-Content.md)（§6.1、§7.4、§7.5、§10.3）、[共有核心认知](../../domain/核心认知-共有.md)、[Content 领域设计](../../domain/content/领域设计-Content-v0.1.0-20261203-1315.md)、[读取与投影实现设计](../../domain/content/实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[v1.0.0 版本清单](../../versions/v1.0.0.yaml)、[Identity 代码结构设计](../identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)（分层、端口、DTO、测试 seam）、[平台 PostgreSQL 存储实现](../存储-PostgreSQL平台-v0.6.0-20261202-0055.md)（`bsocial_tx_record`）；Content 重构计划原文档已清理，历史追溯 Git。
 > 文档只保留当前设计；变更原因写入 git commit。
 
 ## 1. 分层与依赖规则

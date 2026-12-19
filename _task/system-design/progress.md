@@ -1,6 +1,13 @@
 # 当前进展
 
-当前事项为 `artifact-v010-implementation`，状态 needs-review：2026-12-05 完成 v0.1.0 Artifact 前后端实现、Contracts 冻结、4 表 DDL、OwnWord Binding v1 验证器、7 条 API、前端 10 条路由与 A01–A09 可执行路径；后端 373/0/0/1、前端 270（247/23/0）、live API 144/144、test-gate 270/270、HTTP/DB E2E 28/28、Checkstyle 0、架构规则 24/24。真实钱包、编号源、Ordinal/内容生产源与主网未闭环，`verify:data-rac` 环境不满足；实现待人工复核后按仓库提交。范围见[feature_list.json](feature_list.json)，证据与阻塞见[验收报告](spec/contracts/acceptance/验收报告-Artifact-v0.1.0-20261205.md)。
+当前事项为 `v1.0.0-d0-version-governance`，状态 in-progress：胡先生 2026-12-19 批准 v1.0.0 原型新增实施计划，要求截图保留证据并以原型高保真还原。D0 已建立 `_task/develop-spaces/v1.0.0` harness，核实四仓基线，保存原型与 production 实现前截图，重建 v1.0.0 版本清单与 PRD 入口，更新共有核心认知、支撑域、BDD 和 25 条 OpenAPI 路由快照。
+
+## v1.0.0 D0 版本治理（2026-12-19）
+
+- 基线：根 `3cc4759`、前端 `6702e4f`（截图采集时 production 构建为 `d0860bd`）、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
+- 截图证据：`_task/develop-spaces/v1.0.0/evidence/d0-baseline-20261219-1030/`，覆盖原型与 production 的首页、Identity、Content、Artifact，以及原型的公开页和详情，1440/390。
+- OpenAPI：`OpenApiContractTest` 1 run / 0 fail / 0 error / 0 skip，生成 25 条路由与 25 条 panorama。
+- 下一步：运行 design-check、链接/JSON/YAML 校验与文档评审，提交根仓库后进入 D1 Artifact 方案冻结。
 
 ## Artifact BAP 归属与转移方案（2026-12-17）
 
@@ -321,7 +328,7 @@ Content 修订单线与签名前检查已落地并完成 E2E：后端 component 
 
 用户要求：产品由设计文档与原型共同组成，两者冲突时向用户报告。
 
-- [v0.1.0 清单](spec/versions/v0.1.0.yaml)新增 `productBasis`：`sources` 为 `design-documents` 与 `prototype`，`conflictPolicy` 为 `report-to-user`。
+- `v0.1.0.yaml`（历史，Git 追溯）新增 `productBasis`：`sources` 为 `design-documents` 与 `prototype`，`conflictPolicy` 为 `report-to-user`。
 - `notes` 写明设计文档与原型共同定义产品，冲突必须在实施前报告用户；删除“v0.4.0 清单保留”的旧说明。
 - 未改设计正文、原型或代码；冲突处理仍以用户裁决为准。
 
@@ -331,7 +338,7 @@ Content 修订单线与签名前检查已落地并完成 E2E：后端 component 
 
 - `git mv` 四份文档并同步标题：[Identity 领域设计](spec/domain/identity/领域设计-Identity-v0.1.0-20261126-150643.md)、[Identity 代码结构设计](spec/backend/identity/代码结构设计-Identity-v0.1.0-20261126-163000.md)、[钱包与交易执行实现设计](spec/frontend/supporting/实现设计-钱包与交易执行-v0.1.0-20261118-164032.md)、[链与 Ordinal 查询实现设计](spec/backend/supporting/实现设计-链与Ordinal查询-v0.1.0-20261118-164032.md)。
 - 20 份 spec 文档与 progress 的引用替换为新文件名；feature_list 的 `output` 路径同步，历史证据文字保留原文。
-- [v0.1.0 清单](spec/versions/v0.1.0.yaml)的 `identityDomain`、`identityBackend`、`supportingFrontend`、`supportingBackend` 路径全部有效。
+- `v0.1.0.yaml`（历史，Git 追溯）的 `identityDomain`、`identityBackend`、`supportingFrontend`、`supportingBackend` 路径全部有效。
 - 历史 v0.4.0 文档（前端/后端领域设计、评审报告、存储分流设计）正文保留，仅路径随改名更新。
 - 校验：`feature_list.json` 45 个事项 id 唯一、activeItem 存在；`versions/v0.1.0.yaml` 可解析；被改活跃文档相对链接 0 悬空、表格列数一致。未运行代码或 E2E。
 
@@ -353,7 +360,7 @@ Content 修订单线与签名前检查已落地并完成 E2E：后端 component 
 - 新增 [Frontend Identity v0.1.0 实现设计](spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md)，覆盖目标与范围、依据与冲突、路由与页面状态、端口与模块、HTTP 契约、本地对象与状态、创建/编辑/查询、账户切换与恢复、28 条 BDD 映射、现状差距和未决事项；入口 [Frontend / Identity](spec/frontend/identity/README.md) 已登记。
 - 按后端 identity-refactor worktree 实际代码校准契约：`GET identities` 命中响应不含 `kind`、未命中返回 `kind=unknown`；`POST transactions/sync` 只接受 `bapId`/`txid`/`rawTx`，`Idempotency-Key` 必须等于 txid，200/201 已应用、202 未归属、409 冲突；`GET transactions/{txid}/proof` 尚未实现。
 - 旧 v0.1.0 真实集成设计与生成态 OpenAPI 的 `broadcast-mock`、`operationId`、`identity-operations`、旧 `transactions/{txid}` 回执条款标记失效。当前前端 `04bb127` 的差距已列在文档 §10，包括首次创建被 `PUBLIC_IDENTITY_UNVERIFIED` 阻断。
-- 原型基线按用户 2026-12-02 裁决以 `master` 为准：`dev` 的 12 个提交（v0.4.0-r1~r6）已合入 `master`（合并提交 `50d08e2`，树与 `9723962` 一致）；[v0.1.0 清单](spec/versions/v0.1.0.yaml) 的原型基线由 `50673d0` 更正为 `master` @ `9723962`。
+- 原型基线按用户 2026-12-02 裁决以 `master` 为准：`dev` 的 12 个提交（v0.4.0-r1~r6）已合入 `master`（合并提交 `50d08e2`，树与 `9723962` 一致）；`v0.1.0.yaml`（历史，Git 追溯）的原型基线由 `50673d0` 更正为 `master` @ `9723962`。
 - 校验：`feature_list.json` 43 个事项 id 唯一、activeItem 存在；新文档 19 条相对链接 0 悬空，表格列数一致。未运行代码、接口或 E2E。
 - 按用户 2026-12-02 要求删除 4 份过时前端文档：v0.1.0 真实集成设计、v0.1.0 实现核心认知、v0.1.0 实现计划、v0.4.0 前端 Identity 实现设计。同步更新 `spec/README`、两个版本清单、子域清单、Identity 入口和两份 v0.2.0 文档中的引用；原文见 Git 历史。保留 v0.2.0 Content 设计与钱包实现设计。
 
@@ -361,7 +368,7 @@ Content 修订单线与签名前检查已落地并完成 E2E：后端 component 
 
 用户决定新建 v0.1.0 产品目标，只实现 Identity：复用 [PRD v0.1](spec/prd/v0.1/设计文档v0.1.md)，v0.4.0 保留为历史目标；简化设计文档版本固定为 v0.1.0；两个事项 id 保留 `-v050` 作为稳定标识。
 
-- 新增 [v0.1.0 版本清单](spec/versions/v0.1.0.yaml)：`specification` 只列共有/Identity/支撑域核心认知与 Identity 设计；`artifacts` 记录原型 `50673d0`、前端 `04bb127`、后端 `2fb0f46` 的观察基线与本地验证状态；`referenceEvidence` 沿用 v0.4.0 的 Yours/SDK 锁定证据；开放门禁只保留 Identity/支撑域与用户复核。
+- 新增 `v0.1.0.yaml`（历史，Git 追溯）：`specification` 只列共有/Identity/支撑域核心认知与 Identity 设计；`artifacts` 记录原型 `50673d0`、前端 `04bb127`、后端 `2fb0f46` 的观察基线与本地验证状态；`referenceEvidence` 沿用 v0.4.0 的 Yours/SDK 锁定证据；开放门禁只保留 Identity/支撑域与用户复核。
 - [简化设计 v0.1.0](spec/domain/identity/实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md) 由 v0.5.0 重命名：标题、范围与版本口径同步，proof、PostgreSQL 与内容章节保留，内容同步不纳入本目标验收。
 - 13 个引用文件的旧 `v0.5.0` 文档路径与指代改为 v0.1.0；`superseded-by-v050` 改为 `superseded-by-simplified-design`；`v0.4.0` 历史事实不改。
 - [版本入口](spec/versions/README.md)与[设计入口](spec/README.md)的当前目标切到 v0.1.0，并保留 v0.4.0 历史入口；v0.4.0 manifest 与历史文档不删除。

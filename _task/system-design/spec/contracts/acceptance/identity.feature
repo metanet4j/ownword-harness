@@ -1,8 +1,7 @@
-# 2026-12-18 superseded：Review 快照、Journal/恢复、OUTCOME_UNKNOWN、同 TxID 重试等场景由 ADR-Review无快照-20261218-170000 取代，待按新规则重写；本文件其余领域断言继续有效。
-# Sources: 核心认知-共有.md §4.20-21/§10.8; 核心认知-Identity.md F-ID-01~06/§6.4/§6.6/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§11.17/§11.21-26/§12.7-12.11; 核心认知-Artifact.md §9.4; 核心认知-支撑域.md §11.10
+# Sources: 核心认知-共有.md §4/§6.3/§10.8; 核心认知-Identity.md F-ID-01~06/§6.4/§6.6/§7.2-7.3/§7.10-7.11/§9.2/§9.2.5-6/§10.2/§11.17/§11.21-26/§12.7-12.11; ADR-Review无快照; ADR-002
 # Review: R-01~R-09. All scenarios are design assertions; not executable tests.
 # @requires-indexer and @requires-mainnet are pending external evidence, not pass status.
-@identity @v0_4_0 @draft
+@identity @v1_0_0 @draft
 Feature: Consistent BAP identity language and verifiable publication
 
   @R01 @wallet
@@ -10,7 +9,7 @@ Feature: Consistent BAP identity language and verifiable publication
     Given the wallet explicitly provides the initial identity action for the current account
     And the public identity resolution is UNKNOWN
     And no known public conflict or unresolved original execution exists
-    When the user confirms the frozen business review
+    When the user confirms the current Review value
     Then the application requests the wallet identity action under wallet authorization
     And the public identity resolution remains UNKNOWN until independent readback
 
@@ -26,25 +25,25 @@ Feature: Consistent BAP identity language and verifiable publication
   Scenario: Unknown wallet capability preserves the draft
     Given the wallet identity read fails or the current action permission is unresolved
     When the user requests identity publication
-    Then the application preserves the draft and requests wallet recovery or authorization
+    Then the application preserves the current draft or input and shows the wallet error
+    And it does not create a recovery or authorization journal
     And it does not treat the wallet read failure as a new identity
 
   @R01
-  Scenario: Known public identity conflict requires recovery before initialization
+  Scenario: Known public identity conflict requires wallet reconciliation before initialization
     Given public evidence verifies the identity already exists
     And the wallet lacks the corresponding identity tracking record
     When the user requests identity publication
-    Then the application requests matching or recovery of the existing wallet identity
+    Then the application asks the user to reconcile the existing wallet identity
     And it does not automatically request another initialization transaction
 
-  @R01 @recovery
-  Scenario: Unknown broadcast outcome must be recovered by the original transaction
-    Given an identity action has an unresolved original wallet reference or txid
-    And its final transaction materials may still require recovery
-    When the user resumes the operation
-    Then the application recovers the original wallet execution and queries its txid when known
-    And it reuses the original operationId
-    And the application does not create or broadcast a different initialization transaction
+  @R01
+  Scenario: Wallet or synchronization failure does not create a recovery flow
+    Given an identity action returns a wallet error or its synchronization fails
+    When the application handles the result
+    Then the interface shows the real error
+    And the application does not save rawTx Action references or an operation Journal
+    And it does not offer same-TxID retry continue or unknown recovery
 
   @R02
   Scenario Outline: Transport identity result maps to the correct public domain meaning
@@ -104,16 +103,16 @@ Feature: Consistent BAP identity language and verifiable publication
     And the frontend does not display a verified identity attribution
 
   @R05 @sync
-  Scenario: Re-synchronizing identical operation and transaction is idempotent
-    Given a transaction has already been synchronized with an operationId and txid
+  Scenario: Re-synchronizing an identical transaction is idempotent by TxID
+    Given a transaction has already been synchronized with its txid
     When the same raw transaction and expected BAP ID are synchronized again
     Then synchronization returns the existing verified or pending receipt
     And no duplicate verified publication fact is created
 
   @R05 @sync
-  Scenario: Reusing an operation ID with a different transaction is rejected
-    Given an operationId already refers to a specific txid
-    When the client synchronizes a different txid with the same operationId
+  Scenario: Reusing a TxID with different content or author is rejected
+    Given a txid already refers to specific signed content
+    When the client synchronizes different content or another author with that txid
     Then the backend returns an OPERATION_CONFLICT
     And the original raw transaction evidence remains unchanged
 
@@ -130,20 +129,21 @@ Feature: Consistent BAP identity language and verifiable publication
     When a covered field is changed without a valid new identity signature
     Then the backend rejects verified attribution for the modified transaction
 
-  @R06 @recovery
+  @R06
   Scenario: Cancelling a later profile transaction does not undo previous transactions
     Given the identity initialization and avatar transactions are already independently submitted
     And the profile alias signing is cancelled
-    When the user resumes the identity creation flow
+    When the user starts a new current-value Review
     Then previously submitted transactions keep their original txid and evidence
     And the application does not describe all steps as rolled back
 
-  @R06 @recovery
-  Scenario: Switching wallet identity invalidates unsubmitted authorization
+  @R06
+  Scenario: Switching wallet identity clears unsubmitted authorization
     Given a profile review is open for BAP ID A
     And the user switches the wallet account to BAP ID B
     When a delayed response from the original review arrives
-    Then the original unsubmitted authorization is invalid
+    Then the original unsubmitted input and Review are cleared
+    And no Review expired or recovery state is shown
     And any already submitted transaction remains attributed to BAP ID A
 
   @R06 @requires-mainnet
@@ -157,7 +157,7 @@ Feature: Consistent BAP identity language and verifiable publication
   Scenario: Maintained disable blocks new operations inside OwnWord
     Given a published BAP identity has an append-only disable record with a reason, operator reference and time
     And the record was written through controlled data maintenance without a wallet signature
-    When the client attempts a new identity operation or synchronizes a new operationId for that identity
+    When the client attempts a new identity operation or synchronizes a new signed transaction for that identity
     Then the backend rejects the operation with IDENTITY_DISABLED
     And no new identity projection or verified attribution is created
     And already stored transactions and evidence remain unchanged
@@ -206,7 +206,7 @@ Feature: Consistent BAP identity language and verifiable publication
     And the destruction and prior rotation chain order is verifiable with sufficient coverage
     When the backend verifies the identity
     Then the public result is DESTROYED with the destruction TxID and proof
-    And no new identity operation or new operationId is admitted for that identity
+    And no new identity operation or signed transaction is admitted for that identity
     And stored transactions, content and proofs remain traceable
 
   @R08 @destruction

@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "frontend-stateless-review",
+  "activeItem": "v1.0.0-d1-artifact-freeze",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2388,7 +2388,7 @@
     {
       "id": "frontend-stateless-review",
       "name": "前端 Review 无快照与后端状态权威",
-      "status": "in-progress",
+      "status": "needs-review",
       "goal": "Review 只展示当前输入，提交当前值；删除跨模块 Review 快照、失效判断、Journal/恢复/unknown；仅 Content 草稿持久化；钱包切换清空重填；状态优先由后端统一维护。",
       "scope": "核心认知共有 §6.3/§4、ADR、Artifact/Identity/Content/Relationship/Wallet 文档与后续代码；前端不持久化 Review/操作恢复状态。",
       "dependencies": [
@@ -2413,7 +2413,60 @@
         "2026-12-18 胡先生确认：全部模块都改；仅 Content 草稿保存；Journal/恢复材料一起删；状态优先后端维护。",
         "2026-12-18 文档评审通过；七个任务顺序已在 develop-spaces/v1.0-refactor 建好。"
       ],
-      "nextStep": "文档评审已通过；按 artifact → identity → content → relationship → wallet → e2e 顺序改代码。"
+      "nextStep": "代码与 65 条 E2E 已完成并合入 dev，等待胡先生人工复核。"
+    },
+    {
+      "id": "v1.0.0-d0-version-governance",
+      "name": "v1.0.0 版本治理与共有基础",
+      "status": "needs-review",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "建立 v1.0.0 唯一产品目标、harness、PRD 入口、核心认知与验收口径，保存 D0 截图证据。",
+      "scope": "spec/versions、spec/domain/contracts/acceptance、root README、v1.0.0 harness 与 D0 证据；不改业务代码。",
+      "dependencies": [
+        "frontend-stateless-review"
+      ],
+      "documents": {
+        "plan": "_task/develop-spaces/v1.0-refactor/doc/实施计划-v1.0.0原型新增-20261218-231217.md",
+        "harness": "_task/develop-spaces/v1.0.0/feature_list.json",
+        "prd": "spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md"
+      },
+      "doneCriteria": [
+        "v1.0.0.yaml 与稳定入口统一，v0.1.0 未关闭门禁继承",
+        "共有核心认知补齐媒体/Tags/Social/评论与 Review 无快照边界",
+        "identity/supporting/content.feature 与 PRD 冲突断言完成替换",
+        "OpenAPI 25 条路由快照由代码重新生成并校验",
+        "D0 实现前截图保存并通过 HTTP 预览核验"
+      ],
+      "evidence": [
+        "2026-12-19 胡先生批准计划并要求截图保留证据、以原型高保真还原。",
+        "v1.0.0 harness 已建立，四仓基线核实为前端 d0860bd、后端 6af5d1a、原型 cafdbfd、E2E affe467。",
+        "D0 原型与 production 实现前截图保存于 _task/develop-spaces/v1.0.0/evidence/d0-baseline-20261219-1030/。",
+        "OpenApiContractTest 1/0/0/0，生成 25 条路由快照。"
+      ],
+      "nextStep": "D0 只读评审 P0/P1 清零，提交根仓库后进入 D1。"
+    },
+    {
+      "id": "v1.0.0-d1-artifact-freeze",
+      "name": "v1.0.0 Artifact 核心认知与方案冻结",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "收口 Artifact BAP 归属/转移的协议治理、Contracts、旧 BIND 迁移、库存与轮换可花费性设计。",
+      "scope": "Artifact 核心认知、Domain、Contracts v0.3.0、前后端实现设计、验收与 r8 原型对齐方案；不改业务代码。",
+      "dependencies": [
+        "v1.0.0-d0-version-governance"
+      ],
+      "doneCriteria": [
+        "Transfer 私有协议治理完成并冻结 Contracts",
+        "旧 BIND 账本迁移、回滚脚本与库存 ownerBapId 口径有可执行方案",
+        "Artifact 验收与实现设计中 Transfer 不适用/v0.1.1 关闭表述清零",
+        "r7 A1–A7 与 r6 A04 映射到核心认知、Contracts、前后端设计与 E2E"
+      ],
+      "evidence": [
+        "2026-12-19 D1 启动；当前代码主链路已实现，重点补协议治理、迁移与库存设计。"
+      ],
+      "nextStep": "完成 Transfer 协议治理取舍与 Contracts 冻结方案。"
     }
   ]
 }

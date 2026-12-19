@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
+  "activeFeature": "d1-artifact-freeze",
+  "prototype": {
+    "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
+    "branch": "codex/prototype-v0.1.0",
+    "version": "v1.0.0-r7",
+    "versionFile": "version.json",
+    "commit": "cafdbfd3286ddcfe0837a93e40c72191b93b4eb1",
+    "branchHead": "cafdbfd3286ddcfe0837a93e40c72191b93b4eb1",
+    "recordedAt": "2026-12-19"
+  },
+  "environment": {
+    "worktree": ".",
+    "repositories": [
+      {
+        "path": "../../..",
+        "branch": "dev",
+        "commit": "3cc4759ce01d8372dcdb5b28d4e53fe40d17abc4",
+        "upstream": "origin/dev"
+      },
+      {
+        "path": "../../../frontend/ownword-web",
+        "branch": "dev",
+        "commit": "6702e4ff609a5f91236b1ef947b31a92e47774fe",
+        "upstream": "origin/dev"
+      },
+      {
+        "path": "../../../backend/metanet4j-component",
+        "branch": "dev",
+        "commit": "6af5d1a765455dbe2fc3a9327443ed617fda5f70",
+        "upstream": "origin/dev"
+      },
+      {
+        "path": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
+        "branch": "codex/prototype-v0.1.0",
+        "commit": "cafdbfd3286ddcfe0837a93e40c72191b93b4eb1",
+        "upstream": "origin/codex/prototype-v0.1.0"
+      },
+      {
+        "path": "../../../frontend/ownword-e2e",
+        "branch": "main",
+        "commit": "affe467f0c309e2308787b1f4ac98cd47734be76",
+        "upstream": null
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "d0-version-governance",
+      "name": "版本治理与共有基础",
+      "description": "建立 v1.0.0 harness、版本清单、PRD 入口，更新共有核心认知、支撑域、ADR/BDD 与 OpenAPI 状态，保存 D0 基线截图。",
+      "dependencies": [],
+      "requiredDocuments": [
+        "AGENTS.md",
+        "../../../AGENTS.md",
+        "../../../_task/system-design/AGENTS.md",
+        "../v1.0-refactor/doc/实施计划-v1.0.0原型新增-20261218-231217.md",
+        "../../../_task/system-design/spec/domain/核心认知-共有.md",
+        "../../../_task/system-design/spec/decisions/ADR-002-交易执行归属钱包-20261119-140000.md",
+        "../../../_task/system-design/spec/decisions/ADR-Review无快照-20261218-170000.md"
+      ],
+      "doneCriteria": [
+        "v1.0.0 harness 可运行 baseline/design-check，四仓 HEAD 与登记一致",
+        "v1.0.0.yaml 建立，v0.1.0 未关闭门禁逐项继承，specSnapshot 保持 null",
+        "spec/versions、spec、root README、domain、contracts 稳定入口统一指向 v1.0.0",
+        "共有核心认知补齐媒体/Tags/Social/评论目标与 Review 无快照边界，支撑域旧状态机标注失效",
+        "identity/supporting/content.feature 与 PRD 中 Review 快照、unknown、恢复断言完成替换或标记失效",
+        "v1.0.0 PRD 入口建立，OpenAPI 25 条路由快照与说明同步",
+        "D0 实现前截图保存并通过 HTTP 预览核验"
+      ],
+      "status": "needs-review",
+      "evidence": "evidence/d0-baseline-20261219-1030/ 与 evidence/d0-governance-20261219-110000.md；四仓基线、截图、版本/PRD/核心认知/BDD/OpenAPI 均已完成，只读评审 P0/P1 清零。"
+    },
+    {
+      "id": "d1-artifact-freeze",
+      "name": "Artifact 核心认知与 r7 方案冻结",
+      "description": "收口 Artifact BAP 归属/转移、私有协议治理、Contracts 冻结、旧 BIND 迁移、库存与轮换可花费性设计。",
+      "dependencies": ["d0-version-governance"],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/domain/artifact/核心认知-Artifact.md",
+        "../../../_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md",
+        "../../../_task/system-design/spec/decisions/ADR-Review无快照-20261218-170000.md"
+      ],
+      "doneCriteria": [
+        "Artifact Transfer 协议治理完成并冻结 Contracts",
+        "旧 BIND 账本迁移、回滚脚本与库存 ownerBapId 口径有可执行方案",
+        "Artifact 验收与实现设计中 Transfer 不适用/v0.1.1 关闭表述清零",
+        "r7 A1–A7 与 r6 A04 映射到核心认知、Contracts、前后端设计与 E2E"
+      ],
+      "status": "in-progress",
+      "evidence": "D1 已启动，正在核对 Artifact Transfer 协议治理、Contracts 冻结、迁移与库存口径。"
+    },
+    {
+      "id": "d2-identity-visual-design",
+      "name": "Identity 视觉与无快照设计",
+      "description": "建立 Identity v1.0.0 版本设计，落地方案 C 与 r6 A01–A03，清理旧恢复语义。",
+      "dependencies": ["d0-version-governance"],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/domain/identity/核心认知-Identity.md",
+        "../../../_task/system-design/spec/frontend/identity/实现设计-Identity-v0.1.0-20261202-165946.md"
+      ],
+      "doneCriteria": [
+        "Identity 版本设计覆盖方案 C、A01–A03、1440/390/320 与无障碍",
+        "Identity Domain/前端设计不再保留 Operation/Journal/恢复/unknown",
+        "验收编号与 E2E 几何/视觉用例映射完整"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "d3-content-media-tags-design",
+      "name": "Content 媒体与 Tags 设计",
+      "description": "补齐 Content 核心认知、Domain、Contracts、前后端设计，冻结媒体上限/MIME 与钱包编码能力。",
+      "dependencies": ["d0-version-governance"],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+        "../../../_task/system-design/spec/domain/content/核心认知-Content.md",
+        "../../../_task/system-design/spec/contracts/content/Contracts-Content-v0.2.0-20261217.md"
+      ],
+      "doneCriteria": [
+        "M01–M10、T01–T05 全部子场景与 X01 有设计落点",
+        "媒体上限/MIME 经取证冻结，三端口径一致",
+        "ADR-002 钱包媒体/Tags 编码能力验证完成或形成阻塞裁决",
+        "Content PRD Review 失效/回复快照/unknown 场景按 ADR 重写"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "d4-social-comments-design",
+      "name": "Social 与评论设计",
+      "description": "定义 Like/Unlike、Reply、Repost、三层评论的核心认知、Domain、Contracts、前后端与 r8 对齐。",
+      "dependencies": ["d0-version-governance", "d3-content-media-tags-design"],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/domain/content/核心认知-Content.md",
+        "../../../_task/system-design/spec/decisions/ADR-Review无快照-20261218-170000.md"
+      ],
+      "doneCriteria": [
+        "S01–S05 全部子场景有设计落点",
+        "Social 操作纳入 Review 无快照，操作日志/unknown/恢复/意图持久化清零",
+        "Contracts 冻结动作同步、状态/计数、评论树与分页",
+        "ADR-002 钱包 Social 编码能力验证完成或形成阻塞裁决",
+        "原型 r8 Social/Comment 无快照对齐完成"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "d5-explorer-integration-design",
+      "name": "Explorer 与 Relationship 整合设计",
+      "description": "建立公开主页、Find、Relationship 的 v1.0.0 版本设计与验收矩阵。",
+      "dependencies": ["d2-identity-visual-design", "d4-social-comments-design"],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/domain/relationship/核心认知-Relationship.md",
+        "../../../_task/system-design/spec/domain/explorer/核心认知-Explorer.md"
+      ],
+      "doneCriteria": [
+        "公开主页、详情、Find、关系页的媒体/Tags/Social/评论整合有版本设计",
+        "r6 A06–A08、B01–B02 有页面规格与验收映射",
+        "公开页加载/空/失败/未连接/320/中英/深浅主题矩阵完整"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i0-integration-baseline",
+      "name": "v1.0.0 集成基线",
+      "description": "建立 feature/v1.0.0 任务分支，同步版本与 harness，跑现有测试和 65 条 E2E 基线。",
+      "dependencies": ["d1-artifact-freeze", "d2-identity-visual-design", "d3-content-media-tags-design", "d4-social-comments-design", "d5-explorer-integration-design"],
+      "requiredDocuments": ["AGENTS.md", "feature_list.json"],
+      "doneCriteria": [
+        "前后端 feature/v1.0.0 从登记 dev 基线建立",
+        "基线测试与 E2E 实际执行，0 新增失败",
+        "E2E 前完成 reset，钱包账户隔离"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i1-artifact-gap",
+      "name": "Artifact r7 修补与验收",
+      "description": "完成协议治理、迁移、库存、轮换可花费性与 ADR-002 交易归属修补，保存对照截图。",
+      "dependencies": ["i0-integration-baseline"],
+      "requiredDocuments": ["../../../_task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md"],
+      "doneCriteria": [
+        "A1–A7 与 r6 A04 前后端/E2E 通过",
+        "旧 BIND 迁移和库存夹具通过",
+        "实现前后截图与原型对照保存"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i2-identity-visual",
+      "name": "Identity 高保真还原",
+      "description": "实现方案 C、A01–A03 与 Review 无快照回归，保存几何和截图证据。",
+      "dependencies": ["i0-integration-baseline"],
+      "requiredDocuments": [],
+      "doneCriteria": [
+        "方案 C 与 A01–A03 按原型还原",
+        "1440/390/320、中英、深浅主题截图保存",
+        "Identity E2E 与无障碍检查通过"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i3-content-media-tags",
+      "name": "Content 媒体与 Tags 实现",
+      "description": "完成媒体库、上传、发布、插入、阅读、Tags 全链路与真实 E2E。",
+      "dependencies": ["i0-integration-baseline"],
+      "requiredDocuments": [],
+      "doneCriteria": [
+        "M01–M10、T01–T05 全部子场景与 X01 实现",
+        "媒体/Tags 写侧与读侧契约、幂等、错误映射通过",
+        "实现前后截图与原型对照保存",
+        "新增 E2E 0 fail/0 skip"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i4-social-comments",
+      "name": "Social 与评论实现",
+      "description": "完成 Like/Unlike、Reply、Repost、三层评论前后端与真实 E2E。",
+      "dependencies": ["i3-content-media-tags"],
+      "requiredDocuments": [],
+      "doneCriteria": [
+        "S01–S05 全部子场景实现",
+        "评论三层、旧数据兼容、Repost 去重与操作 Identity 隔离通过",
+        "无 Review 快照/Journal/unknown/恢复入口",
+        "实现前后截图与原型对照保存",
+        "新增 E2E 0 fail/0 skip"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i5-explorer-integration",
+      "name": "公开页面整合与高保真验收",
+      "description": "整合媒体、Tags、Social、评论到公开主页/详情/Find/Relationship，完成 r6 整改。",
+      "dependencies": ["i2-identity-visual", "i4-social-comments"],
+      "requiredDocuments": [],
+      "doneCriteria": [
+        "A06–A08、B01–B02 按原型还原",
+        "公开页新增 E2E/视觉用例通过",
+        "1440/390/320、中英、深浅主题截图保存"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "i6-release-candidate",
+      "name": "全量回归与发布候选",
+      "description": "运行前后端全量测试、E2E、无障碍与视觉回归，锁定四仓提交和未验证门禁。",
+      "dependencies": ["i1-artifact-gap", "i5-explorer-integration"],
+      "requiredDocuments": [],
+      "doneCriteria": [
+        "前端 typecheck/lint/build/test 与后端模块测试通过",
+        "本期 E2E 0 fail/0 skip/0 flaky，新增用例数与覆盖矩阵完整",
+        "截图、对照页、证据报告齐全",
+        "版本清单锁定四仓 SHA，外部门禁单独登记"
+      ],
+      "status": "not-started",
+      "evidence": ""
+    }
+  ]
+}

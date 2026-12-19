@@ -1,6 +1,6 @@
 # Relationship 领域入口
 
-> 不属于当前 v0.1.0 Identity-only 目标。**独立领域设计尚未完成/评审**，本 README 仅是导航和缺口说明，不把产品原型当成正式后端契约。
+> Relationship 属于当前 v1.0.0 目标。**独立领域设计尚未完成/评审**，本 README 仅是导航和缺口说明，不把产品原型当成正式后端契约。
 
 ## 当前依据
 
@@ -8,7 +8,7 @@
 - [Review 无快照改造说明](../../frontend/relationship/改造说明-Review无快照-20261218-170000.md)：Follow/Unfollow/Friend 的当前值 Review，以及删除 Journal、已签材料持久化、pending targets、恢复选择与 OUTCOME_UNKNOWN 的前端结论。
 - [v0.4.0 历史 PRD](../../prd/v0.4.0/设计文档v0.4.0-个人主页-20260918.md)：页面与关系范围的来源；其中 §4.9、P09 的 Review 冻结、旧授权失效与结果未知恢复已由 [2026-12-18 裁决](../../decisions/ADR-Review无快照-20261218-170000.md)取代，不再作为实现依据。
 - [Context Map](../上下文映射-20261117-175100.md)：上下文协作关系。
-- [当前版本清单](../../versions/v0.1.0.yaml)：当前目标进度；本域不在 v0.1.0 交付范围。
+- [当前版本清单](../../versions/v1.0.0.yaml)：当前目标进度与未关闭门禁。
 
 ## 已核实的范围与实现缺口
 
