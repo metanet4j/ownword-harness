@@ -3,7 +3,7 @@
 ## Current Objective
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D4 已 needs-review；D5 Explorer/Find 与 E2E 设计 in-progress。
+- Current status：D0 已提交 `a0af8bb`，D1–D5 已 needs-review；I0 集成基线 in-progress。
 - Baseline：前端 `6702e4f`、后端 `035fd06`、原型 `cafdbfd`、E2E `affe467`。
 
 ## Completed
@@ -17,6 +17,7 @@
 - D2 交付 Identity 方案 C、A01–A03、profile/轮换去快照与 47 个场景，只读评审 P0=0、P1 清零。
 - D3 交付媒体/Tags 设计与 31 个场景，钱包 noSend 实测通过，ADR-002 已修订；Tags DDL 提交 `dac105d`。
 - D4 交付 Social/Comment 设计与 44 个 Content 场景，只读评审 P0/P1 清零；Social DDL 提交 `035fd06`。
+- D5 交付 Explorer/Find 与 E2E 设计、6 个 Explorer 场景，两轮评审 P0/P1 清零。
 
 ## Verification Evidence
 
@@ -39,4 +40,4 @@
 
 ## Recommended Next Step
 
-继续 D5：完成 Explorer/Find 设计、E2E 数据模块与几何/视觉基线。
+继续 I0：建立前后端 feature/v1.0.0 分支，执行基线测试与 E2E reset。

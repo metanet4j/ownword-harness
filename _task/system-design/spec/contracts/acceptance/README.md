@@ -8,6 +8,7 @@ BDD 文件是将已批准 PRD 行为转换为可执行验收的**派生资产**�
 | [content.feature](content.feature) | 44 个 Content 场景：发布、Revision、媒体、Tags、Like/Unlike、Reply、Repost、评论树与读侧边界 | 已按 Contracts、Review 无快照与 D3/D4 重整；设计级场景 |
 | [supporting.feature](supporting.feature) | Wallet 交易执行、自定义编码门禁、真实错误、TxID 幂等、链状态与 Ordinal 查询 | 已按 ADR-002/Review 无快照重写；设计级场景 |
 | [artifact.feature](artifact.feature) | Artifact 编号、Binding、Transfer v2、库存、迁移与轮换 | 已按 r7 与 D1 契约重整；设计级场景 |
+| [explorer.feature](explorer.feature) | 公开主页、媒体/Tags/Social/Comment 整合、Find 几何与读取失败 | D5 新增；设计级场景 |
 | [Content v1.0.0 设计](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md) | M01–M13、T01–T05、S01–S05、X01 | 原型已实现；生产 Contracts/BDD 待 D3/D4 冻结 |
 | [Artifact 验收清单](验收清单-Artifact-v0.1.0-20261205.md) | A01–A09 与核心验收映射 | D1 更新 BAP 转移与迁移/库存场景 |
 

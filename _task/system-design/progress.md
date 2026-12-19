@@ -1,13 +1,13 @@
 # 当前进展
 
-当前事项为 `v1.0.0-d5-explorer-find-e2e-design`，状态 in-progress：D4 已交付 Social/Comment 核心认知、Contracts、前后端设计与 44 个 Content 场景，只读评审 P0/P1 清零。D5 正在收口 Explorer/Find、E2E 数据模块与几何/视觉基线。
+当前事项为 `v1.0.0-i0-integration-baseline`，状态 in-progress：D0–D5 设计已全部交付并通过只读评审，D5 Explorer/Find 与 E2E 方案已收口。I0 准备建立集成基线。
 
 ## v1.0.0 D0 版本治理（2026-12-19）
 
 - 基线：根 `3cc4759`、前端 `6702e4f`（截图采集时 production 构建为 `d0860bd`）、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
 - 截图证据：`_task/develop-spaces/v1.0.0/evidence/d0-baseline-20261219-1030/`，覆盖原型与 production 的首页、Identity、Content、Artifact，以及原型的公开页和详情，1440/390。
 - OpenAPI：`OpenApiContractTest` 1 run / 0 fail / 0 error / 0 skip，生成 25 条路由与 25 条 panorama。
-- 下一步：D5 完成 Explorer/Find 版本设计与 E2E 几何/视觉方案。
+- 下一步：I0 建立前后端 feature/v1.0.0 分支并执行基线测试/E2E。
 
 ## Artifact BAP 归属与转移方案（2026-12-17）
 

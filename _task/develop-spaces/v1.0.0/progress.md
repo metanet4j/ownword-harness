@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 12:35 +08:00
-**Active Feature:** `d5-explorer-find-e2e-design`
-**Status:** D0 已提交 `a0af8bb`，D1–D4 已 needs-review；D5 in-progress。
+**Last Updated:** 2026-12-19 12:45 +08:00
+**Active Feature:** `i0-integration-baseline`
+**Status:** D0 已提交 `a0af8bb`，D1–D5 已 needs-review；I0 in-progress。
 
 ## What's Done
 
@@ -22,16 +22,17 @@
 - [x] D2 交付 Identity 方案 C、A01–A03、profile/轮换去快照与 47 个场景，只读评审 P0=0、P1 清零。
 - [x] D3 交付媒体/Tags 设计与 31 个场景，钱包 noSend 实测通过，ADR-002 已修订；Tags DDL 提交 `dac105d`。
 - [x] D4 交付 Social/Comment 设计与 44 个 Content 场景，只读评审 P0/P1 清零；Social DDL 提交 `035fd06`。
+- [x] D5 交付 Explorer/Find 与 E2E 设计、6 个 Explorer 场景，两轮评审 P0/P1 清零。
 
 ## What's In Progress
 
-- [ ] D5 Explorer/Find、E2E 数据模块与几何/视觉基线。
+- [ ] I0 前后端 feature/v1.0.0 分支、基线测试与 E2E reset。
 
 ## What's Next
 
-1. 完成 D5 Explorer/Find 版本设计。
-2. 补 E2E 数据模块与几何/视觉基线。
-3. 提交根仓库后进入 I1–I5 实施。
+1. 建立前后端 feature/v1.0.0 分支。
+2. 执行基线测试与 E2E reset。
+3. 进入 I1 Artifact 实现。
 
 ## Blockers / Risks
 

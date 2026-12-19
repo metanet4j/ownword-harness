@@ -8,5 +8,6 @@
 - [D3 钱包编码能力实测](../evidence/d3-wallet-encoding-20261219-121500.md)
 - [D3 Content 媒体与 Tags 设计证据](../evidence/d3-design-20261219-120000.md)
 - [D4 Social 与评论设计证据](../evidence/d4-design-20261219-123000.md)
+- [D5 Explorer/Find 与 E2E 设计证据](../evidence/d5-design-20261219-124500.md)
 
 本目录只放实施补充记录；产品事实与设计正文在 `_task/system-design/spec`。
