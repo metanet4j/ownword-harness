@@ -234,7 +234,11 @@
       "name": "Social 与评论实现",
       "description": "完成 Like/Unlike、Reply、Repost、三层评论前后端与真实 E2E。",
       "dependencies": ["i3-content-media-tags"],
-      "requiredDocuments": [],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/contracts/content/Contracts-Social-v0.1.0-20261219-123000.md",
+        "../../../_task/system-design/spec/backend/content/实现设计-Social与评论-v1.0.0-20261219-123000.md",
+        "../../../_task/system-design/spec/frontend/content/实现设计-Social与评论-v1.0.0-20261219-123000.md"
+      ],
       "doneCriteria": [
         "S01–S05 全部子场景实现",
         "评论三层、旧数据兼容、Repost 去重与操作 Identity 隔离通过",
@@ -242,8 +246,8 @@
         "实现前后截图与原型对照保存",
         "新增 E2E 0 fail/0 skip"
       ],
-      "status": "in-progress",
-      "evidence": "I4 已启动，尚未修改 Social 与评论。"
+      "status": "needs-review",
+      "evidence": "I4 已提交后端 b0408ce、前端 cfae851、E2E f79ee1f；728 tests/0 fail/1 skip、前端 469 pass/18 skip、全量 E2E 71 pass/0 fail/0 skip。只读评审 P0=0，P1 3 项已修复并回归；1440/390/320 与实现前后截图已保存。证据 evidence/i4-social-comments-20261219-160000.md。"
     },
     {
       "id": "i5-explorer-integration",

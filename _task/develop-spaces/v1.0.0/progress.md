@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 15:50 +08:00
+**Last Updated:** 2026-12-19 18:05 +08:00
 **Active Feature:** `i4-social-comments`
-**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I3 已 needs-review；I4 in-progress。
+**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I4 已 needs-review；等待胡先生复核 I4 后进入 I5。
 
 ## What's Done
 
@@ -30,21 +30,22 @@
 - [x] I1 OWB2、密钥历史、迁移、库存与截图/E2E；后端 2230ff6、前端 d640901、E2E 2be2f59。
 - [x] I2 Identity 方案 C、A01–A03、profile/轮换去快照与截图/E2E；前端 47b5d00、E2E 80769e9。
 - [x] I3 Content 媒体库、上传/发布/阅读、Tags 与截图/E2E；后端 a133092、前端 d74fa82、E2E 862a746。
-- [ ] I4 Social 动作、三层评论、旧数据兼容与截图/E2E。
+- [x] I4 Social 动作、三层评论、旧数据兼容与截图/E2E；后端 `b0408ce`、前端 `cfae851`、E2E `f79ee1f`，待人工复核。
 
 ## What's Next
 
-1. 实现 I4 Social 动作与三层评论。
-2. 补 Social/评论真实 E2E 与截图。
-3. 执行全量验证并提交。
+1. 胡先生复核 I4 Social/评论与截图。
+2. 复核通过后进入 I5 Explorer/Find 公开页面整合。
 
 ## Blockers / Risks
 
 - D1 已冻结 OWB2 目标契约；I1 实现与真实钱包能力仍开放。
 - ADR-002 钱包自定义 B/MAP/AIP 能力必须在 D0/D1 取证，不支持时停止扩展。
 - 原型 r7 与 Review 无快照 ADR 冲突，r8 对齐随模块设计交付。
+- I4 残留 P2：作者流 revisionNo 未回填、公开流 Reply 未增加“Replying to”标注、评论节点摘要请求仍为 N+1；移交 I5 整合。
 
 ## Evidence
 
 - `evidence/d0-baseline-20261219-1030/`：原型与 production 实现前截图、几何 JSON、浏览器会话记录。
 - `evidence/i0-baseline-20261219-125000.md`：分支、前端/后端/E2E 基线结果。
+- `evidence/i4-social-comments-20261219-160000.md`：I4 728 tests、前端 469 pass、E2E 71 pass、评审与实现前后截图。

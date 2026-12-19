@@ -3,7 +3,7 @@ info:
   title: OwnWord Identity and Transaction Sync API
   description: "本契约由代码注解在运行期生成（springdoc），代码注解是唯一事实源，不维护手写契约。接口语义以操作级 x-* 扩展和 x-api-panorama\
     \ 为准；响应信封为 {data, meta{requestId, network, respondedAt, source, observedAt}}，错\
-    误信封为 {error{code, retryable, field}, meta}。25 条 GET/POST 路由均带 x-* 操作级元数据；响应 schema\
+    误信封为 {error{code, retryable, field}, meta}。30 条 GET/POST 路由均带 x-* 操作级元数据；响应 schema\
     \ 目前为 object/string 级，逐字段模型由后续类型化 DTO 注解驱动，不手写契约。"
   version: 0.5.0
 servers:
@@ -34,6 +34,8 @@ tags:
   description: 身份读侧：公共身份与头像资产
 - name: Health
   description: 健康检查
+- name: Social
+  description: 社交动作与评论
 - name: Relationship
   description: Relationship 关系事件同步与查询
 paths:
@@ -121,6 +123,56 @@ paths:
       x-side-effect: 写 bap_id、头像 bsocial 行与头像资产文件
       x-idempotency: txid 单键；已应用或并发重放返回 200，归属冲突返回 409
       x-compatibility: 既有接口，v1；内容路由迁出到 /contents/sync（图片保留头像兼容），身份/头像字段与状态码不变
+  /api/v1/social-actions/sync:
+    post:
+      tags:
+      - Social
+      summary: 同步钱包已广播的 Social 动作
+      description: txid 由服务端从 rawTx 派生；Like/Unlike/Repost 成功统一 200。
+      operationId: syncSocialAction
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+        required: true
+      responses:
+        "200":
+          description: Social 动作已写入或幂等重放
+          content:
+            '*/*':
+              schema:
+                type: string
+        "400":
+          description: INVALID_REQUEST/INVALID_IDENTIFIER/INVALID_TRANSACTION
+          content:
+            '*/*':
+              schema:
+                type: string
+        "409":
+          description: OPERATION_CONFLICT/REPOST_CONFLICT
+          content:
+            '*/*':
+              schema:
+                type: string
+        "422":
+          description: INVALID_PROTOCOL/SIGNATURE_INVALID/IDENTITY_*/CONTENT_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: string
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: string
+      x-fid: F-API-11
+      x-module: social 写侧
+      x-side-effect: 写 social_action
+      x-idempotency: txid；同 txid 同作者回放，换作者或内容 409
+      x-compatibility: 新增接口，v1
   /api/v1/relationship-operations/sync:
     post:
       tags:
@@ -456,6 +508,62 @@ paths:
       x-side-effect: 无
       x-idempotency: 是；安全方法
       x-compatibility: 既有接口，v1；字段只增不删
+  /api/v1/social-actions:
+    get:
+      tags:
+      - Social
+      summary: 读取 Repost 列表
+      operationId: listReposts
+      parameters:
+      - name: actorBapId
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Repost 分页
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_REQUEST/INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-14
+      x-module: social 读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 新增接口，v1
   /api/v1/relationships/{bapId}:
     get:
       tags:
@@ -1034,6 +1142,50 @@ paths:
       x-side-effect: 无
       x-idempotency: 是；安全方法
       x-compatibility: 既有接口，v1；状态码、字段与错误码冻结，字段只增不删
+  /api/v1/contents/{txid}/social:
+    get:
+      tags:
+      - Social
+      summary: 读取内容社交摘要
+      operationId: readSocialSummary
+      parameters:
+      - name: txid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: viewerBapId
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 社交摘要
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: 内容不存在
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-12
+      x-module: social 读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 新增接口，v1
   /api/v1/contents/{txid}/media:
     get:
       tags:
@@ -1109,6 +1261,120 @@ paths:
       x-side-effect: 无
       x-idempotency: 是；安全方法
       x-compatibility: 新增接口，v1；字段只增不删
+  /api/v1/contents/{txid}/comments:
+    get:
+      tags:
+      - Social
+      summary: 读取内容评论树
+      operationId: listComments
+      parameters:
+      - name: txid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: parentTxid
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 评论分页
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: 内容不存在
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-13
+      x-module: social 读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 新增接口，v1
+  /api/v1/authors/{bapId}/stream:
+    get:
+      tags:
+      - Social
+      summary: 读取作者 Content 与 Repost 合并流
+      operationId: readAuthorStream
+      parameters:
+      - name: bapId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 作者合并流
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-15
+      x-module: social 读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 新增接口，v1
   /api/v1/assets/{id}:
     get:
       tags:
@@ -1474,6 +1740,52 @@ x-api-panorama:
   sideEffect: 写 bsocial_tx_record
   idempotency: txid；服务端从 rawTx 派生；同 txid 同 bapId 回放，换 bapId 409
   compatibility: 新增接口，v1；内容写侧由 transactions/sync 迁出
+- tag: Social
+  module: social 写侧
+  function: F-API-11
+  method: POST
+  path: /api/v1/social-actions/sync
+  request: object
+  response: string
+  sideEffect: 写 social_action
+  idempotency: txid；同 txid 同作者回放，换作者或内容 409
+  compatibility: 新增接口，v1
+- tag: Social
+  module: social 读侧
+  function: F-API-12
+  method: GET
+  path: "/api/v1/contents/{txid}/social"
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 新增接口，v1
+- tag: Social
+  module: social 读侧
+  function: F-API-13
+  method: GET
+  path: "/api/v1/contents/{txid}/comments"
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 新增接口，v1
+- tag: Social
+  module: social 读侧
+  function: F-API-14
+  method: GET
+  path: /api/v1/social-actions
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 新增接口，v1
+- tag: Social
+  module: social 读侧
+  function: F-API-15
+  method: GET
+  path: "/api/v1/authors/{bapId}/stream"
+  response: object
+  sideEffect: 无
+  idempotency: 是；安全方法
+  compatibility: 新增接口，v1
 - tag: Artifact
   module: artifact 读侧
   function: F-API-AR-01

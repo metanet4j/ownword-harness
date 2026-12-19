@@ -13,5 +13,6 @@
 - [I1 Artifact 实现证据](../evidence/i1-artifact-20261219-132500.md)
 - [I2 Identity 实现证据](../evidence/i2-identity-20261219-140000.md)
 - [I3 Content 媒体与 Tags 实现证据](../evidence/i3-content-media-tags-20261219-141500.md)
+- [I4 Social 与评论实现证据](../evidence/i4-social-comments-20261219-160000.md)
 
 本目录只放实施补充记录；产品事实与设计正文在 `_task/system-design/spec`。
