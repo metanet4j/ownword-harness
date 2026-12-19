@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "Supporting 18/18、Identity 33/47 已完成，整体 51/126；E2E 提交 20b4089。已修复 Find broadcast-mock 身份公开化 P1（5bf25a9）、Ready 标识符未桌面双列对齐 P1（4d4b6fc）、本地身份 404 阻塞 setup 与身份冲突指引 P1（85caa29）、Transport 未发布/缺失证明误映射 FOUND P1（27cc84d），相关 Case 已回归。"
+      "evidence": "Supporting 18/18、Identity 39/47 已完成，整体 57/126；E2E 提交 9e78535。已修复多项身份公开映射与交互 P1；新增可用性追加审计、公开停用/未知展示与写侧门禁（后端 a06e2d8、前端 ab7f23a），6 个可用性 Case 已回归。"
     }
   ]
 }
