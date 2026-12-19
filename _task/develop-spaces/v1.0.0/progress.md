@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 21:05 +08:00
+**Last Updated:** 2026-12-19 21:45 +08:00
 **Active Feature:** `i7-full-user-acceptance`
 **Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；I7 全量用户验收 in-progress。
 
@@ -33,11 +33,12 @@
 - [x] I4 Social 动作、三层评论、旧数据兼容与截图/E2E；后端 `b0408ce`、前端 `cfae851`、E2E `f79ee1f`，待人工复核。
 - [x] I5 Explorer/Find 整合、Tags/Revision/Reply 元数据、几何与视觉验收；后端 `59ee4de`、前端 `ff52b05`、E2E `cd04ce3`，待人工复核。
 - [x] I6 全量回归、真实 PostgreSQL 集成、无障碍/视觉与四仓 SHA 锁定；发布候选已交付，待人工复核。
-- [ ] I7 126 场景全量用户验收；已完成框架与 11 个 Supporting Case。
+- [x] I7 Supporting 18/18 Case；整体 18/126，累计 516 张截图。
+- [ ] I7 Identity 47 个 Case。
 
 ## What's Next
 
-1. 继续 I7 Supporting 剩余 Case，再按 Identity/Artifact/Content/Media/Tags/Social/Explorer 顺序执行。
+1. 进入 I7 Identity 47 个 Case，从首页经真实 UI 导航执行。
 2. 每个 Case 补齐 SQL 与 12 组合截图；所有问题修复后回归。
 3. 126/126 完成后交付最终复核包。
 
@@ -56,3 +57,4 @@
 - `evidence/i5-explorer-integration-20261219-183500.md`：I5 Find/标签/关系/作者流整合与几何视觉证据。
 - `evidence/i6-release-candidate-20261219-192500.md`：I6 全量回归、PostgreSQL 集成、无障碍/S2、覆盖矩阵与四仓 SHA。
 - `doc/全量用户验收计划-20261219-201500.md`：I7 范围、BDD、导航、SQL、截图与修复门禁。
+- I7 Supporting 发现并修复 Find broadcast-mock 身份公开化 P1（前端 `5bf25a9`）；E2E `0b98e2b`。

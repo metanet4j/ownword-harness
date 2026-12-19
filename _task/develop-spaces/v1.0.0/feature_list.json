@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "验收框架与首批 11 个 Supporting Case 已完成；E2E 提交 7d4e569，计划提交 f5c900e。"
+      "evidence": "Supporting 18/18 Case 已完成，整体 18/126；E2E 提交 0b98e2b，计划提交 f5c900e。发现并修复 Find 将 broadcast-mock 身份当作公开结果的 P1（前端 5bf25a9），相关 Case 已回归。"
     }
   ]
 }
