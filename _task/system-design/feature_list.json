@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-i3-content-media-tags",
+  "activeItem": "v1.0.0-i4-social-comments",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2614,7 +2614,7 @@
     {
       "id": "v1.0.0-i3-content-media-tags",
       "name": "I3 Content 媒体与 Tags 实现",
-      "status": "in-progress",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
       "goal": "完成媒体库、上传、发布、插入、阅读、Tags 全链路与真实 E2E。",
@@ -2626,8 +2626,27 @@
         "Tags 独立 OP_RETURN 与标准 BitcoinSchema 验证",
         "真实 E2E 与截图证据齐全"
       ],
-      "evidence": ["I3 已启动，尚未修改 Content 媒体与 Tags。"],
-      "nextStep": "实现 Content 媒体库与 Tags 全链路。"
+      "evidence": ["I3 已提交后端 a133092、前端 d74fa82、E2E 862a746；717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass，媒体/Tags/Revision/保护与截图齐全。"],
+      "nextStep": "I3 只读复核后进入 I4 Social 与评论。"
+    },
+    {
+      "id": "v1.0.0-i4-social-comments",
+      "name": "I4 Social 与评论实现",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "完成 Like/Unlike、Reply、Repost、三层评论前后端与真实 E2E。",
+      "scope": "Social 写侧、评论读侧、前端操作与评论列表、E2E 与截图。",
+      "dependencies": ["v1.0.0-i3-content-media-tags"],
+      "doneCriteria": [
+        "S01–S05 全部子场景实现",
+        "评论三层、旧数据兼容、Repost 去重与操作 Identity 隔离通过",
+        "无 Review 快照/Journal/unknown/恢复入口",
+        "实现前后截图与原型对照保存",
+        "新增 E2E 0 fail/0 skip"
+      ],
+      "evidence": ["I4 已启动，尚未修改 Social 与评论。"],
+      "nextStep": "实现 Social 动作与三层评论全链路。"
     }
   ]
 }

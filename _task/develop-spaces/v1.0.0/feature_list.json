@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "i3-content-media-tags",
+  "activeFeature": "i4-social-comments",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -23,13 +23,13 @@
       {
         "path": "../../../frontend/ownword-web",
         "branch": "feature/v1.0.0",
-        "commit": "47b5d00de5bae7c299fa512f7372191122fa4930",
+        "commit": "d74fa82b536ad19dc4e13df45e17cd32a9f6e3bc",
         "upstream": "origin/dev"
       },
       {
         "path": "../../../backend/metanet4j-component",
         "branch": "feature/v1.0.0",
-        "commit": "2230ff6270697dc2776b80f356c4eac9350016af",
+        "commit": "a133092b2ead9ac2ded94c5665d9c05e47cea43a",
         "upstream": "origin/dev"
       },
       {
@@ -41,7 +41,7 @@
       {
         "path": "../../../frontend/ownword-e2e",
         "branch": "main",
-        "commit": "80769e90be8b34053833d5e1871c66aa4129f70d",
+        "commit": "862a7465f059b684faecb9bfb8c63239dc78a2af",
         "upstream": null
       }
     ]
@@ -215,15 +215,19 @@
       "name": "Content 媒体与 Tags 实现",
       "description": "完成媒体库、上传、发布、插入、阅读、Tags 全链路与真实 E2E。",
       "dependencies": ["i0-integration-baseline"],
-      "requiredDocuments": [],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/contracts/content/Contracts-Content-v0.3.0-20261219-121500.md",
+        "../../../_task/system-design/spec/backend/content/实现设计-Content-v1.0.0-20261219-121500.md",
+        "../../../_task/system-design/spec/frontend/content/实现设计-Content-v1.0.0-20261219-121500.md"
+      ],
       "doneCriteria": [
         "M01–M10、T01–T05 全部子场景与 X01 实现",
         "媒体/Tags 写侧与读侧契约、幂等、错误映射通过",
         "实现前后截图与原型对照保存",
         "新增 E2E 0 fail/0 skip"
       ],
-      "status": "in-progress",
-      "evidence": "I3 已启动，尚未修改 Content 媒体与 Tags。"
+      "status": "needs-review",
+      "evidence": "I3 已提交后端 a133092、前端 d74fa82、E2E 862a746；717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass，媒体/Tags/Revision/保护与截图证据齐全。证据 evidence/i3-content-media-tags-20261219-141500.md。"
     },
     {
       "id": "i4-social-comments",
@@ -238,8 +242,8 @@
         "实现前后截图与原型对照保存",
         "新增 E2E 0 fail/0 skip"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "in-progress",
+      "evidence": "I4 已启动，尚未修改 Social 与评论。"
     },
     {
       "id": "i5-explorer-integration",

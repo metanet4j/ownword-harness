@@ -53,7 +53,7 @@ create index idx_content_tag_author on content_tag(author_bap_id, created_at);
 - `tag_key=lower(tag)` 用于忽略大小写查询；原值 `tag` 保留用于展示。
 - 同一 TxID 重放按主键幂等，不重复写。
 - 投影可从 rawTx 重建；不保存本地标题/备注/原始文件名。
-- 存量回填按 TxID 解析 rawTx/已验证 Tags 后写入；无法解析的行登记缺口，不伪造标签。
+- 本期为新增 Tags 能力，历史内容没有 Tags 字节可回填；旧内容读侧统一返回 `[]`，不伪造标签。
 - DDL 由平台存储负责人评审后手工执行。
 
 ## 5. Tags-only Revision

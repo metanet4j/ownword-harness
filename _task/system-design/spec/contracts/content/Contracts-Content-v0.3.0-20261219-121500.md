@@ -37,6 +37,7 @@ Reply 仍在内容输出的 MAP 中使用标准 `context tx tx <targetTxid>`；�
 - 去首尾空白、忽略大小写去重；保留原大小写。
 - 空集合不产生 Tags 输出。
 - 签名和存储使用不带 `#` 的原值；展示加 `#`。
+- 读侧 Tags 按 `tag_key` 升序返回；修订未变化判定忽略顺序与大小写。链上载荷带前导 `#` 属于非法标签。
 - Tags 不进入 Markdown 正文。
 - Tags-only 修订允许产生新 Revision；仅正文与 Tags 均未变化时返回 `REVISION_UNCHANGED`。
 

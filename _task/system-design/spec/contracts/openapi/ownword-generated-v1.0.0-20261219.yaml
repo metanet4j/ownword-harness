@@ -853,13 +853,19 @@ paths:
       tags:
       - Content
       summary: 按作者分页读取内容列表
-      description: 按作者 BAP ID 过滤有效修订并分页；作者标识、分页大小或游标非法时返回 400。
+      description: 按作者 BAP ID 或标签过滤有效修订并分页；两者至少提供一个。
       operationId: listContents
       parameters:
       - name: authorBapId
         in: query
-        description: 作者完整 BAP ID
-        required: true
+        description: 作者完整 BAP ID，与 tag 至少提供一个
+        required: false
+        schema:
+          type: string
+      - name: tag
+        in: query
+        description: 标签，忽略大小写
+        required: false
         schema:
           type: string
       - name: limit
@@ -885,7 +891,7 @@ paths:
                 type: object
                 additionalProperties: {}
         "400":
-          description: INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR
+          description: INVALID_IDENTIFIER/INVALID_LIMIT/INVALID_CURSOR/INVALID_TAG
           content:
             '*/*':
               schema:

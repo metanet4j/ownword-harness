@@ -3,8 +3,8 @@
 ## Current Objective
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I2 已 needs-review；I3 Content 媒体与 Tags in-progress。
-- Baseline：前端 `47b5d00`、后端 `2230ff6`、原型 `cafdbfd`、E2E `80769e9`。
+- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I3 已 needs-review；I4 Social 与评论 in-progress。
+- Baseline：前端 `d74fa82`、后端 `a133092`、原型 `cafdbfd`、E2E `862a746`。
 
 ## Completed
 
@@ -21,6 +21,7 @@
 - I0 建立前后端 feature/v1.0.0 分支；前端 441 pass/18 skip、后端 610 tests/0 fail/1 skip、E2E 65 pass。
 - I1 提交后端 2230ff6、前端 d640901、E2E 2be2f59；629 tests/0 fail/1 skip、前端 442 pass/18 skip、E2E 65 pass，迁移与截图证据齐全。
 - I2 提交前端 47b5d00、E2E 80769e9；446 pass/18 skip、E2E 68 pass，方案 C 与去快照截图齐全。
+- I3 提交后端 a133092、前端 d74fa82、E2E 862a746；717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass，媒体/Tags/Revision/保护与截图齐全。
 
 ## Verification Evidence
 
@@ -44,4 +45,4 @@
 
 ## Recommended Next Step
 
-继续 I3：实现 Content 媒体库、上传/发布/阅读与 Tags 全链路。
+继续 I4：实现 Social 动作、三层评论与真实 E2E。

@@ -65,9 +65,9 @@ designBaseline:
   repositories:
     spec: {branch: dev, commit: 3cc4759ce01d8372dcdb5b28d4e53fe40d17abc4}
     prototype: {branch: codex/prototype-v0.1.0, commit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1}
-    frontend: {branch: feature/v1.0.0, commit: 47b5d00de5bae7c299fa512f7372191122fa4930}
-    backend: {branch: feature/v1.0.0, commit: 2230ff6270697dc2776b80f356c4eac9350016af}
-    e2e: {branch: main, commit: 80769e90be8b34053833d5e1871c66aa4129f70d}
+    frontend: {branch: feature/v1.0.0, commit: d74fa82b536ad19dc4e13df45e17cd32a9f6e3bc}
+    backend: {branch: feature/v1.0.0, commit: a133092b2ead9ac2ded94c5665d9c05e47cea43a}
+    e2e: {branch: main, commit: 862a7465f059b684faecb9bfb8c63239dc78a2af}
 
 artifacts:
   prototype:
@@ -81,25 +81,25 @@ artifacts:
   frontend:
     repository: metanet4j/ownword-web
     branch: feature/v1.0.0
-    observedCommit: 47b5d00de5bae7c299fa512f7372191122fa4930
+    observedCommit: d74fa82b536ad19dc4e13df45e17cd32a9f6e3bc
     packageVersion: 0.2.0
-    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; i2-identity-scheme-c-stateless; v1.0.0 media-tags-social-comments-pending
+    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; i2-identity-scheme-c-stateless; i3-content-media-tags; v1.0.0 social-comments-pending
     review: needs-review
     productionVerified: false
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
     branch: feature/v1.0.0
-    observedCommit: 2230ff6270697dc2776b80f356c4eac9350016af
+    observedCommit: a133092b2ead9ac2ded94c5665d9c05e47cea43a
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; v1.0.0 tags-social-comments-pending
+    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; i3-content-media-tags-projection; v1.0.0 social-comments-pending
     review: needs-review
     productionVerified: false
   e2e:
     repository: local/ownword-e2e
     branch: main
-    observedCommit: 80769e90be8b34053833d5e1871c66aa4129f70d
-    implementationEvidence: 68 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-19 against feature/v1.0.0 builds
+    observedCommit: 862a7465f059b684faecb9bfb8c63239dc78a2af
+    implementationEvidence: 69 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-19 against feature/v1.0.0 builds
     review: needs-review
     productionVerified: false
 
