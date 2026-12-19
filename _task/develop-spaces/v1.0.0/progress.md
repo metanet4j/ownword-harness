@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 22:30 +08:00
+**Last Updated:** 2026-12-19 22:50 +08:00
 **Active Feature:** `i7-full-user-acceptance`
 **Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；I7 全量用户验收 in-progress。
 
@@ -34,7 +34,7 @@
 - [x] I5 Explorer/Find 整合、Tags/Revision/Reply 元数据、几何与视觉验收；后端 `59ee4de`、前端 `ff52b05`、E2E `cd04ce3`，待人工复核。
 - [x] I6 全量回归、真实 PostgreSQL 集成、无障碍/视觉与四仓 SHA 锁定；发布候选已交付，待人工复核。
 - [x] I7 Supporting 18/18 Case。
-- [ ] I7 Identity 47 个 Case；已完成 19 个，整体 37/126。
+- [ ] I7 Identity 47 个 Case；已完成 30 个，整体 48/126。
 
 ## What's Next
 
@@ -59,3 +59,4 @@
 - `doc/全量用户验收计划-20261219-201500.md`：I7 范围、BDD、导航、SQL、截图与修复门禁。
 - I7 Supporting 发现并修复 Find broadcast-mock 身份公开化 P1（前端 `5bf25a9`）；E2E `0b98e2b`。
 - I7 Identity 发现并修复 Ready BAP ID/TxID 未桌面双列对齐 P1（前端 `4d4b6fc`）；E2E `d120509`。
+- I7 Identity 修复本地身份 404 阻塞 setup、身份冲突缺少切换指引 P1（前端 `85caa29`）；E2E `a020e8f`。
