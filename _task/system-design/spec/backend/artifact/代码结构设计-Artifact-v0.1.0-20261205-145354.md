@@ -1,5 +1,7 @@
 # Artifact 代码结构设计（OwnWord v0.1.0）
 
+> 2026-12-19 状态：本文的 Transfer 延期、未实现与旧 API 表述已失效；当前结构以 [Artifact v1.0.0 实现设计](实现设计-Artifact-v1.0.0-20261219-112000.md) 与 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 为准。
+
 > 状态：needs-review。本文是**目标代码结构**，不代表已实现、已接入或已验证；人工复核前不标记完成。
 > 范围：`metanet4j-component` 单模块 `metanet4j-ownword` 内**新增 Artifact 上下文**（`web/app/domain/port/persist/adapter`），并在 `metanet4j-store-sql` 内新增 Artifact 表与窄接口；不修改 identity/content/transaction 现有类与 HTTP 契约。
 > 定位：只写落包、落类、依赖方向、端口、契约边界与测试 seam；不写产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)）、不写领域规则正文（[领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)）、不写接口最终形状（[Contracts](../../contracts/README.md)）。

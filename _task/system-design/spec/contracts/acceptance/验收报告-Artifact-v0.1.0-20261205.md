@@ -1,5 +1,7 @@
 # Artifact v0.1.0 验收报告
 
+> 2026-12-19 状态：本报告是 v0.1.0 历史证据；Transfer 关闭、`TRANSFER_NOT_IN_V010` 与 A07 延期口径已失效，当前以 v1.0.0 `artifact.feature` 与 Contracts v0.3.0 为准。
+
 > 日期：2026-12-06。状态：**实现与自动化验收通过，待人工复核**；不标记产品 `done`。
 > 范围：OwnWord v0.1.0 Artifact 后端 7 条 API、4 张表、OwnWord Binding 验证器、CREATE SIGMA 验证器、raw/EF/BEEF 交易格式、受限内容读取；前端 10 条路由与 A01–A09（Transfer 关闭）；test-java 真实交易 E2E 与 Yours 1Sat parity。
 > 事实来源：[契约冻结稿](../artifact/Contracts-Artifact-v0.1.0-20261205.md)、[验收清单](验收清单-Artifact-v0.1.0-20261205.md)、[核心认知](../../domain/artifact/核心认知-Artifact.md)、[后端实现设计](../../domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)、[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.1.0-20261205-145354.md)、[交易格式与 SIGMA 决策](../../domain/artifact/决策记录-Artifact交易格式与SIGMA-v0.1.0-20261205.md)。
@@ -79,7 +81,7 @@ DB 断言覆盖：CREATE 投影字段（`inscriptionId=origin=currentOutpoint`�
 | A04 详情与 Proof | 已实现 | 四标签、creator、PNG 预览、PENDING ownership、404≠链上不存在；320px/深色/中文截图 |
 | A05 编号追踪 | 已实现、202 降级 | 6 值组件、5/6 文案、上次结果；编号源 pending，仅 `NUMBER_UNVERIFIED` 可达 |
 | A06 Current/Bind | **后端 201 已闭环；前端钱包门禁** | BIND EF/BEEF 201、替换历史、409 重复；前端 Bind Review 受钱包能力门禁 |
-| A07 转移 | v0.1.1 | 入口禁用并标 “Transfers open in v0.1.1” |
+| A07 转移 | v1.0.0 A3–A5/A10 | 由 v1.0.0 `artifact.feature` 承接 |
 | A08 无效关联 | **后端 REMOVE 201 已闭环；前端钱包门禁** | REMOVE EF/BEEF 201、`HISTORICAL/REMOVED`；前端 Remove Review 受钱包能力门禁 |
 | A09 数字 ID 查找 | 已实现 | `165`/`#165` 规范化、202 待核实、六类结果、旧代次丢弃；浏览器验证 |
 

@@ -15,7 +15,7 @@
 | 全局 | — | [上下文映射](上下文映射-20261117-175100.md) | 待评审 |
 | Identity（SD-01） | Identity | [Identity 领域设计](identity/领域设计-Identity-v0.1.0-20261126-150643.md) | 已合并前后端设计，待评审 |
 | Content（SD-02） | Content | [领域入口](content/README.md) | 当前七维领域设计已建，待评审；Revision 公开协议迁移未关闭 |
-| Artifact（SD-03） | Artifact | [领域设计](artifact/领域设计-Artifact-v0.1.0-20261205-145354.md) | BAP 归属/转移主链路已实现并 E2E，协议治理、迁移与库存待收口 |
+| Artifact（SD-03） | Artifact | [领域设计](artifact/领域设计-Artifact-v0.1.0-20261205-145354.md) | BAP 归属/转移主链路已实现并 E2E；D1 已冻结 OWB2 目标契约，迁移与库存待 I1 |
 | Relationship（SD-04） | Relationship | [领域入口](relationship/README.md) | Follow/Friend 已实现，Review 无快照已合入；生产协议验证仍开放 |
 | Explorer（SD-05） | Explorer | [核心认知](explorer/核心认知-Explorer.md) | 公开主页已实现；v1.0.0 媒体/Tags/Social/评论整合待设计 |
 | 支撑能力（SD-06~10、SD-12） | Wallet / Transaction / Chain Query（SD-12 不建上下文） | [支撑域](supporting/README.md) | 基于本地源码划分职责与实施缺口，待评审 |

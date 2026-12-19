@@ -1,5 +1,7 @@
 # Frontend Artifact v0.1.0 实现设计（工作台 / 创建 / 详情 / 数字 ID / Current / 无效关联 / 查找）
 
+> 2026-12-19 状态：本文的 Transfer 关闭与旧本地状态表述已失效；当前以 [Artifact v1.0.0 实现设计](实现设计-Artifact-v1.0.0-20261219-112000.md) 与 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 为准。
+
 > 状态取代（2026-12-18）：本文的 Review 快照、创建草稿持久化、操作 Journal/恢复与 unknown 分支已由[Review 与本地状态改造说明](改造说明-Review无快照-20261218-170000.md)取代；页面路由、读侧端口与 API 仍适用。
 > 状态：needs-review。本文是 v0.1.0 Artifact 的**前端目标实现设计**，不代表已实现、已接入或已验证；人工复核前不标记完成。
 > 定位：只写前端如何消费、呈现、失败与验收，不重定义产品事实（[核心认知 · Artifact](../../domain/artifact/核心认知-Artifact.md)），不重写领域规则（[Artifact 领域设计](../../domain/artifact/领域设计-Artifact-v0.1.0-20261205-145354.md)），不改写接口形状（[后端 Artifact 代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)）。
@@ -140,7 +142,7 @@
 | `/artifacts/select` | `#/artifact-select` | 选择钱包持有的资产并进入关联 Review | 写门禁通过 | 否 |
 | `/artifacts/find` | `#/find` | 数字 ID 查找：输入、分阶段、六类结果 | 无（访客可用） | 是 |
 | `/artifacts/{inscriptionId}` | `#/artifact/<id>` | 详情四标签：内容 / 持有 / Proof / 历史 | 无（访客可用，写操作各自门禁） | 是 |
-| `/artifacts/{inscriptionId}/transfer` | `#/artifact-transfer/<id>` | 转移表单与 Review；**v0.1.0 不交付，入口禁用，v0.1.1 开放** | 写门禁 + 当前钱包控制该输出 + v0.1.1 | 否 |
+| `/artifacts/{inscriptionId}/transfer` | `#/artifact-transfer/<id>` | 转移表单与 Review；**v0.1.0 不交付，入口禁用，v1.0.0 开放** | 写门禁 + 当前钱包控制该输出 + v1.0.0 | 否 |
 | `/artifacts/{inscriptionId}/bind` | `#/artifact-action`（bind） | 关联 Review：设 Current / 替换 | 写门禁 + 资格为 `ELIGIBLE` | 否 |
 | `/artifacts/{inscriptionId}/remove` | `#/artifact-action`（remove） | 移除关联 Review：只改关联 | 写门禁 + 存在生效关联 | 否 |
 | `/artifacts/operations/{operationId}` | `#/artifact-operation/<id>` | 结果、部分成功、逐笔相位、恢复与查询 | 操作属于当前 BAP ID，或按原 operationId 只读查询后端记录 | 否（只查询） |
@@ -436,7 +438,7 @@ app/artifacts/*（页面与组件）
 | 400 | `INVALID_REQUEST` / `INVALID_IDENTIFIER` | 请求形状、幂等键或标识错误：停止，记录错误码，不重发同一请求体 | 否 |
 | 409 | `ARTIFACT_OPERATION_CONFLICT` / `ARTIFACT_BINDING_CONFLICT` | 停止；`BINDING_CONFLICT` 展示已存在的 `ACTIVE` 关联并要求先替换或移除；`OPERATION_CONFLICT` 提示存在未完成操作 | 否 |
 | 413 | `REQUEST_TOO_LARGE` | 「登记请求体超出上限」：说明上限、保留草稿与本地材料；提示内容体积可能超出当前契约上限 | 否 |
-| 422 | `ARTIFACT_PROTOCOL_INVALID` / `ARTIFACT_ELIGIBILITY_FAILED` / `ARTIFACT_SIGNATURE_INVALID` / `INVALID_ADDRESS` / `ARTIFACT_OPERATION_UNSUPPORTED` | 协议、资格、签名、地址不成立，或 v0.1.0 不支持 Transfer：停在失败，保留草稿与资产；资格原因逐条给修正动作 | 修正后重新 Review；Transfer 等 v0.1.1 |
+| 422 | `ARTIFACT_PROTOCOL_INVALID` / `ARTIFACT_ELIGIBILITY_FAILED` / `ARTIFACT_SIGNATURE_INVALID` / `INVALID_ADDRESS` / `ARTIFACT_OPERATION_UNSUPPORTED` | 协议、资格、签名、地址不成立，或 v0.1.0 不支持 Transfer：停在失败，保留草稿与资产；资格原因逐条给修正动作 | 修正后重新 Review；Transfer 等 v1.0.0 |
 | 502 | `UPSTREAM_UNAVAILABLE` | 证据或链上观测失败：归未知，保留引用 | 是 |
 | 503 | `STORAGE_UNAVAILABLE` | 存储写入失败：不显示完成，不清理草稿，不允许重复提交 | 是 |
 
@@ -698,11 +700,11 @@ app/artifacts/*（页面与组件）
 | 禁止动作 | 不并存两个当前关联；不乐观替换；不因 creator 或 owner 放行；不把资格原因显示成系统状态或「已永久失效」；不改写原 Binding |
 | 证据不可替代 | OwnWord 双签不证公开标准；关联建立不证编号稳定 |
 
-### 7.7 A07 转移（v0.1.0 不交付，v0.1.1）
+### 7.7 A07 转移（v0.1.0 不交付，v1.0.0）
 
 | 项 | 内容 |
 | --- | --- |
-| 入口与页面 | v0.1.0 隐藏/禁用转移入口；v0.1.1 开放 `/artifacts/{id}/transfer` |
+| 入口与页面 | v0.1.0 隐藏/禁用转移入口；v1.0.0 开放 `/artifacts/{id}/transfer` |
 | 步骤 | ① 门禁与控制权检查；② 按网络校验接收地址（拒绝 BAP ID、编号、空值与错网络）；③ 取新鲜 WalletOutput 与所需 BEEF；④ Review 显示完整地址、资产、操作 BAP ID 与关联影响；⑤ 签名前再次核查输出；⑥ 后端 sync → 转移观测 → ownership 与关联重验 → 回读 |
 | 状态迁移 | ownership `VERIFIED → TRANSFER_PENDING → VERIFIED \| PENDING \| ORIGIN_INVALID`；意图态同 A03；提交后禁止再次转移与设置 Current |
 | 成功结果 | 转移已确认、outpoint 与 owner 更新；关联重验结果独立表达；确认转出且原关联不成立时旧关联转 `HISTORICAL` |
@@ -795,9 +797,9 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | A05-D | 不用缓存宣称稳定，不用转移确认数覆盖 | `NumberStatus` 的 `previous` 与时点；§5.7 | 设计级（未执行） |
 | A06-A | 新关联生效后切换，旧关联进历史，数字查询唯一当前结果 | `/artifacts/{id}/bind`、`/artifacts/select`；§7.6 | 设计级（未执行） |
 | A06-B | 不重复授权、要求核实或重新 Review，失败不抹掉原 Current | `eligibility`、`ReviewSnapshot` 失效；§7.6 | 设计级（未执行） |
-| A07-A | 交易结果与关联重验分开；新事实确认后旧 Current 失效 | v0.1.1；§7.7 | 设计级；v0.1.1 |
-| A07-B | 地址无效、输出过期、只有花费签名时阻止执行 | v0.1.1；`Transfer` 前置检查 | 设计级；v0.1.1 |
-| A07-C | 未知后切账户不重复转移、不称撤回、不自动绑定接收者 | v0.1.1；`epoch` + 未知守卫 | 设计级；v0.1.1 |
+| A07-A | 交易结果与关联重验分开；新事实确认后旧 Current 失效 | v1.0.0；§7.7 | 设计级；v1.0.0 |
+| A07-B | 地址无效、输出过期、只有花费签名时阻止执行 | v1.0.0；`Transfer` 前置检查 | 设计级；v1.0.0 |
+| A07-C | 未知后切账户不重复转移、不称撤回、不自动绑定接收者 | v1.0.0；`epoch` + 未知守卫 | 设计级；v1.0.0 |
 | A08-A | 恢复有效 Current 或无 Current，资产与 Identity 未删除 | `/artifacts/{id}/remove`；§7.8 | 设计级（未执行） |
 | A08-B | 临时不可用显示待核实与重试，不冒充永久失效 | `BindingSummary`；§7.8 | 设计级（未执行） |
 | A09-A | `165` 与 `#165` 同一结果，复制完整数字串 | `lookup.ts` + `Lookup`；§5.4 | 设计级（未执行） |
@@ -831,7 +833,7 @@ Artifact 不新建会话：`bapId`、`accountPublicKey`、`network`、`epoch` �
 | 33 | `Detail` 四层与独立标注 | 覆盖 | 设计级（未执行） |
 | 34 | `previewSafety()` 仅显示类型与占位 | 覆盖 | 设计级（未执行） |
 | 35 | `eligibility` 5 原因 + Review；编号不阻塞 | 覆盖；资格输入依赖后端 | 设计级（未执行） |
-| 36 | `Transfer` 地址与新鲜输出检查 | 覆盖设计；v0.1.1 交付，钱包输出能力未接 | 设计级；v0.1.1 |
+| 36 | `Transfer` 地址与新鲜输出检查 | 覆盖设计；v1.0.0 交付，钱包输出能力未接 | 设计级；v1.0.0 |
 | 37 | `remove` 只改关联 + 身份页恢复 | 覆盖 | 设计级（未执行） |
 | 38 | `lookup.ts` 字符串处理 + 代次保护 | 覆盖 | 设计级（未执行） |
 | 39 | `Lookup` 六类结果与不跳转 | 覆盖 | 设计级（未执行） |
@@ -944,7 +946,7 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 | `OQ-FE-AR-10` | 路由命名：`/artifacts`、`new/review`、`select`、`find`、`{inscriptionId}/transfer\|bind\|remove`、`operations/{operationId}` 是否作为最终命名（原型使用 `#/artifact-create`、`#/artifact-action` 等不同形态） | 设计方 + 前端 | 用户或评审确认路由清单；确认后同步 `frontend/artifact/README.md` 与 `spec/README.md` 的表述 | 若改名，`spec/README.md`、`子域清单.md` 与代理白名单需同步；改名期间旧链接返回 `notFound()` | 无直接领域/后端 OQ（文档与契约层） |
 | `OQ-FE-AR-11` | 真实 API 测试环境：`OWNWORD_API_TEST_URL` 指向的后端与数据夹具未就绪，`verify:test-gate` 的 0 skip 无法满足 | 测试基础设施 + 后端 | 可用测试环境、夹具数据与无 skip 的 `npm test` 摘要 | 真实 API 用例只能 skip，不得写成通过；`verify:test-gate` 会失败 | 后端 `OQ-BE-AR-01`（无表则无数据）、Contracts |
 | `OQ-FE-AR-12` | 数字 ID 路径段长度与超长处理：`by-number/{number}` 的位数上限、超长响应用哪个错误码 | Contracts + 后端 + 前端 | 契约冻结的长度约束与错误码；`INVALID_NUMBER` 与 400 的对应样例 | 前端暂按 78 位本地拦截；超长行为未与后端对齐，可能出现前端拒绝而后端可接受的差异 | 后端 `OQ-BE-AR-10`（错误码冻结）；领域 `OQ-AR-01` |
-| `OQ-FE-AR-13` | v0.1.1 Transfer：普通转移身份签名、新鲜输出、关联重验与前端入口恢复 | Wallet Adapter + 前端 | v0.1.1 真实转移样例与验收 | v0.1.0 入口禁用；不得用本地兜底或重铭刻绕过 | 领域 `OQ-AR-03`；后端 `OQ-BE-AR-13` |
+| `OQ-FE-AR-13` | v1.0.0 Transfer：普通转移身份签名、新鲜输出、关联重验与前端入口恢复 | Wallet Adapter + 前端 | v1.0.0 真实转移样例与验收 | v0.1.0 入口禁用；不得用本地兜底或重铭刻绕过 | 领域 `OQ-AR-03`；后端 `OQ-BE-AR-13` |
 
 上表全部为设计期未决项；任何一项关闭后只更新本文对应小节，不改写核心认知、领域设计与后端契约。
 
@@ -977,4 +979,4 @@ OWNWORD_API_TEST_URL=<上游地址> npm test   # 真实 API 用例；未配置�
 
 - 四仓基线（取证时点 2026-12-05 15:56–16:00，均在 `dev`）：根仓库 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`。
 - 前端当前无 Artifact 实现：无 `/artifacts` 路由、无 Artifact Provider、无 `lib/artifact`、代理白名单无 Artifact 路径、`app`/`lib` 内 `artifact` 检索 0 命中。
-- 本文全部为**目标设计、未实现**；7 条 API 已冻结，编号查询（SUP-10）与普通转移身份签名（v0.1.1）仍未闭环；OwnWord Binding 编码已冻结，验证器与真实向量待完成。本文不复制核心认知与领域设计的定义表，只引用编号与章节。
+- 本文全部为**目标设计、未实现**；7 条 API 已冻结，编号查询（SUP-10）与普通转移身份签名（v1.0.0）仍未闭环；OwnWord Binding 编码已冻结，验证器与真实向量待完成。本文不复制核心认知与领域设计的定义表，只引用编号与章节。

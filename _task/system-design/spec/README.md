@@ -16,7 +16,7 @@
 
 - Identity：创建、编辑、公开读取与 Security/Rotation 已实现；Review 无快照已落地，轮换残留快照比较在 D2 清理；v1.0.0 方案 C 与 r6 页头整改待落地。
 - Content：Markdown 发布、Revision、Reader/History/Share、统一 `/contents/sync` 与 Review 无快照已实现；媒体库、Tags、Social/Comment 待实现。
-- Artifact：CREATE/BIND/REMOVE、BAP 归属、BAP→BAP 转移、双签名与只读回执已实现；私有协议治理、Contracts 冻结、旧 BIND 迁移和库存口径待收口。
+- Artifact：CREATE/BIND/REMOVE、BAP 归属、BAP→BAP 转移、双签名与只读回执已实现；D1 已冻结 `OWB2|` 目标契约，旧 BIND 迁移、库存 held 与轮换验签待 I1 修补。
 - Relationship：Follow/Unfollow、Friend 申请/接受、公开名单与 Review 无快照已实现。
 - Explorer：公开主页、内容流、类型筛选、Following/Followers 已实现；媒体/Tags/Social/评论与 r6 页面整改待整合。
 - E2E：`frontend/ownword-e2e` 记录 65 pass / 0 fail / 0 skip；v1.0.0 新增场景尚未执行。

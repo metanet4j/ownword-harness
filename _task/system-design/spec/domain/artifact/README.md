@@ -10,11 +10,14 @@
 - [OwnWord Binding 决策](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)：Binding 私有协议例外、双签、转移失效与编号不阻塞。
 - [后端实现设计](实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)与[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.3.0-20261217.md)：当前读写、转移、回执与 Review 无快照落点。
 - [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md)：BAP 归属/转移增量，D1 完成治理后冻结。
+- [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)：`OWB2|` canonical JSON、第二个受限例外与互通边界。
+- [后端 v1.0.0 实现设计](../../backend/artifact/实现设计-Artifact-v1.0.0-20261219-112000.md)：协议验证、迁移、库存与轮换验签。
+- [前端 v1.0.0 实现设计](../../frontend/artifact/实现设计-Artifact-v1.0.0-20261219-112000.md)：r7 高保真、无快照、库存与 Transfer。
 
 ## 实现与缺口
 
 - CREATE/BIND/REMOVE、BAP 归属、BAP→BAP 转移、双签名与只读回执已实现，E2E 记录 65/65 全绿。
-- Transfer 私有 `OWBAP1`/MAP 尚未登记例外，Contracts 仍为 draft。
+- Transfer 目标契约为 `OWB2|` + 第二个受限例外；当前 `OWBAP1` 代码待 I1 迁移。
 - 旧 BIND 未回填 `artifact_transfer`，库存仍按 binding，已接收未 BIND 资产可能不显示。
 - 编号查询、BAP 地址轮换后可花费性、ADR-002 钱包编码能力、重组与定时任务仍未关闭。
 - 人工复核前保持 needs-review；发布状态见[版本清单](../../versions/v1.0.0.yaml)。

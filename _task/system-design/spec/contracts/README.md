@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | OpenAPI | [v1.0.0 生成快照](openapi/ownword-generated-v1.0.0-20261219.yaml) | 已由代码重新生成并校验：25 条路由、25 条 panorama |
 | Acceptance | [BDD 入口](acceptance/README.md) | Identity、Content、Supporting、Artifact 场景按 Review 无快照与 v1.0.0 增量重整；执行状态写验收报告 |
-| Artifact | [Artifact 契约入口](artifact/README.md) | v0.1.0/v0.2.0 已冻结；v0.3.0 BAP 归属/转移仍为 draft，D1 完成治理后冻结 |
+| Artifact | [Artifact 契约入口](artifact/README.md) | v0.3.0 已冻结为目标契约：`OWB2|`、库存、迁移与地址历史；当前代码待 I1 迁移 |
 | Content | [Content 契约 v0.2.0](content/Contracts-Content-v0.2.0-20261217.md) | frozen v2：`/contents/sync`、`CONTENT_SYNC` 幂等；媒体/Tags/Social/Comment 增量待 D3/D4 冻结 |
 | Upstream | [Yours 与 1sat 接入依据](upstream/接入依据-Yours与1sat-20261118-164032.md) | 外部接口、鉴权与固定版本源码证据；不等同于 OwnWord 已批准 HTTP 契约 |
 

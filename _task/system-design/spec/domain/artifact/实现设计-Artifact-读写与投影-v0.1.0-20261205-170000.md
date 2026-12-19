@@ -1,5 +1,7 @@
 # 实现设计：Artifact 读写与投影（v0.1.0）
 
+> 历史基线：本文的 Transfer 关闭、v0.1.1 与旧写侧状态表述已失效，不再作为当前实现依据；v1.0.0 以后端 [Artifact v1.0.0 实现设计](../../backend/artifact/实现设计-Artifact-v1.0.0-20261219-112000.md)与 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 为准。
+
 > 状态：needs-review。本文是 Artifact 的**后端实现设计**，描述读写行为、接口、持久化、投影、幂等与验收；代码落包/落类见[代码结构设计](../../backend/artifact/代码结构设计-Artifact-v0.1.0-20261205-145354.md)，产品事实见[核心认知](核心认知-Artifact.md)，领域编排见[领域设计](领域设计-Artifact-v0.1.0-20261205-145354.md)。
 > 产品目标：`v0.1.0`，属于当前 v0.1.0 设计范围；[决策记录：OwnWord Binding 协议](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)确定 OwnWord Binding 上链、编号不阻塞、v0.1.0 不含 Transfer、图片可预览；[决策记录：交易格式与 SIGMA](决策记录-Artifact交易格式与SIGMA-v0.1.0-20261205.md)确定 raw/EF/BEEF、CREATE SIGMA 与 BIND/REMOVE prevout 成功路径；A01–A09 行为依据为[Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)，不另立产品版本。
 > 基线（取证时点 2026-12-05）：根 `5dd7ce6`、原型 `7e093a0`、前端 `5892328`、后端 `280ecfe`；四仓均在 `dev`。基线**无 Artifact 业务代码、路由、表、测试**；本文按当前设计目标写行为，不把目标写成已实现。

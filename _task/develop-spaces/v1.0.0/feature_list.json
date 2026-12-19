@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "d1-artifact-freeze",
+  "activeFeature": "d2-identity-visual-design",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -29,7 +29,7 @@
       {
         "path": "../../../backend/metanet4j-component",
         "branch": "dev",
-        "commit": "6af5d1a765455dbe2fc3a9327443ed617fda5f70",
+        "commit": "c041661104795e93ac18c1a23979e63f9b54806e",
         "upstream": "origin/dev"
       },
       {
@@ -89,8 +89,8 @@
         "Artifact 验收与实现设计中 Transfer 不适用/v0.1.1 关闭表述清零",
         "r7 A1–A7 与 r6 A04 映射到核心认知、Contracts、前后端设计与 E2E"
       ],
-      "status": "in-progress",
-      "evidence": "D1 已启动，正在核对 Artifact Transfer 协议治理、Contracts 冻结、迁移与库存口径。"
+      "status": "needs-review",
+      "evidence": "D1 已冻结 OWB2 目标契约、第二受限例外、迁移/库存/轮换方案与 artifact.feature；只读评审原 P0/P1 全部关闭。证据 evidence/d1-design-20261219-113000.md。"
     },
     {
       "id": "d2-identity-visual-design",
@@ -106,8 +106,8 @@
         "Identity Domain/前端设计不再保留 Operation/Journal/恢复/unknown",
         "验收编号与 E2E 几何/视觉用例映射完整"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "in-progress",
+      "evidence": "D2 已启动，正在整理 Identity 方案 C、r6 A01–A03 与轮换残留快照比较。"
     },
     {
       "id": "d3-content-media-tags-design",

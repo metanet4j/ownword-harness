@@ -7,7 +7,7 @@ BDD 文件是将已批准 PRD 行为转换为可执行验收的**派生资产**�
 | [identity.feature](identity.feature) | Identity 钱包委托、公共状态、Profile、Rotation、同步、可用性、销毁与归属 | 已按 Review 无快照与 ADR-002 重整；设计级场景 |
 | [content.feature](content.feature) | 发布、Review 当前值、同步 200/4xx、Revision、TxID 幂等与公开阅读 | 已按 Contracts v0.2.0 与 Review 无快照重写；设计级场景 |
 | [supporting.feature](supporting.feature) | Wallet 交易执行、自定义编码门禁、真实错误、TxID 幂等、链状态与 Ordinal 查询 | 已按 ADR-002/Review 无快照重写；设计级场景 |
-| [artifact.feature](artifact.feature) | Artifact 编号、Binding 与 BAP 转移 | D1 按 r7 重整；当前仍有旧 Transfer 关闭表述 |
+| [artifact.feature](artifact.feature) | Artifact 编号、Binding、Transfer v2、库存、迁移与轮换 | 已按 r7 与 D1 契约重整；设计级场景 |
 | [Content v1.0.0 设计](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md) | M01–M13、T01–T05、S01–S05、X01 | 原型已实现；生产 Contracts/BDD 待 D3/D4 冻结 |
 | [Artifact 验收清单](验收清单-Artifact-v0.1.0-20261205.md) | A01–A09 与核心验收映射 | D1 更新 BAP 转移与迁移/库存场景 |
 
@@ -15,6 +15,7 @@ BDD 文件是将已批准 PRD 行为转换为可执行验收的**派生资产**�
 
 - 场景文件只保留当前设计断言，不写通过标记；实际执行结果写验收报告。
 - `@requires-*` 表示执行前置，不表示测试已通过。
+- `@draft` 表示设计级、未执行；冻结的是场景来源与预期，不是通过状态。
 - Review 无快照：场景不得要求 ReviewSnapshot、Journal、恢复、unknown 操作状态或同 TxID 重试。
 - TxID 是全局幂等键；内容写侧成功统一 200，未归属返回 422，冲突按 Contracts 执行。
 - 模拟钱包、原型样例、本地数据库和主网事实分别记录，不得混写为全部通过。

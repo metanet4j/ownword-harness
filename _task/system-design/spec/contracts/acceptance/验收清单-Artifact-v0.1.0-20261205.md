@@ -1,4 +1,5 @@
 # Artifact v0.1.0 验收清单
+> 2026-12-19 状态：本文件是 v0.1.0 历史验收基线；Review 快照/恢复与 Transfer 关闭口径已失效。当前验收以 [artifact.feature](artifact.feature)、[Contracts v0.3.0](../artifact/Contracts-Artifact-v0.3.0-20261217.md) 与核心 §11 49–51 为准。
 > 2026-12-18 superseded：Review 快照/Journal/恢复/unknown 场景由 [ADR-Review无快照](../../decisions/ADR-Review无快照-20261218-170000.md) 取代；待按新规则重写验收项。
 
 > 2026-12-06 实施结果：自动化门禁、真实交易 HTTP/DB E2E、Yours parity 与浏览器只读路径见[验收报告](验收报告-Artifact-v0.1.0-20261205.md)；本清单仍是验收定义，执行结果不回填为设计事实。
@@ -14,7 +15,7 @@
 
 1. 7 条 API 的方法、路径、请求字段、响应字段、信封、`meta`、状态码与错误码与冻结稿一致；OpenAPI 契约测试从 7 条增至 14 条并包含 `Artifact` tag。
 2. 详情、库存与数字 ID 查找分别表达资产、编号、关联、ownership 与 proof；未知、未找到、服务错误与空结果互不替代。
-3. `POST /artifact-operations/sync` 按 `operationId` 幂等，按 `kind` 分列 CREATE/BIND/REMOVE；CREATE 经 SIGMA 验证后 201，BIND/REMOVE 在 EF/BEEF 提供 prevout 后 201；`TRANSFER` 在 v0.1.0 返回 422。
+3. `POST /artifact-operations/sync` 按 TxID 幂等，按 `kind` 分列 CREATE/BIND/REMOVE；`kind=TRANSFER` 返回 422 并指向 `/artifact-transfers/sync`。
 4. OwnWord Binding v1 的载荷、canonical JSON、BAP 签名、owner 花费签名、最新顺序与 UNBIND 可按字节复现；验证失败按冻结稿区分 422 与 202。
 5. 4 张 `artifact_*` 表可一次执行、可重复执行、可回滚；主键、唯一、部分唯一与 `CHECK` 能拒绝重复 `ACTIVE`、非法状态与非法标识。
 6. 内容读取只允许静态 PNG/JPEG、≤ 2 MiB、文件头与解码检查通过，响应带 `nosniff`；其他类型与损坏内容不内联执行。
@@ -34,7 +35,7 @@
 
 | 不在本轮验收 | 处理 |
 | --- | --- |
-| Transfer（A07） | v0.1.1；本轮只验证 `kind=TRANSFER` 的 422 与 `INVALID_ADDRESS` 预留码，不验证转移成功 |
+| Transfer（A07） | 由 v1.0.0 `artifact.feature` A3–A5/A10 承接；旧端点只验证 422 指引 |
 | 真实钱包 `inscribe`、SIGMA 签名生成、BAP 签名与 owner 花费签名 | 钱包能力未接入；后端 SIGMA 验证用夹具验证，真实签名与主网另记 |
 | Inscription Number 索引器（`SUP-10`）与真实编号 | 外部阻塞；NUMBER 观测按 202 降级 |
 | 真实 Ordinal/OrdFS 内容源 | 外部阻塞；内容读取用本地夹具 |
@@ -45,7 +46,7 @@
 ### 1.4 状态口径
 
 - `未执行`：本轮没有执行记录或证据；不因设计完成、代码合并或基线测试通过而改写。
-- `不适用（v0.1.1）`：不在本轮交付范围，保留用例供后续版本使用。
+- `由 v1.0.0 承接`：旧版本未交付，当前用例见 v1.0.0 `artifact.feature`。
 - `未执行（外部阻塞）`：前置能力不可用；只记录阻塞与影响，不记通过。
 - `未执行（需夹具）`：执行入口存在，但需要固定交易、BEEF、图片或种子数据；夹具未冻结前不执行。
 - `未执行（可自动验证）`：入口与数据均可由测试工程构造，仍以实际命令与退出码为准。
@@ -135,7 +136,7 @@ HTTP/DB E2E 与浏览器验证按既有测试工程执行；证据统一写 `.tm
 | A04 | `AR-A04-A`～`AR-A04-C` | 详情分层、无关联、HTML/SVG/损坏内容 |
 | A05 | `AR-A05-A`～`AR-A05-D` | 5→6 确认、未解析、重组、查询失败 |
 | A06 | `AR-A06-A`、`AR-A06-B` | 切换 Current、重复设置/资格未知/并发 |
-| A07 | `AR-A07-A`～`AR-A07-C` | 转移；**不适用（v0.1.1）** |
+| A07 | `AR-A07-A`～`AR-A07-C` | 由 v1.0.0 A3–A5/A10 承接 |
 | A08 | `AR-A08-A`、`AR-A08-B` | 失效恢复、临时不可用 |
 | A09 | `AR-A09-A`～`AR-A09-D` | 编号查找、无关联、错误、精度与旧响应 |
 
@@ -158,7 +159,7 @@ HTTP/DB E2E 与浏览器验证按既有测试工程执行；证据统一写 `.tm
 | 33 | 详情分层展示数字 ID、编号、关联、内容、持有与 Proof | `AR-A04-A`、`AR-READ-01` |
 | 34 | HTML/SVG/脚本/损坏图片不执行；预览失败不改 Origin/资格 | `AR-A04-C`、`AR-CONTENT-03`、`AR-CONTENT-04` |
 | 35 | Current 需 Origin/ownership/双向唯一；编号不阻塞；成功才替换；重复设置不授权 | `AR-SYNC-04`、`AR-A06-A`、`AR-A06-B` |
-| 36 | 转移前新鲜输出与地址校验；过期/无效/仅花费签名/未知时阻止 | `AR-A07-B`；**不适用（v0.1.1）** |
+| 36 | 转移前新鲜输出与当前接收地址校验；过期/无效/仅花费签名/未知时阻止 | `AR-A07-B`；v1.0.0 A3–A5/A10 |
 | 37 | 移除只改关联；资产/Identity/历史/Proof 保留；临时不可用待核实 | `AR-SYNC-12`、`AR-A08-A`、`AR-A08-B` |
 | 38 | 查找按字符串；`165`/`#165` 一致；前导零等提示；超范围不丢精度；旧响应不覆盖 | `AR-A09-A`、`AR-A09-D`、`AR-READ-05` |
 | 39 | 找到且有关联/找到无关联/待核实/未找到/输入无效/服务错误分开 | `AR-A09-C`、`AR-READ-06` |
@@ -177,7 +178,7 @@ HTTP/DB E2E 与浏览器验证按既有测试工程执行；证据统一写 `.tm
 | --- | --- | --- |
 | Inscription number has not been assigned | `AR-SYNC-04`、`AR-A05-B` | 编号未分配不阻止 `BIND`；`data.number` 仍为 `NUMBER_PENDING` |
 | Current binding cannot be inferred from asset ownership alone | `AR-READ-03`、`AR-A04-A` | 无有效 Binding 时 `association=null`，不用 owner/creator 填充 |
-| Transfer invalidates the previous Current binding | `AR-OBS-07`、`AR-A07-A` | 转移本身属 v0.1.1；本轮只验证 ownership 观测把旧关联转 `TRANSFERRED` 的路由与字段，转移成功不验收 |
+| Transfer invalidates the previous Current binding | `AR-OBS-07`、`AR-A07-A` | v1.0.0 A5 承接；验证广播即生效与旧 Current 失效 |
 
 `artifact.feature` 的 3 个场景均为设计级；场景文件不写通过标记，执行状态只在本清单与测试报告记录。
 
@@ -299,9 +300,9 @@ HTTP/DB E2E 与浏览器验证按既有测试工程执行；证据统一写 `.tm
 | `AR-A05-D` | 查询失败不用缓存宣称稳定；转移确认数不覆盖铭文确认数 | PRD A05-D；核心 §11 14 | 观测夹具 + 浏览器 | 需夹具 | 未执行 |
 | `AR-A06-A` | 设置另一 Artifact 为 Current：成功才替换，旧关联进历史；数字查找只有一个当前结果 | PRD A06-A；核心 §11 15/35 | 浏览器 + BIND 夹具 | 需夹具 | 未执行 |
 | `AR-A06-B` | 已是 Current 不重复授权；资格未知要求核实；并发变化重新 Review；失败保留原 Current | PRD A06-B；核心 §11 35 | 浏览器 + 并发夹具 | 需夹具 | 未执行 |
-| `AR-A07-A` | 转移后交易结果与关联重验分开；确认失效后旧 Current 不再有效 | PRD A07-A | — | 外部阻塞 | 不适用（v0.1.1） |
-| `AR-A07-B` | 地址无效、输出过期、仅花费签名：阻止转移，给修正/刷新入口 | PRD A07-B；核心 §11 36 | — | 外部阻塞 | 不适用（v0.1.1） |
-| `AR-A07-C` | 转移未知后切账户：不重复转移、不称已撤回、不自动绑定接收者 | PRD A07-C | — | 外部阻塞 | 不适用（v0.1.1） |
+| `AR-A07-A` | 转移广播即生效；旧 Current 失效；接收方重新 BIND 后才 Current | v1.0.0 A5 | artifact.feature A5 | 真实栈 | 由 v1.0.0 承接 |
+| `AR-A07-B` | 接收 BAP 当前地址、双签名、OWB2 载荷与错误码 | v1.0.0 A3/A4/A10 | artifact.feature A3/A4/A10 | 真实栈 | 由 v1.0.0 承接 |
+| `AR-A07-C` | 切账户清空未提交 Review；失败不恢复、不重复广播 | v1.0.0 A9 | artifact.feature A9 | 浏览器 | 由 v1.0.0 承接 |
 | `AR-A08-A` | 所有权或 Origin 失效：恢复有效 Current 或无 Current；资产与 Identity 不删除 | PRD A08-A；核心 §11 37 | 浏览器 + 失效夹具 | 需夹具 | 未执行 |
 | `AR-A08-B` | 仅服务临时不可用：显示待核实与重试，不冒充永久失效 | PRD A08-B；核心 §11 37 | 浏览器 + 503 stub | 需夹具 | 未执行 |
 | `AR-A09-A` | `165` 与 `#165` 得到同一 Artifact 与 BAP ID；复制编号为完整数字串 | PRD A09-A；核心 §11 2/38 | 浏览器 + 查找夹具 | 需夹具 | 未执行 |
@@ -346,7 +347,7 @@ HTTP/DB E2E 与浏览器验证按既有测试工程执行；证据统一写 `.tm
 ### 5.2 放行条件
 
 1. `AR-API-01`～`AR-API-08`、`AR-READ-01`～`AR-READ-09`、`AR-SYNC-01`～`AR-SYNC-25`、`AR-OBS-01`～`AR-OBS-07`、`AR-CONTENT-01`～`AR-CONTENT-06`、`AR-DDL-01`～`AR-DDL-08`、`AR-E2E-01`～`AR-E2E-06` 中标记“可自动验证/需夹具”的用例全部执行并有证据。
-2. `AR-A01`～`AR-A09` 中可执行的页面路径有浏览器证据；A07 按 v0.1.1 延期，不计入本轮通过。
+2. `AR-A01`～`AR-A09` 中可执行的页面路径有浏览器证据；A07 由 v1.0.0 `artifact.feature` 验收。
 3. 核心 §11 的 2、4、5、12～15、28～47 均有对应用例结论；无“未映射”条目。
 4. 外部阻塞项按 §6 登记；主网、真实钱包、编号源、内容源未验证时，交付说明必须写明。
 5. 后端 `clean test` 0 失败、Checkstyle 0、`ArchitectureRulesTest` 全绿、`OpenApiContractTest` 7→14；前端 typecheck/lint/build/test 0 失败。

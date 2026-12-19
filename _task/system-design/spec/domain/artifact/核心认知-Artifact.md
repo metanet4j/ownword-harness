@@ -4,7 +4,8 @@
 
 > v1.0-refactor 范围（2026-12-17）：Artifact 写侧 sync 取消 201/202 与 operationId，成功统一 200；本文中写侧 202 条目以 [Contracts v0.2.0](../../contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md) 为准。编号、观测、查找的 202 语义不变。
 
-> 2026-12-17 归属修订：Artifact 归属按 `ownerBapId` 判断；CREATE 的创建者 BAP 为初始 owner，TRANSFER 后为最新 `toBapId`。地址只表达链上控制，不参与归属比较；BAP 地址轮换不改变归属。转移为 BAP → BAP，复用 MAP 的 `toBapId`；BIND 只做 Current 选择。接收地址使用 BAP Artifact 地址；所有在 OwnWord 中产生的链上交易必须带 BAP 身份签名。方案见 [Artifact BAP 归属与转移改造方案](../../backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md)。
+> 2026-12-17 归属修订：Artifact 归属按 `ownerBapId` 判断；CREATE 的创建者 BAP 为初始 owner，TRANSFER 后为最新 `toBapId`。地址只表达链上控制，不参与归属比较；BAP 地址轮换不改变归属。转移为 BAP → BAP；BIND 只做 Current 选择。接收地址使用 BAP Artifact 地址；所有在 OwnWord 中产生的链上交易必须带 BAP 身份签名。
+> 2026-12-19 协议修订：Transfer 采用同一 OwnWord Artifact 私有协议族的 `OWB2|` canonical JSON，MAP 仅作非权威发现提示；第二个受限临时例外与互通边界见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。当前 `OWBAP1` 实现为待迁移代码，不作为新契约。
 
 ## 6. 功能
 
@@ -19,7 +20,7 @@
 | F-AR-03 | SetCurrentArtifact | 当前 ownerBapId 的 Artifact、当前 BAP ID → Review 展示当前值；前端只判 ownerBapId 与钱包控制权；Origin 可解析性、双向唯一等资格由后端在操作同步时判定，前端不预判；成功时新 Binding 为 `ACTIVE`、原 `ACTIVE` 转 `HISTORICAL`；BIND 只做 Current 选择，不改变 ownerBapId；失败或取消保留原 Current；重复设置当前资产不触发授权 |
 | F-AR-04 | GetArtifactDetail | Inscription ID 或详情入口 → 详情视图 `Q-AR-03`：数字 ID 与编号状态、关联身份、内容、持有、Proof 与关联历史分层展示；没有有效关联时明确“当前没有关联身份”；creator、signer、owner 与关联身份分别标注 |
 | F-AR-05 | ObserveInscriptionNumber | Inscription ID 或 Origin 与 network → 编号观测 `V-AR-01`：未入块为待确认，已确认未回填为解析中，达到稳定阈值前为已分配，达到阈值为稳定，检测到重组为重新核实中，来源不可用或查询失败为待核实；查询失败保留带时点的上次结果；不本地发号；状态判定见 §9.4.2 |
-| F-AR-06 | TransferArtifact | 当前 owner BAP 的资产输出、接收方 BAP Identity、network → 解析接收方 BAP 的 Artifact 地址，提交前读取当前持有输出与所需 BEEF；Review 只展示当前输入；转移交易带 BAP 身份签名与 owner 花费签名，把 1-sat 输出锁到接收方 BAP Artifact 地址，并在 MAP 写 `toBapId`；广播后发送事件，后端实时校验并更新 ownerBapId；归属按 BAP 判断，不按地址；广播即生效，不显示“归属待确认” |
+| F-AR-06 | TransferArtifact | 当前 owner BAP 的资产输出、接收方 BAP Identity、network → 解析接收方 BAP 的 Artifact 地址，提交前读取当前持有输出与所需 BEEF；Review 只展示当前输入；转移交易带 BAP 身份签名与 owner 花费签名，把 1-sat 输出锁到接收方 BAP Artifact 地址，并以 `OWB2|` canonical JSON 声明 `fromBapId/toBapId/origin/outpoint`；MAP 可选且不得与载荷冲突；广播后发送事件，后端实时校验并更新 ownerBapId；归属按 BAP 判断，不按地址；广播即生效，不显示“归属待确认” |
 | F-AR-07 | RemoveOrReplaceBinding | 当前 BAP ID、失效关联及其原因 → Review 展示当前值并明确只改变关联；移除后 `ACTIVE` 转 `HISTORICAL` 并保留结束原因与时点；资产、Identity、关联历史与 Proof 不删除；身份页回到无 Current，或替换为其他已通过资格校验的资产 |
 | F-AR-08 | FindArtifactByNumber | 数字 ID 查询输入 → 查找结果 `Q-AR-01`：去除首尾空格后接受 `0` 或非零开头的十进制数字串，并允许一个前置 `#`；负数、小数、科学计数法、分隔符与多个 `#` 判为输入无效并提示修正，前导零提示规范形式；全程按字符串处理，不转换为数值类型，以免超出安全整数范围时丢失精度；先按编号定位 Artifact，再核验 Origin 与当前 `ACTIVE` Binding，最后展示关联 BAP ID；分别返回找到且有关联、找到但无关联、编号待核实、确定未找到、输入无效与服务错误 |
 
@@ -119,7 +120,7 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 | V-AR-04 ContentPreviewSafety | CP-A01 `contentType: MIME string`；CP-A02 `mode: INLINE_IMAGE / TYPE_ONLY`；CP-A03 `reason?: string`；CP-A04 `checks: object`（格式与解码检查及来源） | 由内容类型与格式、解码结果派生；只影响预览，不改变 Origin、编号、ownership 或 Binding 判定 |
 | V-AR-05 ArtifactOperationResult | OR-A01 `kind: CREATE / BIND / REMOVE / TRANSFER`；OR-A02 `result: enum`（`SUCCESS / CANCELLED / FAILED`，判定见 §9.4.6）；OR-A03 `operationBapId: string`；OR-A04 `signedCoverage?: object`；OR-A05 `txid?: string`；OR-A06 `relatedOperation?: string`（关联/转移等后续操作的引用；CREATE 不默认创建关联子操作）；OR-A07 `observation: object`；OR-A08 `signatureEvidence?: object`（SIGMA 算法、签名地址、派生 `bapId`、inputHash/dataHash/messageHash、验证结论与来源；编码与验证见 Contracts §6.11，不复制 rawTx） | 每笔子操作独立结果；未产生交易时不留 TxID，也不制造 tracking 引用 |
 | Q-AR-01 NumberLookupResult | LR-A01 `inputRaw: string`；LR-A02 `normalizedNumber?: decimal string`；LR-A03 `result: FOUND / UNASSOCIATED / UNVERIFIED / NOT_FOUND / INVALID_INPUT / SERVICE_ERROR`；LR-A04 `artifactRef?: object`；LR-A05 `bapId?: string`；LR-A06 `observation: object` | 输入全程按字符串处理；未找到与服务错误分别表达；重组与来源不可用都返回待核实，原因分别记录；待核实时不提供未经核实的身份跳转；旧请求结果不得覆盖新查询 |
-| Q-AR-02 ArtifactInventoryView | IV-A01 `bapId: string`；IV-A02 `current?: 引用`；IV-A03 `held: 引用[]`；IV-A04 `associationHistory: 引用[]`；IV-A05 `observation: object`（钱包与索引来源、时点、覆盖） | 持有与关联历史分别计数；读取失败不显示为空库存；同一资产的多次关联分别记录，不合并为一条 |
+| Q-AR-02 ArtifactInventoryView | IV-A01 `bapId: string`；IV-A02 `current?: 引用`；IV-A03 `held: 引用[]`；IV-A04 `associationHistory: 引用[]`；IV-A05 `observation: object`（钱包与索引来源、时点、覆盖） | `current ⊆ held`；其他持有 = `held − current`；三组分别计数。已接收未 BIND 的资产进入 `held` 且 `current=null`；转出后不得继续作为 Current。`COMPLETE` 只表示 OwnWord 已上报转移范围内候选 origin 均有投影且 from→to 链完整，不表示全网完整。读取失败不显示为空库存；同一资产的多次关联分别记录，不合并为一条 |
 | Q-AR-03 ArtifactDetailView | DV-A01 `artifactRef: object`；DV-A02 `number: V-AR-01`；DV-A03 `association?: object`（当前或历史关联与原因）；DV-A04 `content/ownership/proof/history: object`；DV-A05 `observation: object` | 没有有效关联时明确“当前没有关联身份”，不以 creator 或 owner 填充；标识缺失显示未记录 |
 
 ### 7.13 Artifact 相关集成事件
@@ -136,7 +137,7 @@ E-AR-02 表达某个 BAP Identity 与某个 Origin 资产的关联，按 `bapId 
 
 ### 7.14 OwnWord Binding 协议
 
-OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。它是 OwnWord 定义的独有协议，不是公开标准；按[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)登记的唯一例外运行。协议只承载 `bapId` 与 Artifact 当前 outpoint 的关联，不承载内容、资料、关系或其他业务数据；字段、版本与验证器必须固定并可被读取方按版本解析。
+OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。它是 OwnWord Artifact 私有协议族 v1，不是公开标准；按[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)登记的 Binding v1 受限例外运行。协议只承载 `bapId` 与 Artifact 当前 outpoint 的关联，不承载内容、资料、关系或其他业务数据；字段、版本与验证器必须固定并可被读取方按版本解析。Transfer v2 是同一协议族的第二个受限动作，见 §7.15。
 
 **交易形态**
 
@@ -178,11 +179,12 @@ OwnWord Binding 是 Identity 与 Artifact 当前关联的唯一链上记录。�
 Artifact 转移是 BAP → BAP 的归属变更，不是普通地址转账。
 
 - 输入花费 Artifact 当前 1-satoshi 输出，并由当前 owner 花费签名；同时必须带 BAP 身份签名。
-- 输出把同额 1-satoshi 锁定到接收方 BAP 的 Artifact 地址；地址只表达链上控制。
-- 输出附带 MAP：`app=ownword`、`type=artifact-transfer`、`origin=<origin>`、`toBapId=<接收 BAP ID>`。
-- BAP 身份签名覆盖 `origin/fromBapId/toBapId/outpoint` 的 canonical 载荷；所有 OwnWord 链上交易都必须带 BAP 身份签名。
+- 输出把同额 1-satoshi 锁定到接收方 BAP 当前可签名的 Artifact 地址；历史地址仅用于输入侧验签，地址只表达链上控制。
+- 输出附带 `OWB2|` canonical JSON：`action=TRANSFER`、`version=2`、`origin/fromBapId/toBapId/outpoint/signer/sig`；字段顺序与签名规则由 ADR 与 Contracts 冻结。
+- MAP `app=ownword/type=artifact-transfer` 仅作发现提示，不是权威或校验前提；携带时必须与载荷一致，冲突拒绝。
+- BAP 身份签名覆盖去除 `sig` 后的精确 canonical JSON；`fromBapId` 由后端按当前归属推导并比对，`toBapId` 只取签名载荷；签名地址按交易所在块高（未确认时按校验时链尖）的有效 BAP 密钥历史验证，历史不足表达为未核实；所有 OwnWord 链上交易都必须带 BAP 身份签名。
 - 归属只看 `toBapId`；接收地址、owner 地址与 BAP 地址轮换都不改变归属。
-- 钱包广播后前端发送事件；后端实时校验 BAP 身份签名、owner 花费签名与 MAP，并更新 `ownerBapId`，不显示“归属待确认”。
+- 钱包广播后前端发送事件；后端实时校验 BAP 身份签名、owner 花费签名、canonical 载荷与输出地址；MAP 若存在只做一致性检查，并更新 `ownerBapId`，不显示“归属待确认”。
 - 转移不需要接收方在线或签名；接收方要设为 Current 仍需重新 `BIND`。
 - 本轮不处理重组与外部钱包直接转移，见 §12 第 10、11 条。
 
@@ -328,10 +330,12 @@ isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 ```
 
 - CREATE 的创建者 BAP 是初始 owner BAP，不需要额外 BIND 即“属于创建者”。
-- 转移是 BAP → BAP；1-sat 输出锁到接收 BAP 的 Artifact 地址，MAP 写 `toBapId`。
+- 转移是 BAP → BAP；1-sat 输出锁到接收 BAP 当前可签名的 Artifact 地址，`OWB2|` canonical JSON 写 `toBapId`；历史地址仅用于输入侧验签，MAP 仅作非权威提示。
 - 归属只看 `toBapId`；接收地址、owner 地址、BAP 地址轮换都不改变归属。
 - 转移广播即视为生效；前端发送事件，后端实时校验并更新。结果页不显示“归属待确认”。
 - BIND 只做 Current 选择，不改变 owner BAP；Current 有效的前提是 `binding.bapId == ownerBapId`。
+- 库存按账本推导 `ownerBapId` 后查询 `held`，不能只查 `artifact_binding`；已接收未 BIND 的资产必须出现在持有列表。
+- BAP 地址轮换不改变归属；历史输出仍锁在旧签名地址时，Wallet 必须证明可花费，身份签名按签名时有效密钥历史验证，不得用 `BapId.derive(currentSigner)` 单独判断轮换后的签名。
 - 重组暂不处理，登记为 §12 待确认；`REORGED` 只作为账本预留状态，不参与当前归属。
 
 可观察结论：
@@ -431,7 +435,7 @@ isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 
 #### 10.4.5 生产集成与测试事实
 
-- Artifact 创建、读取、幂等与结果页已实现；BAP 归属/转移方案待实施。编号查询（SUP-10）、BAP Artifact 地址 可花费性、普通转移的 BAP 身份签名封装仍未闭环；OwnWord Binding 协议编码/验证器与真实交易向量待实现（§12 第 4、5 条）；创建 SIGMA 已关闭（§12 第 9 条）。原型与 PRD 中的样例编号、演示 TxID 与固定地址只用于表达行为。
+- Artifact 创建、读取、幂等、结果页与 BAP 归属/转移主链路已实现；OWB2 协议族、旧 BIND 迁移、库存 held 与轮换验签待 I1。编号查询（SUP-10）、BAP Artifact 地址可花费性与普通转移的 BAP 身份签名封装仍未闭环；OwnWord Binding v1 编码/验证器已冻结，真实交易向量与第三方互通仍待验证（§12 第 4、5、13 条）；创建 SIGMA 已关闭（§12 第 9 条）。原型与 PRD 中的样例编号、演示 TxID 与固定地址只用于表达行为。
 - 生产实现必须分别记录钱包授权、身份签名验证、网络接收、确认数、编号回填、ownership 核实与公开回读证据；一项成功不能替代其他项。
 - 读取失败不得解释为不存在：404、超时、空列表或空缓存不能证明编号不存在、资产已删除或关联已失效；覆盖范围受限的索引结果只表达已核实部分。
 - 编号稳定不得借用上游 `IMMUTABLE` 等结论，上游归一化与未知语义见[支撑域 §6.2](../supporting/领域设计-支撑域-20261118-141904.md#62-归一化链状态)。
@@ -467,7 +471,10 @@ isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 | 45 | 创建交易的铭文输出带完整 SIGMA tape，签名地址、65 字节 compact 签名与 vin 齐全；验证通过且投影写入成功返回 200；投影写 `created_txid`、`created_outpoint=txid_vout`、`created_owner_address`、`created_bap_id=创建者 BAP`、`contentUri`；不写 `ownership_status/source/observed_at`，不自动 BIND；素材缺失、不完整或签名、地址派生、vin 确定不成立统一 422 `ARTIFACT_SIGNATURE_INVALID`，失败不写投影。 |
 | 46 | `rawTx` 接受 raw、EF（BRC-30）、BEEF（BRC-62）三种编码，服务端按格式识别；EF/BEEF 提供每个输入 prevout 后，BIND/REMOVE 验证 owner 花费签名并写 `ACTIVE`/`HISTORICAL`、返回 200（重放 200），同时写 `artifact_transfer(kind=BIND/REMOVE)` 更新当前 outpoint；raw 不含 prevout 时返回 422；任一格式解析失败为 422。 |
 | 47 | 与 Yours 参考实现的 CREATE 对照：铭文输出脚本在归一化签名字段后逐字节一致，输入 outpoint、输出顺序与金额、OP_RETURN 位置与 1-sat 输出一致；Node 与 Java 双向验签通过。Binding 是 OwnWord 独有协议，没有 Yours 对照物，只要求 P2PKH 花费、1 sat 重锁与 OP_RETURN 位置符合 1Sat 形态，不声称与 Yours 互通。 |
-| 48 | Artifact 转移为 BAP → BAP：接收方由 BAP Identity 指定，BAP Artifact 地址 由 OwnWord 接口解析；交易同时带 BAP 身份签名与 owner 花费签名，1-sat 输出锁到该地址，MAP 写 `toBapId`；钱包广播后前端发送事件，后端实时校验 rawTx 并更新 `ownerBapId`；归属不按地址比较，BAP 地址轮换不改变归属；广播即生效，不显示“归属待确认”；重组暂不处理，登记待办。 |
+| 48 | Artifact 转移为 BAP → BAP：接收方由 BAP Identity 指定，BAP Artifact 地址由 OwnWord 接口解析；交易同时带 BAP 身份签名与 owner 花费签名，1-sat 输出锁到该地址，`OWB2|` canonical JSON 声明归属变更；MAP 可选且冲突拒绝；钱包广播后前端发送事件，后端实时校验 rawTx 并更新 `ownerBapId`；归属不按地址比较，BAP 地址轮换不改变归属；广播即生效，不显示“归属待确认”；重组暂不处理，登记待办。 |
+| 49 | 旧 BIND/REMOVE 迁移后，当前 outpoint 必须沿创建输出与账本 `from→to` 链推导到未消费末端；不可回填的旧数据整笔迁移回滚，不静默降级。 |
+| 50 | 库存区分 Current、其他持有与关联历史；已接收未 BIND 的资产出现在持有列表，转出后不再作为 Current，读取失败不显示空库存。 |
+| 51 | BAP 轮换后，历史签名按签名时有效密钥路径验证；旧输出地址仍可由 Wallet 签名时允许 BIND/TRANSFER，不能因当前地址变化误判归属或签名无效。 |
 
 本节是可观察的判定条件，不代表已在原型或生产环境验证；编号 `2`、`4`、`5`、`12`–`15` 沿用原分册编号与语义，`45`–`48` 中 `45`–`47` 为 2026-12-05 交易格式与 SIGMA 决策新增，`48` 为 2026-12-17 BAP 归属与转移决策新增。生产证据要求见 §10.4.5，BDD 场景见 [artifact.feature](../../contracts/acceptance/artifact.feature)。
 
@@ -479,14 +486,15 @@ isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 | --- | --- |
 | 1 | **metanet4j 编号 API**：编号解析、按编号精确查找、Origin 与当前输出追踪、确认数与重组修正仍无生产接口；现有 Ordinal 查询（SUP-09）不充分，[支撑域 §7](../supporting/领域设计-支撑域-20261118-141904.md#7-ordinal-交易查询)已登记该缺口。1Sat 明确编号在交易确认后才分配且对 reorg 敏感（[术语](../../../../../reference/1sat-ordinals-master/1sat-ordinals-master/readme/terms.md)），因此不得用 OrdFS `seq`、钱包 tracking id、区块内序号或高度差推算编号。由 metanet4j 后续实现任务负责补齐，以实际 API 输出（编号与 Inscription ID、Origin 的对应关系）、主链归属与确认数、重组样例、按编号未找到与服务错误的样例关闭；接口路径未定前不虚构端点，也不复用已属 Historical 的旧 API 作为生产契约。 |
 | 4 | **OwnWord Binding 协议编码与验证器（编码已冻结，2026-12-05）**：Binding 是 OwnWord 定义、必须上链的独有协议（独立 OP_RETURN、花费并重锁、BAP 签名 + owner 花费签名、最新有效记录胜出、转移即失效），不是等待外部公开标准。字节编码、版本号、canonical 载荷与签名封装已由 [Contracts §6.1–§6.10](../../contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md) 冻结；验证器、真实交易向量与双唯一样例仍待实现。关闭前可保留设计级协议，但不得把本地数据库记录当作链上绑定事实。 |
-| 5 | **钱包转移的 BAP 身份签名（必须）**：所有在 OwnWord 中产生的链上交易都必须带 BAP 身份签名，普通转移也不例外。当前 SDK 的 `signWithBAP` 仅在重铭刻时可用，未提供重铭刻时返回 `sign-with-bap-requires-inscription`（[ordinals 实现](../../../../../reference/1sat-sdk/packages/actions/src/ordinals/index.ts)）；[支撑域 §10](../supporting/领域设计-支撑域-20261118-141904.md#10-能力缺口与关闭责任)已登记该缺口。由 Wallet Adapter、SDK 与 metanet4j 负责补齐；关闭前转移不得上线，不得只靠 owner 花费签名或改用重铭刻绕过。 |
-| 6 | **库存来源与覆盖**：钱包持有查询只表示当前钱包管理的资产，不等于全网资产或完整转移历史；公共索引查询覆盖有限，分页与异常不等于完整持仓。库存以钱包持仓、公共索引还是两者组合为准，及其覆盖、分页与未知表达未定。由 Chain Query 与 Artifact 实施任务负责，以本人创建、他人转入、已转出、索引缺口等部署 fixtures 关闭；关闭前读取失败不显示为空库存。 |
+| 5 | **钱包转移的 BAP 身份签名（必须，实现开放）**：所有在 OwnWord 中产生的链上交易都必须带 BAP 身份签名，普通转移也不例外。当前 SDK 的 `signWithBAP` 仅在重铭刻时可用，未提供重铭刻时返回 `sign-with-bap-requires-inscription`（[ordinals 实现](../../../../../reference/1sat-sdk/packages/actions/src/ordinals/index.ts)）；[支撑域 §10](../supporting/领域设计-支撑域-20261118-141904.md#10-能力缺口与关闭责任)已登记该缺口。由 Wallet Adapter、SDK 与 metanet4j 负责补齐；关闭前转移不得上线，不得只靠 owner 花费签名或改用重铭刻绕过。 |
+| 6 | **库存来源与覆盖（设计已关闭，实现开放）**：库存以 OwnWord 已上报的创建与转移账本推导 `held`，前端钱包持仓只作为补充显示，不冒充全网完整。`COMPLETE` 仅表示已上报范围内候选 origin 均有投影且 from→to 链完整；缺投影、链断裂或未上报消费迹象为 `PARTIAL`，读取失败不显示为空库存。由 Chain Query 与 Artifact 实施任务以本人创建、他人转入、已转出、索引缺口等 fixtures 关闭。 |
 | 7 | **内容读取与预览安全**：2026-12-05 用户裁决 v0.1.0 增加受限内容读取，仅对静态 PNG/JPEG 内联预览，其他类型仍 TYPE_ONLY；仍需确定内容读取端点、字节上限、格式/解码检查、缓存与超时、恶意内容 fixtures（HTML、SVG 脚本、动图、损坏图片、含标记元数据）。由 Artifact 前后端实施任务负责，以端点契约、安全测试与浏览器验证关闭；关闭前按 §10.4.3 只显示类型与占位，不得内联 HTML/SVG/脚本。 |
 | 8 | **编号、ownership 与关联历史的存储与索引覆盖**：编号观测、确认数、主链归属、Origin 流转与关联历史的保存位置、保留期、重建方式与覆盖范围未定；是否新增 Artifact 表或复用平台既有存储由平台存储负责人裁决。由 metanet4j 与平台存储负责人负责，以覆盖说明、重建演练与重组样例关闭；关闭前只保存可重建投影，不宣称已覆盖全网。 |
 | 9 | **Artifact 操作的归属证据（设计已关闭，2026-12-05）**：创建交易的归属证据采用 SIGMA tape，位于铭文输出脚本尾部（分隔符 + `SIGMA`/`BSM`/签名地址/65 字节 compact 签名/vin）；`inputHash = SHA256(outpointBytes(vin))`、`dataHash = SHA256(scriptPrefix)`、`messageHash = SHA256(inputHash \|\| dataHash)`，以 BSM compact 签名验证，`creatorBapId` 由签名地址经 `BapId.derive` 取得。编码、验证顺序与 201/202/422 边界见 [Contracts §6.11](../../contracts/artifact/Contracts-Artifact-v0.1.0-20261205.md)；验证器为 `SigmaArtifactSignatureVerifier`。关闭依据：[决策记录：Artifact 交易格式与 SIGMA](决策记录-Artifact交易格式与SIGMA-v0.1.0-20261205.md)、参考 `Sigma.computeInputHash/computeDataHash/computeMessageHash` 与 Java `Sigma`/`AipHelper`。剩余实现、真实交易向量与 Yours parity 由 `OQ-BE-AR-11` 与 test-java `artifact_v010` 承接，Binding 验证器由 `OQ-BE-AR-04` 承接；关闭前不得自造其他私有字段。转移的身份签名见第 5 条。 |
 | 10 | **转移重组处理**：本轮按“广播即生效”更新 ownerBapId，重组、未确认和替换交易暂不处理；`REORGED` 只预留状态。待办：重组回退、恢复上一条有效 transfer、重算当前 outpoint/ownerBapId 与 Current。 |
 | 11 | **转移发现范围**：本轮只处理经过 `POST /api/v1/artifact-transfers/sync` 上报的转移；用户在其他钱包直接转走、未发送事件时，OwnWord 不会自动发现。待办：定时任务扫描与外部转移对账。 |
-| 12 | **BAP Artifact 地址解析与可花费性**：不使用 rootAddress（BAP 协议注明为身份控制/销毁地址、不应使用）。Identity 必须提供 BAP 当前可签名的 Artifact 地址：默认 signing address，专用派生地址需证明可花费；轮换后新转移使用当前地址，归属不变。 |
+| 12 | **BAP Artifact 地址解析与可花费性**：不使用 rootAddress（BAP 协议注明为身份控制/销毁地址、不应使用）。Identity 必须提供 BAP 当前可签名的 Artifact 地址：默认 signing address，专用派生地址需证明可花费；轮换后新转移使用当前地址，归属不变。旧输出仍锁在历史地址时，由 Wallet 在签名前证明可花费，后端不根据地址差异推断归属或阻止已授权转移。 |
+| 13 | **Transfer 私有协议族 v2（设计已关闭，实现开放）**：`OWB2|` canonical JSON 与第二个受限临时例外见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。当前 `OWBAP1` 代码须在 I1 迁移；上游注册公开类型、真实向量与独立解析验证完成前不得宣称互通或关闭例外。 |
 
 
 ## 依据
