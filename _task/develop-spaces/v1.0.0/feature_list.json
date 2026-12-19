@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "Supporting 18/18 Case 已完成，整体 18/126；E2E 提交 0b98e2b，计划提交 f5c900e。发现并修复 Find 将 broadcast-mock 身份当作公开结果的 P1（前端 5bf25a9），相关 Case 已回归。"
+      "evidence": "Supporting 18/18、Identity 9/47 已完成，整体 27/126；E2E 提交 d120509。已修复 Find broadcast-mock 身份公开化 P1（5bf25a9）与 Ready 标识符未桌面双列对齐 P1（4d4b6fc），相关 Case 已回归。"
     }
   ]
 }

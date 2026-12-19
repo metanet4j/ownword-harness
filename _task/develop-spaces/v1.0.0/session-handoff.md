@@ -51,9 +51,10 @@
 - I4 残留 P2：作者流 revisionNo、公开流 Reply 标注、评论摘要 N+1；不阻塞 I4 主链路，I5 整合时处理。
 - I5 已补齐作者流 Tags/revisionNo/replyTo、标签卡片与返回上下文、Find 几何、关系状态对象名，并消除评论摘要 N+1。
 - I6 已完成最终 E2E 82 pass 与 SHA 锁定；前端 18 个真实 Yours Core skip、独立 data-rac 钱包依赖屏幕与生产外部门禁仍如实开放。
-- I7 已建立 BDD Case registry、只读 SQL、12 组合截图与报告脚本；Supporting 18/18 通过，整体 18/126，E2E 提交 0b98e2b。
+- I7 已建立 BDD Case registry、只读 SQL、12 组合截图与报告脚本；Supporting 18/18、Identity 9/47 通过，整体 27/126，E2E 提交 d120509。
 - I7 发现并修复 Find 将 broadcast-mock 身份当作公开结果的 P1（前端 5bf25a9），L132 已回归。
+- I7 发现并修复 Ready 标识符未桌面双列对齐 P1（前端 4d4b6fc），L338 已回归。
 
 ## Recommended Next Step
 
-继续 I7 Identity 47 个 Case；逐模块完成 126/126，并保持所有问题修复后再进入下一个 Case。
+继续 I7 Identity 剩余 38 个 Case；逐模块完成 126/126，并保持所有问题修复后再进入下一个 Case。
