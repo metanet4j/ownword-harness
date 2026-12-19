@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "i2-identity-visual",
+  "activeFeature": "i3-content-media-tags",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -23,7 +23,7 @@
       {
         "path": "../../../frontend/ownword-web",
         "branch": "feature/v1.0.0",
-        "commit": "d640901f9181c04da7816af2806adb9f6b971589",
+        "commit": "47b5d00de5bae7c299fa512f7372191122fa4930",
         "upstream": "origin/dev"
       },
       {
@@ -41,7 +41,7 @@
       {
         "path": "../../../frontend/ownword-e2e",
         "branch": "main",
-        "commit": "2be2f59258458f834c8166d85c13a1a878c9a39e",
+        "commit": "80769e90be8b34053833d5e1871c66aa4129f70d",
         "upstream": null
       }
     ]
@@ -207,8 +207,8 @@
         "1440/390/320、中英、深浅主题截图保存",
         "Identity E2E 与无障碍检查通过"
       ],
-      "status": "in-progress",
-      "evidence": "I2 已启动，尚未修改 Identity 页面。"
+      "status": "needs-review",
+      "evidence": "I2 已提交前端 47b5d00、E2E 80769e9；446 pass/18 skip、E2E 68 pass，1440/390/320、中文深色截图齐全。证据 evidence/i2-identity-20261219-140000.md。"
     },
     {
       "id": "i3-content-media-tags",
@@ -222,8 +222,8 @@
         "实现前后截图与原型对照保存",
         "新增 E2E 0 fail/0 skip"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "in-progress",
+      "evidence": "I3 已启动，尚未修改 Content 媒体与 Tags。"
     },
     {
       "id": "i4-social-comments",

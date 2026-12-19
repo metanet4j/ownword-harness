@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 13:50 +08:00
-**Active Feature:** `i2-identity-visual`
-**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I1 已 needs-review；I2 in-progress。
+**Last Updated:** 2026-12-19 14:10 +08:00
+**Active Feature:** `i3-content-media-tags`
+**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I2 已 needs-review；I3 in-progress。
 
 ## What's Done
 
@@ -28,13 +28,14 @@
 
 - [x] I0 前后端 feature/v1.0.0 分支、基线测试与 E2E reset；前端 441 pass/18 skip、后端 610 tests/0 fail/1 skip、E2E 65 pass。
 - [x] I1 OWB2、密钥历史、迁移、库存与截图/E2E；后端 2230ff6、前端 d640901、E2E 2be2f59。
-- [ ] I2 Identity 方案 C、A01–A03、profile/轮换去快照与截图/E2E。
+- [x] I2 Identity 方案 C、A01–A03、profile/轮换去快照与截图/E2E；前端 47b5d00、E2E 80769e9。
+- [ ] I3 Content 媒体库、上传/发布/阅读、Tags 与截图/E2E。
 
 ## What's Next
 
-1. 实现 I2 Identity 方案 C 与去快照。
-2. 补几何、无障碍与中英/深浅主题截图。
-3. 执行 Identity E2E 并提交。
+1. 实现 I3 Content 媒体库与 Tags 全链路。
+2. 补媒体/标签真实 E2E 与截图。
+3. 执行全量验证并提交。
 
 ## Blockers / Risks
 

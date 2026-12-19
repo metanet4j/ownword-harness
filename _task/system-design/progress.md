@@ -1,13 +1,13 @@
 # 当前进展
 
-当前事项为 `v1.0.0-i2-identity-visual`，状态 in-progress：I1 已完成 OWB2、迁移、库存与密钥历史实现，629 tests/0 fail/1 skip、前端 442 pass/18 skip、E2E 65 pass，只读评审 P0/P1 清零。I2 开始 Identity 高保真实现。
+当前事项为 `v1.0.0-i3-content-media-tags`，状态 in-progress：I2 已完成 Identity 方案 C 与去快照，446 pass/18 skip、E2E 68 pass。I3 开始 Content 媒体与 Tags 实现。
 
 ## v1.0.0 D0 版本治理（2026-12-19）
 
 - 基线：根 `3cc4759`、前端 `6702e4f`（截图采集时 production 构建为 `d0860bd`）、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
 - 截图证据：`_task/develop-spaces/v1.0.0/evidence/d0-baseline-20261219-1030/`，覆盖原型与 production 的首页、Identity、Content、Artifact，以及原型的公开页和详情，1440/390。
 - OpenAPI：`OpenApiContractTest` 1 run / 0 fail / 0 error / 0 skip，生成 25 条路由与 25 条 panorama。
-- 下一步：I2 实现 Identity 方案 C 与 profile/轮换去快照。
+- 下一步：I3 实现 Content 媒体库、上传/发布/阅读与 Tags 全链路。
 
 ## Artifact BAP 归属与转移方案（2026-12-17）
 

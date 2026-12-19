@@ -3,8 +3,8 @@
 ## 当前目标
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D5、I0–I1 已 needs-review；I2 Identity 高保真实现 in-progress。
-- Baseline：前端 `6702e4f`、后端 `c041661`、原型 `cafdbfd`、E2E `affe467`。
+- Current status：D0 已提交 `a0af8bb`，D1–D5、I0–I2 已 needs-review；I3 Content 媒体与 Tags in-progress。
+- Baseline：前端 `47b5d00`、后端 `2230ff6`、原型 `cafdbfd`、E2E `80769e9`。
 - 唯一任务入口：`_task/develop-spaces/v1.0.0/feature_list.json`。
 
 ## 已完成
@@ -22,6 +22,7 @@
 - D5 交付 Explorer/Find 与 E2E 设计、6 个 Explorer 场景，两轮评审 P0/P1 清零。
 - I0 建立前后端 feature/v1.0.0 分支；前端 441 pass/18 skip、后端 610 tests/0 fail/1 skip、E2E 65 pass。
 - I1 提交后端 2230ff6、前端 d640901、E2E 2be2f59；629 tests/0 fail/1 skip、前端 442 pass/18 skip、E2E 65 pass，迁移与截图证据齐全。
+- I2 提交前端 47b5d00、E2E 80769e9；446 pass/18 skip、E2E 68 pass，方案 C 与去快照截图齐全。
 
 ## 验证证据
 
@@ -42,10 +43,10 @@
 
 ## 阻塞与风险
 
-- D0–D5 与 I0–I1 已完成；I2 Identity 实现进行中。
+- D0–D5 与 I0–I2 已完成；I3 Content 媒体与 Tags 进行中。
 - 原型 r7 与 ADR 冲突，r8 对齐随 D1/D3/D4 交付。
 - 媒体上限/MIME、Tags/Social/Comment Contracts 与钱包编码能力仍开放。
 
 ## 唯一下一步
 
-继续 I2：实现 Identity 方案 C、A01–A03 与 profile/轮换去快照。
+继续 I3：实现 Content 媒体库、上传/发布/阅读与 Tags 全链路。

@@ -40,7 +40,7 @@
 
 ## 5. 轮换无快照
 
-当前代码仍保留 `expectedProfileTxid` 比较、轮换冻结地址/序号比较与 `rotationReviewInvalid` 提示。D2 按以下规则清理：
+Review 只展示当前值；实现已删除 `expectedProfileTxid` 比较、轮换冻结地址/序号比较与 `rotationReviewInvalid` 提示，并遵循以下规则：
 
 1. Review 只展示当前 BAP ID、当前地址与轮换影响。
 2. 删除 `expectedProfileTxid` 与本地 `PROFILE_CHANGED` 预检，保留后端真实冲突错误码；同时删除 `ReviewSnapshot`、`rotationReviewSnapshot`、`reviewIsValid`、`REVIEW_EXPIRED` 及等价字段。

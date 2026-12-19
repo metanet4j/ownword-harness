@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-i2-identity-visual",
+  "activeItem": "v1.0.0-i3-content-media-tags",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2596,7 +2596,7 @@
     {
       "id": "v1.0.0-i2-identity-visual",
       "name": "I2 Identity 高保真还原",
-      "status": "in-progress",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/identity/设计文档-Identity-v1.0.0-20261219-114000.md",
       "goal": "实现方案 C、A01–A03、Review/Ready 字号与 profile/轮换去快照。",
@@ -2608,8 +2608,26 @@
         "1440/390/320、中英、深浅主题截图保存",
         "Identity E2E 与无障碍检查通过"
       ],
-      "evidence": ["I2 已启动，尚未修改 Identity 页面。"],
-      "nextStep": "实现 Identity 方案 C 与去快照清理。"
+      "evidence": ["I2 已提交前端 47b5d00、E2E 80769e9；446 pass/18 skip、E2E 68 pass，方案 C 与去快照截图齐全。"],
+      "nextStep": "I2 只读复核后进入 I3 Content 媒体与 Tags。"
+    },
+    {
+      "id": "v1.0.0-i3-content-media-tags",
+      "name": "I3 Content 媒体与 Tags 实现",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "goal": "完成媒体库、上传、发布、插入、阅读、Tags 全链路与真实 E2E。",
+      "scope": "Content 前后端、媒体/Tags、测试、E2E 与截图。",
+      "dependencies": ["v1.0.0-i2-identity-visual"],
+      "doneCriteria": [
+        "媒体库与 12 类 MIME/2 MiB 门禁落地",
+        "创建/修订/阅读/标签全链路通过",
+        "Tags 独立 OP_RETURN 与标准 BitcoinSchema 验证",
+        "真实 E2E 与截图证据齐全"
+      ],
+      "evidence": ["I3 已启动，尚未修改 Content 媒体与 Tags。"],
+      "nextStep": "实现 Content 媒体库与 Tags 全链路。"
     }
   ]
 }
