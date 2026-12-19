@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "i0-integration-baseline",
+  "activeFeature": "i1-artifact-gap",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -22,13 +22,13 @@
       },
       {
         "path": "../../../frontend/ownword-web",
-        "branch": "dev",
+        "branch": "feature/v1.0.0",
         "commit": "6702e4ff609a5f91236b1ef947b31a92e47774fe",
         "upstream": "origin/dev"
       },
       {
         "path": "../../../backend/metanet4j-component",
-        "branch": "dev",
+        "branch": "feature/v1.0.0",
         "commit": "035fd06dfbd6bce6c2c1814870911637c4e80fc7",
         "upstream": "origin/dev"
       },
@@ -179,8 +179,8 @@
         "基线测试与 E2E 实际执行，0 新增失败",
         "E2E 前完成 reset，钱包账户隔离"
       ],
-      "status": "in-progress",
-      "evidence": "I0 已启动，尚未建立 feature/v1.0.0 分支或执行基线测试。"
+      "status": "needs-review",
+      "evidence": "前后端 feature/v1.0.0 已建立；前端 441 pass/18 skip，后端 610 tests/0 fail/1 skip，E2E 65 pass/0 fail/0 skip。证据 evidence/i0-baseline-20261219-125000.md。"
     },
     {
       "id": "i1-artifact-gap",
@@ -193,8 +193,8 @@
         "旧 BIND 迁移和库存夹具通过",
         "实现前后截图与原型对照保存"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "in-progress",
+      "evidence": "I1 已启动，尚未修改业务代码。"
     },
     {
       "id": "i2-identity-visual",

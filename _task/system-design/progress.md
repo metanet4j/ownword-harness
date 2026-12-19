@@ -1,13 +1,13 @@
 # 当前进展
 
-当前事项为 `v1.0.0-i0-integration-baseline`，状态 in-progress：D0–D5 设计已全部交付并通过只读评审，D5 Explorer/Find 与 E2E 方案已收口。I0 准备建立集成基线。
+当前事项为 `v1.0.0-i1-artifact-gap`，状态 in-progress：I0 已建立前后端 feature/v1.0.0 分支并完成基线验证，前端 441 pass/18 skip、后端 610 tests/0 fail/1 skip、E2E 65 pass。I1 开始 Artifact 实现。
 
 ## v1.0.0 D0 版本治理（2026-12-19）
 
 - 基线：根 `3cc4759`、前端 `6702e4f`（截图采集时 production 构建为 `d0860bd`）、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
 - 截图证据：`_task/develop-spaces/v1.0.0/evidence/d0-baseline-20261219-1030/`，覆盖原型与 production 的首页、Identity、Content、Artifact，以及原型的公开页和详情，1440/390。
 - OpenAPI：`OpenApiContractTest` 1 run / 0 fail / 0 error / 0 skip，生成 25 条路由与 25 条 panorama。
-- 下一步：I0 建立前后端 feature/v1.0.0 分支并执行基线测试/E2E。
+- 下一步：I1 实现后端 OWB2 与 BAP 密钥历史。
 
 ## Artifact BAP 归属与转移方案（2026-12-17）
 

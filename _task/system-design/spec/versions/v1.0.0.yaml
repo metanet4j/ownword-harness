@@ -65,8 +65,8 @@ designBaseline:
   repositories:
     spec: {branch: dev, commit: 3cc4759ce01d8372dcdb5b28d4e53fe40d17abc4}
     prototype: {branch: codex/prototype-v0.1.0, commit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1}
-    frontend: {branch: dev, commit: 6702e4ff609a5f91236b1ef947b31a92e47774fe}
-    backend: {branch: dev, commit: 035fd06dfbd6bce6c2c1814870911637c4e80fc7}
+    frontend: {branch: feature/v1.0.0, commit: 6702e4ff609a5f91236b1ef947b31a92e47774fe}
+    backend: {branch: feature/v1.0.0, commit: 035fd06dfbd6bce6c2c1814870911637c4e80fc7}
     e2e: {branch: main, commit: affe467f0c309e2308787b1f4ac98cd47734be76}
 
 artifacts:

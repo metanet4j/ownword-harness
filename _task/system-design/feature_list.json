@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-i0-integration-baseline",
+  "activeItem": "v1.0.0-i1-artifact-gap",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2560,7 +2560,7 @@
     {
       "id": "v1.0.0-i0-integration-baseline",
       "name": "I0 v1.0.0 集成基线",
-      "status": "in-progress",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
       "goal": "建立 feature/v1.0.0 任务分支，同步版本与 harness，跑现有测试和 E2E 基线。",
@@ -2571,8 +2571,27 @@
         "基线测试与 E2E 实际执行，0 新增失败",
         "E2E 前完成 reset，钱包账户隔离"
       ],
-      "evidence": ["I0 已启动，尚未建立分支或执行基线测试。"],
-      "nextStep": "建立前后端 feature/v1.0.0 分支并运行基线。"
+      "evidence": ["前后端 feature/v1.0.0 已建立；前端 441 pass/18 skip，后端 610 tests/0 fail/1 skip，E2E 65 pass/0 fail/0 skip。"],
+      "nextStep": "I0 基线通过，进入 I1 Artifact 实现。"
+    },
+    {
+      "id": "v1.0.0-i1-artifact-gap",
+      "name": "I1 Artifact r7 修补与验收",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "实现 OWB2、BAP 密钥历史、旧 BIND 迁移、库存 held 与截图/E2E 验收。",
+      "scope": "Artifact 后端、前端、DDL、OpenAPI、单测、E2E 与截图。",
+      "dependencies": ["v1.0.0-i0-integration-baseline"],
+      "doneCriteria": [
+        "OWB2 verifier 与前端编码迁移完成",
+        "BAP 密钥历史与接收当前地址校验完成",
+        "迁移 preflight/回填/回滚与 PostgreSQL 夹具通过",
+        "库存 current/held/history 与 coverage 完成",
+        "OpenAPI、单测、E2E 与实现前后截图通过"
+      ],
+      "evidence": ["I1 已启动，尚未修改业务代码。"],
+      "nextStep": "实现后端 OWB2 与 BAP 密钥历史。"
     }
   ]
 }

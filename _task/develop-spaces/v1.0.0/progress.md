@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 12:45 +08:00
-**Active Feature:** `i0-integration-baseline`
-**Status:** D0 已提交 `a0af8bb`，D1–D5 已 needs-review；I0 in-progress。
+**Last Updated:** 2026-12-19 12:55 +08:00
+**Active Feature:** `i1-artifact-gap`
+**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0 已 needs-review；I1 in-progress。
 
 ## What's Done
 
@@ -26,13 +26,14 @@
 
 ## What's In Progress
 
-- [ ] I0 前后端 feature/v1.0.0 分支、基线测试与 E2E reset。
+- [x] I0 前后端 feature/v1.0.0 分支、基线测试与 E2E reset；前端 441 pass/18 skip、后端 610 tests/0 fail/1 skip、E2E 65 pass。
+- [ ] I1 Artifact OWB2、BAP 密钥历史、迁移、库存与截图/E2E。
 
 ## What's Next
 
-1. 建立前后端 feature/v1.0.0 分支。
-2. 执行基线测试与 E2E reset。
-3. 进入 I1 Artifact 实现。
+1. 实现 I1 后端 OWB2 与 BAP 密钥历史。
+2. 补迁移/库存/前端编码与测试。
+3. 保存实现前后截图并执行 E2E。
 
 ## Blockers / Risks
 
@@ -43,3 +44,4 @@
 ## Evidence
 
 - `evidence/d0-baseline-20261219-1030/`：原型与 production 实现前截图、几何 JSON、浏览器会话记录。
+- `evidence/i0-baseline-20261219-125000.md`：分支、前端/后端/E2E 基线结果。
