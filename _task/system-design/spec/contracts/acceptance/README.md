@@ -4,7 +4,7 @@ BDD 文件是将已批准 PRD 行为转换为可执行验收的**派生资产**�
 
 | 文件 | 当前范围 | 状态 |
 | --- | --- | --- |
-| [identity.feature](identity.feature) | Identity 钱包委托、公共状态、Profile、Rotation、同步、可用性、销毁与归属 | 已按 Review 无快照与 ADR-002 重整；设计级场景 |
+| [identity.feature](identity.feature) | 47 个 Identity 场景：钱包委托、公共状态、Profile、Rotation、同步、可用性、销毁、归属与 D2 视觉/无快照 | 已按 Review 无快照、ADR-002 与 D2 重整；设计级场景 |
 | [content.feature](content.feature) | 发布、Review 当前值、同步 200/4xx、Revision、TxID 幂等与公开阅读 | 已按 Contracts v0.2.0 与 Review 无快照重写；设计级场景 |
 | [supporting.feature](supporting.feature) | Wallet 交易执行、自定义编码门禁、真实错误、TxID 幂等、链状态与 Ordinal 查询 | 已按 ADR-002/Review 无快照重写；设计级场景 |
 | [artifact.feature](artifact.feature) | Artifact 编号、Binding、Transfer v2、库存、迁移与轮换 | 已按 r7 与 D1 契约重整；设计级场景 |

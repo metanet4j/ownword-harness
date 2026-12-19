@@ -307,3 +307,63 @@ Feature: Consistent BAP identity language and verifiable publication
     When the backend attributes the record
     Then the identity attribute comes from the signing-time key path
     And the result is ATTRIBUTED only when the BAP ID is unique
+
+  @ID-V01 @visual
+  Scenario: My Identity uses the prototype title and name scale
+    Given the My Identity page is open at 1440px
+    Then My Identity is the page h1
+    And the name uses 20px Sans weight 500 with a 48px avatar
+    And the name link has no inline chevron
+
+  @ID-V02 @a11y
+  Scenario: Public profile entry is keyboard reachable
+    Given the My Identity page is open
+    When the user tabs to the public profile action
+    Then a 44px icon button with an accessible name opens the public profile
+    And focus remains visible
+
+  @ID-V03 @responsive
+  Scenario: Long identity content fits a 390px viewport
+    Given a long identity name and full BAP ID are displayed at 390px
+    Then the name uses 18px and wraps without horizontal overflow
+    And the identifier and Artifact summary stack in one column
+
+  @ID-V04 @visual
+  Scenario: Review and Ready use the compact name scale
+    Given an Identity Review or Ready screen is open
+    Then the name uses 18px Sans weight 500
+    And the avatar remains 48px
+
+  @ID-V05 @visual
+  Scenario: Desktop identifier columns share a baseline and copy the full BAP ID
+    Given the My Identity page is open at 1440px
+    Then the BAP ID and Artifact summary labels and values share the same top baseline
+    And copying the BAP ID returns the complete original value
+
+  @ID-R01 @review-stateless
+  Scenario: Identity Review displays the current input without a snapshot
+    Given the user edits the current profile draft
+    When the user opens Review
+    Then Review displays the current draft and current operation Identity
+    And the page shows no Review expired message or recovery action
+
+  @ID-R02 @review-stateless
+  Scenario: Rotation Review displays current values without recovery state
+    Given the user starts a key rotation
+    When Review is open
+    Then it displays the current BAP ID current address and rotation impact
+    And the page shows no rotationReviewInvalid message recovery action or unknown state
+
+  @ID-R03 @review-stateless
+  Scenario: Wallet switch clears unsubmitted Identity input
+    Given an unsubmitted Identity or rotation Review is open
+    When the user switches Wallet account
+    Then the current input and Review are cleared
+    And already submitted transactions remain attributed to the original Identity
+
+  @ID-A11Y @a11y
+  Scenario: Identity controls expose names focus and non-color states
+    Given the My Identity Review or Security page is open
+    Then icon-only controls have accessible names
+    And keyboard focus follows the visible action order
+    And status is not communicated by color alone

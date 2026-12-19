@@ -3,7 +3,7 @@
 ## 当前目标
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1 已 needs-review；D2 Identity 视觉与无快照设计 in-progress。
+- Current status：D0 已提交 `a0af8bb`，D1/D2 已 needs-review；D3 Content 媒体与 Tags 设计 in-progress。
 - Baseline：前端 `6702e4f`、后端 `c041661`、原型 `cafdbfd`、E2E `affe467`。
 - 唯一任务入口：`_task/develop-spaces/v1.0.0/feature_list.json`。
 
@@ -16,6 +16,7 @@
 - 重新生成 25 条路由 OpenAPI 快照。
 - D0 只读评审 P0/P1 清零，根仓库提交 `a0af8bb`。
 - D1 冻结 OWB2/Contracts/迁移/库存/轮换方案，只读评审 P0/P1 清零；后端索引 DDL 设计提交 `c041661`。
+- D2 交付 Identity 方案 C、A01–A03、profile/轮换去快照与 47 个场景，只读评审 P0=0、P1 清零。
 
 ## 验证证据
 
@@ -36,10 +37,10 @@
 
 ## 阻塞与风险
 
-- D0/D1 文档与评审已完成；D2 Identity 视觉与轮换无快照待收口。
+- D0–D2 文档与评审已完成；D3 Content 媒体/Tags 待收口。
 - 原型 r7 与 ADR 冲突，r8 对齐随 D1/D3/D4 交付。
 - 媒体上限/MIME、Tags/Social/Comment Contracts 与钱包编码能力仍开放。
 
 ## 唯一下一步
 
-继续 D2：完成 Identity 方案 C、r6 A01–A03 与轮换残留快照比较的版本设计。
+继续 D3：完成 Content 媒体/Tags 核心认知、Contracts、前后端设计与钱包编码取证方案。

@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 11:35 +08:00
-**Active Feature:** `d2-identity-visual-design`
-**Status:** D0 已提交 `a0af8bb`，D1 已 needs-review；D2 in-progress。
+**Last Updated:** 2026-12-19 11:50 +08:00
+**Active Feature:** `d3-content-media-tags-design`
+**Status:** D0 已提交 `a0af8bb`，D1/D2 已 needs-review；D3 in-progress。
 
 ## What's Done
 
@@ -19,16 +19,17 @@
 
 - [x] D0 只读评审、最终链接/格式校验与根仓库提交（`a0af8bb`）。
 - [x] D1 冻结 OWB2/Contracts/迁移/库存/轮换方案，只读评审 P0/P1 清零；后端索引 DDL 提交 `c041661`。
+- [x] D2 交付 Identity 方案 C、A01–A03、profile/轮换去快照与 47 个场景，只读评审 P0=0、P1 清零。
 
 ## What's In Progress
 
-- [ ] D2 Identity 方案 C、r6 A01–A03 与轮换残留快照比较。
+- [ ] D3 Content 媒体/Tags 核心认知、Contracts、前后端设计与钱包编码取证。
 
 ## What's Next
 
-1. 完成 D2 Identity 版本设计。
-2. 清理轮换残留快照比较并补验收映射。
-3. 提交根仓库后进入 D3 Content 媒体与 Tags 设计。
+1. 完成 D3 Content 媒体/Tags 核心认知与 Contracts。
+2. 补前后端实现设计与钱包编码取证方案。
+3. 提交根仓库后进入 D4 Social 与评论设计。
 
 ## Blockers / Risks
 

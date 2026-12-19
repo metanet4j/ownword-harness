@@ -19,10 +19,10 @@ OwnWord v1.0.0 将已有的 Identity、Artifact、Content、Relationship 与公�
 
 | 模块 | v1.0.0 范围 | 设计入口 |
 | --- | --- | --- |
-| Identity | 方案 C 字号、My Identity/公开身份/Review/Ready/Security、Review 当前值、密钥轮换与状态门禁 | [Identity 核心认知](../../domain/identity/核心认知-Identity.md) |
+| Identity | 方案 C 字号、My Identity/公开身份/Review/Ready/Security、Review 当前值、密钥轮换与状态门禁 | [Identity v1.0.0 设计](identity/设计文档-Identity-v1.0.0-20261219-114000.md) |
 | Content | Markdown、媒体库、独立媒体 Post、Tags、Revision、Reader/History/Share | [Content v1.0.0 设计](content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md) |
 | Social/Comment | Like/Unlike、Reply、Repost、三层评论、旧 Reply 兼容、公开计数与分页 | [Content v1.0.0 设计](content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md) |
-| Artifact | CREATE、BIND、REMOVE、BAP 归属、BAP→BAP 转移、双签名、库存与迁移 | [Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md) |
+| Artifact | CREATE、BIND、REMOVE、BAP 归属、BAP→BAP 转移、双签名、库存与迁移 | [Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)与[后端 v1.0.0 设计](../../backend/artifact/实现设计-Artifact-v1.0.0-20261219-112000.md) |
 | Relationship | Follow/Unfollow、Friend 申请/接受、公开名单与 Review 当前值 | [Relationship 核心认知](../../domain/relationship/核心认知-Relationship.md) |
 | Explorer | 公开主页、公开内容/媒体/标签、Find、评论与社交整合、返回链路 | [Explorer 核心认知](../../domain/explorer/核心认知-Explorer.md) |
 | Supporting | Yours Wallet 交易执行、AIP/归属验证、内容同步、链与 Ordinal 查询 | [支撑域](../../domain/supporting/README.md) |

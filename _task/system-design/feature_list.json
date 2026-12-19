@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-d2-identity-visual-design",
+  "activeItem": "v1.0.0-d3-content-media-tags-design",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2471,11 +2471,12 @@
     {
       "id": "v1.0.0-d2-identity-visual-design",
       "name": "v1.0.0 Identity 视觉与无快照设计",
-      "status": "in-progress",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
       "goal": "建立 Identity v1.0.0 版本设计，落地方案 C、r6 A01–A03，并清理轮换残留快照比较。",
       "scope": "Identity 核心认知、Domain、前端实现设计、版本 PRD 与验收；不改业务代码。",
+      "output": "_task/system-design/spec/prd/v1.0.0/identity/设计文档-Identity-v1.0.0-20261219-114000.md；_task/system-design/spec/frontend/identity/实现设计-Identity-v1.0.0-20261219-114000.md",
       "dependencies": [
         "v1.0.0-d1-artifact-freeze"
       ],
@@ -2488,7 +2489,29 @@
       "evidence": [
         "2026-12-19 D2 启动；前端已实现创建/编辑/轮换主链路，方案 C 与 r6 视觉尚未落地。"
       ],
-      "nextStep": "完成 Identity 版本设计与轮换无快照改造方案。"
+      "nextStep": "D2 只读评审 P0=0、P1 清零，提交根仓库后进入 D3 Content 媒体与 Tags 设计。"
+    },
+    {
+      "id": "v1.0.0-d3-content-media-tags-design",
+      "name": "v1.0.0 Content 媒体与 Tags 设计",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "goal": "补齐 Content 媒体/Tags 核心认知、Domain、Contracts、前后端设计，冻结媒体上限/MIME 与钱包编码能力。",
+      "scope": "Content 核心认知、Domain、Contracts、前后端实现设计、PRD 与验收；不改业务代码。",
+      "dependencies": [
+        "v1.0.0-d2-identity-visual-design"
+      ],
+      "doneCriteria": [
+        "M01–M10、T01–T05 全部子场景与 X01 有设计落点",
+        "媒体上限/MIME 经取证冻结，三端口径一致",
+        "ADR-002 钱包媒体/Tags 编码能力验证完成或形成阻塞裁决",
+        "Content PRD Review 失效/回复快照/unknown 场景按 ADR 重写"
+      ],
+      "evidence": [
+        "2026-12-19 D3 启动；现有内容写侧与媒体读侧已实现，媒体库/Tags 与生产契约待补。"
+      ],
+      "nextStep": "完成 Content 媒体/Tags 核心认知与 Contracts 草案。"
     }
   ]
 }

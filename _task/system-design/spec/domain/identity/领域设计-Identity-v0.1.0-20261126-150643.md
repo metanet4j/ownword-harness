@@ -1,6 +1,7 @@
 # Identity 领域设计（OwnWord v0.1.0）
 
 > 口径变更：后端本地同步记录已按 2026-12-01 决策删除；2026-12-18 决策删除 Review 快照、`OperationJournal`、`OUTCOME_UNKNOWN` 恢复与部分创建恢复，前端只保留当前输入，状态由后端统一维护。本文的“操作结构”只描述会话、意图与当前输入。实现以[简化设计](实现设计-Identity-单一模式与简化存储-v0.1.0-20261201-124500.md)与[Review 无快照改造说明](../../frontend/identity/改造说明-Review无快照-20261218-170000.md)为准。
+> 2026-12-19 D2：创建、编辑与轮换统一 Review 当前值；轮换不再保存 profile/地址/预览快照或失效判断。方案 C 与 r6 视觉规格见 [Identity v1.0.0 设计](../../prd/v1.0.0/identity/设计文档-Identity-v1.0.0-20261219-114000.md)。
 
 > 状态：needs-review。本文是 `SD-01` Identity 的唯一领域设计，合并原跨端契约、客户端领域设计与服务侧领域设计；一个子域一个模型，运行位置用「承载方」表达，不按执行端分节。
 > 定位：术语、产品实体/属性、关系、业务状态、事件契约与不变量由[核心认知 · Identity](核心认知-Identity.md)和[核心认知 · 共有](../核心认知-共有.md)定义，两文件保留原 `§a.b` 编号；本文只回答为什么这样、谁来编排、失败怎么办、范围到哪，不复制定义表。
@@ -163,7 +164,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `F-ID-02` | `PublishIdentity` | 用户意图（`OwnWord`） | 门禁 → Review 展示当前资料 → Wallet 授权执行 → 提交同步 → 等待验签与投影 → 回读 | `WalletExecutionPort`、`IdentityAvailabilityReadPort`、`IdentityDestructionReadPort`、`SignedTransactionSyncPort`、`BackendIdentityReadPort` | 执行已知、公共结果可见、Proof 入口可用 | 拒绝：可用性、销毁或规则不允许；取消：确认未提交；失败：展示钱包或后端错误，用户重新发起 |
 | `F-ID-03` | `UpdateBapProfile` | 用户意图（`OwnWord`） | ProfileDraft 校验 → 字段映射 → Review 展示当前输入 → Wallet 执行 → 提交同步 → 回读 | 同上，另加 `ProfileProjection` | 资料声明结果与公开回读分别表达 | 拒绝：字段不合法；取消：钱包关闭；失败：展示错误；部分完成：多笔各自结论 |
-| `F-ID-04` | `RotateIdentityKey` | 用户意图（`OwnWord`） | 读取当前身份与能力 → 门禁 → Review 展示当前输入 → Wallet 轮换 → 提交与验签 → 服务侧验证 | `WalletIdentityPort`、`WalletExecutionPort`、`RotationHistoryResolver`、`IdentityKeyHistoryProjection` | BAP ID 不变，历史路径可验证 | 拒绝：钱包拒绝或历史不足；取消；失败：展示错误，不自动重发 |
+| `F-ID-04` | `RotateIdentityKey` | 用户意图（`OwnWord`） | 读取当前身份与能力 → 门禁 → Review 展示当前 BAP ID、当前地址与影响 → Wallet 轮换 → 提交与验签 → 服务侧验证 | `WalletIdentityPort`、`WalletExecutionPort`、`RotationHistoryResolver`、`IdentityKeyHistoryProjection` | BAP ID 不变，历史路径可验证 | 拒绝：钱包拒绝或历史不足；取消；失败：展示错误，不自动重发；无快照、失效判断或恢复入口 |
 | `F-ID-06` | `DisableIdentity` | 受控数据维护（`OwnWord`，非 HTTP 管理接口） | 校验 BAP ID 与操作摘要 → 追加停用记录 → 发布 `EV-ID-09` | `IdentityAvailabilityRepository`、`DomainEventPublisher` | 停用生效，记录可追溯 | 拒绝：参数不合法、已销毁；失败：写入失败保持原状态；重复：状态不变并追加记录 |
 | `F-ID-06` | `EnableIdentity` | 受控数据维护（`OwnWord`） | 追加启用记录 → 发布 `EV-ID-09` | 同上 | 恢复可用，历史保留 | 重复启用幂等；写入失败不改现状；已销毁拒绝 |
 | `ID-13`、`ID-14` | `GateIdentityOperation` | 操作入口与 Review（`OwnWord`） | 读取生命周期、可用性与销毁结论 → 已销毁、停用或未知则拒绝 → 允许才进入 Review | `BackendIdentityReadPort`、`IdentityAvailabilityReadPort`、`IdentityDestructionReadPort` | 允许进入下一步 | 拒绝：`DESTROYED`/`DISABLED`；未知：状态或可用性读取失败；提交前重新读取 |
@@ -800,8 +801,8 @@ IN_EXECUTION --> FAILED : 核实明确失败
 | A36 | 重复点击发布 | 同一页面只一次 Wallet 调用 | `PublishIdentity` | 无独立场景 | 应有验证 |
 | A37 | 重新进入解析已有身份 | `ID-02`、§9.2.4 | `ResolveMyIdentity` | 无独立场景（待补） | 应有验证 |
 | A38 | HTTP 成功但公共回读未完成 | `ID-02` | `GetPublicIdentity` | 无独立场景 | 应有验证 |
-| A39 | Review 展示当前输入 | §6.3、§9.2.4 | `PublishIdentity` | 无独立场景 | 应有验证 |
-| A40 | 无 Review 快照与本地操作记录 | `ID-11`、§7.4 | `PublishIdentity` | 无独立场景 | 应有验证 |
+| A39 | Review 展示当前输入 | §6.3、§9.2.4 | `PublishIdentity`、`RotateIdentityKey` | `ID-R01`、`ID-R02` | 设计级；D2 验收 |
+| A40 | 无 Review 快照与本地操作记录 | `ID-11`、§7.4 | `PublishIdentity`、`RotateIdentityKey` | `ID-R01`～`ID-R03` | 设计级；D2 验收 |
 | A41 | 本地缓存与公共回读 | `ID-02`、§7.4 | `GetPublicIdentity` | 无独立场景 | 应有验证 |
 | A42 | ProfileDraft 与公开 Profile | `ID-03` | `UpdateBapProfile` | 无独立场景 | 应有验证 |
 | A43 | 多笔子操作 | `ID-03`、§7.4 | `UpdateBapProfile` | 无独立场景 | 应有验证 |
