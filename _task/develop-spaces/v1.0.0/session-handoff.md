@@ -3,7 +3,7 @@
 ## Current Objective
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；v1.0.0 发布候选已交付，等待胡先生复核。
+- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；I7 126 场景全量用户验收 in-progress。
 - Baseline：前端 `ff52b05`、后端 `59ee4de`、原型 `cafdbfd`、E2E `08e54f5`。
 
 ## Completed
@@ -51,7 +51,8 @@
 - I4 残留 P2：作者流 revisionNo、公开流 Reply 标注、评论摘要 N+1；不阻塞 I4 主链路，I5 整合时处理。
 - I5 已补齐作者流 Tags/revisionNo/replyTo、标签卡片与返回上下文、Find 几何、关系状态对象名，并消除评论摘要 N+1。
 - I6 已完成最终 E2E 82 pass 与 SHA 锁定；前端 18 个真实 Yours Core skip、独立 data-rac 钱包依赖屏幕与生产外部门禁仍如实开放。
+- I7 已建立 BDD Case registry、只读 SQL、12 组合截图与报告脚本；首批 11 个 Supporting Case 通过，E2E 提交 7d4e569，计划提交 f5c900e。
 
 ## Recommended Next Step
 
-请胡先生复核发布候选与证据；复核通过后再决定合回 dev、push、正式 tag 与外部门禁关闭安排。
+继续 I7：从 Supporting 剩余 Case 开始，逐模块完成 126/126，并保持所有问题修复后再进入下一个 Case。

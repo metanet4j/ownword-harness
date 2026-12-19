@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "i6-release-candidate",
+  "activeFeature": "i7-full-user-acceptance",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -285,6 +285,28 @@
       ],
       "status": "needs-review",
       "evidence": "I6 已锁定前端 ff52b05、后端 59ee4de、E2E 08e54f5、原型 cafdbfd；后端 729 tests/0 fail/1 skip、PostgreSQL integration 30 pass、前端 469 pass/18 skip、全量 E2E 82 pass/0 fail/0 skip、axe/S2 8 pass、Tailwind/Checkstyle/补充验收通过。外部门禁与人工复核仍开放。证据 evidence/i6-release-candidate-20261219-192500.md。"
+    },
+    {
+      "id": "i7-full-user-acceptance",
+      "name": "126 场景全量用户验收",
+      "description": "从首页按真实用户导航执行全部 BDD 场景，逐 Case 核对数据库与 12 组合截图，修复并回归所有问题。",
+      "dependencies": ["i6-release-candidate"],
+      "requiredDocuments": [
+        "../../../_task/develop-spaces/v1.0.0/doc/全量用户验收计划-20261219-201500.md",
+        "../../../_task/system-design/spec/contracts/acceptance/supporting.feature",
+        "../../../_task/system-design/spec/contracts/acceptance/identity.feature",
+        "../../../_task/system-design/spec/contracts/acceptance/artifact.feature",
+        "../../../_task/system-design/spec/contracts/acceptance/content.feature",
+        "../../../_task/system-design/spec/contracts/acceptance/explorer.feature"
+      ],
+      "doneCriteria": [
+        "126/126 BDD Case 从首页经真实 UI 导航执行，禁止直接打开子路由",
+        "每个 Case 有操作前后 SQL 证据与 1440/390/320、中英、深浅主题 12 张截图",
+        "所有逻辑、交互、样式、数据与无障碍问题修复并完成相关回归",
+        "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
+      ],
+      "status": "in-progress",
+      "evidence": "验收框架与首批 11 个 Supporting Case 已完成；E2E 提交 7d4e569，计划提交 f5c900e。"
     }
   ]
 }
