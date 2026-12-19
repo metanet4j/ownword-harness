@@ -16,5 +16,6 @@
 - [I4 Social 与评论实现证据](../evidence/i4-social-comments-20261219-160000.md)
 - [I5 Explorer/Find 整合实现证据](../evidence/i5-explorer-integration-20261219-183500.md)
 - [I6 发布候选收口证据](../evidence/i6-release-candidate-20261219-192500.md)
+- [全量用户验收计划](../doc/全量用户验收计划-20261219-201500.md)
 
 本目录只放实施补充记录；产品事实与设计正文在 `_task/system-design/spec`。
