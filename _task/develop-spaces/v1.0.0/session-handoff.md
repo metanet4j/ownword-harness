@@ -3,8 +3,8 @@
 ## Current Objective
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I5 已 needs-review；等待胡先生复核后进入 I6。
-- Baseline：前端 `ff52b05`、后端 `59ee4de`、原型 `cafdbfd`、E2E `cd04ce3`。
+- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；v1.0.0 发布候选已交付，等待胡先生复核。
+- Baseline：前端 `ff52b05`、后端 `59ee4de`、原型 `cafdbfd`、E2E `08e54f5`。
 
 ## Completed
 
@@ -24,6 +24,7 @@
 - I3 提交后端 a133092、前端 d74fa82、E2E 862a746；717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass，媒体/Tags/Revision/保护与截图齐全。
 - I4 提交后端 b0408ce、前端 cfae851、E2E f79ee1f；728 tests/0 fail/1 skip、前端 469 pass/18 skip、E2E 71 pass/0 fail/0 skip，Social/评论/Repost/作者流与截图齐全，只读评审 P0=0、P1 清零。
 - I5 提交后端 59ee4de、前端 ff52b05、E2E cd04ce3；729 tests/0 fail/1 skip、前端 469 pass/18 skip、E2E 78 pass/0 fail/0 skip，Find/标签/Repost/评论几何与视觉齐全，只读评审 P0=0、P1 清零。
+- I6 锁定上述四仓 SHA；后端 729 tests、PostgreSQL integration 30 pass、前端 469 pass、E2E 82 pass、axe/S2 8 pass、Tailwind/Checkstyle/补充验收通过，发布候选证据已归档。
 
 ## Verification Evidence
 
@@ -36,6 +37,7 @@
 | I0 baseline | 前端 441 pass/18 skip；后端 610 tests/0 fail/1 skip；E2E 65 pass/0 fail/0 skip |
 | I4 final | 后端 728 tests/0 fail/1 skip；前端 469 pass/18 skip；E2E 71 pass/0 fail/0 skip；Checkstyle 0 violations |
 | I5 final | 后端 729 tests/0 fail/1 skip；前端 469 pass/18 skip；E2E 78 pass/0 fail/0 skip；Checkstyle 0 violations |
+| I6 release candidate | 后端 729 tests/0 fail/1 skip；PostgreSQL integration 30 pass；前端 469 pass/18 skip；E2E 82 pass/0 fail/0 skip；axe/S2 8 pass；Checkstyle/Tailwind/补充验收通过 |
 
 ## Decisions Made
 
@@ -48,7 +50,8 @@
 - 原型 r7 的 unknown/恢复/快照语义将由 r8 对齐移除。
 - I4 残留 P2：作者流 revisionNo、公开流 Reply 标注、评论摘要 N+1；不阻塞 I4 主链路，I5 整合时处理。
 - I5 已补齐作者流 Tags/revisionNo/replyTo、标签卡片与返回上下文、Find 几何、关系状态对象名，并消除评论摘要 N+1。
+- I6 已完成最终 E2E 82 pass 与 SHA 锁定；前端 18 个真实 Yours Core skip、独立 data-rac 钱包依赖屏幕与生产外部门禁仍如实开放。
 
 ## Recommended Next Step
 
-请胡先生复核 I4/I5；复核通过后进入 I6 全量回归、无障碍/视觉回归与发布候选收口。
+请胡先生复核发布候选与证据；复核通过后再决定合回 dev、push、正式 tag 与外部门禁关闭安排。

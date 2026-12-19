@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "i5-explorer-integration",
+  "activeFeature": "i6-release-candidate",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -273,15 +273,18 @@
       "name": "全量回归与发布候选",
       "description": "运行前后端全量测试、E2E、无障碍与视觉回归，锁定四仓提交和未验证门禁。",
       "dependencies": ["i1-artifact-gap", "i5-explorer-integration"],
-      "requiredDocuments": [],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/versions/v1.0.0.yaml",
+        "../../../_task/develop-spaces/v1.0-refactor/doc/实施计划-v1.0.0原型新增-20261218-231217.md"
+      ],
       "doneCriteria": [
         "前端 typecheck/lint/build/test 与后端模块测试通过",
         "本期 E2E 0 fail/0 skip/0 flaky，新增用例数与覆盖矩阵完整",
         "截图、对照页、证据报告齐全",
         "版本清单锁定四仓 SHA，外部门禁单独登记"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "needs-review",
+      "evidence": "I6 已锁定前端 ff52b05、后端 59ee4de、E2E 08e54f5、原型 cafdbfd；后端 729 tests/0 fail/1 skip、PostgreSQL integration 30 pass、前端 469 pass/18 skip、全量 E2E 82 pass/0 fail/0 skip、axe/S2 8 pass、Tailwind/Checkstyle/补充验收通过。外部门禁与人工复核仍开放。证据 evidence/i6-release-candidate-20261219-192500.md。"
     }
   ]
 }

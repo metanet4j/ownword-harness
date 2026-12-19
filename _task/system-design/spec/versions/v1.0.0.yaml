@@ -63,11 +63,11 @@ specification:
 designBaseline:
   observedOn: "2026-12-19"
   repositories:
-    spec: {branch: dev, commit: 3cc4759ce01d8372dcdb5b28d4e53fe40d17abc4}
+    spec: {branch: dev, commit: b6131b3}
     prototype: {branch: codex/prototype-v0.1.0, commit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1}
-    frontend: {branch: feature/v1.0.0, commit: d74fa82b536ad19dc4e13df45e17cd32a9f6e3bc}
-    backend: {branch: feature/v1.0.0, commit: a133092b2ead9ac2ded94c5665d9c05e47cea43a}
-    e2e: {branch: main, commit: 862a7465f059b684faecb9bfb8c63239dc78a2af}
+    frontend: {branch: feature/v1.0.0, commit: ff52b05}
+    backend: {branch: feature/v1.0.0, commit: 59ee4de}
+    e2e: {branch: main, commit: 08e54f5}
 
 artifacts:
   prototype:
@@ -81,25 +81,25 @@ artifacts:
   frontend:
     repository: metanet4j/ownword-web
     branch: feature/v1.0.0
-    observedCommit: d74fa82b536ad19dc4e13df45e17cd32a9f6e3bc
+    observedCommit: ff52b05
     packageVersion: 0.2.0
-    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; i2-identity-scheme-c-stateless; i3-content-media-tags; v1.0.0 social-comments-pending
+    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; i2-identity-scheme-c-stateless; i3-content-media-tags; i4-social-comments; i5-explorer-integration
     review: needs-review
     productionVerified: false
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
     branch: feature/v1.0.0
-    observedCommit: a133092b2ead9ac2ded94c5665d9c05e47cea43a
+    observedCommit: 59ee4de
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; i3-content-media-tags-projection; v1.0.0 social-comments-pending
+    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; i3-content-media-tags-projection; i4-social-comments; i5-explorer-author-stream-metadata
     review: needs-review
     productionVerified: false
   e2e:
     repository: local/ownword-e2e
     branch: main
-    observedCommit: 862a7465f059b684faecb9bfb8c63239dc78a2af
-    implementationEvidence: 69 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-19 against feature/v1.0.0 builds
+    observedCommit: 08e54f5
+    implementationEvidence: 82 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-19 against feature/v1.0.0 builds; includes Find/tag axe and S2 data-rac checks
     review: needs-review
     productionVerified: false
 
@@ -156,10 +156,12 @@ releaseGates:
     evidence: 2026-12-05 DDL 已在 dev bap_user 执行；发布 DDL 评审仍属运维门禁
     source: _task/system-design/spec/domain/artifact/实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md
   - id: content-media-limit-and-mime-freeze
-    status: open
+    status: closed
+    evidence: I3 冻结 12 MIME/2 MiB，前后端一致并通过媒体 E2E
     source: _task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
   - id: content-tags-social-comments-contracts
-    status: open
+    status: closed
+    evidence: I3–I5 Tags/Social/Comment Contracts、OpenAPI、真实 API E2E 与作者流整合完成
     source: _task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
   - id: identity-destruction-proof-and-chain-order
     status: open
@@ -173,10 +175,14 @@ releaseGates:
   - id: user-review
     status: open
     source: _task/system-design/feature_list.json
+  - id: release-candidate-regression
+    status: closed
+    evidence: I6 后端 729 tests/1 skip、PostgreSQL integration 30 pass、前端 469 pass/18 skip、E2E 80 pass、axe/Tailwind/Checkstyle 通过；证据 _task/develop-spaces/v1.0.0/evidence/i6-release-candidate-20261219-192500.md
 
 notes:
   - Product version labels the planned deliverable; package and Maven versions remain independent.
   - Prototype implementation is not evidence of live BAP/BSV publication.
   - Observed Git SHAs are not approved release commits.
+  - I6 locks the release-candidate observation baseline; user-review and production external gates remain open.
   - specSnapshot stays null until an approved release baseline is locked.
   - Unclosed v0.1.0 release gates are inherited here; closed gates retain their evidence source.
