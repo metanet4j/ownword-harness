@@ -3,8 +3,8 @@
 ## Current Objective
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I4 已 needs-review；等待胡先生复核 I4。
-- Baseline：前端 `cfae851`、后端 `b0408ce`、原型 `cafdbfd`、E2E `f79ee1f`。
+- Current status：D0 已提交 `a0af8bb`，D1–D5 与 I0–I5 已 needs-review；等待胡先生复核后进入 I6。
+- Baseline：前端 `ff52b05`、后端 `59ee4de`、原型 `cafdbfd`、E2E `cd04ce3`。
 
 ## Completed
 
@@ -23,6 +23,7 @@
 - I2 提交前端 47b5d00、E2E 80769e9；446 pass/18 skip、E2E 68 pass，方案 C 与去快照截图齐全。
 - I3 提交后端 a133092、前端 d74fa82、E2E 862a746；717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass，媒体/Tags/Revision/保护与截图齐全。
 - I4 提交后端 b0408ce、前端 cfae851、E2E f79ee1f；728 tests/0 fail/1 skip、前端 469 pass/18 skip、E2E 71 pass/0 fail/0 skip，Social/评论/Repost/作者流与截图齐全，只读评审 P0=0、P1 清零。
+- I5 提交后端 59ee4de、前端 ff52b05、E2E cd04ce3；729 tests/0 fail/1 skip、前端 469 pass/18 skip、E2E 78 pass/0 fail/0 skip，Find/标签/Repost/评论几何与视觉齐全，只读评审 P0=0、P1 清零。
 
 ## Verification Evidence
 
@@ -34,6 +35,7 @@
 | Design check | `./init.sh design-check` 通过；92 个修改/新增文件链接、JSON/YAML、围栏与本地锚点检查通过 |
 | I0 baseline | 前端 441 pass/18 skip；后端 610 tests/0 fail/1 skip；E2E 65 pass/0 fail/0 skip |
 | I4 final | 后端 728 tests/0 fail/1 skip；前端 469 pass/18 skip；E2E 71 pass/0 fail/0 skip；Checkstyle 0 violations |
+| I5 final | 后端 729 tests/0 fail/1 skip；前端 469 pass/18 skip；E2E 78 pass/0 fail/0 skip；Checkstyle 0 violations |
 
 ## Decisions Made
 
@@ -45,7 +47,8 @@
 - D1 目标契约已冻结；OWB2 实现、迁移/库存与 ADR-002 钱包编码能力仍开放。
 - 原型 r7 的 unknown/恢复/快照语义将由 r8 对齐移除。
 - I4 残留 P2：作者流 revisionNo、公开流 Reply 标注、评论摘要 N+1；不阻塞 I4 主链路，I5 整合时处理。
+- I5 已补齐作者流 Tags/revisionNo/replyTo、标签卡片与返回上下文、Find 几何、关系状态对象名，并消除评论摘要 N+1。
 
 ## Recommended Next Step
 
-请胡先生复核 I4；复核通过后进入 I5 Explorer/Find 公开页面整合。
+请胡先生复核 I4/I5；复核通过后进入 I6 全量回归、无障碍/视觉回归与发布候选收口。

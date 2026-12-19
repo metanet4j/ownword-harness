@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "i4-social-comments",
+  "activeFeature": "i5-explorer-integration",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -254,14 +254,19 @@
       "name": "公开页面整合与高保真验收",
       "description": "整合媒体、Tags、Social、评论到公开主页/详情/Find/Relationship，完成 r6 整改。",
       "dependencies": ["i2-identity-visual", "i4-social-comments"],
-      "requiredDocuments": [],
+      "requiredDocuments": [
+        "../../../_task/system-design/spec/domain/explorer/核心认知-Explorer.md",
+        "../../../_task/system-design/spec/frontend/explorer/实现设计-Explorer与Find-v1.0.0-20261219-124500.md",
+        "../../../_task/system-design/spec/frontend/explorer/E2E设计-v1.0.0数据几何与视觉-20261219-124500.md",
+        "../../../_task/system-design/spec/contracts/acceptance/explorer.feature"
+      ],
       "doneCriteria": [
         "A06–A08、B01–B02 按原型还原",
         "公开页新增 E2E/视觉用例通过",
         "1440/390/320、中英、深浅主题截图保存"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "needs-review",
+      "evidence": "I5 已提交后端 59ee4de、前端 ff52b05、E2E cd04ce3；729 tests/0 fail/1 skip、前端 469 pass/18 skip、全量 E2E 78 pass/0 fail/0 skip。只读评审 P0=0、P1 4 项修复后清零；Find/标签/Repost/评论几何与实现前后截图齐全。证据 evidence/i5-explorer-integration-20261219-183500.md。"
     },
     {
       "id": "i6-release-candidate",

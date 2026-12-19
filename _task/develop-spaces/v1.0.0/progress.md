@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 18:05 +08:00
-**Active Feature:** `i4-social-comments`
-**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I4 已 needs-review；等待胡先生复核 I4 后进入 I5。
+**Last Updated:** 2026-12-19 19:10 +08:00
+**Active Feature:** `i5-explorer-integration`
+**Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I5 已 needs-review；等待胡先生复核后进入 I6。
 
 ## What's Done
 
@@ -31,11 +31,12 @@
 - [x] I2 Identity 方案 C、A01–A03、profile/轮换去快照与截图/E2E；前端 47b5d00、E2E 80769e9。
 - [x] I3 Content 媒体库、上传/发布/阅读、Tags 与截图/E2E；后端 a133092、前端 d74fa82、E2E 862a746。
 - [x] I4 Social 动作、三层评论、旧数据兼容与截图/E2E；后端 `b0408ce`、前端 `cfae851`、E2E `f79ee1f`，待人工复核。
+- [x] I5 Explorer/Find 整合、Tags/Revision/Reply 元数据、几何与视觉验收；后端 `59ee4de`、前端 `ff52b05`、E2E `cd04ce3`，待人工复核。
 
 ## What's Next
 
-1. 胡先生复核 I4 Social/评论与截图。
-2. 复核通过后进入 I5 Explorer/Find 公开页面整合。
+1. 胡先生复核 I4/I5 与截图。
+2. 复核通过后进入 I6 全量回归与发布候选收口。
 
 ## Blockers / Risks
 
@@ -49,3 +50,4 @@
 - `evidence/d0-baseline-20261219-1030/`：原型与 production 实现前截图、几何 JSON、浏览器会话记录。
 - `evidence/i0-baseline-20261219-125000.md`：分支、前端/后端/E2E 基线结果。
 - `evidence/i4-social-comments-20261219-160000.md`：I4 728 tests、前端 469 pass、E2E 71 pass、评审与实现前后截图。
+- `evidence/i5-explorer-integration-20261219-183500.md`：I5 Find/标签/关系/作者流整合与几何视觉证据。
