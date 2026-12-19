@@ -3,8 +3,8 @@
 ## 当前目标
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 版本治理与共有基础 in-progress。
-- Baseline：前端 `d0860bd`、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
+- Current status：D0 已提交 `a0af8bb` 并 needs-review；D1 Artifact 方案冻结 in-progress。
+- Baseline：前端 `6702e4f`、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
 - 唯一任务入口：`_task/develop-spaces/v1.0.0/feature_list.json`。
 
 ## 已完成
@@ -14,6 +14,7 @@
 - 建立 `spec/versions/v1.0.0.yaml`，删除旧 `v0.1.0.yaml` 并继承未关闭门禁。
 - 建立 v1.0.0 PRD 入口，更新共有核心认知、支撑域、Identity/Content/Supporting BDD 与 Content PRD 冲突断言。
 - 重新生成 25 条路由 OpenAPI 快照。
+- D0 只读评审 P0/P1 清零，根仓库提交 `a0af8bb`。
 
 ## 验证证据
 
@@ -34,10 +35,10 @@
 
 ## 阻塞与风险
 
-- D0 文档链接、JSON/YAML 与评审尚未完成。
+- D0 文档链接、JSON/YAML 与评审已完成；D1 协议治理待收口。
 - 原型 r7 与 ADR 冲突，r8 对齐随 D1/D3/D4 交付。
 - 媒体上限/MIME、Tags/Social/Comment Contracts 与钱包编码能力仍开放。
 
 ## 唯一下一步
 
-运行 `_task/develop-spaces/v1.0.0/init.sh design-check`，修复链接/格式问题，完成 D0 只读评审并提交根仓库；随后进入 D1 Artifact 核心认知与方案冻结。
+继续 D1：完成 Artifact Transfer 私有协议治理、Contracts v0.3.0 冻结、旧 BIND 迁移与库存 ownerBapId 方案。

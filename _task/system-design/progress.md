@@ -1,13 +1,13 @@
 # 当前进展
 
-当前事项为 `v1.0.0-d0-version-governance`，状态 in-progress：胡先生 2026-12-19 批准 v1.0.0 原型新增实施计划，要求截图保留证据并以原型高保真还原。D0 已建立 `_task/develop-spaces/v1.0.0` harness，核实四仓基线，保存原型与 production 实现前截图，重建 v1.0.0 版本清单与 PRD 入口，更新共有核心认知、支撑域、BDD 和 25 条 OpenAPI 路由快照。
+当前事项为 `v1.0.0-d1-artifact-freeze`，状态 in-progress：D0 版本治理与共有基础已完成并提交 `a0af8bb`，只读评审 P0/P1 清零。D1 正在收口 Artifact Transfer 协议治理、Contracts 冻结、旧 BIND 迁移、库存与轮换可花费性。
 
 ## v1.0.0 D0 版本治理（2026-12-19）
 
 - 基线：根 `3cc4759`、前端 `6702e4f`（截图采集时 production 构建为 `d0860bd`）、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`。
 - 截图证据：`_task/develop-spaces/v1.0.0/evidence/d0-baseline-20261219-1030/`，覆盖原型与 production 的首页、Identity、Content、Artifact，以及原型的公开页和详情，1440/390。
 - OpenAPI：`OpenApiContractTest` 1 run / 0 fail / 0 error / 0 skip，生成 25 条路由与 25 条 panorama。
-- 下一步：运行 design-check、链接/JSON/YAML 校验与文档评审，提交根仓库后进入 D1 Artifact 方案冻结。
+- 下一步：D1 完成 Transfer 协议治理取舍与 Contracts 冻结方案。
 
 ## Artifact BAP 归属与转移方案（2026-12-17）
 

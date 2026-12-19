@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 10:55 +08:00
-**Active Feature:** `d0-version-governance`
-**Status:** D0 in-progress；四仓基线已核实，原型与 production 实现前截图已保存。
+**Last Updated:** 2026-12-19 11:05 +08:00
+**Active Feature:** `d1-artifact-freeze`
+**Status:** D0 已提交 `a0af8bb` 并 needs-review；D1 in-progress。
 
 ## What's Done
 
@@ -17,13 +17,17 @@
 
 ## What's In Progress
 
-- [ ] D0 只读评审、最终链接/格式校验与根仓库提交。
+- [x] D0 只读评审、最终链接/格式校验与根仓库提交（`a0af8bb`）。
+
+## What's In Progress
+
+- [ ] D1 Artifact Transfer 协议治理、Contracts 冻结、旧 BIND 迁移、库存与轮换可花费性。
 
 ## What's Next
 
-1. 完成 D0 文档与版本治理。
-2. 运行 design-check，提交根仓库。
-3. 进入 D1 Artifact 方案冻结。
+1. 完成 D1 Transfer 协议治理与 Contracts 冻结。
+2. 补齐旧 BIND 迁移、库存与轮换可花费性方案。
+3. 建立 r7 A1–A7 与 r6 A04 的验收映射。
 
 ## Blockers / Risks
 
