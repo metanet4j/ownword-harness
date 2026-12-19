@@ -10,5 +10,6 @@
 - [D4 Social 与评论设计证据](../evidence/d4-design-20261219-123000.md)
 - [D5 Explorer/Find 与 E2E 设计证据](../evidence/d5-design-20261219-124500.md)
 - [I0 集成基线验证](../evidence/i0-baseline-20261219-125000.md)
+- [I1 Artifact 实现证据](../evidence/i1-artifact-20261219-132500.md)
 
 本目录只放实施补充记录；产品事实与设计正文在 `_task/system-design/spec`。

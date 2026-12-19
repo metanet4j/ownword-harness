@@ -14,7 +14,7 @@ Artifact 的 BAP→BAP 转移需要同时证明两件事：当前 owner BAP 授�
 1. **不等待上游注册，采用同一 OwnWord Artifact 私有协议族的 v2 TRANSFER 动作。** Binding v1 的 `OWB1|` 编码保持不变；Transfer 使用 `OWB2|` canonical JSON，不新增独立协议族，仅在同一族内升版。
 2. **登记第二个受限临时例外**，仅覆盖“某 Artifact 当前 1-sat 输出的 ownerBapId 从 fromBapId 变更为 toBapId”。不得承载内容、Profile、Relationship 或其他业务。
 3. **载荷是唯一权威。** MAP `app=ownword/type=artifact-transfer` 仅可作为发现提示，不是校验前提；携带且与载荷冲突时返回 422。
-4. **双签名保持不变。** BAP 身份签名覆盖 canonical 载荷，owner 花费签名覆盖整笔交易；缺少任一签名不得更新归属。
+4. **双签名保持不变。** BAP 身份签名覆盖 `OWB2|` 前缀加去除 `sig` 后的精确 canonical JSON，owner 花费签名覆盖整笔交易；缺少任一签名不得更新归属。
 5. **fromBapId 由后端按当前归属推导并与签名载荷比对；toBapId 只取签名载荷。** 接收地址只表达链上控制，不用于反推 BAP ID；TRANSFER 输出只接受接收 BAP 当前可签名的 Artifact 地址，历史地址仅用于输入侧 fromBapId 的签名验证。
 6. **接收方无需签名。** `toBapId` 由发送方声明，第三方无法仅凭协议区分对方同意或误转；Product UI 必须在 Review 中明确接收 BAP 与地址。
 7. **版本兼容。** v2 解析器拒绝未知版本；Binding v1 保持独立解析。未来上游注册公开协议后，停止写入 v2、保留历史读取并发布迁移。

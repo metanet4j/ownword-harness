@@ -32,8 +32,9 @@
 
 新增 Identity 端口 `BapKeyHistoryReader`：
 
-- 输入：`bapId`、签名地址、签名时点/链序证据。
-- 输出：该地址在签名时点是否属于有效 BAP 签名路径，以及证据来源。
+- 当前实现输入：`bapId` 与签名地址，返回 `VALID/INVALID/UNKNOWN`；verifier 据此区分签名无效与历史不足。
+- 初始 identity 地址尚未写入 `bap_signer` 时，接受 `BapId.derive(address)==bapId` 作为补足；已登记历史地址仍优先，未知身份返回历史不足。
+- 目标输入：`bapId`、签名地址、签名时点/链序证据；当前存储缺少 block-height 锚点，严格签名时点过滤保留为外部门禁。
 - 数据源：`bap_signer` 与已验证 BAP ID record 链；不以当前 `is_current` 单值替代历史。
 
 `ReadBapArtifactAddressUseCase` 返回当前 signing address 作为 TRANSFER 输出地址；身份历史只用于输入侧 fromBapId 验签，避免轮换后把接收资产锁到接收方无法花费的旧地址。旧输出是否仍可花费由 Wallet 在签名前验证；后端不伪造恢复路径。
@@ -72,6 +73,8 @@ WHERE p.current_outpoint IS NOT NULL
 结果非空则停止迁移，整笔回滚。
 
 ### 4.3 回填
+
+可执行文件：`metanet4j-store-sql/src/main/resources/ddl/artifact-v0.3.2-bind-backfill.sql`。
 
 对可证明的旧 BIND/REMOVE，以创建输出到当前输出折叠为一条 movement：
 
@@ -121,7 +124,8 @@ END $$;
 
 - 仅创建：推导当前输出 = 创建输出。
 - 创建 + BIND：O0→O1，迁移后当前输出 = O1。
-- 创建 + BIND + TRANSFER：preflight 发现 `b.bap_id <> created_bap_id`，迁移停止，不合成无签名证据的 TRANSFER。
+- 创建 + BIND + TRANSFER：若接收方已重新 BIND，preflight 发现 `b.bap_id <> created_bap_id`；若未重新 BIND，则当前输出 TxID 与 BIND 的 `authorization_ref` 不一致。两种情况都停止，不合成无签名证据的 TRANSFER。
+- I1 已在隔离 PostgreSQL 18.7 数据库执行：合法 BIND 回填 1 行；危险数据 preflight 拒绝且原迁移行不受影响；回滚删除 1 行。测试库已删除。
 - 缺证据：preflight 非空，迁移回滚。
 
 ## 5. 库存读模型
@@ -130,8 +134,8 @@ END $$;
 
 1. 候选 origin = `projection.created_bap_id = bapId` ∪ 有效 `TRANSFER.to_bap_id = bapId`。
 2. 对每个 origin 调用 `ArtifactOwnershipDerivation`，保留 `ownerBapId == bapId`，过滤 A→B→A 的假阳性。
-3. `current` 仅取 `activeByBapId` 且 `binding.bapId == derived.ownerBapId`；否则置 null并进入历史。
-4. `held` 返回全部当前归属资产，含已接收未 BIND。
+3. `current` 取 `activeByBapId` 且 `binding.bapId == derived.ownerBapId`；归属无法证明或反证时保留 Current，对应 held 项 `ownerBapId=null`、coverage=`PARTIAL`，不合成转移历史。
+4. `held` 返回全部当前归属资产，含已接收未 BIND；无法证明的 Current 以空 ownerBapId 保留在 held，维持 `current ⊆ held`。
 5. `associationHistory` 保持逐条记录。
 6. coverage：候选 origin 均有投影、每条 from→to 链唯一且末端未发现已上报消费时为 `COMPLETE`；缺投影、链断裂或存在未上报消费迹象时为 `PARTIAL`；读取异常抛 503。`COMPLETE` 只覆盖 OwnWord 已上报转移，不表示全网完整。
 

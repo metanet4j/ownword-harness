@@ -1366,7 +1366,7 @@ paths:
       tags:
       - Artifact
       summary: 读取 Artifact 库存
-      description: 按 BAP ID 读取当前关联与关联历史；钱包持有由前端合并，后端不访问钱包。
+      description: 按 BAP ID 读取账本推导的 Current、已记录持有与关联历史；不访问钱包。
       operationId: listArtifactInventory
       parameters:
       - name: bapId
@@ -1399,7 +1399,7 @@ paths:
                 additionalProperties: {}
       x-fid: F-API-AR-02
       x-module: artifact 读侧
-      x-side-effect: 无，只读关联索引
+      x-side-effect: 无，只读账本与关联索引
       x-idempotency: 是；安全方法
       x-compatibility: 新增接口，v1；字段只增不删
 components: {}
@@ -1483,7 +1483,7 @@ x-api-panorama:
   method: GET
   path: /api/v1/artifact-inventory
   response: object
-  sideEffect: 无，只读关联索引
+  sideEffect: 无，只读账本与关联索引
   idempotency: 是；安全方法
   compatibility: 新增接口，v1；字段只增不删
 - tag: Artifact

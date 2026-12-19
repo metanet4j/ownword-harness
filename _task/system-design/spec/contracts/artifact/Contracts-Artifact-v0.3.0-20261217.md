@@ -50,7 +50,7 @@ action,fromBapId,origin,outpoint,signer,toBapId,version,sig
 
 - `action=TRANSFER`，`version=2`。
 - UTF-8、无空白；字段值仅限十六进制、Base58 与 Base64 字符集，禁止控制字符、转义序列、重复键与 Unicode 归一化。
-- 签名覆盖精确删除 `,"sig":"..."` 后的 JSON 字节。
+- 签名覆盖 `OWB2|` 前缀加精确删除 `,"sig":"..."` 后的 JSON 字节。
 - `sig` 为 Base64 编码的 65 字节 BSM compact 签名。
 - `signer` 必须属于 `fromBapId` 在签名锚点有效的 BAP 签名地址集合；已确认交易以所在块高为锚点，未确认交易以校验时链尖为锚点。不得使用 `BapId.derive(signer)==fromBapId` 作为轮换后的唯一判据；历史不足返回 `SIGNATURE_HISTORY_UNAVAILABLE`。
 - `fromBapId` 由后端按当前归属推导并比对；`toBapId` 只取签名载荷。
@@ -113,10 +113,11 @@ action,fromBapId,origin,outpoint,signer,toBapId,version,sig
 - `ownerBapId =` 无 TRANSFER 时为 `created_bap_id`，否则最新有效 TRANSFER 的 `to_bap_id`。
 - 地址不参与归属比较；BAP 轮换不改变归属。
 - `BIND` 只做 Current：`binding.bap_id == ownerBapId` 才有效。
+- 旧数据无法证明或反证归属时保留原 Current，并将对应 held 项的 `ownerBapId` 置空、coverage 置 `PARTIAL`；不得合成“已转移”历史。
 - 转移成功后旧 binding 转 `HISTORICAL`，原因 `TRANSFERRED`；接收方重新 BIND 才能设 Current。
 - `GET /api/v1/artifact-inventory?bapId={bapId}` 返回：
   - `current`：当前有效 Current，可为空；
-  - `held`：账本推导 `ownerBapId == bapId` 的全部资产，含已接收未 BIND；
+  - `held`：账本推导 `ownerBapId == bapId` 的全部资产，含已接收未 BIND；无法证明归属时保留占位项，`ownerBapId` 为空；
   - `associationHistory`：该 BAP 的历史关联；
   - `meta.coverage`：投影与账本均完整时为 `COMPLETE`，候选资产缺投影时为 `PARTIAL`，读取失败返回 503。
 - `current ⊆ held`；其他持有 = `held − current`。

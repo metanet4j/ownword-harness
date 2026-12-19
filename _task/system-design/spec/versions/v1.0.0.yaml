@@ -65,9 +65,9 @@ designBaseline:
   repositories:
     spec: {branch: dev, commit: 3cc4759ce01d8372dcdb5b28d4e53fe40d17abc4}
     prototype: {branch: codex/prototype-v0.1.0, commit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1}
-    frontend: {branch: feature/v1.0.0, commit: 6702e4ff609a5f91236b1ef947b31a92e47774fe}
-    backend: {branch: feature/v1.0.0, commit: 035fd06dfbd6bce6c2c1814870911637c4e80fc7}
-    e2e: {branch: main, commit: affe467f0c309e2308787b1f4ac98cd47734be76}
+    frontend: {branch: feature/v1.0.0, commit: d640901f9181c04da7816af2806adb9f6b971589}
+    backend: {branch: feature/v1.0.0, commit: 2230ff6270697dc2776b80f356c4eac9350016af}
+    e2e: {branch: main, commit: 2be2f59258458f834c8166d85c13a1a878c9a39e}
 
 artifacts:
   prototype:
@@ -80,26 +80,26 @@ artifacts:
     productionVerified: false
   frontend:
     repository: metanet4j/ownword-web
-    branch: dev
-    observedCommit: 6702e4ff609a5f91236b1ef947b31a92e47774fe
+    branch: feature/v1.0.0
+    observedCommit: d640901f9181c04da7816af2806adb9f6b971589
     packageVersion: 0.2.0
-    implementationEvidence: review-stateless-and-artifact-bap-merged; v1.0.0 media-tags-social-comments-pending
+    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; v1.0.0 media-tags-social-comments-pending
     review: needs-review
     productionVerified: false
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
-    branch: dev
-    observedCommit: 035fd06dfbd6bce6c2c1814870911637c4e80fc7
+    branch: feature/v1.0.0
+    observedCommit: 2230ff6270697dc2776b80f356c4eac9350016af
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: idempotency-content-sync-artifact-bap-merged; v1.0.0 tags-social-comments-pending
+    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; v1.0.0 tags-social-comments-pending
     review: needs-review
     productionVerified: false
   e2e:
     repository: local/ownword-e2e
     branch: main
-    observedCommit: affe467f0c309e2308787b1f4ac98cd47734be76
-    implementationEvidence: 65 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-18
+    observedCommit: 2be2f59258458f834c8166d85c13a1a878c9a39e
+    implementationEvidence: 65 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-19 against feature/v1.0.0 builds
     review: needs-review
     productionVerified: false
 
@@ -136,13 +136,16 @@ releaseGates:
     evidence: 2026-12-19 Contracts v0.3.0 frozen；当前代码迁移另行跟踪
     source: _task/system-design/spec/contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md
   - id: artifact-transfer-v2-implementation
-    status: open
+    status: closed
+    evidence: I1 OWB2 前后端与 65 条 E2E 通过；严格签名时点锚点仍为外部门禁
     source: _task/system-design/spec/backend/artifact/实现设计-Artifact-v1.0.0-20261219-112000.md
   - id: artifact-legacy-bind-migration
-    status: open
+    status: closed
+    evidence: I1 preflight/回填/回滚 SQL 与隔离 PostgreSQL 正反例通过；生产执行待 DBA
     source: _task/system-design/spec/backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md
   - id: artifact-inventory-owner-bap
-    status: open
+    status: closed
+    evidence: I1 current/held/history、coverage、currentAddress 与 E2E 通过
     source: _task/system-design/spec/domain/artifact/核心认知-Artifact.md
   - id: artifact-signature-verifier-and-attribution
     status: closed
