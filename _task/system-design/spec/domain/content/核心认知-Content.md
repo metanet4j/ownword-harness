@@ -19,7 +19,7 @@
 - 正文与上一版完全相同时不产生新版本。
 - 导入图片、视频和音频作为独立媒体 Content，经 Review 与身份签名后发布；公开主页和文章可以引用已发布媒体。
 - 为文章与媒体添加公开 Tags，用于搜索和筛选；标签通过额外的 `MAP ADD tags ... | AIP ...` 输出发布，不进入 Markdown 正文。
-- Like/Unlike、Reply、Repost 采用 BitcoinSchema Social Schema：态度与转发绑定目标 TxID，Reply 是带 `context tx` 的新 Post。评论列表最多展示 3 层，根评论与二级评论可回复，三级评论只读；旧 Reply 数据按根评论兼容读取。
+- Like/Unlike、Reply、Repost 采用 BitcoinSchema Social Schema：态度与转发绑定目标 TxID，Reply 是带 `context tx` 的新 Post。评论列表最多展示 3 层，根评论与二级评论可回复，三级评论只读；目标无法归属为已同步评论时按根评论兼容读取。
 
 ## 7. 实体与属性
 
@@ -37,6 +37,7 @@
 | CT-A08 `status` | 必填，遵循 Content 产品状态机 |
 | CT-A09 `publishedAt?: datetime` | 发布后必填、不可变 |
 | CT-A10 `tags: string[]` | 默认空数组；最多 5 个，每个 1～24 个 Unicode 字符，去首尾空白、忽略大小写去重；公开值随 Post 签名，修订创建新版本且不覆盖旧版本标签 |
+| CT-A11 `replyToTxid?: string` | 仅 Reply；指向被回复的交易，发布后不可变；标准 Post 使用 `context tx tx <txid>` 表达 |
 
 ### 7.5 `ContentRevision`
 
@@ -48,6 +49,18 @@ Revision 沿用标准 BitcoinSchema Post。修订必须归属同一 BAP Identity
 
 v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid`）声明根版本和直接前版，声明与正文一并受 AIP 签名覆盖。该扩展已标记 legacy。2026-12-03 产品决定：迁移关闭前，新修订继续接受这三个既有字段，作为对[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)的显式、临时产品例外；例外仅覆盖这三个字段的既有字段名与语义，不新增、不扩展；公开协议迁移关闭后失效，迁移要求见第 12 节。
 
+### 7.6 `SocialAction`
+
+| 属性 | 约束 |
+| --- | --- |
+| SC-A01 `txid: string` | 链上交易 ID，唯一、不可变 |
+| SC-A02 `actorBapId: string` | 操作身份，由 AIP 签名归属，必填、不可变 |
+| SC-A03 `type: LIKE / UNLIKE / REPOST` | 必填、不可变 |
+| SC-A04 `targetTxid: string` | 目标 Content 交易 ID，必填、不可变 |
+| SC-A05 `createdAt: datetime` | 服务端观测时间，必填 |
+
+SocialAction 是 BitcoinSchema 链上记录的可重建投影，不是本地操作日志。当前点赞态度由同一 `actorBapId/targetTxid` 的最新有效 `LIKE` 或 `UNLIKE` 推导；Repost 不提供撤销。
+
 ## 8. 关系
 
 | 编号 | 主体 | 关系 | 客体 | 基数及唯一定位 |
@@ -55,6 +68,8 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 | REL-03 | BAP Identity | publishes | Content | 1 : N；作者以 BAP ID 标识 |
 | REL-04 | Content | revises | Content | 1 : N；版本关系遵循 §7.5 |
 | REL-05 | Content | references | Content（媒体） | 0 : N；仅引用已发布媒体，文章通过已签名 Markdown 中的公开 URL 表达；引用不转移媒体所有权，也不替代媒体自身签名 |
+| REL-06 | BAP Identity | performs | SocialAction | 1 : N；按操作 BAP ID 与 TxID 定位 |
+| REL-07 | Content | replies to | Content | 0 : N；Reply 仍是标准 Post，`replyToTxid` 指向目标；评论树最多展示 3 层 |
 
 ## 9. 状态
 
@@ -77,6 +92,12 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 
 媒体上传、本地保存、预览、播放与删除保护是本地操作状态，不新增 Content 产品状态；只有媒体独立 Post 发布成功才进入 `PUBLISHED`。
 
+### 9.4 SocialAction 与评论
+
+SocialAction 没有独立产品状态：`LIKE`/`UNLIKE` 是不可变事件，当前态度按同一 BAP 对同一目标的最新有效动作推导；`REPOST` 表示持续放大，不提供撤销。评论是带 `replyToTxid` 的 Content，沿用 Content 状态机。
+
+评论树固定最多 3 层：根评论为第 1 层，第 2 层可回复，第 3 层只读。对第 3 层的回复保留真实 `replyToTxid`，在展示上作为同一第 2 层父节点下的第 3 层兄弟节点，不产生第 4 层。评论总数包含全部层级。
+
 ## 10. 界限
 
 ### 10.3 Content
@@ -84,6 +105,8 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 - 文字编辑与发布使用 `Post + Markdown + UTF-8 + BitcoinSchema`；1.0.0 支持独立媒体 Post 的创建与发布，以及标准 Tags 输出；不实现通用 Attachment。公开主页可以读取第 6.2 节约定的独立媒体 Post。
 - 媒体库字节与本地标题、备注、原始文件名按 BAP 隔离保存；本地资料不是公开链上元数据。仅已发布媒体可以插入文章；图片使用 Markdown 图片语法，音视频使用普通链接。
 - Tags 通过额外的 `MAP ADD tags ... | AIP ...` 输出签名；空集合不产生输出，标签不进入 Markdown 正文，不实现层级、别名、合并或管理台。
+- SocialAction 使用标准 `MAP SET app=ownword type like|unlike|repost tx <txid> | AIP ...`；Reply 使用标准 Post 的 `context tx tx <txid>`。不新增私有社交协议。
+- 同一 BAP 对同一目标只允许一个有效 Repost；重复 Repost 拒绝。Like/Unlike 保留历史，最新动作决定当前态度。评论树第 3 层只读，回复草稿按 BAP 隔离持久化。
 - 禁止设计 Custom Post、Reply、Follow 或 Friend 协议。第 7.5 节的 `ownword.*` 签名 MAP 修订元数据是 v0.2.0 历史实现，不符合[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)，已标记 legacy。[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性) 已正式登记临时例外：迁移关闭前，新修订继续使用 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 这三个既有字段；例外仅覆盖这三个字段的既有字段名、位置与语义，不新增、不扩展；迁移关闭后失效，迁移要求见第 12 节。Post 类型、B 载荷和 AIP 协议保持标准语义，不能将 Reply 引用解释为修订。
 - Draft 可修改；Published 不可覆盖；Revision 追加历史。
 - 本域前端只在浏览器本地持久化 Draft，按作者 BAP 隔离；Review、发布操作与恢复材料不落盘。钱包切换清空当前 Review 与未保存输入，草稿保留，重新连接后按 BAP 加载。
@@ -101,8 +124,11 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 | 13 | `ACC-13` | 媒体作为独立 Content Post 发布并可在文章中引用；本地库资料按 BAP 隔离，不显示为未经协议验证的公开元数据。 |
 | 14 | `ACC-14` | Tags 随文章或媒体签名发布，公开页可展示并按标签查询；旧 Revision 标签不被新版本覆盖。 |
 | 15 | `ACC-15` | 未发布媒体不能插入文章；已发布媒体的删除/引用保护正确，资源不可用不影响文章正文与签名结论。 |
+| 16 | `ACC-16` | Like/Unlike 与 Repost 均经当前值 Review 和 Wallet 授权；计数、当前态度与重复提交行为正确，Repost 不可撤销。 |
+| 17 | `ACC-17` | Reply 作为标准 Post 发布并进入最多 3 层评论树；第 3 层只读，对第 3 层的回复展平为兄弟节点，旧数据按根评论兼容。 |
+| 18 | `ACC-18` | 社交动作取消、失败或切换 Identity 时不显示虚假成功、unknown 或恢复入口；已提交动作保留原身份。 |
 
-> `ACC-*` 是验收场景编号，与本节第 7～15 项一一对应（`ACC-07` 对第 7 项，依此类推），场景见 [content.feature](../../contracts/acceptance/content.feature)与 v1.0.0 Content PRD；`REL-03`～`REL-05` 保持第 8 节关系编号。修订放行以关系结论为准：关系 `invalid`、没有作者归属、没有唯一最新叶子（含历史并行 `conflict`）时阻止；历史覆盖不完整（`incomplete`）本身不阻止，存在唯一最新叶子时按当前已知最新放行。单条读取 202 同时表示作者未归属或关系不完整，不单独等于不可修订；已归属内容仍展示作者，并按当前已知最新修订。`ACC-09` 的第三方互通验证依赖 Revision 公开协议迁移，迁移关闭后单独验收，不作为本轮发布阻塞；其余编号按当前设计验收。页面展示不暴露内部关系枚举，只用「第 N 版」「并行」「历史不完整」「历史版本」等用户语言。
+> `ACC-*` 是验收场景编号，与本节第 7～18 项一一对应（`ACC-07` 对第 7 项，依此类推），场景见 [content.feature](../../contracts/acceptance/content.feature)与 v1.0.0 Content PRD；`REL-03`～`REL-07` 保持第 8 节关系编号。修订放行以关系结论为准：关系 `invalid`、没有作者归属、没有唯一最新叶子（含历史并行 `conflict`）时阻止；历史覆盖不完整（`incomplete`）本身不阻止，存在唯一最新叶子时按当前已知最新放行。单条读取 202 同时表示作者未归属或关系不完整，不单独等于不可修订；已归属内容仍展示作者，并按当前已知最新修订。`ACC-09` 的第三方互通验证依赖 Revision 公开协议迁移，迁移关闭后单独验收，不作为本轮发布阻塞；其余编号按当前设计验收。页面展示不暴露内部关系枚举，只用「第 N 版」「并行」「历史不完整」「历史版本」等用户语言。
 
 ## 12. 待确认
 

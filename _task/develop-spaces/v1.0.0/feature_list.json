@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "d4-social-comment-design",
+  "activeFeature": "d5-explorer-find-e2e-design",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -29,7 +29,7 @@
       {
         "path": "../../../backend/metanet4j-component",
         "branch": "dev",
-        "commit": "dac105d3143590e56794bf079caf74885b909107",
+        "commit": "035fd06dfbd6bce6c2c1814870911637c4e80fc7",
         "upstream": "origin/dev"
       },
       {
@@ -146,8 +146,8 @@
         "ADR-002 钱包 Social 编码能力验证完成或形成阻塞裁决",
         "原型 r8 Social/Comment 无快照对齐完成"
       ],
-      "status": "in-progress",
-      "evidence": "D4 已启动，正在冻结 Social/Comment 协议映射、生产 Contracts 与轮换残留快照清理。"
+      "status": "needs-review",
+      "evidence": "D4 已交付 Social/Comment 核心认知、Contracts、前后端设计与 44 个 Content 场景；评论树/分页/Repost/作者流已冻结，只读评审 P0 3/3、P1 9/9 关闭。证据 evidence/d4-design-20261219-123000.md。"
     },
     {
       "id": "d5-explorer-integration-design",
@@ -163,8 +163,8 @@
         "r6 A06–A08、B01–B02 有页面规格与验收映射",
         "公开页加载/空/失败/未连接/320/中英/深浅主题矩阵完整"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "in-progress",
+      "evidence": "D5 已启动，正在核对 Explorer/Find 原型增量、E2E 数据模块与几何/视觉基线。"
     },
     {
       "id": "i0-integration-baseline",

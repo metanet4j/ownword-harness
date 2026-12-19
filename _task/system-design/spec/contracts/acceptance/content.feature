@@ -258,3 +258,103 @@ Feature: Content publication revision and public reading remain verifiable
     Then the media size is accepted
     And a payload of 2 MiB plus one byte is rejected with CONTENT_TOO_LARGE
     And a rawTx hex string exceeding 12 MiB is rejected with INVALID_TRANSACTION
+
+  @S01-A @social
+  Scenario: Like creates one current positive action
+    Given the current BAP has not liked the target content
+    When the user confirms Like and the Wallet approves
+    Then a like action is synchronized and the count increases once
+    And repeated clicks do not submit duplicate concurrent actions
+
+  @S01-B @social
+  Scenario: Unlike withdraws the current positive action
+    Given the current BAP has liked the target content
+    When the user confirms Unlike and the Wallet approves
+    Then an unlike action is appended
+    And the current viewer state and count are updated
+
+  @S02-A @social
+  Scenario: Reply publishes a new signed Post
+    Given the current BAP has a valid reply draft
+    When the user reviews the current reply and the Wallet approves
+    Then a new Post with the target context is synchronized
+    And it appears in the target detail and the reply author homepage
+
+  @S02-B @S02-C @social
+  Scenario: Comment tree keeps three layers and migrates legacy replies
+    Given the target has root second-level and third-level comments
+    And an old Reply from Mongo or a fixture lacks hierarchy fields
+    When the comment tree is opened
+    Then the old Reply is shown as a root comment
+    And the third-level comments are read-only
+    And the total count includes every level
+
+  @S02-D @social
+  Scenario: A reply to a third-level comment is flattened as a sibling
+    Given a third-level comment exists under a second-level parent
+    When a reply targets the third-level comment
+    Then the stored reply target remains the third-level txid
+    And the display keeps it under the same second-level parent at depth three
+    And no fourth layer is created
+
+  @S03-A @social
+  Scenario: Repost amplifies the original without copying it
+    Given the current BAP has not reposted the target
+    When the user confirms Repost and the Wallet approves
+    Then a repost action is synchronized
+    And the author homepage shows a repost card referencing the original
+    And the original author and bytes remain unchanged
+
+  @S03-B @social
+  Scenario: Duplicate Repost is rejected
+    Given the current BAP already reposted the target
+    When the user attempts another Repost
+    Then the backend returns 409 REPOST_CONFLICT
+    And the interface explains the existing record
+
+  @S04-A @S04-B @social
+  Scenario: Social failures and identity switches do not create recovery state
+    Given a social Review or submission is in progress
+    When the Wallet rejects the request or the user switches Identity
+    Then the interface shows cancellation or the real error
+    And no unknown recovery action is offered
+    And already submitted actions remain under the original Identity
+
+  @S05-A @social
+  Scenario: Social controls fit narrow screens and keyboard use
+    Given the content card or detail is open at 320px
+    When the user performs Like Reply or Repost
+    Then there is no horizontal overflow
+    And controls have accessible names visible focus and non-color status
+
+  @S01-C @S04-C @protocol
+  Scenario: Social sync rejects malformed actions and replays identical transactions
+    Given a social action has an invalid MAP missing AIP or mismatched BAP
+    When it is submitted
+    Then the backend returns INVALID_PROTOCOL SIGNATURE_INVALID or IDENTITY_MISMATCH as applicable
+    And an identical previously synchronized transaction replays with 200
+    And the same TxID with another author returns 409 OPERATION_CONFLICT
+
+  @S01-D @social-read
+  Scenario: Social summary exposes counts viewer state and real failures
+    Given a target has synchronized likes reposts and comments
+    When the summary is read with and without viewerBapId
+    Then counts include all synchronized records
+    And viewer is null when no viewer is supplied
+    And a storage failure returns 503 instead of zero counts
+
+  @S02-E @social-read
+  Scenario: Comment pagination supports a complete detail tree
+    Given more than one page of root and child comments exists
+    When the reader follows nextCursor and childrenNextCursor and deduplicates by TxID
+    Then the complete three-level tree is loaded
+    And INVALID_CURSOR and INVALID_LIMIT are returned for invalid paging input
+    And a mid-load failure keeps loaded nodes and shows incomplete coverage
+
+  @S03-C @social-read
+  Scenario: Author stream merges reposts and preserves unavailable targets
+    Given an author has content and reposts including an unavailable target
+    When the public author stream is read
+    Then content and repost cards are merged and ordered by the server
+    And each repost target includes the original author when available
+    And an unavailable target remains visible with target null

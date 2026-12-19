@@ -13,7 +13,7 @@
 ## 当前基线
 
 - 前端：`frontend/ownword-web`，`dev @ 6702e4f`（`d0860bd` 之上的 README 基线更新）。
-- 后端：`backend/metanet4j-component`，`dev @ dac105d`（含库存索引与 Tags 投影 DDL 设计）。
+- 后端：`backend/metanet4j-component`，`dev @ 035fd06`（含库存索引、Tags 与 Social 投影 DDL 设计）。
 - 原型：`_task/prototype-worktree/ownword-v0.1.0/ownword-prototype`，`codex/prototype-v0.1.0 @ cafdbfd`，`v1.0.0-r7`。
 - E2E：`frontend/ownword-e2e`，`main @ affe467`。
 - 批准计划：`_task/develop-spaces/v1.0-refactor/doc/实施计划-v1.0.0原型新增-20261218-231217.md`。

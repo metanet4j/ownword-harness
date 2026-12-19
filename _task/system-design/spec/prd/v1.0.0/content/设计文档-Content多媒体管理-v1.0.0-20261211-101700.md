@@ -297,7 +297,7 @@ Proof 展开区增加“标签签名”状态和标签值列表，与内容签�
 
 Like/Unlike 点击后进入确认，显示当前 Identity、目标内容与公开影响；Wallet 批准后更新状态和计数。重复点击只提交一次当前动作，已点赞时再次点击进入 Unlike。
 
-Reply 打开 Markdown 回复编辑器，顶部显示目标内容和作者。回复草稿按 BAP 隔离保存，Review 展示当前回复文字和目标 TxID；发布后回复作为新 Post 出现在目标详情和回复者主页，并在目标内容下方显示“Replying to …”。回复不改变原内容作者，也不自动形成多层评论树管理界面。
+Reply 打开 Markdown 回复编辑器，顶部显示目标内容和作者。回复草稿按 BAP + 目标 TxID 隔离保存，使用独立 localStorage 键，不进入 Content 工作区草稿列表；Review 展示当前回复文字和目标 TxID。发布后回复作为新 Post 出现在目标详情和回复者主页，并在目标内容下方显示“Replying to …”。回复不改变原内容作者，也不自动形成多层评论树管理界面。
 
 评论列表对齐后端 `BsocialReplyDO` / `BsocialReply` 的 v0.1 兼容模型：整个评论树最多 3 层，根评论为第 1 层，第 2 层可回复，第 3 层只读；如出现对第 3 层的回复，按后端 `replyRootChildTxId` 语义展平到第 2 层下。公开主页内容卡片提供“查看 N 条评论”的展开入口，详情页默认展示完整评论树。原型记录保留 `contentTxId`、`rootReply`、`rootChildReply`、`canReply`、`replyTxId`、`replyRootTxId`、`replyRootChildTxId` 与 `commentCount`；旧 Reply 数据缺少这些字段时按根评论迁移，不破坏已有事件。
 
@@ -379,12 +379,16 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 | T05-A | 已发布文章创建修订 | 修改标签并发布 | 新 Revision 使用新标签，旧版本标签保持不变 |
 | S01-A | 当前 Identity 未点赞目标内容 | 确认 Like 并批准 | 生成 like 记录，按钮与计数更新，重复点击不重复提交 |
 | S01-B | 当前 Identity 已点赞目标内容 | 确认 Unlike 并批准 | 生成 unlike 记录，点赞状态与计数撤回 |
+| S01-C | 社交动作协议非法或同 TxID 重放 | 提交同步 | 返回对应协议/签名/归属错误；同内容重放 200，换作者 409 |
+| S01-D | 目标已有社交记录 | 读取摘要 | 计数与 viewer 正确；无 viewer 时 null；读取失败 503 |
 | S02-A | 当前 Identity 输入有效回复 | Review 后批准发布 | 生成带目标 TxID 的新 Post，出现在详情与回复者主页 |
 | S02-B | 目标内容已有根、二级、三级评论 | 展开主页评论或打开详情 | 按 3 层展示，总数包含全部层级，三级评论只读 |
-| S02-C | 旧 Reply 数据缺少评论层级字段 | 打开目标详情 | 迁移为根评论，既有回复不丢失 |
+| S02-C | 旧 Reply 数据缺少评论层级字段（Mongo/夹具） | 打开目标详情 | 按根评论兼容展示；本期不新增 Mongo→PostgreSQL 迁移 |
 | S02-D | 对三级评论尝试回复 | 检查 UI 或调用模型 | UI 不提供 Reply；模型如收到请求，按后端语义展平为第 3 层，不产生第 4 层 |
+| S02-E | 根评论与子评论均有多页 | 跟随游标加载详情 | 去重后得到完整 3 层树；非法游标/limit 报错；中途失败保留已加载并提示 |
 | S03-A | 当前 Identity 未转发目标内容 | 确认 Repost 并批准 | 生成 repost 记录，主页显示转发卡片，原作者与正文不变 |
 | S03-B | 当前 Identity 已转发同一目标 | 再次尝试 Repost | 阻止重复转发并说明已有记录 |
+| S03-C | 作者有内容与 Repost，含不可读目标 | 读取公开作者流 | 服务端合并排序；目标有原作者；不可读目标 target=null |
 | S04-A | 社交动作取消或失败 | 完成对应场景 | 显示取消或真实错误，不显示虚假成功，无 unknown/恢复入口 |
 | S04-B | Review 或提交后切换 Identity | 继续操作 | 未提交 Review 与输入清空；已提交操作保留在原 Identity 下 |
 | S05-A | 320px、键盘、中英、浅深主题 | 完成 Like、Reply、Repost | 无页面横向溢出，焦点可见，状态不只靠颜色 |

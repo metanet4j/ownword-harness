@@ -29,6 +29,8 @@
 
 布局判别依据协议字段和输出用途，不使用字段数 16/22 判断 Revision。
 
+Reply 仍在内容输出的 MAP 中使用标准 `context tx tx <targetTxid>`；目标 TxID 只要求 64 位十六进制，不要求已同步。同步回执 `kind` 枚举为 `content-post | content-revision | content-reply`。`PostProtocol` 的字段判别、Reply 与 Tags 双输出改造在 I4 一次完成。
+
 ### 2.1 Tags 规则
 
 - 最多 5 个，每个 1～24 个 Unicode 字符。

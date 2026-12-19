@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-d4-social-comment-design",
+  "activeItem": "v1.0.0-d5-explorer-find-e2e-design",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2516,7 +2516,7 @@
     {
       "id": "v1.0.0-d4-social-comment-design",
       "name": "v1.0.0 Social 与评论设计",
-      "status": "in-progress",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
       "goal": "冻结 Like/Unlike/Reply/Repost 与三层评论的生产 Contracts、核心认知、前后端设计，清理轮换残留快照。",
@@ -2533,7 +2533,29 @@
       "evidence": [
         "2026-12-19 D4 启动；现有 Like/Reply/关系基础已实现，Repost/评论树/生产契约待补。"
       ],
-      "nextStep": "完成 Social/Comment 协议映射与 Contracts 草案。"
+      "nextStep": "D4 只读评审 P0/P1 清零，提交根仓库后进入 D5 Explorer/Find 与 E2E 几何设计。"
+    },
+    {
+      "id": "v1.0.0-d5-explorer-find-e2e-design",
+      "name": "v1.0.0 Explorer/Find 与 E2E 几何设计",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "收口 Explorer/Find 原型新增、E2E 数据模块与几何/视觉基线，形成 I5 实施入口。",
+      "scope": "Explorer/Find 核心认知、前端设计、E2E 数据/几何/视觉方案与验收；不改业务代码。",
+      "dependencies": [
+        "v1.0.0-d4-social-comment-design"
+      ],
+      "doneCriteria": [
+        "Find 960px 内容轴与身份详情布局一致",
+        "公开主页整合媒体/Tags/Social/Comment 与返回链路",
+        "E2E 数据模块与几何/视觉基线覆盖新增场景",
+        "D0–D5 设计评审与提交收口"
+      ],
+      "evidence": [
+        "2026-12-19 D5 启动；现有 Explorer 已实现基础公开主页，Find 与整合设计待补。"
+      ],
+      "nextStep": "完成 Explorer/Find 版本设计与 E2E 几何/视觉方案。"
     }
   ]
 }
