@@ -146,3 +146,115 @@ Feature: Content publication revision and public reading remain verifiable
     And no content row is written for "TX3"
     And "TX1" "TX2a" and "TX2b" remain readable at their own transaction ids
     And the interface shows "存在多个版本" and does not offer a revision entry
+
+  @M01-A @media
+  Scenario: Media library lists local and published media for the current identity
+    Given the current BAP has local and published media
+    When the user opens the Media tab
+    Then the library shows preview title MIME size duration status and usage for each item
+    And media from another BAP is not shown
+
+  @M02-A @M02-B @media
+  Scenario: Upload validates each file without blocking other files
+    Given the user selects a valid PNG and a file exceeding 2 MiB
+    When upload completes
+    Then the PNG is stored locally
+    And the oversized file shows a validation error
+    And the valid file remains available
+
+  @M03-A @media
+  Scenario: Local media metadata is isolated and not presented as public
+    Given a local media item has a title and note
+    When the user refreshes or reconnects as the same BAP
+    Then the local metadata is restored
+    And the public page does not display the local title or note as signed metadata
+
+  @M04-A @M04-B @media
+  Scenario: Delete protects published and referenced media
+    Given a media item is published or referenced by a draft
+    When the user attempts to delete it
+    Then deletion is disabled with an explanation
+    And an unpublished unreferenced item can be deleted
+
+  @M05-A @M05-B @media
+  Scenario: Media publishes as an independent signed Content Post
+    Given a valid local media item and current Review value
+    When the Wallet signs and broadcasts and contents sync returns 200
+    Then a new media txid is readable with MIME bytes author and Proof
+    And cancellation or failure keeps the local media without recovery state
+
+  @M06-A @M06-B @M06-C @media
+  Scenario: Only published media can be inserted into Markdown
+    Given the media selector contains local and published items
+    When the user inserts a published image or audio video item
+    Then the editor receives the public Markdown image or link syntax
+    And local media cannot be inserted
+
+  @M07-A @M08-A @M08-B @media
+  Scenario: Media rendering is consistent and resource failure is isolated
+    Given the same published media appears in preview Review private reading and public reading
+    When the media resource is available
+    Then all surfaces resolve the same txid MIME and bytes
+    And when the resource fails the article text and signature conclusion remain readable
+
+  @M09-A @M10-A @media
+  Scenario: Public homepage and account switching handle media correctly
+    Given published media exists for the current BAP
+    Then it appears in the public mixed stream and type filter
+    And switching BAP clears the current Review and loads the other BAP media library
+
+  @T01-A @T01-B @T01-C @tags
+  Scenario: Tags enforce product limits and normalization
+    Given the tag editor has four tags
+    When the user adds a duplicate blank or 25 Unicode character tag
+    Then the invalid tag is rejected with a specific message
+    And a fifth valid tag can be added but a sixth is blocked
+
+  @T02-A @tags
+  Scenario: Tags Review displays current values without expiry
+    Given the user changes draft tags after opening Review
+    When the user reopens Review
+    Then Review displays the current tags
+    And no Review expired or snapshot state is shown
+
+  @T03-A @T03-B @tags
+  Scenario: Public tag results combine articles and media
+    Given published articles and media share a tag
+    When a visitor opens the tag result page
+    Then both content types appear with pagination
+    And an empty result or query failure is shown explicitly
+
+  @T04-A @tags
+  Scenario: Tag Proof is independently verifiable
+    Given a published content transaction has a Tags output
+    When Proof is displayed
+    Then the Tags output and its AIP signature are traceable to the same BAP ID
+
+  @T05-A @tags
+  Scenario: Tag-only changes create a new Revision without changing old tags
+    Given a published article has body digest D1 and tag writing
+    When the author publishes the same body with tag ownership
+    Then a new Revision is created
+    And the old version keeps tag writing
+
+  @X01 @media @tags
+  Scenario: Media and tag interactions fit narrow screens and keyboard use
+    Given the media library or tag editor is open at 320px
+    Then there is no horizontal overflow
+    And upload filter insert and tag controls are keyboard reachable
+
+  @M05-C @T01-D @protocol
+  Scenario: Content protocol accepts separate Tags output and rejects malformed layouts
+    Given a content output and a separate Tags output each carry a valid AIP for the same BAP
+    Then synchronization accepts the transaction
+    And an inline MAP ADD tags script is rejected with INVALID_PROTOCOL
+    And a missing Tags AIP is rejected with INVALID_PROTOCOL
+    And an invalid Tags AIP signature is rejected with SIGNATURE_INVALID
+    And a Tags signer from another BAP is rejected with IDENTITY_MISMATCH
+
+  @M02-C @media-boundary
+  Scenario: Media size and raw transaction limits are enforced at the boundary
+    Given a media payload of exactly 2 MiB
+    Then the media size is accepted
+    And a payload of 2 MiB plus one byte is rejected with CONTENT_TOO_LARGE
+    And a rawTx hex string exceeding 12 MiB is rejected with INVALID_TRANSACTION

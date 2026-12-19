@@ -27,15 +27,16 @@
 
 | 属性 | 约束 |
 | --- | --- |
-| `id: UUID` | 本地唯一标识 |
-| `txid?: string` | 发布后唯一、不可变 |
-| `authorBapId: string` | 必填、不可变 |
-| `type: POST` | 内容沿用 BitcoinSchema Post；界面展示分类不改变协议类型 |
-| `content: text / binary` | 内容载荷；Draft 可修改，发布后不可变；公开媒体读取按协议解析 |
-| `mediaType: MIME string` | 必填，发布后不可变；文字编辑固定为 `text/markdown`，公开读取可识别支持的图片、视频和音频 |
-| `encoding: string` | 发布后不可变；Markdown 使用 UTF-8，二进制媒体遵循实际协议编码，不强制转成文本 |
-| `status` | 必填，遵循 Content 产品状态机 |
-| `publishedAt?: datetime` | 发布后必填、不可变 |
+| CT-A01 `id: UUID` | 本地唯一标识 |
+| CT-A02 `txid?: string` | 发布后唯一、不可变 |
+| CT-A03 `authorBapId: string` | 必填、不可变 |
+| CT-A04 `type: POST` | 内容沿用 BitcoinSchema Post；界面展示分类不改变协议类型 |
+| CT-A05 `content: text / binary` | 内容载荷；Draft 可修改，发布后不可变；公开媒体读取按协议解析 |
+| CT-A06 `mediaType: MIME string` | 必填，发布后不可变；文字编辑固定为 `text/markdown`，公开读取可识别支持的图片、视频和音频 |
+| CT-A07 `encoding: string` | 发布后不可变；Markdown 使用 UTF-8，二进制媒体遵循实际协议编码，不强制转成文本 |
+| CT-A08 `status` | 必填，遵循 Content 产品状态机 |
+| CT-A09 `publishedAt?: datetime` | 发布后必填、不可变 |
+| CT-A10 `tags: string[]` | 默认空数组；最多 5 个，每个 1～24 个 Unicode 字符，去首尾空白、忽略大小写去重；公开值随 Post 签名，修订创建新版本且不覆盖旧版本标签 |
 
 ### 7.5 `ContentRevision`
 
@@ -53,6 +54,7 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 | --- | --- | --- | --- | --- |
 | REL-03 | BAP Identity | publishes | Content | 1 : N；作者以 BAP ID 标识 |
 | REL-04 | Content | revises | Content | 1 : N；版本关系遵循 §7.5 |
+| REL-05 | Content | references | Content（媒体） | 0 : N；仅引用已发布媒体，文章通过已签名 Markdown 中的公开 URL 表达；引用不转移媒体所有权，也不替代媒体自身签名 |
 
 ## 9. 状态
 
@@ -73,11 +75,15 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 
 `PUBLISHED` 不自动回退（2026-12-04 产品裁决）：reorg 或证据失效只降低确认展示，例如确认字段显示 `-` 或省略，内容状态保持 `PUBLISHED`，不自动改回 `DRAFT` 或 `FAILED`。本期不提供人工撤稿；未来是否提供人工处置待确认。
 
+媒体上传、本地保存、预览、播放与删除保护是本地操作状态，不新增 Content 产品状态；只有媒体独立 Post 发布成功才进入 `PUBLISHED`。
+
 ## 10. 界限
 
 ### 10.3 Content
 
 - 文字编辑与发布使用 `Post + Markdown + UTF-8 + BitcoinSchema`；1.0.0 支持独立媒体 Post 的创建与发布，以及标准 Tags 输出；不实现通用 Attachment。公开主页可以读取第 6.2 节约定的独立媒体 Post。
+- 媒体库字节与本地标题、备注、原始文件名按 BAP 隔离保存；本地资料不是公开链上元数据。仅已发布媒体可以插入文章；图片使用 Markdown 图片语法，音视频使用普通链接。
+- Tags 通过额外的 `MAP ADD tags ... | AIP ...` 输出签名；空集合不产生输出，标签不进入 Markdown 正文，不实现层级、别名、合并或管理台。
 - 禁止设计 Custom Post、Reply、Follow 或 Friend 协议。第 7.5 节的 `ownword.*` 签名 MAP 修订元数据是 v0.2.0 历史实现，不符合[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性)，已标记 legacy。[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性) 已正式登记临时例外：迁移关闭前，新修订继续使用 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 这三个既有字段；例外仅覆盖这三个字段的既有字段名、位置与语义，不新增、不扩展；迁移关闭后失效，迁移要求见第 12 节。Post 类型、B 载荷和 AIP 协议保持标准语义，不能将 Reply 引用解释为修订。
 - Draft 可修改；Published 不可覆盖；Revision 追加历史。
 - 本域前端只在浏览器本地持久化 Draft，按作者 BAP 隔离；Review、发布操作与恢复材料不落盘。钱包切换清空当前 Review 与未保存输入，草稿保留，重新连接后按 BAP 加载。
@@ -92,8 +98,11 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 | 10 | `ACC-10` | 基于已有后继的旧版发起的修订被拒绝；该前版与其后继保持可读，原草稿保留，用户可刷新到最新版后重新应用。 |
 | 11 | `ACC-11` | 正文与上一版完全相同的修订不产生新版本；不新增内容版本，原版本保持可读。 |
 | 12 | `ACC-12` | 所有链上交易按 TxID 全局幂等：内容写侧由 `idempotency_record`（`CONTENT_SYNC`）承载，同一 TxID 的重复同步、并发同步只产生一份内容记录；同 TxID 同 `bapId` 重放 200，换 `bapId` 返回 409 `OPERATION_CONFLICT`，不把 503 当作正常结果。 |
+| 13 | `ACC-13` | 媒体作为独立 Content Post 发布并可在文章中引用；本地库资料按 BAP 隔离，不显示为未经协议验证的公开元数据。 |
+| 14 | `ACC-14` | Tags 随文章或媒体签名发布，公开页可展示并按标签查询；旧 Revision 标签不被新版本覆盖。 |
+| 15 | `ACC-15` | 未发布媒体不能插入文章；已发布媒体的删除/引用保护正确，资源不可用不影响文章正文与签名结论。 |
 
-> `ACC-*` 是验收场景编号，与本节第 7~12 项一一对应（`ACC-07` 对第 7 项，依此类推），场景见 [content.feature](../../contracts/acceptance/content.feature)；`REL-03`、`REL-04` 保持第 8 节关系编号。修订放行以关系结论为准：关系 `invalid`、没有作者归属、没有唯一最新叶子（含历史并行 `conflict`）时阻止；历史覆盖不完整（`incomplete`）本身不阻止，存在唯一最新叶子时按当前已知最新放行。单条读取 202 同时表示作者未归属或关系不完整，不单独等于不可修订；已归属内容仍展示作者，并按当前已知最新修订。`ACC-09` 的第三方互通验证依赖 Revision 公开协议迁移，迁移关闭后单独验收，不作为本轮发布阻塞；其余编号按当前设计验收。页面展示不暴露内部关系枚举，只用「第 N 版」「并行」「历史不完整」「历史版本」等用户语言。
+> `ACC-*` 是验收场景编号，与本节第 7～15 项一一对应（`ACC-07` 对第 7 项，依此类推），场景见 [content.feature](../../contracts/acceptance/content.feature)与 v1.0.0 Content PRD；`REL-03`～`REL-05` 保持第 8 节关系编号。修订放行以关系结论为准：关系 `invalid`、没有作者归属、没有唯一最新叶子（含历史并行 `conflict`）时阻止；历史覆盖不完整（`incomplete`）本身不阻止，存在唯一最新叶子时按当前已知最新放行。单条读取 202 同时表示作者未归属或关系不完整，不单独等于不可修订；已归属内容仍展示作者，并按当前已知最新修订。`ACC-09` 的第三方互通验证依赖 Revision 公开协议迁移，迁移关闭后单独验收，不作为本轮发布阻塞；其余编号按当前设计验收。页面展示不暴露内部关系枚举，只用「第 N 版」「并行」「历史不完整」「历史版本」等用户语言。
 
 ## 12. 待确认
 
@@ -102,5 +111,6 @@ v0.2.0 曾通过 OwnWord 命名空间的 MAP 元数据（`ownword.revision`、`o
 | 编号 | 待确认事项 |
 | --- | --- |
 | 6 | **公开媒体读取**：由 Content 与 Indexer 实施任务验证已有媒体 Post 的 MIME、编码、载荷获取和作者签名归属，并明确受支持格式与不可用状态；页面资源地址只是读取引用，不能替代原始内容及链上来源。 |
+| 7 | **Tags 协议与钱包编码**：标准 `MAP ADD tags ... | AIP ...` 的额外输出、AIP 覆盖、重复/空标签规则与第三方解析需用真实交易向量验证；Yours Wallet 自定义编码能力由 D3 实测关闭。 |
 
 > **Revision 公开协议迁移**：`ownword.*` 私有 MAP 字段已标记 legacy。[共有核心认知 §5.5](../核心认知-共有.md#55-链上协议与互通性) 已正式登记 Content 三字段临时例外：迁移关闭前，新修订继续使用 `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 三个既有字段；例外仅覆盖这三个字段的既有字段名、位置与语义，不新增、不扩展，迁移关闭后停止并失效；例外只在 Content 分册登记，§5.5 全局规则不变。目标协议（BitcoinSchema 登记或其他公开协议）、字段映射、第三方解析方式和测试向量由 Content 与 Contracts 负责人在迁移设计中给出。第三方公开协议互通验证不作为本轮阻塞，迁移关闭后单独验收；本轮未验证第三方互通。两个设备几乎同时发布不纳入保证，并发写入不保证单线，是已知边界。

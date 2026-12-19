@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-d3-content-media-tags-design",
+  "activeItem": "v1.0.0-d4-social-comment-design",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2494,7 +2494,7 @@
     {
       "id": "v1.0.0-d3-content-media-tags-design",
       "name": "v1.0.0 Content 媒体与 Tags 设计",
-      "status": "in-progress",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
       "goal": "补齐 Content 媒体/Tags 核心认知、Domain、Contracts、前后端设计，冻结媒体上限/MIME 与钱包编码能力。",
@@ -2511,7 +2511,29 @@
       "evidence": [
         "2026-12-19 D3 启动；现有内容写侧与媒体读侧已实现，媒体库/Tags 与生产契约待补。"
       ],
-      "nextStep": "完成 Content 媒体/Tags 核心认知与 Contracts 草案。"
+      "nextStep": "D3 只读评审 P0/P1 清零，提交根仓库后进入 D4 Social 与评论设计。"
+    },
+    {
+      "id": "v1.0.0-d4-social-comment-design",
+      "name": "v1.0.0 Social 与评论设计",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md",
+      "goal": "冻结 Like/Unlike/Reply/Repost 与三层评论的生产 Contracts、核心认知、前后端设计，清理轮换残留快照。",
+      "scope": "Social/Comment 核心认知、Domain、Contracts、前后端实现设计、PRD 与验收；不改业务代码。",
+      "dependencies": [
+        "v1.0.0-d3-content-media-tags-design"
+      ],
+      "doneCriteria": [
+        "S01–S05 全部子场景与 T/S/X 编号有设计落点",
+        "Social/Comment 同步、查询、分页、错误码与幂等冻结",
+        "轮换残留快照比较形成明确无快照改造方案",
+        "公开主页/Reader 评论入口与返回链路完整"
+      ],
+      "evidence": [
+        "2026-12-19 D4 启动；现有 Like/Reply/关系基础已实现，Repost/评论树/生产契约待补。"
+      ],
+      "nextStep": "完成 Social/Comment 协议映射与 Contracts 草案。"
     }
   ]
 }

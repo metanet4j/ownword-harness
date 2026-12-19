@@ -2,14 +2,14 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 11:50 +08:00
-**Active Feature:** `d3-content-media-tags-design`
-**Status:** D0 已提交 `a0af8bb`，D1/D2 已 needs-review；D3 in-progress。
+**Last Updated:** 2026-12-19 12:20 +08:00
+**Active Feature:** `d4-social-comment-design`
+**Status:** D0 已提交 `a0af8bb`，D1–D3 已 needs-review；D4 in-progress。
 
 ## What's Done
 
 - [x] 建立 v1.0.0 harness、功能清单与验证入口。
-- [x] 核实根仓库 `3cc4759`、前端 `d0860bd`、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`；前端 README 更新后基线 `6702e4f`，后端库存索引 DDL 提交后基线 `c041661`。
+- [x] 核实根仓库 `3cc4759`、前端 `d0860bd`、后端 `6af5d1a`、原型 `cafdbfd`、E2E `affe467`；前端 README 更新后基线 `6702e4f`，后端库存索引与 Tags DDL 提交后基线 `dac105d`。
 - [x] 启动原型 4311 与 E2E 5090 预览，保存 1440/390 基线截图。
 - [x] 建立 v1.0.0 版本清单与 PRD 入口，删除 v0.1.0 清单并继承未关闭门禁。
 - [x] 更新共有核心认知、支撑域、Identity/Content/Supporting BDD 与 Content PRD 冲突断言。
@@ -20,16 +20,17 @@
 - [x] D0 只读评审、最终链接/格式校验与根仓库提交（`a0af8bb`）。
 - [x] D1 冻结 OWB2/Contracts/迁移/库存/轮换方案，只读评审 P0/P1 清零；后端索引 DDL 提交 `c041661`。
 - [x] D2 交付 Identity 方案 C、A01–A03、profile/轮换去快照与 47 个场景，只读评审 P0=0、P1 清零。
+- [x] D3 交付媒体/Tags 设计与 31 个场景，钱包 noSend 实测通过，ADR-002 已修订；Tags DDL 提交 `dac105d`。
 
 ## What's In Progress
 
-- [ ] D3 Content 媒体/Tags 核心认知、Contracts、前后端设计与钱包编码取证。
+- [ ] D4 Social/Comment 核心认知、Contracts、前后端设计与评论树。
 
 ## What's Next
 
-1. 完成 D3 Content 媒体/Tags 核心认知与 Contracts。
-2. 补前后端实现设计与钱包编码取证方案。
-3. 提交根仓库后进入 D4 Social 与评论设计。
+1. 完成 D4 Social/Comment 协议映射与 Contracts。
+2. 补前后端实现设计与评论树验收。
+3. 提交根仓库后进入 D5 Explorer/Find 与 E2E 几何设计。
 
 ## Blockers / Risks
 

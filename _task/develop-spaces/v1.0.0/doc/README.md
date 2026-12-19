@@ -5,5 +5,7 @@
 - [D0 版本治理验证记录](../evidence/d0-governance-20261219-110000.md)
 - [D1 Artifact 设计证据](../evidence/d1-design-20261219-113000.md)
 - [D2 Identity 设计证据](../evidence/d2-design-20261219-115000.md)
+- [D3 钱包编码能力实测](../evidence/d3-wallet-encoding-20261219-121500.md)
+- [D3 Content 媒体与 Tags 设计证据](../evidence/d3-design-20261219-120000.md)
 
 本目录只放实施补充记录；产品事实与设计正文在 `_task/system-design/spec`。

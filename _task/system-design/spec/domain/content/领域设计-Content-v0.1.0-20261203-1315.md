@@ -1,6 +1,7 @@
 # Content 领域设计（OwnWord v0.1.0）
 
 > 2026-12-18 Review 部分 superseded：ReviewSnapshot、PublicationJournal 与恢复状态由 [ADR-Review无快照](../../decisions/ADR-Review无快照-20261218-170000.md) 取代；本文 §4.6、§6.1、§6.2、§6.4 的发布与操作状态语义同属失效内容，当前以核心认知与 Contracts v0.2.0 为准，完整重写留 D3。
+> 2026-12-19 D3：媒体库、独立媒体、Tags 与标签查询的当前领域设计见 [Content v1.0.0 领域设计](领域设计-Content-v1.0.0-20261219-120000.md)；本文只保留 Markdown/Revision 稳定规则与历史实现依据。
 
 > 状态：needs-review。本文是 `SD-02` Content 的当前领域设计，按七维组织：目的、结构、功能、关系、属性、状态、边界；供评审，不声称已实现或已验收。
 > 范围：Content 属于当前 v1.0.0 产品交付范围；目标与进度见[当前版本清单](../../versions/v1.0.0.yaml)与[子域清单](../子域清单.md)。

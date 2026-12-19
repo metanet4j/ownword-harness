@@ -108,6 +108,8 @@
 
 以上 URL 只说明“公开地址中应包含可解析的媒体 TxID”这一形态，具体域名和路径属于部署设计，不是链上协议字段。地址必须指向可公开读取的解析服务，不能使用 `blob:`、浏览器本地路径、私有 API 或仅限当前浏览器可打开的哈希路由。
 
+生产模板由 Contracts v0.3.0 冻结：图片使用 `https://{publicOrigin}/api/v1/contents/{txid}/media`，音视频使用 `https://{publicOrigin}/share/{txid}`；`publicOrigin` 为部署配置。
+
 阅读方按以下顺序验证：
 
 1. 从 Markdown 提取图片或链接地址。
@@ -140,6 +142,10 @@ BitcoinSchema 定义了 [Attachments](../../../../../../reference/schema-master/
 - 空标签集合不产生 tags 输出；修订复制当前标签，修改标签后发布新 Revision，旧版本标签保持不变。
 - 原型输入规则：最多 5 个标签、每个最多 24 个 Unicode 字符、去除首尾空白、忽略大小写去重。该限制是 OwnWord 1.0.0 的界面决策，不是 BitcoinSchema 协议限制。
 - 不实现标签层级、别名、合并、颜色、统计面板或全局标签管理台。
+
+### 4.4.1 编码与签名责任
+
+OwnWord `ContentEncoder` 负责 B/MAP/AIP/tags 协议字节序列化；Yours Wallet 负责输入选择、交易组装、身份哈希签名、广播与回执。钱包原生不支持 MAP/AIP/tags 编码，不得设计不存在的钱包方法。Tags 使用独立第二 OP_RETURN，并与内容输出各自携带 AIP；布局按协议字段判别，不按字段数猜测 Revision。
 
 ### 4.5 社交动作协议边界
 
@@ -216,11 +222,11 @@ Search media…                 [All types ▾]       [Upload media]
 
 上传使用 S2 `FileTrigger` 与 `DropZone`，打开 Dialog：
 
-- 支持多文件和拖放；首版白名单为 JPEG、PNG、WebP、MP4、WebM、MP3、WAV、M4A。
-- 原型演示上限为每个文件 20 MiB；该值只用于原型，不是链上协议限制，生产上限需结合钱包、Indexer 和浏览器读取验证后冻结。
+- 支持多文件和拖放；生产白名单为 JPEG、PNG、WebP、GIF、MP4、WebM、MP3、M4A、WAV、MP4 Audio、M4A Audio、OGG，与 Contracts 12 种 MIME 一致，并保留 GIF/OGG 存量兼容。
+- 本期实现上限为每个文件 2 MiB；原型 20 MiB 仅用于演示。D3 已在 simulated yours-core 完成 2 MiB noSend 透传实测，节点 relay、反代 body、Indexer 与真实浏览器扩展接受度仍为外部门禁。
 - 每个文件单独显示名称、类型、大小、校验状态和失败原因；一个文件失败不阻止其他文件入库。
 - 成功暂存后进入媒体库，状态为 Local；暂存不等于发布。
-- 校验失败显示“格式不支持”或“超过 20 MiB”，保留用户重新选择的机会。
+- 校验失败显示“格式不支持”或“超过 2 MiB”，保留用户重新选择的机会。
 - 原型使用 IndexedDB 保存 Blob，使用对象 URL 预览，并在页面离开时释放；不把二进制写入现有 localStorage 发布日志。
 
 ### 6.4 媒体详情
@@ -415,9 +421,9 @@ PRD：content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 1. **产品范围**：胡先生已确认 v1.0.0 为唯一产品目标，范围见[v1.0.0 PRD 入口](../设计文档-OwnWord-v1.0.0-20261219-105000.md)。
 2. **发布顺序**：先发布媒体，再把公开地址插入文章；不实现原子发布。
 3. **公开元数据**：库标题和备注仅本地保存；公开媒体使用协议可验证信息，文章替代文本随 Markdown 签名。
-4. **格式与上限**：原型 20 MiB 不作为生产上限；D3 按钱包、Indexer、浏览器和 `rawTx` 限制取证后冻结唯一白名单与上限。
-5. **钱包编码能力**：按 ADR-002 验证 Yours Wallet 对媒体、Tags、Social 自定义 B/MAP/AIP 的实际支持；不支持时停止扩展并裁决。
-6. **生产 Contracts**：Tags、Social/Comment 的同步、查询、分页、错误码与幂等在 D3/D4 冻结。
+4. **格式与上限**：本期实现上限为 2 MiB，MIME 白名单为 Contracts 12 种；原型 20 MiB 仅用于演示。网络/部署上限仍是外部门禁。
+5. **钱包编码能力**：D3 已实测 Yours Wallet 可透传 opaque lockingScript 并执行身份哈希签名，但不原生编码 MAP/AIP/tags；ADR-002 已修订为 OwnWord 纯函数序列化、Wallet 交易执行。
+6. **生产 Contracts**：Tags 同步、查询、分页、错误码与幂等已在 v0.3.0 草案定义，待 D3 评审冻结；Social/Comment 在 D4 冻结。
 
 ## 14. 参考
 

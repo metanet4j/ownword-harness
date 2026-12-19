@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "d3-content-media-tags-design",
+  "activeFeature": "d4-social-comment-design",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -29,7 +29,7 @@
       {
         "path": "../../../backend/metanet4j-component",
         "branch": "dev",
-        "commit": "c041661104795e93ac18c1a23979e63f9b54806e",
+        "commit": "dac105d3143590e56794bf079caf74885b909107",
         "upstream": "origin/dev"
       },
       {
@@ -127,8 +127,8 @@
         "ADR-002 钱包媒体/Tags 编码能力验证完成或形成阻塞裁决",
         "Content PRD Review 失效/回复快照/unknown 场景按 ADR 重写"
       ],
-      "status": "in-progress",
-      "evidence": "D3 已启动，正在补齐 Content 媒体/Tags 核心认知、Contracts、前后端设计与钱包编码取证方案。"
+      "status": "needs-review",
+      "evidence": "D3 已交付媒体/Tags 核心认知、Domain、Contracts 草案、前后端设计与 31 个场景；钱包 noSend 实测通过，ADR-002 已修订；只读评审 P0/P1 清零。证据 evidence/d3-design-20261219-120000.md。"
     },
     {
       "id": "d4-social-comments-design",
@@ -146,8 +146,8 @@
         "ADR-002 钱包 Social 编码能力验证完成或形成阻塞裁决",
         "原型 r8 Social/Comment 无快照对齐完成"
       ],
-      "status": "not-started",
-      "evidence": ""
+      "status": "in-progress",
+      "evidence": "D4 已启动，正在冻结 Social/Comment 协议映射、生产 Contracts 与轮换残留快照清理。"
     },
     {
       "id": "d5-explorer-integration-design",
