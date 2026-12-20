@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "Supporting 18/18、Identity 47/47、Artifact 11/11、Content 15/15、Media 8/8、Tags 8/8、Social/Comments 13/13 已完成，整体 120/126；E2E 提交 2d92e71。Social 修复不可用 Repost 目标被拒绝（后端 1b06306）；后端 582 tests 通过。"
+      "evidence": "权威 BDD 126/126 全部通过；126 份结果 JSON、3,240 张截图，before/after SQL 与 12 组合矩阵审计无缺失。后端 582 tests 通过；前端 469 pass/18 skip，typecheck/build 通过。Explorer 修复评论失败伪造零计数（前端 7b03d51）；E2E 提交 a8445ec。发布候选与外部门禁见 doc/全量用户验收发布候选-20261220-130000.md；保持 needs-review。"
     }
   ]
 }

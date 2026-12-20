@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-20 12:45 +08:00
+**Last Updated:** 2026-12-20 13:05 +08:00
 **Active Feature:** `i7-full-user-acceptance`
 **Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；I7 全量用户验收 in-progress。
 
@@ -40,7 +40,9 @@
 - [x] I7 Media 8/8 Case；整体 99/126。
 - [x] I7 Tags 8/8 Case；整体 107/126。
 - [x] I7 Social/Comments 13/13 Case；整体 120/126。
-- [ ] I7 Explorer 6 个 Case 与最终复核。
+- [x] I7 Explorer 6/6 Case；权威 BDD 126/126 全部通过。
+- [x] 最终证据审计：126 JSON、3,240 截图、before/after SQL 与 12 组合矩阵无缺失。
+- [ ] 人工复核发布候选；当前保持 needs-review。
 
 ## What's Next
 
