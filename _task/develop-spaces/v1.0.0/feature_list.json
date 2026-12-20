@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "Supporting 18/18、Identity 47/47、Artifact 11/11 已完成，整体 76/126；E2E 提交 3f82d5b。显式 identityKey/销毁实现后端 8fc3008、前端 b6c9c0a；Artifact Picker 高度 P1（afb2bda）与绑定失败恢复暗示 P2（2308dcd）已修复并回归。"
+      "evidence": "Supporting 18/18、Identity 47/47、Artifact 11/11、Content 15/15 已完成，整体 91/126；E2E 提交 4d982e8。Content 修复 REVISION_CONFLICT 422、identityKey Revision/Reply 布局与 incomplete latestKnown（后端 62a3edb）；后端 581 tests 通过。"
     }
   ]
 }
