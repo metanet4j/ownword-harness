@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "Supporting 18/18、Identity 47/47、Artifact 11/11、Content 15/15、Media 8/8、Tags 8/8 已完成，整体 107/126；E2E 提交 82508e1。Tags 修复 Proof 证据展示（前端 b6db1e2）与 rawTx 超限 422 边界（后端 be0ea7c）；后端 581 tests 通过。"
+      "evidence": "Supporting 18/18、Identity 47/47、Artifact 11/11、Content 15/15、Media 8/8、Tags 8/8、Social/Comments 13/13 已完成，整体 120/126；E2E 提交 2d92e71。Social 修复不可用 Repost 目标被拒绝（后端 1b06306）；后端 582 tests 通过。"
     }
   ]
 }

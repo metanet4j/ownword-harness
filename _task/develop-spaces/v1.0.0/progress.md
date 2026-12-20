@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-20 12:20 +08:00
+**Last Updated:** 2026-12-20 12:45 +08:00
 **Active Feature:** `i7-full-user-acceptance`
 **Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；I7 全量用户验收 in-progress。
 
@@ -39,7 +39,8 @@
 - [x] I7 Content 15/15 Case；整体 91/126。
 - [x] I7 Media 8/8 Case；整体 99/126。
 - [x] I7 Tags 8/8 Case；整体 107/126。
-- [ ] I7 Social/Comments 13 个 Case。
+- [x] I7 Social/Comments 13/13 Case；整体 120/126。
+- [ ] I7 Explorer 6 个 Case 与最终复核。
 
 ## What's Next
 
