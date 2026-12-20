@@ -306,7 +306,7 @@
         "覆盖矩阵、问题清单、未执行/外部门禁与最终复核包完整"
       ],
       "status": "in-progress",
-      "evidence": "Supporting 18/18、Identity 39/47 已完成，整体 57/126；E2E 提交 9e78535。已修复多项身份公开映射与交互 P1；新增可用性追加审计、公开停用/未知展示与写侧门禁（后端 a06e2d8、前端 ab7f23a），6 个可用性 Case 已回归。"
+      "evidence": "Supporting 18/18、Identity 47/47 已完成，整体 65/126；E2E 提交 4afaca0。已实现显式 identityKey 公开扩展、root 签名销毁证据与终态门禁（后端 8fc3008、前端 b6c9c0a），8 个属性/销毁 Case 已回归；生产主网链序仍列外部门禁。"
     }
   ]
 }

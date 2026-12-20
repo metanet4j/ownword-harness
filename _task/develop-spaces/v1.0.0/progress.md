@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 23:35 +08:00
+**Last Updated:** 2026-12-20 09:35 +08:00
 **Active Feature:** `i7-full-user-acceptance`
 **Status:** D0 已提交 `a0af8bb`，D1–D5 与 I0–I6 已 needs-review；I7 全量用户验收 in-progress。
 
@@ -34,7 +34,8 @@
 - [x] I5 Explorer/Find 整合、Tags/Revision/Reply 元数据、几何与视觉验收；后端 `59ee4de`、前端 `ff52b05`、E2E `cd04ce3`，待人工复核。
 - [x] I6 全量回归、真实 PostgreSQL 集成、无障碍/视觉与四仓 SHA 锁定；发布候选已交付，待人工复核。
 - [x] I7 Supporting 18/18 Case。
-- [ ] I7 Identity 47 个 Case；已完成 39 个，整体 57/126。
+- [x] I7 Identity 47/47 Case；整体 65/126。
+- [ ] I7 Artifact 11 个 Case。
 
 ## What's Next
 
