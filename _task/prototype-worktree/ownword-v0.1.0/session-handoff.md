@@ -2,7 +2,8 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `cafdbfd`（`v1.0.0-r7`，内容版本 `v1.0.0`）。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `23e4e2e`（`v1.0.0-r8`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
+- R31 为 Identity 详情与媒体库布局重设计，已实现、验证并提交；状态 `needs-review`，等待胡先生视觉验收。
 - R17–R21 均已实现、验证并提交，状态均为 `needs-review`。
 - R22 为 OwnWord 1.0.0 Content 多媒体文件管理方案，已随 R26 实现，状态 `needs-review`。
 - R23 为 BitcoinSchema Content Tags 方案，已随 R26 实现，状态 `needs-review`。
@@ -18,7 +19,8 @@
 
 - R29 为评论修复 A01–A08 与 B01–B02，已实现、验证并提交 `10201c5`（`v1.0.0-r6`）；方案页 `design-proposal-comment-fixes-20261214-192619.html`，对照页 `visual-review-comment-fixes-20261214-194940.html`，截图在 `ownword-prototype/evidence/comment-triage-20261214/`。
 - Artifact BAP 归属与转移已实现、验证并提交 `cafdbfd`（`v1.0.0-r7`）；方案页 `design-proposal-artifact-bap-20261217-183000.html`，对照页 `visual-review-artifact-bap-20261217-185000.html`，截图在 `ownword-prototype/evidence/artifact-bap-prototype-20261217/`。
+- R31 方案页 `design-proposal-identity-media-layout-20261223-013500.html`，对照页 `visual-review-identity-media-layout-20261223-015000.html`，截图在 `ownword-prototype/evidence/identity-media-redesign-20261222/`。
 
 ## 唯一下一步
 
-等待胡先生按 Artifact BAP 对照页验收本轮原型；R24/R25/R26/R27/R28/R29 继续等待对应功能验收。
+等待胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
