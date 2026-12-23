@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "bf035aa",
-    "headVersion": "v1.0.0-r11",
+    "headCommit": "fd4e0eb",
+    "headVersion": "v1.0.0-r12",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -981,7 +981,7 @@
         "基于 v1.0.0-r11 / 1590d2d；保留 ChainRecord 与现有业务操作",
         "方案页确认方向 A 或 B 后再修改业务原型"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "scope": {
         "pages": [
           "My Identity",
@@ -1002,22 +1002,24 @@
         "交付对照页，用户视觉验收前保持 needs-review"
       ],
       "confirmation": {
-        "decidedBy": "待胡先生确认",
+        "decidedBy": "胡先生 2026-12-23 选择方向 A 开放档案",
         "scope": "My Identity 与公开身份页个人图像信息区无卡片化",
         "plan": "design-proposal-my-identity-open-20261223-132000.html",
         "review": "待实施后产出"
       },
-      "pendingConfirmations": [
-        "选择方向 A 开放档案或方向 B 编辑式双栏"
-      ],
+      "pendingConfirmations": [],
       "evidence": [
         "方案页：design-proposal-my-identity-open-20261223-132000.html，提交 bf035aa",
         "方案截图：ownword-prototype/evidence/my-identity-open-20261223/",
-        "方案页 1440 无横向溢出"
+        "方案页 1440 无横向溢出",
+        "实现版本 v1.0.0-r12，提交 fd4e0eb；方向 A 开放档案，identity-summary 背景透明、边框为 0",
+        "改后截图与 axe：ownword-prototype/evidence/my-identity-open-20261223/",
+        "build/check 通过；My Identity 与公开摘要 axe 0 violations、0 incomplete",
+        "1440/390/320 无横向溢出；中文深色通过；头像回主页与同页回顶聚焦通过"
       ],
-      "implementationStatus": "not-started",
-      "reviewStatus": "awaiting-user-confirmation",
-      "nextStep": "胡先生选择无卡片布局方向。"
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "nextStep": "胡先生按 visual-review-my-identity-open-20261223-134329.html 验收。"
     }
   ]
 }
