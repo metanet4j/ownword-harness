@@ -72,4 +72,6 @@ R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体�
 
 2026-12-23 实施 R32 并提交 `26ff1b0`（`v1.0.0-r10`）：My Identity 与公开身份页改为 Profile Card（72px / 56px 头像、BAP ID 先于简介、Edit Profile 主操作）；新增 ChainRecord Evidence Passport，迁移 Identity、Content、Media、Artifact 的链上记录；多媒体改为内存暂存、先签名上链、后上传服务端，服务端失败只重试上传且 TxID 不变。`npm run build/check` 通过；身份页、Content Proof、Artifact Proof axe 0 violations；媒体详情 0 violations / 1 个背景重叠 incomplete；中文深色与 390px 布局已验证。
 
+2026-12-23 根据胡先生“上链和上传服务端对用户而言是一步操作”的反馈，移除媒体库暂存卡片：选择文件后直接进入发布 Review，一次确认完成签名、上链与服务端上传；多文件按队列依次发布。提交 `1590d2d`（`v1.0.0-r11`），构建与浏览器流程验证通过。
+
 下一步：胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。

@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "26ff1b0",
-    "headVersion": "v1.0.0-r10",
+    "headCommit": "1590d2d",
+    "headVersion": "v1.0.0-r11",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -938,8 +938,8 @@
           "B5 统一缩略、完整复制、复制失败回退、i18n 标签与非颜色状态",
           "B6 1440/390/320、长姓名、长标识、长简介与空 Artifact 状态可用",
           "B7 build/check、axe、浅深色与中文复核，交付改后对照页",
-          "B8 多媒体不再写入 Local/IndexedDB；文件仅保留当前页面内存，状态为 Ready to publish",
-          "B9 发布先签名上链、后上传服务端；服务端失败只重试上传，TxID 不变"
+          "B8 多媒体不再写入 Local/IndexedDB，不进入暂存卡片；选择文件直接进入发布 Review",
+          "B9 上链与服务端上传对用户是一步操作；服务端失败只重试上传，TxID 不变；多文件依次发布"
         ]
       },
       "doneCriteria": [
@@ -950,7 +950,7 @@
         "交付方案页与改后对照页，用户视觉验收前保持 needs-review"
       ],
       "confirmation": {
-        "decidedBy": "胡先生 2026-12-23 要求 Identity 详情也重新设计，并指示多媒体移除 Local、先上链后上传服务端",
+        "decidedBy": "胡先生 2026-12-23 要求 Identity 详情也重新设计，并明确上链与上传服务端对用户是一步操作",
         "scope": "Identity 方案 A、Evidence Passport、Identity/Content/Media/Artifact 链上记录、多媒体发布流",
         "plan": "design-proposal-identity-profile-layout-20261223-094400.html；chain-record-design-proposal-20261223-100245.html",
         "review": "待实施后产出"
@@ -963,11 +963,11 @@
         "方案页 1440/390 无横向溢出，图片加载正常",
         "ChainRecord 方案页：chain-record-design-proposal-20261223-100245.html；Evidence Passport 推荐，1440/390 无横向溢出",
         "ChainRecord 截图：ownword-prototype/evidence/chain-record-design-20261223/",
-        "实现版本 v1.0.0-r10，提交 26ff1b0；Identity Profile Card、ChainRecord Evidence Passport、多媒体先上链后服务端",
+        "实现版本 v1.0.0-r11，提交 1590d2d；Identity Profile Card、ChainRecord Evidence Passport、多媒体一步发布",
         "改后截图与 axe：ownword-prototype/evidence/identity-profile-redesign-20261223/",
         "build/check 通过；1042 copy keys、146 模型断言、媒体 staged 不落盘与上传重试 TxID 不变检查通过",
         "My Identity、公开身份、Content Proof、Artifact Proof axe 0 violations；媒体详情 0 violations / 1 incomplete",
-        "1440/390 无横向溢出；中文深色通过；刷新后 staged 为 0 且 localStorage media keys 为 0"
+        "1440/390 无横向溢出；中文深色通过；发布 Review 时 localStorage media keys 为 0；双文件队列依次进入下一 Review"
       ],
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
