@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "cafdbfd",
-    "headVersion": "v1.0.0-r7",
+    "headCommit": "9e50f90",
+    "headVersion": "v1.0.0-r9",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -901,11 +901,13 @@
       },
       "pendingConfirmations": [],
       "evidence": [
-        "版本 v1.0.0-r8，提交 8db6ce8；内容版本 v0.1 / v0.4.0 / v1.0.0",
+        "版本 v1.0.0-r9；R31 实现提交 8db6ce8，复测修正提交 9e50f90；内容版本 v0.1 / v0.4.0 / v1.0.0",
         "改前/改后截图：ownword-prototype/evidence/identity-media-redesign-20261222/",
         "build/check 通过；1021 copy keys、146 模型断言、Content/Media/Artifact/Homepage/社交与组件边界通过",
         "axe：公开身份 0 violations（1 incomplete）、My Identity 0/0、媒体空态 0/0、上传 0/1、媒体项 0/1、详情 0/1、发布 0/1、中文深色公开 0/2、详情 0/0",
         "1440/900/768/390/320 无横向溢出；媒体详情 Escape/后退关闭并返回卡片；头像五处导航走通",
+        "2026-12-23 4311 复测：修复删除详情重复关闭导致可能退过媒体列表的问题；删除后回到 #/content 并聚焦 Media library；键盘打开、Escape、后退、发布 Review/钱包、390 详情底栏与 320 身份页复测通过",
+        "复测截图与 axe：evidence/identity-media-redesign-20261222/after/recheck-*；公开身份 0 violations / 1 incomplete，媒体详情 0 violations / 0 incomplete",
         "未验证：真实读屏播报、真实钱包/链上交易、所有状态组合与动画逐帧"
       ],
       "implementationStatus": "implemented-and-verified",

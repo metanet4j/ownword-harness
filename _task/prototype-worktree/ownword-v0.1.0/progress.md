@@ -18,7 +18,7 @@
 
 2026-12-17 完成 Artifact BAP 归属与转移原型（开发队列 `artifact-bap-prototype`）：提交 `cafdbfd`（`v1.0.0-r7`），状态 `needs-review`。方案页 `design-proposal-artifact-bap-20261217-183000.html`，对照页 `visual-review-artifact-bap-20261217-185000.html`。
 
-原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `23e4e2e`（`v1.0.0-r8`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。2026-12-23 完成 R31：Identity 详情与媒体库布局重设计，版本 `v1.0.0-r8`，状态 `needs-review`。
+原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `9e50f90`（`v1.0.0-r9`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。2026-12-23 完成 R31：Identity 详情与媒体库布局重设计，并修复复测发现的媒体删除重复关闭问题，状态 `needs-review`。
 
 | 事项 | 提交 | 对照页 | 状态 |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@
 | R28 Content 与评论 Review 修复 | `5985f61` | `visual-review-content-fixes-v1.0.0-20261212-230634.html` | needs-review |
 | R29 评论修复 A01–A08 与 B01–B02 | `10201c5` | `visual-review-comment-fixes-20261214-194940.html` | needs-review |
 | Artifact BAP 归属与转移 | `cafdbfd` | `visual-review-artifact-bap-20261217-185000.html` | needs-review |
-| R31 Identity/媒体库布局重设计 | `8db6ce8` | `visual-review-identity-media-layout-20261223-015000.html` | needs-review |
+| R31 Identity/媒体库布局重设计 | `8db6ce8` + `9e50f90` | `visual-review-identity-media-layout-20261223-015000.html` | needs-review |
 
 共同验证：每项 `npm run build` 与 `npm run check` 通过；146 条通用模型断言、13 个 Artifact 模型组及 Content/Homepage 检查通过。浏览器走通身份创建/编辑/复制/轮换、Content 空态/失败恢复/四视图/发布/阅读/历史、Artifact 创建到关联/转移/查找/公开身份、评论跟进分享/名单/关系过时/签名复制。受影响页面 axe 无 violations；320px 无横向溢出。
 
@@ -60,8 +60,10 @@ R28 验证：`npm run build/check` 通过；146 模型断言、Content/Media/Soc
 
 R29 验证：`npm run build` 与 `npm run check` 通过（模型、Content、Media、copy 契约、Artifact、Homepage、社交、组件边界）。实际走通点赞（Like → Review → 签名）与关注（Follow → Review → 签名 → 批准）流程；公开身份页、内容详情页、Find 页在 1366/390/320 下无横向溢出。My Identity 页头主区宽度由 190px 恢复为 712px，姓名单行；标识区两列顶部对齐；Artifacts 筛选改为官方 S2 Picker（160×50，与视图切换同高）；草稿行改为行尾 44px 图标按钮；社交动作三个按钮统一 50×44、背景透明，已按态图标与计数为强调色；评论列表与正文同轴（x=303、宽 760）；Find 页内容轴 960px。未验证：B01 两条新短句未实机触发，深色与中文未逐页复核，axe 未重跑。
 
-原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `23e4e2e`（`v1.0.0-r8`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
+原型分支 `codex/prototype-v0.1.0` 当前 HEAD 为 `9e50f90`（`v1.0.0-r9`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
 
 R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体库、详情/上传/发布弹窗 1440/900/768/390/320 无横向溢出；受影响页面 axe 0 violations；媒体详情 Escape/浏览器后退关闭并返回卡片焦点；公开页、阅读署名、评论、关系名单、My Identity 五处头像导航走通；中文深色截图与 axe 完成。证据见 `evidence/identity-media-redesign-20261222/`。
+
+2026-12-23 在任务规定的 4311 端口复测 R31：发现并修复媒体详情删除后重复关闭、可能退过媒体列表的问题；删除后回到 `#/content` 并聚焦 Media library。键盘 Enter 打开、Escape 与浏览器后退关闭及焦点返回通过；发布 Review → 钱包授权通过；390px 详情底栏主操作可见；320px 公开身份无横向溢出；My Identity 头像进入公开页、同页回顶聚焦姓名通过。公开身份 axe 0 violations / 1 incomplete（标签背景重叠，待人工复核），媒体详情 0 violations / 0 incomplete。`./init.sh` 仍有 4 个既有自定义 Token 引用未解析，构建门禁以 `npm run build` 与 `npm run check` 为准。
 
 下一步：胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。

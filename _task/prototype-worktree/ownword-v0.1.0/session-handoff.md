@@ -2,8 +2,8 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `23e4e2e`（`v1.0.0-r8`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
-- R31 为 Identity 详情与媒体库布局重设计，已实现、验证并提交；状态 `needs-review`，等待胡先生视觉验收。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `9e50f90`（`v1.0.0-r9`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
+- R31 为 Identity 详情与媒体库布局重设计，已实现、验证并提交；2026-12-23 复测修复媒体删除重复关闭问题，状态 `needs-review`，等待胡先生视觉验收。
 - R17–R21 均已实现、验证并提交，状态均为 `needs-review`。
 - R22 为 OwnWord 1.0.0 Content 多媒体文件管理方案，已随 R26 实现，状态 `needs-review`。
 - R23 为 BitcoinSchema Content Tags 方案，已随 R26 实现，状态 `needs-review`。
@@ -15,7 +15,7 @@
 - R22 方案页：`design-proposal-media-management-v1.0.0-20261211-101700.html`；R23 方案页：`design-proposal-content-tags-v1.0.0-20261211-121833.html`；R24 方案页：`design-proposal-social-actions-v1.0.0-20261211-132123.html`；R25 方案页：`design-proposal-identity-name-scale-v1.0.0-20261211-215054.html`；设计文档：`_task/system-design/spec/prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md`。
 - 对照页：`visual-review-identity-review-20261209-190500.html`、`visual-review-content-review-20261209-193000.html`、`visual-review-artifact-review-20261209-195500.html`、`visual-review-comment-followup-20261209-201500.html`、`visual-review-content-share-20261209-230000.html`、`visual-review-social-actions-v1.0.0-20261211-140200.html`、`visual-review-identity-name-c-v1.0.0-20261212-150500.html`、`visual-review-content-media-tags-v1.0.0-20261212-160100.html`、`visual-review-comment-list-v1.0.0-20261212-213500.html`、`visual-review-content-fixes-v1.0.0-20261212-230634.html`。
 - 预览：原型与方案页 `http://127.0.0.1:4311/`。
-- 当前门禁为 `npm run check`；`copy.js` CommonJS 兼容已修复，`./init.sh` 尚未复跑。
+- 当前门禁为 `npm run build` 与 `npm run check`；`./init.sh` 已复跑，仍报告 4 个既有自定义 Token 引用未解析。
 
 - R29 为评论修复 A01–A08 与 B01–B02，已实现、验证并提交 `10201c5`（`v1.0.0-r6`）；方案页 `design-proposal-comment-fixes-20261214-192619.html`，对照页 `visual-review-comment-fixes-20261214-194940.html`，截图在 `ownword-prototype/evidence/comment-triage-20261214/`。
 - Artifact BAP 归属与转移已实现、验证并提交 `cafdbfd`（`v1.0.0-r7`）；方案页 `design-proposal-artifact-bap-20261217-183000.html`，对照页 `visual-review-artifact-bap-20261217-185000.html`，截图在 `ownword-prototype/evidence/artifact-bap-prototype-20261217/`。
