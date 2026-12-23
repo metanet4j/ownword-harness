@@ -21,6 +21,7 @@
 - Artifact BAP 归属与转移已实现、验证并提交 `cafdbfd`（`v1.0.0-r7`）；方案页 `design-proposal-artifact-bap-20261217-183000.html`，对照页 `visual-review-artifact-bap-20261217-185000.html`，截图在 `ownword-prototype/evidence/artifact-bap-prototype-20261217/`。
 - R31 方案页 `design-proposal-identity-media-layout-20261223-013500.html`，对照页 `visual-review-identity-media-layout-20261223-015000.html`，截图在 `ownword-prototype/evidence/identity-media-redesign-20261222/`。
 - R32 方案页 `design-proposal-identity-profile-layout-20261223-094400.html`，截图在 `ownword-prototype/evidence/identity-profile-redesign-20261223/`；状态 `in-progress`，等待胡先生选择方案 A / B 并确认 ChainRecord 统一范围。
+- R32 ChainRecord 专案 `chain-record-design-proposal-20261223-100245.html`，截图在 `ownword-prototype/evidence/chain-record-design-20261223/`；推荐 Evidence Passport，等待胡先生确认组织形式。
 
 ## 唯一下一步
 

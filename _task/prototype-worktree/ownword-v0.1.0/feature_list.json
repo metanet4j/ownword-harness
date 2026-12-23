@@ -18,7 +18,7 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "710b5ef",
+    "headCommit": "38d8c49",
     "headVersion": "v1.0.0-r9",
     "contentVersion": "v1.0.0"
   },
@@ -950,18 +950,21 @@
       "confirmation": {
         "decidedBy": "待胡先生确认",
         "scope": "Identity 详情与个人图像区域、ChainRecord 及 Proof 统一范围",
-        "plan": "design-proposal-identity-profile-layout-20261223-094400.html",
+        "plan": "design-proposal-identity-profile-layout-20261223-094400.html；chain-record-design-proposal-20261223-100245.html",
         "review": "待实施后产出"
       },
       "pendingConfirmations": [
-        "选择方案 A 或 B",
+        "选择 Identity 布局方案 A 或 B",
+        "选择 ChainRecord 组织形式：Evidence Passport / Archive Ledger / Proof Capsule",
         "确认 ChainRecord 统一范围覆盖 Identity、Content/Media Proof 与 Artifact 链上记录"
       ],
       "evidence": [
         "基准截图：ownword-prototype/evidence/identity-profile-redesign-20261223/baseline/",
         "方案页：design-proposal-identity-profile-layout-20261223-094400.html，提交 710b5ef",
         "方案截图：ownword-prototype/evidence/identity-profile-redesign-20261223/proposal/",
-        "方案页 1440/390 无横向溢出，图片加载正常"
+        "方案页 1440/390 无横向溢出，图片加载正常",
+        "ChainRecord 方案页：chain-record-design-proposal-20261223-100245.html；Evidence Passport 推荐，1440/390 无横向溢出",
+        "ChainRecord 截图：ownword-prototype/evidence/chain-record-design-20261223/"
       ],
       "implementationStatus": "not-started",
       "reviewStatus": "awaiting-user-confirmation",

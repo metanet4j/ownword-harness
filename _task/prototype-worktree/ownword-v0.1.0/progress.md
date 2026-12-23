@@ -68,4 +68,6 @@ R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体�
 
 2026-12-23 新增 R32：重新设计 My Identity 详情与个人图像信息区域，并统一 BAP ID、TxID、铭文编号、签名、确认数与观测时间等链上信息组件。已交付 `design-proposal-identity-profile-layout-20261223-094400.html`，包含方案 A / B、ChainRecord 组件与 B1–B7 验收项；业务原型未修改，等待胡先生选择方向并确认统一范围。
 
+2026-12-23 补充 ChainRecord 专案 `chain-record-design-proposal-20261223-100245.html`：按格莱美级设计标准提出 Evidence Passport、Archive Ledger、Proof Capsule 三种组织形式，推荐 Evidence Passport，统一记录头、主事实、证据网格与技术 Proof；业务原型未修改。
+
 下一步：胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
