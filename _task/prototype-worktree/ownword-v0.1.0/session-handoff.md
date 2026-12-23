@@ -23,7 +23,8 @@
 - R32 方案页 `design-proposal-identity-profile-layout-20261223-094400.html`，截图在 `ownword-prototype/evidence/identity-profile-redesign-20261223/`；状态 `in-progress`，等待胡先生选择方案 A / B 并确认 ChainRecord 统一范围。
 - R32 ChainRecord 专案 `chain-record-design-proposal-20261223-100245.html`，截图在 `ownword-prototype/evidence/chain-record-design-20261223/`；推荐 Evidence Passport，等待胡先生确认组织形式。
 - R32 已按方案 A + Evidence Passport 实施，并完成多媒体一步发布流程；提交 `1590d2d` / `v1.0.0-r11`，对照页 `visual-review-identity-profile-chain-20261223-104803.html`，状态 needs-review。
+- R33 无卡片方案 `design-proposal-my-identity-open-20261223-132000.html`，截图在 `ownword-prototype/evidence/my-identity-open-20261223/`；等待胡先生选择方向 A / B。
 
 ## 唯一下一步
 
-等待胡先生按 R32 对照页验收；R31 及 R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
+等待胡先生选择 R33 无卡片方向；R32 对照页及 R31、R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。

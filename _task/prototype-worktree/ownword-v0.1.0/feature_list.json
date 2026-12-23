@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R32",
+  "activeFeature": "R33",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,7 +18,7 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "1590d2d",
+    "headCommit": "bf035aa",
     "headVersion": "v1.0.0-r11",
     "contentVersion": "v1.0.0"
   },
@@ -972,6 +972,52 @@
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
       "nextStep": "胡先生按 visual-review-identity-profile-chain-20261223-104803.html 验收。"
+    },
+    {
+      "id": "R33",
+      "name": "My Identity 无卡片布局重设计",
+      "dependencies": [
+        "胡先生 2026-12-23 反馈不喜欢 My Identity 的卡片感",
+        "基于 v1.0.0-r11 / 1590d2d；保留 ChainRecord 与现有业务操作",
+        "方案页确认方向 A 或 B 后再修改业务原型"
+      ],
+      "status": "in-progress",
+      "scope": {
+        "pages": [
+          "My Identity",
+          "Public Identity 个人图像信息区"
+        ],
+        "requirements": [
+          "C1 移除 My Identity 卡片背景、圆角容器与阴影",
+          "C2 保留头像回主页、BAP ID 复制、Edit Profile、安全与 Artifact 操作",
+          "C3 BAP ID 在姓名之后优先展示，长简介不将其挤出首屏",
+          "C4 公开身份页同步去掉个人图像信息区卡片边界",
+          "C5 1440/390/320、中英深浅色与 axe 验证"
+        ]
+      },
+      "doneCriteria": [
+        "胡先生确认方向 A 或 B",
+        "C1–C5 实现并保存改前/改后截图",
+        "build/check 与受影响页面 axe 通过",
+        "交付对照页，用户视觉验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "待胡先生确认",
+        "scope": "My Identity 与公开身份页个人图像信息区无卡片化",
+        "plan": "design-proposal-my-identity-open-20261223-132000.html",
+        "review": "待实施后产出"
+      },
+      "pendingConfirmations": [
+        "选择方向 A 开放档案或方向 B 编辑式双栏"
+      ],
+      "evidence": [
+        "方案页：design-proposal-my-identity-open-20261223-132000.html，提交 bf035aa",
+        "方案截图：ownword-prototype/evidence/my-identity-open-20261223/",
+        "方案页 1440 无横向溢出"
+      ],
+      "implementationStatus": "not-started",
+      "reviewStatus": "awaiting-user-confirmation",
+      "nextStep": "胡先生选择无卡片布局方向。"
     }
   ]
 }
