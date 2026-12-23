@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R31",
+  "activeFeature": "R32",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,7 +18,7 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "9e50f90",
+    "headCommit": "710b5ef",
     "headVersion": "v1.0.0-r9",
     "contentVersion": "v1.0.0"
   },
@@ -913,6 +913,59 @@
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
       "nextStep": "胡先生按对照页验收本轮原型。"
+    },
+    {
+      "id": "R32",
+      "name": "Identity 详情与个人图像区域重设计、链上信息组件统一",
+      "dependencies": [
+        "胡先生 2026-12-23 要求重新设计 Identity 详情页与个人图像信息区域，并统一所有链上信息组件",
+        "基于 v1.0.0-r9 / 9e50f90；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
+        "方案页经胡先生确认布局方向与链上信息范围后再修改业务原型"
+      ],
+      "status": "in-progress",
+      "scope": {
+        "pages": [
+          "My Identity",
+          "Public Identity",
+          "Content / Media Proof",
+          "Artifact 详情与操作记录"
+        ],
+        "requirements": [
+          "B1 新的个人图像信息区：桌面 72px / 手机 56px 头像，姓名与简介成组，Edit Profile 唯一强调",
+          "B2 头像继续回公开主页，公开页与 My Identity 共用信息区结构",
+          "B3 BAP ID 与铭文编号使用统一 ChainRecord",
+          "B4 Content / Media Proof 与 Artifact 链上记录统一组件，修正签名硬编码与媒体确认数映射",
+          "B5 统一缩略、完整复制、复制失败回退、i18n 标签与非颜色状态",
+          "B6 1440/390/320、长姓名、长标识、长简介与空 Artifact 状态可用",
+          "B7 build/check、axe、浅深色与中文复核，交付改后对照页"
+        ]
+      },
+      "doneCriteria": [
+        "胡先生确认方案 A 或 B 及链上信息统一范围",
+        "B1–B7 逐项实现并保存同条件改前/改后截图",
+        "npm run build 与 npm run check 通过",
+        "受影响页面 axe 0 violations，incomplete 人工复核项记录",
+        "交付方案页与改后对照页，用户视觉验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "待胡先生确认",
+        "scope": "Identity 详情与个人图像区域、ChainRecord 及 Proof 统一范围",
+        "plan": "design-proposal-identity-profile-layout-20261223-094400.html",
+        "review": "待实施后产出"
+      },
+      "pendingConfirmations": [
+        "选择方案 A 或 B",
+        "确认 ChainRecord 统一范围覆盖 Identity、Content/Media Proof 与 Artifact 链上记录"
+      ],
+      "evidence": [
+        "基准截图：ownword-prototype/evidence/identity-profile-redesign-20261223/baseline/",
+        "方案页：design-proposal-identity-profile-layout-20261223-094400.html，提交 710b5ef",
+        "方案截图：ownword-prototype/evidence/identity-profile-redesign-20261223/proposal/",
+        "方案页 1440/390 无横向溢出，图片加载正常"
+      ],
+      "implementationStatus": "not-started",
+      "reviewStatus": "awaiting-user-confirmation",
+      "nextStep": "胡先生选择布局方向并确认链上信息统一范围。"
     }
   ]
 }

@@ -66,4 +66,6 @@ R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体�
 
 2026-12-23 在任务规定的 4311 端口复测 R31：发现并修复媒体详情删除后重复关闭、可能退过媒体列表的问题；删除后回到 `#/content` 并聚焦 Media library。键盘 Enter 打开、Escape 与浏览器后退关闭及焦点返回通过；发布 Review → 钱包授权通过；390px 详情底栏主操作可见；320px 公开身份无横向溢出；My Identity 头像进入公开页、同页回顶聚焦姓名通过。公开身份 axe 0 violations / 1 incomplete（标签背景重叠，待人工复核），媒体详情 0 violations / 0 incomplete。`./init.sh` 仍有 4 个既有自定义 Token 引用未解析，构建门禁以 `npm run build` 与 `npm run check` 为准。
 
+2026-12-23 新增 R32：重新设计 My Identity 详情与个人图像信息区域，并统一 BAP ID、TxID、铭文编号、签名、确认数与观测时间等链上信息组件。已交付 `design-proposal-identity-profile-layout-20261223-094400.html`，包含方案 A / B、ChainRecord 组件与 B1–B7 验收项；业务原型未修改，等待胡先生选择方向并确认统一范围。
+
 下一步：胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。

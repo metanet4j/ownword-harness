@@ -20,7 +20,8 @@
 - R29 为评论修复 A01–A08 与 B01–B02，已实现、验证并提交 `10201c5`（`v1.0.0-r6`）；方案页 `design-proposal-comment-fixes-20261214-192619.html`，对照页 `visual-review-comment-fixes-20261214-194940.html`，截图在 `ownword-prototype/evidence/comment-triage-20261214/`。
 - Artifact BAP 归属与转移已实现、验证并提交 `cafdbfd`（`v1.0.0-r7`）；方案页 `design-proposal-artifact-bap-20261217-183000.html`，对照页 `visual-review-artifact-bap-20261217-185000.html`，截图在 `ownword-prototype/evidence/artifact-bap-prototype-20261217/`。
 - R31 方案页 `design-proposal-identity-media-layout-20261223-013500.html`，对照页 `visual-review-identity-media-layout-20261223-015000.html`，截图在 `ownword-prototype/evidence/identity-media-redesign-20261222/`。
+- R32 方案页 `design-proposal-identity-profile-layout-20261223-094400.html`，截图在 `ownword-prototype/evidence/identity-profile-redesign-20261223/`；状态 `in-progress`，等待胡先生选择方案 A / B 并确认 ChainRecord 统一范围。
 
 ## 唯一下一步
 
-等待胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
+等待胡先生确认 R32 布局方向与链上信息统一范围；R31 及 R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
