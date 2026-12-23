@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R33",
+  "activeFeature": "R34",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "fd4e0eb",
-    "headVersion": "v1.0.0-r12",
+    "headCommit": "6444dde",
+    "headVersion": "v1.0.0-r13",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -1020,6 +1020,41 @@
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
       "nextStep": "胡先生按 visual-review-my-identity-open-20261223-134329.html 验收。"
+    },
+    {
+      "id": "R34",
+      "name": "Artifact 详情页线条收敛",
+      "dependencies": [
+        "胡先生 2026-12-23 反馈 Artifact 详情页线条过多",
+        "基于 v1.0.0-r12 / fd4e0eb；保留 ChainRecord 与全部业务操作"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "requirements": [
+          "D1 移除 Artifact 顶部卡片外框、左右竖线和内容卡片",
+          "D2 只保留头部分隔线与 Tab 指示线",
+          "D3 字段之间用间距组织，不再堆叠分隔线",
+          "D4 1440/390 无横向溢出，axe 0 violations"
+        ]
+      },
+      "doneCriteria": [
+        "D1–D4 实现并保存改前/改后截图",
+        "build/check 与 Artifact 详情 axe 通过",
+        "用户视觉验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "胡先生 2026-12-23 明确指出页面线条过多",
+        "scope": "Artifact 详情页视觉简化"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "改前/改后截图：ownword-prototype/evidence/my-identity-open-20261223/artifact-detail-*.png",
+        "Artifact 详情 axe：0 violations、0 incomplete",
+        "实现版本 v1.0.0-r13，提交 6444dde"
+      ],
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "nextStep": "胡先生查看简化后的 Artifact 详情页。"
     }
   ]
 }
