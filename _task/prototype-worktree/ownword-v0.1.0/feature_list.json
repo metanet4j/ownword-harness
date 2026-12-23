@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R34",
+  "activeFeature": "R35",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "6444dde",
-    "headVersion": "v1.0.0-r13",
+    "headCommit": "2cab510",
+    "headVersion": "v1.0.0-r14",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -1055,6 +1055,45 @@
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
       "nextStep": "胡先生查看简化后的 Artifact 详情页。"
+    },
+    {
+      "id": "R35",
+      "name": "Artifact Proof 线条收敛与手机长标识换行修复",
+      "dependencies": [
+        "胡先生 2026-12-23 反馈 Proof 页面线条过多，并确认按推荐方案实施",
+        "基于 v1.0.0-r13 / 6444dde；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
+        "方案页 design-proposal-artifact-proof-open-20261223-170500.html"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "pages": ["Artifact 详情 / Proof"],
+        "requirements": [
+          "E1 移除 Proof 内部卡片外框、背景容器、格线与竖线，仅保留页面头部和 Tab 结构线",
+          "E2 桌面证据两列、手机单列，标签与值顶部对齐且间距一致",
+          "E3 移除重复标题，保留交易展开、签名状态和复制操作",
+          "E4 修复 390px 下 Inscription ID 计算宽度为 0、逐字符换行的问题",
+          "E5 1440/390 无横向溢出，复制、Tab 键盘操作与展开正常，Proof axe 0 violations"
+        ]
+      },
+      "doneCriteria": [
+        "E1–E5 实现并保存同条件改前/改后截图",
+        "build/check 与 Artifact Proof 浏览器验证通过",
+        "交付前后对照页，用户视觉验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "胡先生 2026-12-23 选择按推荐方案实施",
+        "scope": "仅 Artifact 详情页 Proof 区域"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "方案页：ownword-prototype/design-proposal-artifact-proof-open-20261223-170500.html",
+        "改前/改后截图、诊断与 axe：ownword-prototype/evidence/artifact-proof-open-20261223/",
+        "对照页：ownword-prototype/visual-review-artifact-proof-open-20261223-172505.html",
+        "实现版本 v1.0.0-r14，提交 2cab510"
+      ],
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "nextStep": "胡先生按 visual-review-artifact-proof-open-20261223-172505.html 验收 R35。"
     }
   ]
 }

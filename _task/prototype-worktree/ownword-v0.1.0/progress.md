@@ -80,4 +80,6 @@ R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体�
 
 2026-12-23 新增 R34：胡先生反馈 Artifact 详情页线条过多。已移除顶部卡片外框、左右竖线和内容卡片，只保留头部分隔线与 Tab 指示线；字段改用间距组织。提交 `6444dde`（`v1.0.0-r13`），构建通过，1440/390 无横向溢出，Artifact 详情 axe 0 violations、0 incomplete。
 
-下一步：胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
+2026-12-23 完成 R35：胡先生确认 Proof 线条收敛方案后，移除 Artifact Proof 内部卡片外框、证据格竖线和交易记录外框，移除重复标题，并修复手机端 Inscription ID 宽度为 0 导致的逐字符换行。提交 `2cab510`（`v1.0.0-r14`）；`npm run build/check` 通过，1440/390 无横向溢出，复制、Tab 方向键与交易展开通过，Proof axe 0 violations。手机端保留 1 个既有 compact Identifier ARIA 待人工复核项。方案页 `design-proposal-artifact-proof-open-20261223-170500.html`，对照页 `visual-review-artifact-proof-open-20261223-172505.html`，证据在 `ownword-prototype/evidence/artifact-proof-open-20261223/`。
+
+下一步：胡先生按 R35 对照页验收本轮原型；R34、R33、R32 及 R31、R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。

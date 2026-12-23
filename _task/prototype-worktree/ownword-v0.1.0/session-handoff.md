@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `9e50f90`（`v1.0.0-r9`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `2cab510`（`v1.0.0-r14`，内容版本 `v0.1` / `v0.4.0` / `v1.0.0`）。
 - R31 为 Identity 详情与媒体库布局重设计，已实现、验证并提交；2026-12-23 复测修复媒体删除重复关闭问题，状态 `needs-review`，等待胡先生视觉验收。
 - R17–R21 均已实现、验证并提交，状态均为 `needs-review`。
 - R22 为 OwnWord 1.0.0 Content 多媒体文件管理方案，已随 R26 实现，状态 `needs-review`。
@@ -25,7 +25,8 @@
 - R32 已按方案 A + Evidence Passport 实施，并完成多媒体一步发布流程；提交 `1590d2d` / `v1.0.0-r11`，对照页 `visual-review-identity-profile-chain-20261223-104803.html`，状态 needs-review。
 - R33 已按方向 A 实施无卡片开放档案；提交 `fd4e0eb` / `v1.0.0-r12`，对照页 `visual-review-my-identity-open-20261223-134329.html`，状态 needs-review。
 - R34 Artifact 详情页线条收敛已完成；提交 `6444dde` / `v1.0.0-r13`，状态 needs-review。
+- R35 Artifact Proof 开放证据列表与手机长标识换行修复已完成；提交 `2cab510` / `v1.0.0-r14`，对照页 `visual-review-artifact-proof-open-20261223-172505.html`，状态 needs-review。
 
 ## 唯一下一步
 
-等待胡先生查看 R34 Artifact 简化结果与 R33 对照页；R32 及 R31、R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
+等待胡先生查看 R35 Proof 对照页；R34、R33、R32 及 R31、R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
