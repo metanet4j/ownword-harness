@@ -70,4 +70,6 @@ R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体�
 
 2026-12-23 补充 ChainRecord 专案 `chain-record-design-proposal-20261223-100245.html`：按格莱美级设计标准提出 Evidence Passport、Archive Ledger、Proof Capsule 三种组织形式，推荐 Evidence Passport，统一记录头、主事实、证据网格与技术 Proof；业务原型未修改。
 
+2026-12-23 实施 R32 并提交 `26ff1b0`（`v1.0.0-r10`）：My Identity 与公开身份页改为 Profile Card（72px / 56px 头像、BAP ID 先于简介、Edit Profile 主操作）；新增 ChainRecord Evidence Passport，迁移 Identity、Content、Media、Artifact 的链上记录；多媒体改为内存暂存、先签名上链、后上传服务端，服务端失败只重试上传且 TxID 不变。`npm run build/check` 通过；身份页、Content Proof、Artifact Proof axe 0 violations；媒体详情 0 violations / 1 个背景重叠 incomplete；中文深色与 390px 布局已验证。
+
 下一步：胡先生按 R31 对照页验收本轮原型；R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。

@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "751c0df",
-    "headVersion": "v1.0.0-r9",
+    "headCommit": "26ff1b0",
+    "headVersion": "v1.0.0-r10",
     "contentVersion": "v1.0.0"
   },
   "features": [
@@ -916,13 +916,13 @@
     },
     {
       "id": "R32",
-      "name": "Identity 详情与个人图像区域重设计、链上信息组件统一",
+      "name": "Identity 详情与个人图像区域重设计、链上信息统一、多媒体发布流调整",
       "dependencies": [
         "胡先生 2026-12-23 要求重新设计 Identity 详情页与个人图像信息区域，并统一所有链上信息组件",
         "基于 v1.0.0-r9 / 9e50f90；沿用 Spectrum S2 1.6.0、现有 Token 与业务流程",
-        "方案页经胡先生确认布局方向与链上信息范围后再修改业务原型"
+        "胡先生 2026-12-23 指示 Identity 详情也重新设计，并按推荐方向直接实施；随后要求多媒体移除 Local，先上链后上传服务端"
       ],
-      "status": "in-progress",
+      "status": "needs-review",
       "scope": {
         "pages": [
           "My Identity",
@@ -937,38 +937,41 @@
           "B4 Content / Media Proof 与 Artifact 链上记录统一组件，修正签名硬编码与媒体确认数映射",
           "B5 统一缩略、完整复制、复制失败回退、i18n 标签与非颜色状态",
           "B6 1440/390/320、长姓名、长标识、长简介与空 Artifact 状态可用",
-          "B7 build/check、axe、浅深色与中文复核，交付改后对照页"
+          "B7 build/check、axe、浅深色与中文复核，交付改后对照页",
+          "B8 多媒体不再写入 Local/IndexedDB；文件仅保留当前页面内存，状态为 Ready to publish",
+          "B9 发布先签名上链、后上传服务端；服务端失败只重试上传，TxID 不变"
         ]
       },
       "doneCriteria": [
-        "胡先生确认方案 A 或 B 及链上信息统一范围",
-        "B1–B7 逐项实现并保存同条件改前/改后截图",
+        "按胡先生确认的方案 A 与 Evidence Passport 实施",
+        "B1–B9 逐项实现并保存同条件改前/改后截图",
         "npm run build 与 npm run check 通过",
         "受影响页面 axe 0 violations，incomplete 人工复核项记录",
         "交付方案页与改后对照页，用户视觉验收前保持 needs-review"
       ],
       "confirmation": {
-        "decidedBy": "待胡先生确认",
-        "scope": "Identity 详情与个人图像区域、ChainRecord 及 Proof 统一范围",
+        "decidedBy": "胡先生 2026-12-23 要求 Identity 详情也重新设计，并指示多媒体移除 Local、先上链后上传服务端",
+        "scope": "Identity 方案 A、Evidence Passport、Identity/Content/Media/Artifact 链上记录、多媒体发布流",
         "plan": "design-proposal-identity-profile-layout-20261223-094400.html；chain-record-design-proposal-20261223-100245.html",
         "review": "待实施后产出"
       },
-      "pendingConfirmations": [
-        "选择 Identity 布局方案 A 或 B",
-        "选择 ChainRecord 组织形式：Evidence Passport / Archive Ledger / Proof Capsule",
-        "确认 ChainRecord 统一范围覆盖 Identity、Content/Media Proof 与 Artifact 链上记录"
-      ],
+      "pendingConfirmations": [],
       "evidence": [
         "基准截图：ownword-prototype/evidence/identity-profile-redesign-20261223/baseline/",
         "方案页：design-proposal-identity-profile-layout-20261223-094400.html，提交 710b5ef",
         "方案截图：ownword-prototype/evidence/identity-profile-redesign-20261223/proposal/",
         "方案页 1440/390 无横向溢出，图片加载正常",
         "ChainRecord 方案页：chain-record-design-proposal-20261223-100245.html；Evidence Passport 推荐，1440/390 无横向溢出",
-        "ChainRecord 截图：ownword-prototype/evidence/chain-record-design-20261223/"
+        "ChainRecord 截图：ownword-prototype/evidence/chain-record-design-20261223/",
+        "实现版本 v1.0.0-r10，提交 26ff1b0；Identity Profile Card、ChainRecord Evidence Passport、多媒体先上链后服务端",
+        "改后截图与 axe：ownword-prototype/evidence/identity-profile-redesign-20261223/",
+        "build/check 通过；1042 copy keys、146 模型断言、媒体 staged 不落盘与上传重试 TxID 不变检查通过",
+        "My Identity、公开身份、Content Proof、Artifact Proof axe 0 violations；媒体详情 0 violations / 1 incomplete",
+        "1440/390 无横向溢出；中文深色通过；刷新后 staged 为 0 且 localStorage media keys 为 0"
       ],
-      "implementationStatus": "not-started",
-      "reviewStatus": "awaiting-user-confirmation",
-      "nextStep": "胡先生选择布局方向并确认链上信息统一范围。"
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "nextStep": "胡先生按 visual-review-identity-profile-chain-20261223-104803.html 验收。"
     }
   ]
 }
