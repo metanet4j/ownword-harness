@@ -2647,6 +2647,44 @@
       ],
       "evidence": ["I4 已启动，尚未修改 Social 与评论。"],
       "nextStep": "实现 Social 动作与三层评论全链路。"
+    },
+    {
+      "id": "identity-sequence-diagrams-v100",
+      "name": "Identity 完整时序梳理",
+      "status": "needs-review",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "以当前真实代码为依据，按核心认知 F-ID-01～F-ID-06 及身份销毁、链上归属、账户切换等跨流程梳理 Identity 完整时序图，覆盖用户、Yours Wallet、ownword-web、OwnWord API 与其余服务。",
+      "scope": "新增 _task/system-design/spec/domain/identity/时序图-Identity-完整流程 目录，在 Identity 入口增加链接并更新任务状态；不修改业务代码、原型、契约或既有设计结论。",
+      "dependencies": [
+        "当前前端 feature/v1.0.0 @ 0783726",
+        "当前后端 feature/v1.0.0 @ 1b06306",
+        "E2E 行为证据 frontend/ownword-e2e @ ce7a6b0（后端 mock profile）",
+        "standard/engineering/sequence-diagram.md"
+      ],
+      "doneCriteria": [
+        "F-ID-01～F-ID-06 及补充跨流程均有基于当前代码的 PlantUML 时序图，参与方、唯一入口与表名符合时序图规范",
+        "文档只描述当前实现；设计与实现差距汇总在现状观察与待确认中",
+        "全部 PlantUML 无头渲染通过，Markdown 相对链接与锚点可解析",
+        "人工复核前保持 needs-review"
+      ],
+      "output": "_task/system-design/spec/domain/identity/时序图-Identity-完整流程/README.md",
+      "implementationStatus": "documentation-written-and-verified",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "新增入口、F-ID-01～F-ID-06、ID-14、ID-15、ID-10 与现状观察共 11 份文档，30 张 PlantUML 图。",
+        "基线为前端 0783726、后端 1b06306、E2E ce7a6b0；以控制器、用例、SQL/DDL 与 E2E 用例核对调用边界。",
+        "已记录 live 写侧 prepareWithoutBroadcast、轮换 live 无广播、身份前端无可用性前置门禁、写入门禁覆盖范围、销毁仅 mock 链序、轮换后资料更新固定 identity-1、归属分散与显式 identityKey 协议依据等待确认事项。",
+        "验证：30/30 PlantUML 以 1.2024.7 无头渲染通过；文档相对链接与锚点 82 条 0 悬空；Markdown 表格列数一致；feature_list.json 可解析且事项 id 唯一；git diff --check 通过。"
+      ],
+      "nextStep": "胡先生复核时序图、现状观察与待裁决项，确认后再决定流程优化范围。",
+      "pendingDecisions": [
+        "live 扩展的写侧准备与广播能力如何落地；轮换在 live 下由谁广播",
+        "身份前端与后端各写入口的可用性/销毁门禁覆盖范围与顺序",
+        "生产销毁链序来源、冲突/reorg 重验与停用门禁的关系",
+        "轮换后资料更新如何选择当前签名密钥序号",
+        "显式 identityKey 字段的协议依据与统一归属证据是否实施"
+      ]
     }
   ]
 }

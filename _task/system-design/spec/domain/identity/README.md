@@ -11,6 +11,7 @@
 - **后端实现入口**：[Backend / Identity](../../backend/identity/README.md)。
 - **共享契约**：[Contracts](../../contracts/README.md)。
 - **支撑边界**：[Wallet、Transaction、Chain Query](../supporting/README.md)。本人身份管理委托钱包，公共身份核验与业务验收由 OwnWord 组合完成。
+- **完整时序图（现状）**：[Identity 完整时序图](<时序图-Identity-完整流程/README.md>)。按 `F-ID-01`～`F-ID-06` 与 `ID-14`/`ID-15`/`ID-10` 梳理当前真实代码的调用时序，附现状观察与待裁决项。
 
 ## 编号登记
 
