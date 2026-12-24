@@ -13,6 +13,7 @@
 - 基线：前端 `feature/v1.0.0 @ 0783726`、后端 `feature/v1.0.0 @ 1b06306`、E2E `frontend/ownword-e2e @ ce7a6b0`（后端以 `mock` profile 运行）。每张图标注业务动作与唯一入口，数据库箭头写具体表名。
 - 现状观察：live 扩展 `prepareWithoutBroadcast` 未开启；live 轮换只签名不广播；身份前端在 Review/钱包前不检查可用性或销毁；写入门禁只覆盖 `transactions/sync` 与 `contents/sync`；可用性维护只有直接 SQL，没有写入服务或 HTTP 管理入口；销毁验证在默认 profile 因块高为空返回 202；轮换后资料更新仍固定比较 `identity-1`；归属分散在 Content/Social、Relationship、Artifact，未统一为 `V-ID-06`；前端已写入显式 `identityKey`，与既有设计说明不一致；公开读取只读本地 DB，不查询公共 BAP 上游。
 - 验证：30/30 PlantUML 以 1.2024.7 无头渲染通过；文档相对链接与锚点 82 条 0 悬空；Markdown 表格列数一致；`feature_list.json` 可解析且事项 id 唯一；`git diff --check` 通过。未重新运行应用、测试、E2E、真实钱包或主网。
+- 2026-12-24 按 Yours Wallet identity 实现同步现有文档：README 增加 4.1 身份密钥派生约定；F-ID-01/02/03/04 修正 `identity-0`/`identity-1` 兄弟派生、BAP ID 由 `identity-0` 地址计算、`computeBapId` 归属 `@1sat/actions`；ID-14/15/10 补充 rootAddress/签名地址说明；现状观察新增 35-37 与 Yours Wallet 实现差异。
 - 下一步：胡先生复核时序图与[现状观察与待确认](<spec/domain/identity/时序图-Identity-完整流程/现状观察与待确认-20261224-091713.md>)，确定 live 钱包执行、门禁范围、销毁链序与统一归属等优化目标。
 
 ## v1.0.0 D0 版本治理（2026-12-19）

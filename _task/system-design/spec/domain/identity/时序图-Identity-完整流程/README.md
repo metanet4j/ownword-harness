@@ -56,9 +56,17 @@
 - 当前前端不保存 Review 快照、操作日志或恢复材料；页面只保留当前输入与当前解析结果。图里不画 Journal、待完成状态或本地恢复步骤。
 - 所有消息的两行文本遵循“业务动作 + 唯一入口”；返回消息只保留关键业务结果。
 
+### 4.1 身份密钥派生约定（与 Yours Wallet 对齐）
+
+- **钱包根密钥**：Yours Wallet 从助记词按 BIP32 `m/0'/236'/0'/0/0` 派生 `identityWif`（`DEFAULT_IDENTITY_PATH`）；ownword-web 的官方核心测试钱包使用同一路径（`YOURS_ID_PATH`），并作为 `createNodeWallet` 的 `privateKey`。见 [constants.ts](<../../../../../../reference/yours-wallet-main/yours-wallet-main/src/utils/constants.ts>)、[keys.ts](<../../../../../../reference/yours-wallet-main/yours-wallet-main/src/utils/keys.ts>)、[yours-core.ts](<../../../../../fronted-worktree/feature/v1.0.0/ownword-web/lib/wallet/yours-core.ts>)。
+- **`identity-0` / `identity-1` / `identity-N`**：它们是钱包根密钥通过 BRC-100 `KeyDeriver` 派生的兄弟密钥，不是 BIP32 路径，也不是 `identity-1` 由 `identity-0` 再派生。派生参数为 `protocolID=[1,"sigma"]`、`keyID="identity-N"`、`counterparty="self"`；invoice number 为 `1-sigma-identity-N`。子私钥为 `k_N = (r + HMAC-SHA256(ECDH(r, R), invoice)) mod n`，其中 `r` 是钱包根私钥、`R = r·G`。见 `ownword-web/node_modules/@bsv/sdk/dist/cjs/src/wallet/KeyDeriver.js` 与 `PrivateKey.js`。
+- **BAP ID**：`Base58(RIPEMD160(SHA256(identity-0 地址)))`，哈希对象是地址字符串，不是公钥。当前 BAP 0.3.x/BRC-100 实现中，`identity-0` 地址就是 BAP 的 `rootAddress`；钱包根密钥的直接地址（Yours Wallet 的 `identityAddress` / `accountPublicKey`）不是 BAP ID。见 [identity/index.ts](<../../../../../../reference/1sat-sdk-yours/packages/actions/src/identity/index.ts>)、[utils.ts](<../../../../../../reference/bap-master/bap-master/src/utils.ts>)、[CHANGELOG.md](<../../../../../../reference/bap-master/bap-master/CHANGELOG.md>)。
+- **`computeBapId` 的归属**：由 `@1sat/actions` 实现（ownword-web 0.0.221；Yours Wallet 0.0.235），它调用钱包 `getPublicKey` 取 `identity-0` 公钥，再转地址、哈希、Base58。OwnWord Web 只调用，不持有私钥；后端 `BapId.derive(address)` 只做地址→BAP ID 的验证性哈希。
+- **BAP 库路径与当前流程的区别**：BAP 库的 Type42 `bap:0` 与 `currentPath` 是 BAP 库自己的派生/轮换路径，不是 OwnWord/Yours Wallet 当前 BRC-100 流程使用的路径；`currentPath` 是路径字符串，不是签名地址；当前签名地址是 `identity-N` 地址。见 [MasterID.ts](<../../../../../../reference/bap-master/bap-master/src/MasterID.ts>)、[PROTOCOL.md](<../../../../../../reference/bap-master/bap-master/PROTOCOL.md>)。
+
 ## 5. 当前实现摘要
 
-- 连接钱包时，前端用钱包的 `identity-0` 公钥本地派生 BAP ID，再调用 `GET /api/v1/identities/{bapId}` 读取后端结果。钱包观测与公共结果分开，但当前钱包观测只包含账户、BAP ID 与能力，不读取钱包内的发布记录。
+- 连接钱包时，前端调用 `@1sat/actions` 的 `computeBapId`，由钱包提供 `identity-0` 公钥，再对 `identity-0` 地址做哈希得到 BAP ID，然后调用 `GET /api/v1/identities/{bapId}` 读取后端结果。钱包观测与公共结果分开，但当前钱包观测只包含账户、BAP ID 与能力，不读取钱包内的发布记录。
 - 创建身份由最多三笔交易组成：`ID` 初始化、可选的头像 `B + MAP + AIP` 交易、`ALIAS` 资料交易。每笔独立准备、广播、同步并给出独立结论；没有整体回滚。
 - 更新资料复用同一条提交链路，至少包含一笔 `ALIAS` 交易；提交前前端用钱包的 `identity-1` 地址与后端 `bap_signer.is_current` 地址核对。
 - 密钥轮换先读取钱包 BAP basket 的最大 `seq` 并派生下一签名地址，再与后端当前地址核对；签名后调用同一个 `/transactions/sync`。live 模式下钱包动作默认 `noSend=true`，前端没有额外的广播调用。
