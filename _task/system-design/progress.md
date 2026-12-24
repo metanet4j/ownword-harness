@@ -2,6 +2,10 @@
 
 当前事项为 `v1.0.0-i4-social-comments`，状态 in-progress：I3 已完成 Content 媒体与 Tags，717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass。I4 开始 Social 与评论实现。
 
+## 待办
+
+- `remove-ownword-web-proxy`（not-started）：胡先生提出去掉 `ownword-web` 的 Next.js 同源 API 代理，认为它与网关类似，计划后续由网关或反向代理承接。已在 `feature_list.json` 登记；涉及 `app/api/[...path]/route.ts`、`app/api/wallet/*` 与 `OWNWORD_API_URL`、`OWNWORD_TEST_WALLET_URL`、`OWNWORD_TEST_WALLET_TOKEN` 配置，待确认移除范围与网关方案后实施。
+
 ## Identity 完整时序梳理（2026-12-24）
 
 - 胡先生要求以当前真实代码为基础，按核心认知整理 Identity 完整时序图；新增[Identity 完整时序图](<spec/domain/identity/时序图-Identity-完整流程/README.md>)，状态 needs-review。

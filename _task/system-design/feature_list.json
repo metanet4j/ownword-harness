@@ -2685,6 +2685,26 @@
         "轮换后资料更新如何选择当前签名密钥序号",
         "显式 identityKey 字段的协议依据与统一归属证据是否实施"
       ]
+    },
+    {
+      "id": "remove-ownword-web-proxy",
+      "name": "移除 ownword-web 同源 API 代理（网关承接评估）",
+      "status": "not-started",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "评估并移除 ownword-web 中的 Next.js 同源 API 与钱包代理，把同源入口、路径白名单、Origin 校验、超时、请求大小限制和配置隔离等职责交给网关或反向代理；前端改经网关入口访问后端。",
+      "scope": "ownword-web 的 app/api/[...path]/route.ts、app/api/wallet/route.ts、app/api/wallet/rpc/route.ts，OWNWORD_API_URL、OWNWORD_TEST_WALLET_URL、OWNWORD_TEST_WALLET_TOKEN 的部署配置，E2E 与脚本中的代理假设，以及相关文档；先确认网关方案与移除范围，不直接改代码。",
+      "dependencies": [
+        "胡先生确认移除目标与网关或反向代理方案",
+        "核对前端 /api/v1/* 相对路径、测试钱包访问方式与 E2E/脚本依赖"
+      ],
+      "doneCriteria": [
+        "明确网关或反向代理承接哪些职责，哪些身份、幂等、验签与门禁仍由后端承担",
+        "前端身份、内容、Artifact、关系与媒体读取入口迁移到网关，相关回归通过",
+        "测试钱包访问与令牌配置完成迁移或有明确替代方案，E2E 与本地脚本同步更新",
+        "移除 Next.js 代理路由与相关配置，更新文档并补齐验证证据"
+      ],
+      "nextStep": "等胡先生明确网关方案与移除范围后，先盘点前端相对路径、钱包测试代理和 E2E/脚本依赖，再做最小迁移评估。"
     }
   ]
 }
