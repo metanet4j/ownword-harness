@@ -19,6 +19,8 @@
 
 `computeBapId` 只表示本地派生；钱包 basket 的 `resolveBapId` 不自动成为公共解析。Public Identity 展示、BAP ID 精确查找与复制消费 F-ID-05。F-ID-06 属平台维护能力，本期不提供用户端或后台管理界面；门禁与展示规则见第 9.2.5 节。身份销毁不是 F-ID 功能，只能由钱包用 root 密钥发起链上交易并经第 9.2.6 节验证。
 
+后续 Identity 实现以 Yours Wallet 的 identity 实现为对齐基线（当前参考版本 5.1.1 / `@1sat/actions 0.0.235`）：钱包根密钥为助记词按 `m/0'/236'/0'/0/0` 派生的 `identityWif`；`identity-0`、`identity-1`、`identity-N` 是钱包根密钥的 BRC-100 兄弟派生密钥，不是链式派生；BAP ID 由 `identity-0` 地址计算，当前签名地址为 `identity-N`，首次发布声明 `identity-1`，轮换由钱包声明下一签名地址并保持 BAP ID 不变；BAP basket 的 `type:id`、`seq:` 标签和轮换语义按 Yours Wallet 实现核对。BAP 0.3.7 库本身不实现签名地址轮换，其 `currentPath`、`incrementPath()` 文档不作为实现依据。OwnWord 当前实现与 Yours Wallet 的差异见 [Identity 时序图](时序图-Identity-完整流程/README.md)，后续实现按 Yours Wallet 对齐。
+
 ### 6.4 全部链上交易的身份归属
 
 - 所有 Ownword 发起或委托构造的链上交易均须经用户授权，由 Wallet 使用 `identityKey` 签名。范围包括 Identity 首次发布、Profile 更新、Key Rotation、Content 发布和 Revision、Follow/Unfollow、Friend 申请与接受、Artifact 创建和 Transfer，以及实际产生链上交易的 Binding 变更、支付及后续能力。一次操作拆成多笔交易时，每笔均适用，不得仅签第一笔或主业务交易。

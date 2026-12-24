@@ -2736,6 +2736,33 @@
         "已更新 reference/README.md、reference/sources.lock.json 与 Identity 时序图 README 4.1 的参考版本说明；JSON 可解析，文档链接与锚点检查通过。未运行上游构建或测试。"
       ],
       "nextStep": "胡先生复核来源锁定清单与文档版本说明；如需升级 OwnWord 依赖或把 1sat-sdk-yours 也更新到最新 master，另行立项。"
+    },
+    {
+      "id": "identity-yours-wallet-alignment-v100",
+      "name": "Identity 后续实现与 Yours Wallet 对齐",
+      "status": "needs-review",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "在 Identity 核心认知中明确后续实现以 Yours Wallet identity 实现为对齐基线，并记录 BAP 0.3.7 不实现签名地址轮换的边界。",
+      "scope": "Identity 核心认知 §6.1 的实现对齐说明；不改业务代码、契约或既有产品事实。",
+      "dependencies": [
+        "胡先生要求后续实现与 Yours Wallet 对齐",
+        "Yours Wallet 5.1.1 / @1sat/actions 0.0.235",
+        "BAP 0.3.7"
+      ],
+      "doneCriteria": [
+        "核心认知明确对齐基线、钱包根密钥、identity-0/1/N 兄弟派生、BAP ID、当前签名地址、首次发布与轮换、BAP basket 语义",
+        "明确 BAP 0.3.7 不实现轮换，currentPath/incrementPath 文档不作为实现依据",
+        "链接与 JSON 检查通过，人工复核前保持 needs-review"
+      ],
+      "output": "_task/system-design/spec/domain/identity/核心认知-Identity.md",
+      "implementationStatus": "documentation-updated",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "核心认知 §6.1 新增后续 Identity 实现与 Yours Wallet 对齐说明：钱包根密钥为助记词 m/0'/236'/0'/0/0 派生的 identityWif；identity-0/1/N 为 BRC-100 兄弟派生密钥；BAP ID 由 identity-0 地址计算；当前签名地址为 identity-N；首次发布声明 identity-1；轮换声明下一签名地址并保持 BAP ID 不变；BAP basket 的 type:id、seq: 标签按 Yours Wallet 核对。",
+        "明确 BAP 0.3.7 库本身不实现签名地址轮换，其 currentPath、incrementPath() 文档不作为实现依据；链接到 Identity 时序图文档。"
+      ],
+      "nextStep": "胡先生复核核心认知对齐说明；后续实现按 Yours Wallet 对齐时再更新领域/实现设计与代码。"
     }
   ]
 }
