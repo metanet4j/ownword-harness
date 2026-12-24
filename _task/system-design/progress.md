@@ -6,6 +6,12 @@
 
 - `remove-ownword-web-proxy`（not-started）：胡先生提出去掉 `ownword-web` 的 Next.js 同源 API 代理，认为它与网关类似，计划后续由网关或反向代理承接。已在 `feature_list.json` 登记；涉及 `app/api/[...path]/route.ts`、`app/api/wallet/*` 与 `OWNWORD_API_URL`、`OWNWORD_TEST_WALLET_URL`、`OWNWORD_TEST_WALLET_TOKEN` 配置，待确认移除范围与网关方案后实施。
 
+## reference 仓库更新（2026-12-24）
+
+- 按胡先生要求更新 reference：BAP 0.3.7（`c732cfc`）、Yours Wallet 5.1.1（`ccdd6f4`）、1sat-sdk（`bd71384`，`@1sat/actions` 0.5.1）、1sat-stack（`e9ce45f`）、1sat-ordinals（`4f6d8d7`）、ts-stack（`7adb874`）。
+- `1sat-sdk-yours` 保留 `be69d54`（`@1sat/actions` 0.0.235），与 Yours Wallet 5.1.1 的依赖一致；`go-sdk` 有本地未提交改动未更新；`schema-master`、`react-spectrum-main`、`xLog-dev` 等无上游锁定未更新。
+- 更新 `reference/README.md`、`reference/sources.lock.json`，并在 Identity 时序图 README 4.1 增加参考版本说明。未升级 OwnWord 产品依赖，未运行上游构建或测试。
+
 ## Identity 完整时序梳理（2026-12-24）
 
 - 胡先生要求以当前真实代码为基础，按核心认知整理 Identity 完整时序图；新增[Identity 完整时序图](<spec/domain/identity/时序图-Identity-完整流程/README.md>)，状态 needs-review。

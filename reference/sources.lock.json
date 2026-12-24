@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-10-14T08:06:12.621976+00:00",
+  "verifiedAt": "2026-12-24T17:05:00+08:00",
   "purpose": "reference-only",
   "acquisition": "git-clone",
   "previousSnapshotsBackup": "reference/.snapshot-backup-20260918-identity",
@@ -14,20 +14,17 @@
       "committedAt": "2026-08-31T20:30:42-04:00",
       "trackedFiles": 35,
       "packageVersion": "0.3.7",
-      "localStatus": "package-version-mismatch",
-      "localObservation": {
-        "packageVersion": "0.3.4",
-        "gitMetadataPresent": false,
-        "observedAt": "2026-10-12T18:40:09+08:00"
-      }
+      "localStatus": "verified-current-upstream-commit",
+      "checkout": "detached",
+      "verifiedAt": "2026-12-24T17:05:00+08:00"
     },
     {
       "path": "reference/yours-wallet-main/yours-wallet-main",
       "repository": "https://github.com/yours-org/yours-wallet.git",
       "branch": "main",
-      "commit": "4d9299b06bdba8925ee573451b2e426574234989",
-      "tree": "4b08ebdc8eb88f1c1a1952de4b13a5cca461bd71",
-      "committedAt": "2026-10-13T20:02:33-04:00",
+      "commit": "ccdd6f480906c06cfa1481ad3a66f4abc8a5cc9e",
+      "tree": "279e0c0ee7b6caa83dd3cba0f5c8fcf71b63fc5d",
+      "committedAt": "2026-10-23T11:57:22-07:00",
       "trackedFiles": 342,
       "packageVersion": "5.1.1",
       "dependencies": {
@@ -47,46 +44,54 @@
       },
       "localStatus": "verified-current-upstream-commit",
       "checkout": "detached",
-      "verifiedAt": "2026-10-14T15:54:00+08:00",
+      "verifiedAt": "2026-12-24T17:05:00+08:00",
       "previousSnapshotBackup": "reference/.snapshot-backup-yours-20261014-154941"
     },
     {
       "path": "reference/1sat-ordinals-master/1sat-ordinals-master",
       "repository": "https://github.com/BitcoinSchema/1sat-ordinals.git",
       "branch": "master",
-      "commit": "e3cf3951fe66076c90f61466b7b25d5316d17f83",
-      "tree": "342dfad6600e4a39d6678987f46ee70a145b0496",
-      "committedAt": "2026-07-28T23:22:10-04:00",
+      "commit": "4f6d8d78d90acd807843cd254a9068586c793c20",
+      "tree": "c9d9c4d4bb318da0a95bcbb55c1f72a70052a334",
+      "committedAt": "2026-10-09T10:31:33-04:00",
       "trackedFiles": 47,
-      "localStatus": "not-reverified"
+      "localStatus": "verified-current-upstream-commit",
+      "checkout": "detached",
+      "verifiedAt": "2026-12-24T17:05:00+08:00"
     },
     {
       "path": "reference/1sat-sdk",
       "repository": "https://github.com/b-open-io/1sat-sdk.git",
       "branch": "master",
-      "commit": "8fee4fa5cbc39569e9429393b200802772e50b7d",
-      "tree": "d487fbd9ce9ab0c239d6097c43bc6d7293b9cd1d",
-      "committedAt": "2026-09-12T23:34:16-04:00",
-      "trackedFiles": 1127,
+      "commit": "bd71384d14680f32331efd594ba7b67bc40ff0e1",
+      "tree": "aba9ba672441609823f62cfdc94ea58a0954122f",
+      "committedAt": "2026-12-23T18:53:09-05:00",
+      "trackedFiles": 1251,
       "packages": {
-        "@1sat/actions": "0.0.221",
-        "@1sat/client": "0.0.55"
+        "@1sat/actions": "0.5.1",
+        "@1sat/types": "0.3.0",
+        "@1sat/templates": "0.1.4",
+        "@1sat/client": "0.2.2",
+        "@1sat/wallet": "0.1.5",
+        "@1sat/wallet-browser": "0.1.5",
+        "@1sat/wallet-node": "0.1.6",
+        "@1sat/utils": "0.1.4"
       },
-      "localStatus": "verified-pinned-commit",
+      "localStatus": "verified-current-upstream-commit",
       "checkout": "detached",
-      "verifiedAt": "2026-10-12T18:40:09+08:00"
+      "verifiedAt": "2026-12-24T17:05:00+08:00"
     },
     {
       "path": "reference/1sat-stack",
       "repository": "https://github.com/b-open-io/1sat-stack.git",
       "branch": "master",
-      "commit": "3d4062a1fffef1b10af5c9e97d5d22c1996c42fb",
-      "tree": "00eda5787e29e6bb7a90083c2438891efc796672",
-      "committedAt": "2026-09-12T22:42:09-04:00",
-      "trackedFiles": 502,
-      "localStatus": "verified-pinned-commit",
+      "commit": "e9ce45f416fb939a4c874dcdf4c9fc5288295c96",
+      "tree": "47e7c1b68996dbbb3edc99810783725e740251a0",
+      "committedAt": "2026-12-03T18:15:49-05:00",
+      "trackedFiles": 520,
+      "localStatus": "verified-current-upstream-commit",
       "checkout": "detached",
-      "verifiedAt": "2026-10-12T18:40:09+08:00"
+      "verifiedAt": "2026-12-24T17:05:00+08:00"
     },
     {
       "path": "reference/js-junglebus",
@@ -116,14 +121,32 @@
         "wallet-node": "0.0.88",
         "utils": "0.0.43"
       },
+      "localStatus": "pinned-yours-wallet-dependency",
+      "checkout": "detached",
+      "verifiedAt": "2026-12-24T17:05:00+08:00",
+      "note": "Yours Wallet 5.1.1 pins @1sat/actions 0.0.235; upstream master is bd71384 (actions 0.5.1). Keep this snapshot for Yours Wallet implementation evidence."
+    },
+    {
+      "path": "reference/ts-stack",
+      "repository": "https://github.com/bsv-blockchain/ts-stack.git",
+      "branch": "main",
+      "commit": "7adb874651059388195df550611fa05f13d1a674",
+      "tree": "ff2f8577539b68e8e85bf59c2333a8f425904b1b",
+      "committedAt": "2026-12-19T22:16:01-08:00",
+      "trackedFiles": 8043,
       "localStatus": "verified-current-upstream-commit",
       "checkout": "detached",
-      "verifiedAt": "2026-10-14T08:06:12.621976+00:00"
+      "verifiedAt": "2026-12-24T17:05:00+08:00"
     }
   ],
   "verificationScope": [
+    "reference/bap-master/bap-master",
     "reference/yours-wallet-main/yours-wallet-main",
-    "reference/1sat-sdk-yours"
+    "reference/1sat-ordinals-master/1sat-ordinals-master",
+    "reference/1sat-sdk",
+    "reference/1sat-stack",
+    "reference/1sat-sdk-yours",
+    "reference/ts-stack"
   ],
   "previousSnapshotsBackupStatus": "not-present"
 }

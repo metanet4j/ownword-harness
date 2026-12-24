@@ -2706,6 +2706,35 @@
         "移除 Next.js 代理路由与相关配置，更新文档并补齐验证证据"
       ],
       "nextStep": "等胡先生明确网关方案与移除范围后，先盘点前端相对路径、钱包测试代理和 E2E/脚本依赖，再做最小迁移评估。"
+    },
+    {
+      "id": "reference-latest-sync-20261224",
+      "name": "更新 reference 仓库到最新上游",
+      "status": "needs-review",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "将 reference 中 BAP、Yours Wallet、1sat-sdk、1sat-stack、1sat-ordinals、ts-stack 更新到当前上游，并同步来源锁定清单与文档版本说明。",
+      "scope": "reference 源码快照、reference/README.md、reference/sources.lock.json、Identity 时序图 README 4.1 版本说明；不升级 OwnWord 产品依赖，不改业务代码。",
+      "dependencies": [
+        "胡先生要求使用最新版本作为文档说明并更新其他仓库",
+        "各上游仓库当前 master/main"
+      ],
+      "doneCriteria": [
+        "BAP、Yours Wallet、1sat-sdk、1sat-stack、1sat-ordinals、ts-stack 更新到当前上游并记录 commit/tree/版本",
+        "1sat-sdk-yours 保留与 Yours Wallet 5.1.1 依赖一致的快照并注明原因",
+        "reference/README.md、sources.lock.json 与 Identity 文档版本说明同步",
+        "JSON、文档链接与工作区检查通过，人工复核前保持 needs-review"
+      ],
+      "output": "reference/sources.lock.json",
+      "implementationStatus": "reference-synced-and-verified",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "BAP 更新到 0.3.7（c732cfc，恢复 0.3.4 行为）；Yours Wallet 更新到 5.1.1（ccdd6f4）；1sat-sdk 更新到 bd71384（@1sat/actions 0.5.1）；1sat-stack 更新到 e9ce45f；1sat-ordinals 更新到 4f6d8d7；ts-stack 更新到 7adb874。",
+        "1sat-sdk-yours 保留 be69d54（@1sat/actions 0.0.235），与 Yours Wallet 5.1.1 的 package.json 依赖一致；上游 master 已到 bd71384。",
+        "go-sdk 存在本地未提交改动未更新；schema-master、react-spectrum-main、xLog-dev 等无上游锁定的快照未更新。",
+        "已更新 reference/README.md、reference/sources.lock.json 与 Identity 时序图 README 4.1 的参考版本说明；JSON 可解析，文档链接与锚点检查通过。未运行上游构建或测试。"
+      ],
+      "nextStep": "胡先生复核来源锁定清单与文档版本说明；如需升级 OwnWord 依赖或把 1sat-sdk-yours 也更新到最新 master，另行立项。"
     }
   ]
 }
