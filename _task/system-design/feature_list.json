@@ -2677,7 +2677,8 @@
         "已记录 live 写侧 prepareWithoutBroadcast、轮换 live 无广播、身份前端无可用性前置门禁、写入门禁覆盖范围、销毁仅 mock 链序、轮换后资料更新固定 identity-1、归属分散与显式 identityKey 协议依据等待确认事项。",
         "验证：30/30 PlantUML 以 1.2024.7 无头渲染通过；文档相对链接与锚点 82 条 0 悬空；Markdown 表格列数一致；feature_list.json 可解析且事项 id 唯一；git diff --check 通过。",
         "2026-12-24 按 Yours Wallet identity 实现同步：README 新增 4.1 身份密钥派生约定；F-ID-01/02/03/04 修正 identity-0/1 兄弟派生、BAP ID 由 identity-0 地址计算、computeBapId 归属 @1sat/actions；ID-14/15/10 补充 rootAddress/签名地址说明；现状观察新增 35-37 与 Yours Wallet 实现差异。",
-        "2026-12-24 补充 BAP 0.3.7 与 Yours Wallet 轮换实现对照：BAP 0.3.7 源码无轮换实现（currentPath 仅字段，README/PROTOCOL 仍有旧描述）；Yours Wallet 由 @1sat/actions 0.0.235 rotateIdentity 实现，5.1.1 UI 未调用；F-ID-04 新增 2.7 对照表，现状观察新增 38-39。"
+        "2026-12-24 补充 BAP 0.3.7 与 Yours Wallet 轮换实现对照：BAP 0.3.7 源码无轮换实现（currentPath 仅字段，README/PROTOCOL 仍有旧描述）；Yours Wallet 由 @1sat/actions 0.0.235 rotateIdentity 实现，5.1.1 UI 未调用；F-ID-04 新增 2.7 对照表，现状观察新增 38-39。",
+        "2026-12-24 将 @1sat/actions 作为实现参与方加入时序图：F-ID-01 主时序与 3.1 展示 computeBapId 调用钱包 getPublicKey；F-ID-02 3.3 展示 executeTrackedAction 调用 createAction/signAction；F-ID-04 2.4 展示 applyBapAip 调用 createSignature；README 4.1 说明其为浏览器上下文客户端库而非独立服务。"
       ],
       "nextStep": "胡先生复核时序图、现状观察与待裁决项，确认后再决定流程优化范围。",
       "pendingDecisions": [
