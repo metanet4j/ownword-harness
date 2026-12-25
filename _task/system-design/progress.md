@@ -5,6 +5,7 @@
 ## 待办
 
 - `remove-ownword-web-proxy`（not-started）：胡先生提出去掉 `ownword-web` 的 Next.js 同源 API 代理，认为它与网关类似，计划后续由网关或反向代理承接。已在 `feature_list.json` 登记；涉及 `app/api/[...path]/route.ts`、`app/api/wallet/*` 与 `OWNWORD_API_URL`、`OWNWORD_TEST_WALLET_URL`、`OWNWORD_TEST_WALLET_TOKEN` 配置，待确认移除范围与网关方案后实施。
+- `domain-sequence-diagrams-v100`（not-started）：按 Identity 完整时序体例，继续梳理 Artifact、Content、Relationship、Explorer、Supporting 等模块的完整时序图；先做 Artifact、Content、Relationship，再补 Explorer、Supporting。当前 `activeItem` 仍为 `v1.0.0-i4-social-comments`，启动前切换到本事项。仅建任务，未开始写文档，也不修改业务代码。
 
 ## reference 仓库更新（2026-12-24）
 

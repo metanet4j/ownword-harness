@@ -2764,6 +2764,32 @@
         "明确 BAP 0.3.7 库本身不实现签名地址轮换，其 currentPath、incrementPath() 文档不作为实现依据；链接到 Identity 时序图文档。"
       ],
       "nextStep": "胡先生复核核心认知对齐说明；后续实现按 Yours Wallet 对齐时再更新领域/实现设计与代码。"
+    },
+    {
+      "id": "domain-sequence-diagrams-v100",
+      "name": "Artifact、Content、Relationship 等模块完整时序梳理",
+      "status": "not-started",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "按 Identity 完整时序的体例，以当前真实代码、数据库与 E2E 证据为基础，继续梳理 Artifact、Content、Relationship、Explorer、Supporting 等模块的完整时序图，产出可供评审和流程优化使用的文档。",
+      "scope": "在 _task/system-design/spec/domain 下为各模块新增时序图目录与入口 README，先做 Artifact、Content、Relationship，再补 Explorer、Supporting；同步领域入口与任务状态；不修改业务代码、原型、契约或既有设计结论。",
+      "dependencies": [
+        "当前前端 feature/v1.0.0、后端 feature/v1.0.0 与 frontend/ownword-e2e 基线",
+        "各模块核心认知与领域设计",
+        "standard/engineering/sequence-diagram.md",
+        "Identity 完整时序文档（体例与参与方约定参考）"
+      ],
+      "doneCriteria": [
+        "Artifact、Content、Relationship、Explorer、Supporting 的核心认知功能均有主时序，必要时拆出细分时序",
+        "参与方、唯一入口、表名与客户端库角色符合时序图规范，@1sat/actions 等实现参与方按实际调用画入",
+        "文档只描述当前实现，设计与实现的差距汇总到各模块现状观察与待确认",
+        "全部 PlantUML 无头渲染通过，链接与锚点、表格列数、feature_list.json 与 git diff --check 检查通过",
+        "人工复核前保持 needs-review"
+      ],
+      "output": "_task/system-design/spec/domain/",
+      "nextStep": "启动前把 activeItem 切换到本事项；先建立 Artifact 功能清单与当前代码基线，再按 Artifact → Content → Relationship → Explorer/Supporting 顺序推进。",
+      "implementationStatus": "not-started",
+      "reviewStatus": "not-submitted"
     }
   ]
 }
