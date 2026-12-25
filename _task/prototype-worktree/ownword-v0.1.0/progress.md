@@ -82,6 +82,8 @@ R31 验证：`npm run build/check` 通过；公开身份、My Identity、媒体�
 
 2026-12-23 完成 R35：胡先生确认 Proof 线条收敛方案后，移除 Artifact Proof 内部卡片外框、证据格竖线和交易记录外框，移除重复标题，并修复手机端 Inscription ID 宽度为 0 导致的逐字符换行。提交 `2cab510`（`v1.0.0-r14`）；`npm run build/check` 通过，1440/390 无横向溢出，复制、Tab 方向键与交易展开通过，Proof axe 0 violations。手机端保留 1 个既有 compact Identifier ARIA 待人工复核项。方案页 `design-proposal-artifact-proof-open-20261223-170500.html`，对照页 `visual-review-artifact-proof-open-20261223-172505.html`，证据在 `ownword-prototype/evidence/artifact-proof-open-20261223/`。
 
-2026-12-25 新增 R36：胡先生要求链上信息不再用卡片形式。已交付方案页 `design-proposal-chain-info-open-rows-20261225-142511.html`，推荐方案 A 开放证据行（标题行 + 标签/值行 + 可折叠技术 Proof，无外框、圆角、底色），覆盖 ChainRecord 三个变体的全部实例并删除 `artifact.css` 的去卡片覆盖；备选 B 时间线、C 表格已说明不选原因。基准截图在 `evidence/chain-layout-20261225/`（1440×900 与 390×844，en，light）；方案页在 1440 与 390 下无横向溢出，图片与链接可达。业务原型未修改，状态 `proposal-pending`，等待胡先生确认 Q1 范围、Q2 状态标记、Q3 主值缩略。
+2026-12-25 新增 R36：胡先生要求链上信息不再用卡片形式。已交付方案页 `design-proposal-chain-info-open-rows-20261225-142511.html`，推荐方案 A 开放证据行（标题行 + 标签/值行 + 可折叠技术 Proof，无外框、圆角、底色），覆盖 ChainRecord 三个变体的全部实例并删除 `artifact.css` 的去卡片覆盖；备选 B 时间线、C 表格已说明不选原因。基准截图在 `evidence/chain-layout-20261225/`（1440×900 与 390×844，en，light）；方案页在 1440 与 390 下无横向溢出，图片与链接可达。
 
-下一步：胡先生确认 R36 方案页后实施；R35 对照页及 R34、R33、R32、R31、R24–R30 继续等待对应功能验收。
+2026-12-25 胡先生确认 R36 三项：Q1 全部实例并清理 Artifact 去卡片覆盖；Q2 状态去掉胶囊边框，只留图标 + 文字；Q3 主事实值统一显示完整原值。已交付修改方案页 `change-plan-chain-info-open-rows-20261225-143538.html`（文件级修改清单、组件结构改前改后、逐实例验证点、实施顺序、门禁、版本与回滚、改前预览入口），1440 与 390 下无横向溢出。业务原型未修改，状态 `plan-pending`，等待胡先生预览后实施。
+
+下一步：胡先生预览 R36 修改方案页后实施；R35 对照页及 R34、R33、R32、R31、R24–R30 继续等待对应功能验收。
