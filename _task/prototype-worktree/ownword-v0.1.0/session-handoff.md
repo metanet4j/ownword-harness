@@ -26,7 +26,8 @@
 - R33 已按方向 A 实施无卡片开放档案；提交 `fd4e0eb` / `v1.0.0-r12`，对照页 `visual-review-my-identity-open-20261223-134329.html`，状态 needs-review。
 - R34 Artifact 详情页线条收敛已完成；提交 `6444dde` / `v1.0.0-r13`，状态 needs-review。
 - R35 Artifact Proof 开放证据列表与手机长标识换行修复已完成；提交 `2cab510` / `v1.0.0-r14`，对照页 `visual-review-artifact-proof-open-20261223-172505.html`，状态 needs-review。
+- R36 链上信息不再用卡片：方案页 `design-proposal-chain-info-open-rows-20261225-142511.html`，基准截图在 `ownword-prototype/evidence/chain-layout-20261225/`；推荐方案 A 开放证据行，业务原型未修改，状态 `proposal-pending`，等待胡先生确认 Q1 范围、Q2 状态标记、Q3 主值缩略。
 
 ## 唯一下一步
 
-等待胡先生查看 R35 Proof 对照页；R34、R33、R32 及 R31、R24/R25/R26/R27/R28/R29/R30 继续等待对应功能验收。
+等待胡先生确认 R36 链上信息开放行方案页（Q1 范围 / Q2 状态标记 / Q3 主值缩略），确认后再改原型；R35 Proof 对照页及 R34、R33、R32、R31、R24–R30 继续等待对应功能验收。
