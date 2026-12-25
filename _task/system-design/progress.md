@@ -1,11 +1,20 @@
 # 当前进展
 
-当前事项为 `v1.0.0-i4-social-comments`，状态 in-progress：I3 已完成 Content 媒体与 Tags，717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass。I4 开始 Social 与评论实现。
+当前事项为 `domain-sequence-diagrams-v100`，状态 needs-review：Artifact、Content、Relationship、Explorer、Supporting 模块完整时序图已由并行子代理产出并完成校验。原活动事项 `v1.0.0-i4-social-comments` 暂停为 blocked，等待本任务复核后恢复。
 
 ## 待办
 
 - `remove-ownword-web-proxy`（not-started）：胡先生提出去掉 `ownword-web` 的 Next.js 同源 API 代理，认为它与网关类似，计划后续由网关或反向代理承接。已在 `feature_list.json` 登记；涉及 `app/api/[...path]/route.ts`、`app/api/wallet/*` 与 `OWNWORD_API_URL`、`OWNWORD_TEST_WALLET_URL`、`OWNWORD_TEST_WALLET_TOKEN` 配置，待确认移除范围与网关方案后实施。
-- `domain-sequence-diagrams-v100`（not-started）：按 Identity 完整时序体例，继续梳理 Artifact、Content、Relationship、Explorer、Supporting 等模块的完整时序图；先做 Artifact、Content、Relationship，再补 Explorer、Supporting。当前 `activeItem` 仍为 `v1.0.0-i4-social-comments`，启动前切换到本事项。仅建任务，未开始写文档，也不修改业务代码。
+- `v1.0.0-i4-social-comments`（blocked）：暂停以优先完成多模块时序梳理；复核后恢复 Social 与评论实现。
+
+## 多模块完整时序梳理（2026-12-25）
+
+- 胡先生要求并行派遣子代理整理 Artifact、Content、Relationship、Explorer、Supporting 的完整时序图；任务 `domain-sequence-diagrams-v100` 已交付，状态 needs-review。
+- 交付目录：Artifact 13 份/29 图/87 链、Content 10 份/55 图/151 链、Relationship 9 份/13 图/83 链、Explorer 7 份/20 图/55 链、Supporting 12 份/23 图/70 链；加上 Identity 共 62 份文档、170 张图、538 条时序文档链接。
+- 领域入口已同步：Artifact、Content、Relationship、Supporting README 增加时序图入口，新建 Explorer README，`domain/README.md` 更新 Artifact/Explorer 入口。
+- 重要现状观察：Artifact live 模式 BIND/REMOVE/TRANSFER 只签名不广播、CREATE 依赖钱包 BAP basket、默认 profile 无编号/Ordinal 源、Artifact 写入口无身份门禁；Content live 准备阻断、读取口径与 Proof 固定结论、Social 无门禁；Relationship Friend 状态大小写与契约缺口、通信公钥语义、live 只签名；Explorer 库存结构不匹配、长数字编号误判与默认编号源不可用；Supporting live 准备阻断、同步门禁/幂等顺序不一致、无独立交易 Proof 接口。各模块现状观察与待确认文件列出代码依据。
+- 验证：全部 6 个时序图目录 170/170 PlantUML 无头渲染通过；时序文档相对链接与锚点 538 条 0 悬空；领域 README 链接 73 条 0 悬空；表格列数一致；`feature_list.json` 可解析；`git diff --check` 通过。未运行应用、前端/后端测试、E2E、真实钱包或主网。
+- 下一步：胡先生复核五个模块的时序图与现状观察，再确定流程优化项；之后恢复 I4 Social 与评论实现。
 
 ## reference 仓库更新（2026-12-24）
 

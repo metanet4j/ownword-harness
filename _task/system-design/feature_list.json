@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "v1.0.0-i4-social-comments",
+  "activeItem": "domain-sequence-diagrams-v100",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2632,7 +2632,8 @@
     {
       "id": "v1.0.0-i4-social-comments",
       "name": "I4 Social 与评论实现",
-      "status": "in-progress",
+      "status": "blocked",
+      "statusNote": "暂停：胡先生安排先完成 Artifact、Content、Relationship 等模块的时序图梳理。",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
       "goal": "完成 Like/Unlike、Reply、Repost、三层评论前后端与真实 E2E。",
@@ -2645,8 +2646,8 @@
         "实现前后截图与原型对照保存",
         "新增 E2E 0 fail/0 skip"
       ],
-      "evidence": ["I4 已启动，尚未修改 Social 与评论。"],
-      "nextStep": "实现 Social 动作与三层评论全链路。"
+      "evidence": ["I4 已启动，尚未修改 Social 与评论；因多模块时序梳理任务优先而暂停。"],
+      "nextStep": "多模块时序梳理完成后恢复 Social 动作与三层评论全链路实现。"
     },
     {
       "id": "identity-sequence-diagrams-v100",
@@ -2768,7 +2769,7 @@
     {
       "id": "domain-sequence-diagrams-v100",
       "name": "Artifact、Content、Relationship 等模块完整时序梳理",
-      "status": "not-started",
+      "status": "needs-review",
       "prdVersion": "v1.0.0",
       "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
       "goal": "按 Identity 完整时序的体例，以当前真实代码、数据库与 E2E 证据为基础，继续梳理 Artifact、Content、Relationship、Explorer、Supporting 等模块的完整时序图，产出可供评审和流程优化使用的文档。",
@@ -2787,9 +2788,18 @@
         "人工复核前保持 needs-review"
       ],
       "output": "_task/system-design/spec/domain/",
-      "nextStep": "启动前把 activeItem 切换到本事项；先建立 Artifact 功能清单与当前代码基线，再按 Artifact → Content → Relationship → Explorer/Supporting 顺序推进。",
-      "implementationStatus": "not-started",
-      "reviewStatus": "not-submitted"
+      "implementationStatus": "documentation-written-and-verified",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "Artifact：13 份文件、29 张 PlantUML、87 条链接；覆盖 F-AR-01～08 与操作回执、钱包广播、账户切换；现状观察含 live BIND/REMOVE/TRANSFER 只签名不广播、CREATE 依赖 BAP basket、默认无编号/Ordinal 源、BIND/REMOVE 载荷 action 与 kind 未对齐、Artifact 写入口无身份门禁。",
+        "Content：10 份文件、55 张图、151 条链接；覆盖发布、修订、媒体、Tags、社交动作、评论、同步落库与读取投影；现状观察含 live 准备阻断、读取口径不一致、Proof 固定结论、Social 无门禁、legacy 修订字段与 OpenAPI 滞后。",
+        "Relationship：9 份文件、13 张图、83 条链接；覆盖 Follow/Unfollow、Friend、关系读取、公开名单、通信公钥、操作 Identity 与同步投影；现状观察含 Friend 状态大小写不一致、Friend 授权生命周期/契约不完整、通信公钥语义、无身份门禁、live 只签名。",
+        "Explorer：7 份文件、20 张图、55 条链接；覆盖 BAP ID 精确查找、数字 ID 查找、编号格式、Find 结果、公开读取与偏好；现状观察含 BAP 查找库存结构与后端扁平结构不匹配、无本地身份显示待核实、数字查找不检查可用性/销毁、默认编号源不可用、长数字编号被误判为 BAP ID。",
+        "Supporting：12 份文件、23 张图、70 条链接；覆盖钱包连接与会话、交易准备/广播/同步、幂等、链查询、Ordinal 与编号、Mock 链边界；现状观察含 live 准备阻断、高层动作与两阶段不一致、同步门禁/幂等顺序不统一、无独立交易 Proof 接口。",
+        "已同步领域入口：artifact/content/relationship/supporting README、新建 explorer README、domain/README 导航；产出经并行子代理完成，Content 原代理上下文耗尽后由补派代理补齐 08 与现状观察。",
+        "验证：全部 6 个时序图目录共 62 份文档、170 张 PlantUML（Identity 之外 51 份、140 张）无头渲染通过；时序文档相对链接与锚点 538 条 0 悬空；领域 README 链接 73 条 0 悬空；Markdown 表格列数一致；feature_list.json 可解析且事项 id 唯一；git diff --check 通过。未运行应用、测试、E2E、真实钱包或主网。"
+      ],
+      "nextStep": "胡先生复核 Artifact、Content、Relationship、Explorer、Supporting 的完整时序图与现状观察；复核后再确定流程优化项并恢复 I4。"
     }
   ]
 }

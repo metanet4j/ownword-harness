@@ -3,9 +3,9 @@
 ## 当前目标
 
 - Goal：按批准计划完成 OwnWord v1.0.0 原型新增的设计、前后端开发、E2E 与截图验收。
-- Current status：D0 已提交 `a0af8bb`，D1–D5、I0–I3 已 needs-review；I4 Social 与评论 in-progress。
-- Baseline：前端 `d74fa82`、后端 `a133092`、原型 `cafdbfd`、E2E `862a746`。
-- 唯一任务入口：`_task/develop-spaces/v1.0.0/feature_list.json`。
+- Current status：当前设计事项 `domain-sequence-diagrams-v100` 为 needs-review；I4 Social 与评论暂停为 blocked。
+- Baseline：前端 `0783726`、后端 `1b06306`、原型 `cafdbfd`、E2E `ce7a6b0`。
+- 唯一任务入口：`_task/system-design/feature_list.json`。
 
 ## 已完成
 
@@ -24,6 +24,7 @@
 - I1 提交后端 2230ff6、前端 d640901、E2E 2be2f59；629 tests/0 fail/1 skip、前端 442 pass/18 skip、E2E 65 pass，迁移与截图证据齐全。
 - I2 提交前端 47b5d00、E2E 80769e9；446 pass/18 skip、E2E 68 pass，方案 C 与去快照截图齐全。
 - I3 提交后端 a133092、前端 d74fa82、E2E 862a746；717 tests/0 fail/1 skip、前端 466 pass/18 skip、E2E 69 pass，媒体/Tags/Revision/保护与截图齐全。
+- 2026-12-25 多模块完整时序梳理：Artifact、Content、Relationship、Explorer、Supporting 共 51 份文档、140 张 PlantUML，领域入口已同步，状态 needs-review。
 
 ## 验证证据
 
@@ -44,10 +45,10 @@
 
 ## 阻塞与风险
 
-- D0–D5 与 I0–I3 已完成；I4 Social 与评论进行中。
+- D0–D5 与 I0–I3 已完成；I4 Social 与评论暂停为 blocked，等待多模块时序图复核后恢复。
 - 原型 r7 与 ADR 冲突，r8 对齐随 D1/D3/D4 交付。
 - 媒体上限/MIME、Tags/Social/Comment Contracts 与钱包编码能力仍开放。
 
 ## 唯一下一步
 
-继续 I4：实现 Social 动作、三层评论与真实 E2E。
+胡先生复核五个模块的完整时序图与现状观察；复核后恢复 I4 Social 与评论实现。

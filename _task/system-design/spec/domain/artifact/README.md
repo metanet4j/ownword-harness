@@ -6,6 +6,7 @@
 
 - [Artifact 核心认知](核心认知-Artifact.md)：术语、功能、实体/属性、关系、状态、界限、验收与待确认的唯一事实来源。
 - [Artifact 领域设计](领域设计-Artifact-v0.1.0-20261205-145354.md)：七维领域设计、端口、状态与验收映射。
+- [Artifact 完整时序图](时序图-Artifact-完整流程/README.md)：当前实现时序、跨流程与现状观察。
 - [BAP 归属与转移改造方案](../../backend/artifact/改造方案-Artifact-BAP转移与归属-20261217-171608.md)：`ownerBapId`、CREATE 初始 owner、BAP→BAP 转移、BIND 仅 Current、广播即生效。
 - [OwnWord Binding 决策](决策记录-OwnWord-Binding协议-v0.1.0-20261205-174000.md)：Binding 私有协议例外、双签、转移失效与编号不阻塞。
 - [后端实现设计](实现设计-Artifact-读写与投影-v0.1.0-20261205-170000.md)与[前端实现设计](../../frontend/artifact/实现设计-Artifact-v0.3.0-20261217.md)：当前读写、转移、回执与 Review 无快照落点。
