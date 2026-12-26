@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R35",
+  "activeFeature": "R37",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,9 +18,9 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "2cab510",
-    "headVersion": "v1.0.0-r14",
-    "contentVersion": "v1.0.0"
+    "headCommit": "4eb07d8",
+    "headVersion": "v1.0.0-r17",
+    "contentVersion": "v0.1, v0.2.0, v0.3.0, v0.4.0, v1.0.0"
   },
   "features": [
     {
@@ -1094,6 +1094,47 @@
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
       "nextStep": "胡先生按 visual-review-artifact-proof-open-20261223-172505.html 验收 R35。"
+    },
+    {
+      "id": "R37",
+      "name": "2026-12-26 今日评论调整",
+      "dependencies": [
+        "胡先生 2026-12-26 要求读取今天最新评论、开始调整并截图验证",
+        "基于 v1.0.0-r16 / 6315a8c；沿用 Spectrum S2 1.6.0 与现有 Token",
+        "评论 c_2e0119893c、c_f8b3ca433b、c_4b8d17bdc9"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "requirements": [
+          "A1 Content 工作台作者头像点击进入当前身份公开主页",
+          "A2 Artifact 工作台 Current 与资产项移除外框、圆角、底色和阴影",
+          "A3 My Identity 的 Stable 状态移到 Inscription Number 值后",
+          "A4 保存 1552/390 改前后截图，检查 390/320 横向溢出与 axe"
+        ]
+      },
+      "doneCriteria": [
+        "A1–A3 实现并通过真实浏览器操作或计算样式验证",
+        "npm run build 与 npm run check 通过",
+        "1552/390 截图齐备，390/320 无横向溢出",
+        "三个受影响页面 390px axe 0 violations，incomplete 项如实记录",
+        "交付方案页与前后对照页，用户视觉验收前保持 needs-review"
+      ],
+      "confirmation": {
+        "decidedBy": "胡先生 2026-12-26 直接要求按今日评论开始调整并截图验证",
+        "scope": "Content 头像、Artifact 工作台布局、Identity 状态位置"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "提交 4eb07d8，v1.0.0-r17",
+        "方案页：ownword-prototype/design-proposal-comment-fixes-20261226-112341.html",
+        "对照页：ownword-prototype/visual-review-comment-fixes-20261226-112341.html",
+        "截图与 axe：ownword-prototype/evidence/comment-fixes-20261226/",
+        "build/check 通过；146 模型断言、1043 copy keys；390/320 无横向溢出；三个页面 390px axe 0 violations",
+        "三条评论均已回复，保持 open 等待胡先生验收"
+      ],
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "nextStep": "胡先生按 visual-review-comment-fixes-20261226-112341.html 验收 R37。"
     }
   ]
 }

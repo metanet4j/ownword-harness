@@ -1,5 +1,7 @@
 # 当前进展
 
+2026-12-26 完成 R37 今日评论调整：Content 工作台头像接入 IdentityHomeLink；Artifact 工作台 Current 与资产项改为无外框开放布局；My Identity 的 Stable 状态移到 Inscription Number 值后；修正 ChainRecord 定义列表语义。提交 `4eb07d8`（`v1.0.0-r17`），`npm run build/check` 通过。1552/390 改前后截图与 390/320 溢出检查完成；三个受影响页面 390px axe 0 violations，incomplete 项已记录。方案页 `design-proposal-comment-fixes-20261226-112341.html`，对照页 `visual-review-comment-fixes-20261226-112341.html`，证据在 `ownword-prototype/evidence/comment-fixes-20261226/`。三条评论已回复并保持 open，状态 needs-review。
+
 用户 2026-12-09 已确认按 R17 → R18 → R19 → R20 串行执行，并确认 R17 包含 Key Rotation 两页 8 项。四项均已实现、验证并提交，当前统一为 `needs-review`，等待用户视觉验收。
 
 2026-12-11 新增 R22：OwnWord 1.0.0 Content 多媒体文件管理设计方案。已交付设计文档与高保真方案页，业务原型尚未修改；状态 `needs-review`，等待胡先生确认范围、发布顺序、公开元数据与格式上限。
