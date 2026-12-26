@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
-  "activeFeature": "T6",
+  "activeFeature": "T3",
   "prototype": {
     "repository": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype",
     "branch": "codex/prototype-v0.1.0",
@@ -11,9 +11,9 @@
   },
   "environment": {
     "repositories": [
-      {"path": "../../..", "branch": "dev", "commit": "35f3f199d5d2ec221c2f715116abbfc5e8428f7f"},
+      {"path": "../../..", "branch": "dev", "commit": "ad220bd"},
       {"path": "../../../frontend/ownword-web", "branch": "feature/v1.0.0", "commit": "ba85889"},
-      {"path": "../../../backend/metanet4j-component", "branch": "feature/v1.0.0", "commit": "d56802e"},
+      {"path": "../../../backend/metanet4j-component", "branch": "feature/v1.0.0", "commit": "a0ecf74"},
       {"path": "../../../frontend/ownword-e2e", "branch": "main", "commit": "ce7a6b0"},
       {"path": "../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype", "branch": "codex/prototype-v0.1.0", "commit": "4eb07d85df2596ebacbeeda689048d1eede90217"}
     ]
@@ -27,10 +27,10 @@
     {"id": "T0", "name": "冻结 r17 范围与契约", "status": "needs-review", "dependencies": [], "doneCriteria": ["harness 与验收矩阵建立", "媒体上传契约冻结", "三级评论口径统一", "改前基准证据登记"]},
     {"id": "T1", "name": "统一 ChainRecord 与身份导航组件", "status": "needs-review", "dependencies": ["T0"], "doneCriteria": ["IdentityAvatar/IdentityHomeLink/ChainRecord 实现", "四模块链上信息迁移", "组件与无障碍检查通过"]},
     {"id": "T2", "name": "Identity 与公开页 r17 布局", "status": "needs-review", "dependencies": ["T1"], "doneCriteria": ["My Identity 与公开身份开放布局", "头像导航与 Stable 位置正确", "1440/390/320 与主题语言检查通过"]},
-    {"id": "T3", "name": "Content 与 Media r17 流程", "status": "not-started", "dependencies": ["T1", "T6"], "doneCriteria": ["内容页头像导航", "媒体库/详情/上传/Review 对齐", "一步发布、服务端重试与队列通过"]},
+    {"id": "T3", "name": "Content 与 Media r17 流程", "status": "in-progress", "dependencies": ["T1", "T6"], "doneCriteria": ["内容页头像导航", "媒体库/详情/上传/Review 对齐", "一步发布、服务端重试与队列通过"]},
     {"id": "T4", "name": "Artifact r17 开放布局", "status": "not-started", "dependencies": ["T1"], "doneCriteria": ["工作台/详情/Proof 去卡片", "ChainRecord 迁移", "复制、Tab、展开与长标识验证通过"]},
     {"id": "T5", "name": "Social 与评论 r16 对齐", "status": "not-started", "dependencies": ["T0"], "doneCriteria": ["三级 Reply 与回复对象显示", "作者头像导航", "契约、BDD 与测试统一"]},
-    {"id": "T6", "name": "后端媒体上传能力", "status": "not-started", "dependencies": ["T0"], "doneCriteria": ["上传 API、归档投影、校验与幂等实现", "Range/回退/错误语义保持", "OpenAPI/DDL/PostgreSQL 测试通过"]},
+    {"id": "T6", "name": "后端媒体上传能力", "status": "needs-review", "dependencies": ["T0"], "doneCriteria": ["上传 API、归档投影、校验与幂等实现", "Range/回退/错误语义保持", "OpenAPI/DDL/PostgreSQL 测试通过"], "evidence": ["后端提交 a0ecf74", "ownword 590 tests / 0 fail / 0 error / 1 skip", "PostgreSQL integration 6/6", "本轮变更文件 Checkstyle 0 violations；模块全量 54 条既有警告"]},
     {"id": "T7", "name": "E2E、截图与无障碍验收", "status": "not-started", "dependencies": ["T2", "T3", "T4", "T5", "T6"], "doneCriteria": ["既有 126 场景不回归", "新增 r17 场景通过", "截图矩阵、键盘与 axe 完成"]},
     {"id": "T8", "name": "版本收口与交付", "status": "not-started", "dependencies": ["T7"], "doneCriteria": ["版本清单与任务状态更新", "对照页与证据齐全", "三仓独立提交并交付"]}
   ]

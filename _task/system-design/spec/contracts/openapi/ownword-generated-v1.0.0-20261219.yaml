@@ -3,8 +3,8 @@ info:
   title: OwnWord Identity and Transaction Sync API
   description: "本契约由代码注解在运行期生成（springdoc），代码注解是唯一事实源，不维护手写契约。接口语义以操作级 x-* 扩展和 x-api-panorama\
     \ 为准；响应信封为 {data, meta{requestId, network, respondedAt, source, observedAt}}，错\
-    误信封为 {error{code, retryable, field}, meta}。30 条 GET/POST 路由均带 x-* 操作级元数据；响应 schema\
-    \ 目前为 object/string 级，逐字段模型由后续类型化 DTO 注解驱动，不手写契约。"
+    误信封为 {error{code, retryable, field}, meta}。31 条 GET/POST/PUT 路由均带 x-* 操作级元数据；响\
+    应 schema 目前为 object/string 级，逐字段模型由后续类型化 DTO 注解驱动，不手写契约。"
   version: 0.5.0
 servers:
 - url: /
@@ -39,6 +39,176 @@ tags:
 - name: Relationship
   description: Relationship 关系事件同步与查询
 paths:
+  /api/v1/contents/{txid}/media:
+    get:
+      tags:
+      - Content
+      summary: 读取独立媒体原始字节
+      description: 返回已验证媒体 Post 的原始字节与 MIME，支持单段 Range；不改变签名结论。
+      operationId: readContentMedia
+      parameters:
+      - name: txid
+        in: path
+        description: 64 位十六进制内容交易 ID
+        required: true
+        schema:
+          type: string
+      - name: Range
+        in: header
+        description: 单段 bytes Range
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 媒体字节
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "206":
+          description: 媒体字节范围
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "400":
+          description: INVALID_IDENTIFIER
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "404":
+          description: CONTENT_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "415":
+          description: CONTENT_NOT_MEDIA
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "416":
+          description: RANGE_NOT_SATISFIABLE
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "422":
+          description: CONTENT_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+      x-fid: F-API-09
+      x-module: content 媒体读侧
+      x-side-effect: 无
+      x-idempotency: 是；安全方法
+      x-compatibility: 新增接口，v1；字段只增不删
+    put:
+      tags:
+      - Content
+      summary: 归档已同步媒体原始字节
+      description: 媒体上链并同步后上传原始字节；同 TxID 同内容幂等，失败只重试上传。
+      operationId: archiveContentMedia
+      parameters:
+      - name: txid
+        in: path
+        description: 64 位十六进制内容交易 ID
+        required: true
+        schema:
+          type: string
+      - name: X-OwnWord-BAP-Id
+        in: header
+        description: 当前操作 BAP ID
+        required: true
+        schema:
+          type: string
+      - name: Content-Type
+        in: header
+        description: 媒体 MIME
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              type: string
+              format: byte
+              description: 原始媒体字节
+        required: true
+      responses:
+        "200":
+          description: 媒体归档成功或幂等重放
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "400":
+          description: INVALID_IDENTIFIER/INVALID_REQUEST
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "404":
+          description: CONTENT_NOT_FOUND
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "409":
+          description: IDENTITY_MISMATCH/MEDIA_ARCHIVE_CONFLICT
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "413":
+          description: CONTENT_TOO_LARGE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "415":
+          description: CONTENT_NOT_MEDIA/CONTENT_UNSUPPORTED
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "422":
+          description: CONTENT_EMPTY/CONTENT_DIGEST_MISMATCH
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+        "503":
+          description: STORAGE_UNAVAILABLE
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      x-fid: F-API-16
+      x-module: content 媒体归档写侧
+      x-side-effect: 写媒体归档投影与文件
+      x-idempotency: 是；TxID + 作者 + MIME + 摘要
+      x-compatibility: 新增接口，v1；错误码与状态码冻结
   /api/v1/transactions/sync:
     post:
       tags:
@@ -1186,81 +1356,6 @@ paths:
       x-side-effect: 无
       x-idempotency: 是；安全方法
       x-compatibility: 新增接口，v1
-  /api/v1/contents/{txid}/media:
-    get:
-      tags:
-      - Content
-      summary: 读取独立媒体原始字节
-      description: 返回已验证媒体 Post 的原始字节与 MIME，支持单段 Range；不改变签名结论。
-      operationId: readContentMedia
-      parameters:
-      - name: txid
-        in: path
-        description: 64 位十六进制内容交易 ID
-        required: true
-        schema:
-          type: string
-      - name: Range
-        in: header
-        description: 单段 bytes Range
-        required: false
-        schema:
-          type: string
-      responses:
-        "200":
-          description: 媒体字节
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-        "206":
-          description: 媒体字节范围
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-        "400":
-          description: INVALID_IDENTIFIER
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-        "404":
-          description: CONTENT_NOT_FOUND
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-        "415":
-          description: CONTENT_NOT_MEDIA
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-        "416":
-          description: RANGE_NOT_SATISFIABLE
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-        "422":
-          description: CONTENT_UNAVAILABLE
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: byte
-      x-fid: F-API-09
-      x-module: content 媒体读侧
-      x-side-effect: 无
-      x-idempotency: 是；安全方法
-      x-compatibility: 新增接口，v1；字段只增不删
   /api/v1/contents/{txid}/comments:
     get:
       tags:
@@ -1786,6 +1881,16 @@ x-api-panorama:
   sideEffect: 无
   idempotency: 是；安全方法
   compatibility: 新增接口，v1
+- tag: Content
+  module: content 媒体归档写侧
+  function: F-API-16
+  method: PUT
+  path: "/api/v1/contents/{txid}/media"
+  request: string
+  response: object
+  sideEffect: 写媒体归档投影与文件
+  idempotency: 是；TxID + 作者 + MIME + 摘要
+  compatibility: 新增接口，v1；错误码与状态码冻结
 - tag: Artifact
   module: artifact 读侧
   function: F-API-AR-01
