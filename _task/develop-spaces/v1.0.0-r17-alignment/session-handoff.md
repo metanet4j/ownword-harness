@@ -3,13 +3,13 @@
 ## 当前目标
 
 - 将原型 `v1.0.0-r17 / 4eb07d8` 的完整功能与高保真布局落实到前端、后端和 E2E。
-- 当前任务：T3 Content 与 Media r17 流程已实现并验证，等待胡先生复核；T0–T2 与 T6 同样保持 `needs-review`。
+- 当前任务：T5 Social 与评论 r16 对齐；T0–T4 与 T6 已实现并验证，保持 `needs-review`。
 - 已确认：媒体上传完整实现、三级评论均可回复、现有分支直接实施且不 push。
 
 ## 基线
 
-- 前端 `94fd207`，后端 `1212ad0`，E2E `ce7a6b0`，原型 `4eb07d8`。
+- 前端 `ba29344`，后端 `1212ad0`，E2E `ce7a6b0`，原型 `4eb07d8`。
 
 ## 唯一下一步
 
-- 等待胡先生复核 T3；复核后开始 T4 Artifact r17 开放布局。T3 证据位于 `evidence/t3-content-media/`，未重复执行已通过的发布链路。
+- 按 r16 对齐 Social 与评论：核对后端三级回复实现，补齐前端回复对象、作者头像导航、Contracts/OpenAPI/BDD 与测试。T4 证据位于 `evidence/t4-artifact/`。

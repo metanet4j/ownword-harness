@@ -1,0 +1,27 @@
+{
+  "feature": "T4",
+  "status": "needs-review",
+  "frontendCommit": "ba29344",
+  "checks": {
+    "focusedTests": "81/81 pass",
+    "frontendTest": "496 total, 478 pass, 0 fail, 18 skip",
+    "typecheck": "pass",
+    "lint": "pass: 0 errors, 2 existing warnings",
+    "build": "pass",
+    "tailwindVerify": "pass",
+    "proofA11y1440": "0 violations, 0 incomplete",
+    "proofA11y390": "0 violations, 0 incomplete"
+  },
+  "screenshots": {
+    "inventory1440": "after-artifact-inventory-1440.png",
+    "inventory390": "after-artifact-inventory-390.png",
+    "detail1440": "after-artifact-detail-1440.png",
+    "proof1440": "after-artifact-proof-final-1440.png",
+    "proofExpanded1440": "after-artifact-proof-expanded-1440.png",
+    "proof390": "after-artifact-proof-390.png"
+  },
+  "notes": [
+    "Current 与 Held 资产项移除卡片外框；详情概览移除卡片和竖线；Proof 使用 ChainRecord 开放证据行。",
+    "共享 Identifier 移除 code 上的重复 aria-label，Proof 列表使用 section 语义。"
+  ]
+}
