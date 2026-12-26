@@ -1,0 +1,27 @@
+{
+  "feature": "T5",
+  "status": "needs-review",
+  "frontendCommit": "249ac9d",
+  "backendCommit": "3a40d78",
+  "checks": {
+    "focusedFrontend": "6/6 pass",
+    "frontendTest": "499 total, 481 pass, 0 fail, 18 skip",
+    "typecheck": "pass",
+    "lint": "pass: 0 errors, 2 existing warnings",
+    "build": "pass",
+    "backendFocused": "SocialReadUseCaseImplTest 3/3, OpenApiContractTest 1/1",
+    "backendFull": "590 tests, 0 fail, 0 error, 1 skip",
+    "changedFileCheckstyle": "0 violations",
+    "commentsA11y1440": "0 violations, 1 incomplete: color contrast on 3 S2 social buttons",
+    "commentsA11y390": "0 violations, 1 incomplete: color contrast on 3 S2 social buttons"
+  },
+  "screenshots": {
+    "comments1440": "after-comments-1440.png",
+    "comments390": "after-comments-390.png"
+  },
+  "notes": [
+    "真实 API 验证根评论 targetTxid 指向原内容且 canReply=true。",
+    "当前受控数据库只有根评论；三级回复对象与兄弟节点由后端和前端聚焦测试覆盖。",
+    "颜色对比度未判定均为既有 S2 社交按钮背景重叠，无 violations。"
+  ]
+}

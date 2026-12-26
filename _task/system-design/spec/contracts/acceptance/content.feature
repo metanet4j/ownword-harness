@@ -303,6 +303,8 @@ Feature: Content publication revision and public reading remain verifiable
     When the comment tree is opened
     Then the old Reply is shown as a root comment
     And the third-level comments can be replied to
+    And the real reply target is retained
+    And a reply to a third-level comment is shown as a sibling under the same second-level comment
     And the total count includes every level
 
   @S02-D @social

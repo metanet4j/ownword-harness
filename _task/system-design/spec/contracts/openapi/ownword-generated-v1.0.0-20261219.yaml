@@ -1361,6 +1361,7 @@ paths:
       tags:
       - Social
       summary: 读取内容评论树
+      description: 最多三层；三层均可回复，对三级评论的回复展平为同二级下的兄弟节点，targetTxid 保留真实回复对象。
       operationId: listComments
       parameters:
       - name: txid
