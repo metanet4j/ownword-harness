@@ -2,16 +2,16 @@
 
 > 状态：Content 媒体、标签与社交动作原型已实现并验证，待胡先生验收；生产协议与真实钱包门禁仍按待确认项推进。
 > 产品目标：OwnWord 1.0.0。  
-> 原型基线：`codex/prototype-v0.1.0` @ `cafdbfd`，载体版本 `v1.0.0-r7`。
+> 原型基线：`codex/prototype-v0.1.0` @ `4eb07d8`，载体版本 `v1.0.0-r17`。
 > 设计系统：项目绑定的 React Spectrum S2 `1.6.0`，沿用现有 Token、封装与源码入口。
 
 ## 1. 文档定位
 
 本文定义 OwnWord 1.0.0 中 Content 多媒体文件管理、内容标签与公开主页社交动作的原型范围、页面、流程、状态、视觉方向和验收。产品事实仍以[共有核心认知](../../../domain/核心认知-共有.md)与[Content 核心认知](../../../domain/content/核心认知-Content.md)为准；本文只提出本版本的应用方案，不定义 API、数据库或链上协议。
 
-[Content 核心认知 §10.3](../../../domain/content/核心认知-Content.md#103-content)已允许独立媒体 Post 与标准 Tags，不实现通用 Attachment。生产实施仍须先冻结媒体上限/MIME、钱包编码能力与 Tags/Social/Comment Contracts。
+[Content 核心认知 §10.3](../../../domain/content/核心认知-Content.md#103-content)已允许独立媒体 Post 与标准 Tags，不实现通用 Attachment。生产实施以 [Contracts v0.4.0](../../../contracts/content/Contracts-Content-v0.4.0-20261226-121341.md) 为准，包含媒体上链后的服务端归档上传。
 
-历史方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)、[Content Tags · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)与[公开主页社交动作 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)。当前功能以 r7 原型和本文件为准。
+历史方案页：[Content 多媒体管理 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-media-management-v1.0.0-20261211-101700.html)、[Content Tags · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-content-tags-v1.0.0-20261211-121833.html)与[公开主页社交动作 · 1.0.0](../../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/design-proposal-social-actions-v1.0.0-20261211-132123.html)。当前功能以 r17 原型和本文件为准。
 
 ## 2. 版本目标与范围
 
@@ -33,7 +33,7 @@
 | 编号 | 功能 | 原型交付 |
 | --- | --- | --- |
 | M01 | 媒体库 | “我的内容”新增 Media 标签；媒体网格、类型筛选、搜索、状态与使用情况 |
-| M02 | 上传与暂存 | 多文件选择、拖放、格式/大小校验、本地暂存、进度与失败重试 |
+| M02 | 上传与发布队列 | 多文件选择、拖放、格式/大小校验、内存暂存、进度与失败重试；选择后直接进入发布 Review |
 | M03 | 本地元数据 | 库标题、原始文件名、备注；按 Identity 隔离；明确标注未公开发布 |
 | M04 | 媒体管理 | 预览、编辑本地资料、删除未发布且未被引用的文件、引用保护 |
 | M05 | 独立媒体发布 | 复用现有 Review、Wallet 授权、签名、发布、结果查询与 Proof 流程 |
@@ -84,7 +84,7 @@
 
 | 信息 | 存放与公开性 |
 | --- | --- |
-| 文件字节 | 原型保存在当前浏览器的 IndexedDB；发布后由标准 Post 载荷表达 |
+| 文件字节 | 发布前仅在内存队列暂存；发布后由标准 Post 载荷表达并上传服务端归档，浏览器保留已发布媒体的本地资料与预览 |
 | 库标题、备注 | 仅本地整理信息，按 Identity 隔离；编辑不产生链上 Revision |
 | 原始文件名 | 本地展示与搜索使用；不宣称已签名或可由第三方重建 |
 | MIME、大小、尺寸、时长 | 从实际文件读取；大小与媒体特征可由字节验证 |
@@ -225,9 +225,9 @@ Search media…                 [All types ▾]       [Upload media]
 - 支持多文件和拖放；生产白名单为 JPEG、PNG、WebP、GIF、MP4、WebM、MP3、M4A、WAV、MP4 Audio、M4A Audio、OGG，与 Contracts 12 种 MIME 一致，并保留 GIF/OGG 存量兼容。
 - 本期实现上限为每个文件 2 MiB；原型 20 MiB 仅用于演示。D3 已在 simulated yours-core 完成 2 MiB noSend 透传实测，节点 relay、反代 body、Indexer 与真实浏览器扩展接受度仍为外部门禁。
 - 每个文件单独显示名称、类型、大小、校验状态和失败原因；一个文件失败不阻止其他文件入库。
-- 成功暂存后进入媒体库，状态为 Local；暂存不等于发布。
+- 成功校验后进入内存发布队列并打开 Review；暂存不等于发布，不写 Local 卡片。
 - 校验失败显示“格式不支持”或“超过 2 MiB”，保留用户重新选择的机会。
-- 原型使用 IndexedDB 保存 Blob，使用对象 URL 预览，并在页面离开时释放；不把二进制写入现有 localStorage 发布日志。
+- 发布前使用内存 Blob 与对象 URL 预览；发布成功后保存已发布媒体的本地资料，不把二进制写入 localStorage 发布日志。
 
 ### 6.4 媒体详情
 
@@ -256,13 +256,13 @@ Search media…                 [All types ▾]       [Upload media]
 媒体发布复用现有 Content 流程，不增加第二套状态机：
 
 ```text
-Review → Wallet Confirmation → Signing → Publishing → Published
-                     └────────→ Cancelled / Failed / Unknown
+Review → Wallet Confirmation → Signing → Contents sync → Archive upload → Published
+                      └────────→ Cancelled / Failed
 ```
 
 Review 显示当前 Identity、完整 BAP ID、媒体预览、MIME、大小、公开影响和“发布后不能覆盖”。主按钮为“签名并发布”。文章 Review 额外列出引用的媒体标题、类型和公开地址；Review 只确认当前值，不冻结、不比较、不判断失效。
 
-钱包广播成功且 OwnWord `/contents/sync` 返回 200 后显示已发布；同步失败直接显示错误并保留草稿，不保存原交易、不提供同 TxID 重试或恢复。原型明确标注模拟授权与样例交易，不宣称真实上链。
+钱包广播成功且 OwnWord `/contents/sync` 返回 200 后，前端使用同一 TxID 上传原始字节到 `PUT /api/v1/contents/{txid}/media`；归档成功后才显示已发布。归档失败只重试上传，不重新签名、不生成新 TxID。同步失败直接显示错误并保留草稿，不保存原交易、不提供恢复入口。原型明确标注模拟授权与样例交易，不宣称真实上链。
 
 ### 6.7 阅读与公开主页
 
@@ -403,7 +403,7 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 4. **独立发布与公开读取**：复用 ContentPublication 与 ContentReader，接入公开主页和 MediaReader。
 5. **编辑器插入与标签**：新增媒体选择 Dialog、源码/可视化插入 API、Tags 组件、标签建议、Review 当前值与公开标签结果。
 6. **公开主页社交动作与评论列表**：新增社交动作模型与组件，接入 Like/Unlike、Reply、Repost、当前值确认、内容流、详情页与后端兼容的 3 层评论树。
-7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；当前原型版本 `v1.0.0-r7`，内容版本 `v1.0.0`。
+7. **验证与版本收口**：正常/边界场景、320px、键盘、主题、实际播放、构建检查；当前原型版本 `v1.0.0-r17`，内容版本 `v1.0.0`。
 
 主要源码接入点：`content-model.js`、`content.jsx`、`content-editor.jsx`、`content-reader.jsx`、`homepage.jsx`、`visual-editor.js`、`copy.js`、`build-prototype.mjs` 及对应检查脚本。样式优先并入现有 `content.css`，不为本版新建构建体系。
 
@@ -413,7 +413,7 @@ Repost 点击后直接进入 Review，显示转发者、原作者和目标 TxID�
 
 ```text
 产品版本：OwnWord 1.0.0
-原型载体：v1.0.0-r7
+原型载体：v1.0.0-r17
 内容版本：v1.0.0
 PRD：content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md
 ```

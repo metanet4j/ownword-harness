@@ -1,6 +1,6 @@
 # Contracts / Social v0.1.0（Like、Reply、Repost 与评论）
 
-> 状态：**draft v1（D4，待评审冻结）**。本文定义 Social/Comment 的生产接口；Content 发布与 Tags 见 [Content v0.3.0](Contracts-Content-v0.3.0-20261219-121500.md)。
+> 状态：**frozen v1（2026-12-26 修订）**。本文定义 Social/Comment 的生产接口；Content 发布、媒体归档与 Tags 见 [Content v0.4.0](Contracts-Content-v0.4.0-20261226-121341.md)。
 > 协议依据：[BitcoinSchema Social Schema](../../../../../reference/schema-master/schema-master/docs/social_schema.md)。
 
 ## 1. 写侧
@@ -84,7 +84,7 @@ Reply 不使用新端点，仍走 `POST /api/v1/contents/sync`：
             "txid": "...",
             "depth": 2,
             "canReply": true,
-            "children": [{ "txid": "...", "depth": 3, "canReply": false, "children": [] }]
+            "children": [{ "txid": "...", "depth": 3, "canReply": true, "children": [] }]
           }
         ]
       }
@@ -99,7 +99,7 @@ Reply 不使用新端点，仍走 `POST /api/v1/contents/sync`：
 - 不传 `parentTxid` 时 `limit` 为根评论数 1..50，默认 20；每个节点内联第一页直接子评论，`childrenNextCursor` 非空时以该节点 TxID 调用 `parentTxid` 继续加载。游标非法 400 `INVALID_CURSOR`，limit 非法 400 `INVALID_LIMIT`。
 - 游标为 base64url JSON：`{binding,scope,firstObservedAt,txid,parentTxid}`；与现有 `ContentCursor` 一致，前端按 TxID 去重。
 - 根评论按服务端同步时间正序、同时间按 TxID；响应已按 `replyRootTxId/replyRootChildTxId` 组装最多 3 层。
-- 第 3 层 `canReply=false`；对第 3 层的回复在展示上作为同父第 3 层兄弟节点。
+- 三层 `canReply=true`；对第 3 层的回复在展示上作为同父第 3 层兄弟节点，`targetTxid` 保留被回复的三级评论。
 - 对第 3 层的回复复制目标行的 `replyRootTxid/replyRootChildTxId`，`replyTxId` 保留三级目标；目标缺失或不可归属评论时按根评论。
 - 目标无法归属为已同步评论时按根评论，`replyTxId=targetTxid`、`depth=1`；旧数据仅以 Mongo/夹具验证。
 - 评论总数包含所有层级。
@@ -165,7 +165,7 @@ Reply 不使用新端点，仍走 `POST /api/v1/contents/sync`：
 | 409 | `OPERATION_CONFLICT` | 同 TxID 换作者或内容 |
 | 409 | `REPOST_CONFLICT` | 同一 BAP 已 Repost 同一目标 |
 
-`INVALID_PROTOCOL`、`SIGNATURE_INVALID`、`IDENTITY_UNATTRIBUTED`、`IDENTITY_MISMATCH`、`OPERATION_CONFLICT`、`STORAGE_UNAVAILABLE` 沿用 [Content v0.3.0 错误表](Contracts-Content-v0.3.0-20261219-121500.md)。错误信封统一为 `{error:{code,retryable,field},meta}`；读侧 404 沿用既有 Content 读侧信封。
+`INVALID_PROTOCOL`、`SIGNATURE_INVALID`、`IDENTITY_UNATTRIBUTED`、`IDENTITY_MISMATCH`、`OPERATION_CONFLICT`、`STORAGE_UNAVAILABLE` 沿用 [Content v0.4.0 错误表](Contracts-Content-v0.4.0-20261226-121341.md)。错误信封统一为 `{error:{code,retryable,field},meta}`；读侧 404 沿用既有 Content 读侧信封。
 
 ## 4. 投影
 

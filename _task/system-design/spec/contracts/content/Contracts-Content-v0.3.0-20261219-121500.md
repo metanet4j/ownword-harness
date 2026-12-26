@@ -1,6 +1,6 @@
 # Contracts / Content v0.3.0（媒体、Tags 与编码边界）
 
-> 状态：**draft v3（D3，待评审冻结）**。本文在 [v0.2.0](Contracts-Content-v0.2.0-20261217.md) 基础上增加媒体生产限制、Tags 双输出布局、读侧字段与标签查询。
+> 状态：**superseded by v0.4.0（2026-12-26）**。本文保留为历史契约；当前媒体归档上传以 [v0.4.0](Contracts-Content-v0.4.0-20261226-121341.md) 为准。
 > 编码与签名责任按 [ADR-002 实测修订](../../decisions/ADR-002-交易执行归属钱包-20261119-140000.md)：OwnWord `ContentEncoder` 纯函数序列化协议字节，Wallet 负责交易构造、签名、广播与回执。
 
 ## 1. 编码与签名责任

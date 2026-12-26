@@ -1,4 +1,4 @@
-# Sources: 核心认知-Content.md §6.1/§7.4/§7.5/§8/§9.3/§10.3/§11/§12; 核心认知-共有.md §4/§5.5/§6.3; Contracts-Content-v0.2.0; ADR-Review无快照
+# Sources: 核心认知-Content.md §6.1/§7.4/§7.5/§8/§9.3/§10.3/§11/§12; 核心认知-共有.md §4/§5.5/§6.3; Contracts-Content-v0.4.0; Contracts-Social-v0.1.0; ADR-Review无快照
 # Review: needs-review. Design assertions only; execution evidence belongs to acceptance reports.
 @content @v1_0_0 @draft
 Feature: Content publication revision and public reading remain verifiable
@@ -183,6 +183,22 @@ Feature: Content publication revision and public reading remain verifiable
     Then a new media txid is readable with MIME bytes author and Proof
     And cancellation or failure keeps the local media without recovery state
 
+  @M05-C @media
+  Scenario: Media bytes are archived after chain sync without changing the txid
+    Given a signed media transaction "TX1" has been synchronized and is readable
+    When the author uploads the original bytes to PUT /api/v1/contents/TX1/media
+    Then the response returns 200 with the same txid author MIME size and digest
+    And reading the media returns the archived bytes
+
+  @M05-D @media
+  Scenario: Media archive upload retry is idempotent and rejects conflicting bytes
+    Given media "TX1" already has an archive for the original bytes
+    When the same author uploads the same bytes again
+    Then the upload returns 200 without creating a second archive
+    When the same txid is uploaded with different bytes or metadata
+    Then the upload returns 409 MEDIA_ARCHIVE_CONFLICT
+    And the existing archive and chain conclusion remain unchanged
+
   @M06-A @M06-B @M06-C @media
   Scenario: Only published media can be inserted into Markdown
     Given the media selector contains local and published items
@@ -286,7 +302,7 @@ Feature: Content publication revision and public reading remain verifiable
     And an old Reply from Mongo or a fixture lacks hierarchy fields
     When the comment tree is opened
     Then the old Reply is shown as a root comment
-    And the third-level comments are read-only
+    And the third-level comments can be replied to
     And the total count includes every level
 
   @S02-D @social

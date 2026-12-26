@@ -1,7 +1,7 @@
 # 实现设计：Content v1.0.0 媒体库与 Tags 前端
 
-> 状态：**needs-review**。本文是 D3 前端实现设计；产品规格见 [Content v1.0.0 PRD](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)，接口以 [Contracts v0.3.0](../../contracts/content/Contracts-Content-v0.3.0-20261219-121500.md) 为准。
-> 基线：前端 `dev @ 6702e4f`；原型 `cafdbfd / v1.0.0-r7`。
+> 状态：**needs-review（r17 对齐修订）**。本文是 Content 前端实现设计；产品规格见 [Content v1.0.0 PRD](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)，接口以 [Contracts v0.4.0](../../contracts/content/Contracts-Content-v0.4.0-20261226-121341.md) 为准。
+> 基线：前端 `feature/v1.0.0 @ 6554131`；原型 `4eb07d8 / v1.0.0-r17`。
 
 ## 1. 路由与页面
 
@@ -22,7 +22,8 @@
 
 ### 2.1 IndexedDB
 
-- 数据库 `ownword-media`，store `blobs` 与 `media`；`media` 主键 `id`，索引 `authorBapId`。
+- 数据库 `ownword-media`，store `blobs` 与 `media`；`media` 主键 `id`，索引 `authorBapId`，用于保存已发布媒体的本地资料与预览。
+- 发布前文件只在内存队列暂存，不写 IndexedDB、不显示 Local 卡片。
 - Blob 键使用 `authorBapId:id`；元数据按 `authorBapId` 隔离。
 - 元数据：`id/authorBapId/blobId/originalName/title/note/mime/size/kind/width/height/duration/tags/status/txid/createdAt/updatedAt`。
 - 标题、备注、原始文件名仅本地；不写入公开 Content。
@@ -50,7 +51,7 @@
 - 多文件选择与拖放；逐文件校验、进度、失败重试。
 - MIME 白名单与 Contracts 12 种一致，保留 GIF/OGG 存量兼容。
 - 本期实现上限 2 MiB；UI 文案与契约一致，不显示原型 20 MiB。relay/反代/Indexer 上限仍是外部门禁。
-- 失败不阻塞其他文件；Blob 写失败保留内存重试。
+- 失败不阻塞其他文件；校验成功后直接进入发布 Review 队列。
 
 ## 5. 发布与引用
 
@@ -68,8 +69,10 @@
 
 ```text
 当前媒体/草稿 → Review 当前值 → Wallet 编码/签名/广播
-→ POST /contents/sync → 200 回执 → 清理临时发布/Review 状态，保留媒体项与 Blob 并置 PUBLISHED
-→ 非 200：显示真实错误，保留草稿，无同 TxID 重试或恢复
+→ POST /contents/sync → 200 回执 → PUT /contents/{txid}/media 归档原始字节
+→ 归档成功：保存已发布媒体本地资料并置 PUBLISHED
+→ 归档失败：只重试上传，TxID 不变
+→ 同步失败：显示真实错误，保留草稿，无恢复入口
 ```
 
 - Review 不冻结、不比较、不判断失效。
@@ -97,6 +100,7 @@
 | 情况 | 页面 |
 | --- | --- |
 | 上传/存储失败 | 行内错误与重试，其他文件保留 |
+| 归档上传失败 | 显示 TxID 与上传重试，不重新签名、不生成新 TxID |
 | 发布取消/失败 | 真实错误，草稿保留，无恢复入口 |
 | 同步 422 | 错误码文案与 TxID，草稿保留 |
 | 媒体资源失败 | 媒体区域不可用，正文可读 |
@@ -105,7 +109,7 @@
 
 ## 8. 高保真与截图
 
-- 沿用 r7 媒体库网格、卡片、弹层、Tags 组件、阅读页与标签结果布局。
+- 沿用 r17 媒体库网格、详情 L 弹窗、一步发布队列、Tags 组件、阅读页与标签结果布局。
 - 1440/390 为实现前后必截；受影响状态补 320、中文、深色。
 - 核对字级、间距、4:3 预览、卡片信息顺序、按钮与焦点。
 - S2 组件与 Token 继续使用绑定版本 1.6.0。

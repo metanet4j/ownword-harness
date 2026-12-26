@@ -2,7 +2,7 @@
 
 > 状态：**needs-review**。本文是 v1.0.0 的 PRD 入口与范围索引，不替代各模块设计正文。
 > 产品事实以[共有核心认知](../../domain/核心认知-共有.md)与各领域核心认知为准；页面、流程和视觉以绑定 Spectrum S2 的[当前原型](../../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype/version.json)和模块设计为准。
-> 原型基线：`cafdbfd / v1.0.0-r7`；内容版本：`v1.0.0`。
+> 原型基线：`4eb07d8 / v1.0.0-r17`；内容版本：`v1.0.0`。
 
 ## 1. 版本目标
 
