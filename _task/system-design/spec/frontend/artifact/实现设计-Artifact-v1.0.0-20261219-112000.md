@@ -1,11 +1,11 @@
 # 实现设计：Artifact v1.0.0 高保真与无快照
 
-> 状态：**needs-review**。本文是 D1 的前端实现设计增量，基线为 r7 原型 `cafdbfd` 与 Review 无快照 ADR；接口以 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 为准。
-> 代码基线：前端 `dev @ 6702e4f`。
+> 状态：**needs-review（r13/r14/r15/r17 对齐修订）**。本文是 Artifact 前端实现设计，基线为 r17 原型 `4eb07d8` 与 Review 无快照 ADR；接口以 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 为准。
+> 代码基线：前端 `feature/v1.0.0 @ 50f4947`。
 
 ## 1. 范围
 
-- Artifact 工作台、选择、详情、编号、查找、创建、Review、结果、关联/移除、Transfer 的 r7 高保真对齐。
+- Artifact 工作台、选择、详情、编号、查找、创建、Review、结果、关联/移除、Transfer 的 r13/r14/r15/r17 高保真对齐。
 - Review 当前值、无快照、无 Journal、无恢复、钱包切换清空。
 - 库存三组计数与已接收未 BIND 入口。
 - BAP 地址历史与旧密钥可花费性提示。
@@ -52,9 +52,9 @@
 
 ## 6. 高保真规格
 
-- 沿用 r7 原型的页面宽度、字级、间距、卡片、标签、编号状态与四标签详情。
+- 工作台 Current 与资产项使用开放行，去掉卡片外框；详情概览去掉容器与竖线；Proof 的静态事实与交易记录统一为开放 `ChainRecord`，长标识可换行，技术证明可展开。
 - Artifact 状态筛选使用 S2 Picker（r6 A04），触发器 160×50，与视图切换同高。
-- 详情编号大字、复制/刷新、名称、Associated identity、Proof 与 Association history 分层。
+- 详情保留编号大字、复制/刷新、名称、Associated identity、Proof 与 Association history 分层，使用 r17 的开放证据行。
 - 320px Tabs 收拢为选择器，无横向溢出。
 - 中英、深浅主题使用既有 S2 Token；状态不只靠颜色。
 
@@ -65,6 +65,7 @@
 验收编号：
 
 - r7 A1–A7：CREATE/BIND/TRANSFER/地址错误/签名错误/库存。
+- r13–r15/r17 A8：工作台与详情去卡片、Proof 开放证据行、ChainRecord 统一与长标识换行。
 - r6 A04：Artifact 状态筛选。
 - 核心验收 49–51：迁移、库存、轮换。
 - Review 无快照 E2E：当前值、刷新清空、钱包切换、无恢复入口。
@@ -74,4 +75,4 @@
 - `npm run typecheck`、`npm run lint`、`npm test`、`npm run build`。
 - 真实 API 用例显式启用 `OWNWORD_API_TEST_URL`；跳过不计通过。
 - `agent-browser` 走通 CREATE、BIND、TRANSFER、接收方重新 BIND、错误态与响应式。
-- 对照 r7 原型截图，核对布局、字级、间距、组件与交互。
+- 对照 r17 原型截图，核对布局、字级、间距、组件与交互。

@@ -1,7 +1,7 @@
 # 实现设计：Content v1.0.0 媒体与 Tags
 
 > 状态：**needs-review（r17 对齐修订）**。本文是 Content 后端实现设计；接口以 [Contracts v0.4.0](../../contracts/content/Contracts-Content-v0.4.0-20261226-121341.md) 为准。
-> 基线：后端 `feature/v1.0.0 @ 687a876`。
+> 基线：后端 `feature/v1.0.0 @ b336fa5`。
 
 ## 1. 范围
 
@@ -33,7 +33,7 @@
 - `ContentSyncController` 的 12 MiB rawTx 上限保持不变，并提取共享常量，避免与 TransactionSyncApi 漂移。
 - 媒体读取端点、Range、缓存与错误语义不变。
 - 新增 `PUT /api/v1/contents/{txid}/media`：校验作者、MIME、大小与摘要，写入 `content_media_archive` 与 `FileClient` 存储。
-- 读取优先归档，归档缺失或不可读时回退链上投影；同 TxID 同字节幂等，冲突返回 409。
+- 读取优先归档，归档缺失或不可读时回退链上投影；同 TxID 同字节幂等。字节与链上摘要不符返回 422，MIME 不符返回 415，归档行自身元数据冲突返回 409。
 
 ## 4. Tags 投影
 
@@ -99,7 +99,6 @@ contentDigest + normalizedTags
 - `PostProtocolTest`：普通 Post、Revision、Tags 双输出、单脚本双 MAP 拒绝、缺 Tags AIP、签名者不一致、超限媒体、MIME 白名单。
 - `SyncContentUseCaseImplTest`：Tags-only Revision、正文+Tags 均不变、TxID 重放不重复 Tag。
 - `ContentReaderTest`：Tags 字段、标签查询、大小写、分页、空态与失败。
-- PostgreSQL：`content_tag` DDL、主键/索引、重放与迁移回滚。
 - PostgreSQL：`content_tag` 与 `content_media_archive` DDL、主键/索引、重放与迁移回滚。
 - OpenAPI：新增 `tags` 字段、`tag` 查询参数与媒体归档上传路由。
 - E2E：媒体发布/归档/读取、归档重试与冲突、文章插入、Tags 发布/查询、Revision Tags 保留。

@@ -1,7 +1,7 @@
 # Contracts / Artifact v0.3.0（BAP 归属、Transfer v2 与库存增量）
 
 > 状态：**frozen v3（D1 目标契约，2026-12-19）**。本文替换 [v0.2.0](Contracts-Artifact-v0.2.0-20261217.md) 中与 Artifact 归属、Transfer、BAP Artifact 地址和库存相关的部分；其余接口、信封、错误码与 Binding v1 仍按 v0.2.0。
-> 当前代码已实现主链路，但 `OWBAP1` 编码、旧 BIND 迁移、库存 held 与轮换验签尚未符合本文；I1 完成迁移前不得声称契约已实现。
+> 当前代码已实现 `OWB2|` 编码、旧 BIND 迁移、库存 held 与轮换验签；生产主网、严格签名时点链序与第三方互通仍按外部门槛保留。
 > 协议治理见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。
 
 ## 1. 变更摘要
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 转移入口 | `TRANSFER` 在 `/artifact-operations/sync` 返回 422 | 新增 `POST /artifact-transfers/sync` |
 | 归属 | 按 owner 地址/操作记录 | `ownerBapId`：CREATE 创建者 BAP 或最新 TRANSFER 的 `toBapId` |
-| 转移载荷 | 无 | `OWB2|` canonical JSON；MAP 可选且非权威 |
+| 转移载荷 | 无 | `OWB2\|` canonical JSON；MAP 可选且非权威 |
 | 接收地址 | 无 | 接收方 BAP 的 Artifact 地址，按身份签名历史校验 |
 | 转移签名 | owner 花费签名 | BAP 身份签名 + owner 花费签名 |
 | BIND | 关联/Current | 仅 Current；`binding.bapId == ownerBapId` |
@@ -89,7 +89,7 @@ action,fromBapId,origin,outpoint,signer,toBapId,version,sig
 | 422 | `BAP_ADDRESS_UNAVAILABLE` | 接收 BAP 无可用 Artifact 地址 |
 | 422 | `BAP_SIGNATURE_REQUIRED` | 缺少 BAP 身份签名 |
 | 422 | `SIGNATURE_HISTORY_UNAVAILABLE` | 无法确定签名锚点或签名时有效密钥路径，证据不足 |
-| 422 | `PAYLOAD_VERSION_UNSUPPORTED` | `OWB2|` 版本不受支持 |
+| 422 | `PAYLOAD_VERSION_UNSUPPORTED` | `OWB2\|` 版本不受支持 |
 | 422 | `PAYLOAD_FIELD_MISMATCH` | canonical 字段缺失、顺序错误或与请求/归属冲突 |
 | 503 | `STORAGE_UNAVAILABLE` | 本地存储失败 |
 

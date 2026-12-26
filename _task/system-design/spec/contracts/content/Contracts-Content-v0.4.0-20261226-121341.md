@@ -64,7 +64,7 @@
 3. MIME 不在白名单返回 415 `CONTENT_UNSUPPORTED`；空载荷返回 422 `CONTENT_EMPTY`；超过 2 MiB 返回 413 `CONTENT_TOO_LARGE`。
 4. 服务端计算字节摘要；与已同步媒体记录的 `contentDigest` 不一致返回 422 `CONTENT_DIGEST_MISMATCH`，不得覆盖链上结论。
 5. 首次上传写入归档并返回 200；同一 TxID、同一作者、同一 MIME、同一摘要的重复上传幂等返回 200。
-6. 同一 TxID 已存在归档但请求字节或元数据不同，返回 409 `MEDIA_ARCHIVE_CONFLICT`。
+6. 通过链上摘要与 MIME 校验后，若同一 TxID 的归档行自身元数据与请求不一致，返回 409 `MEDIA_ARCHIVE_CONFLICT`；字节与链上摘要不符仍按第 4 条返回 422。
 7. 存储失败返回 503 `STORAGE_UNAVAILABLE`；前端只重试上传，不重新签名、不生成新 TxID。
 
 成功响应：

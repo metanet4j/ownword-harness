@@ -1,7 +1,7 @@
 # 实现设计：Artifact v1.0.0 协议、迁移与库存
 
-> 状态：**needs-review**。本文是 D1 的后端实现设计增量，冻结 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 的落点；产品事实见[核心认知](../../domain/artifact/核心认知-Artifact.md)。
-> 基线：后端 `dev @ 6af5d1a`；当前 `OWBAP1`、binding-only 库存和旧 BIND 迁移缺陷在 I1 修复。
+> 状态：**needs-review**。本文是 D1 的后端实现设计，冻结 [Contracts v0.3.0](../../contracts/artifact/Contracts-Artifact-v0.3.0-20261217.md) 的落点；产品事实见[核心认知](../../domain/artifact/核心认知-Artifact.md)。
+> 基线：后端 `feature/v1.0.0 @ b336fa5`；OWB2、库存与旧 BIND 迁移已实现，生产主网与严格签名时点链序仍为外部门禁。
 
 ## 1. 范围
 
@@ -160,7 +160,7 @@ DTO `InventoryView` 新增 `held`，前端“其他持有”按 `held − curren
 - `ArtifactOwnershipDerivationTest`：迁移 BIND 行、旧数据回退、A→B→A 过滤。
 - `ListArtifactInventoryUseCaseImplTest`：已接收未 BIND、转出后 Current 失效、coverage。
 - PostgreSQL：真实执行迁移 SQL 与三类夹具，记录 preflight 行数和回滚结果。
-- OpenAPI：25 条路由与 InventoryView 新字段；若新增字段需重新生成快照。
+- OpenAPI：31 条 GET/POST/PUT 路由与 InventoryView 新字段；若新增字段需重新生成快照。
 - E2E：迁移后 BIND/REMOVE/TRANSFER、接收方重新 BIND、轮换后旧输出转账。
 
 ## 8. 非目标

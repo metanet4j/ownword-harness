@@ -14,12 +14,12 @@
 
 ## 当前实现状态
 
-- Identity：创建、编辑、公开读取与 Security/Rotation 已实现；D2 已冻结方案 C、r6 A01–A03 与 profile/轮换去快照设计，代码待 I2 落地。
-- Content：Markdown 发布、Revision、Reader/History/Share、统一 `/contents/sync` 与 Review 无快照已实现；D3 媒体/Tags 已评审通过，D4 Social/Comment 契约与评论树设计待评审。
-- Artifact：CREATE/BIND/REMOVE、BAP 归属、BAP→BAP 转移、双签名与只读回执已实现；D1 已冻结 `OWB2|` 目标契约，旧 BIND 迁移、库存 held 与轮换验签待 I1 修补。
+- Identity：创建、编辑、公开读取与 Security/Rotation 已实现；方案 C、r12/r15/r17 开放布局、72/56px 头像与 profile/轮换去快照已对齐。
+- Content：Markdown 发布、Revision、Reader/History/Share、统一 `/contents/sync`、媒体内存队列、一步发布、服务端归档、Tags、Social/Comment 与 Review 无快照已实现。
+- Artifact：CREATE/BIND/REMOVE、BAP 归属、BAP→BAP 转移、双签名、`OWB2|`、旧 BIND 迁移、库存 held、轮换验签与 r17 开放布局已实现。
 - Relationship：Follow/Unfollow、Friend 申请/接受、公开名单与 Review 无快照已实现。
-- Explorer：公开主页、内容流、类型筛选、Following/Followers 已实现；D5 已交付媒体/Tags/Social/Comment 整合、Find 几何与 E2E 基线设计，待评审。
-- E2E：`frontend/ownword-e2e` 记录 65 pass / 0 fail / 0 skip；v1.0.0 新增场景尚未执行。
+- Explorer：公开主页、内容流、类型筛选、Following/Followers、媒体/Tags/Social/Comment 整合与 Find 几何已实现。
+- E2E：权威 BDD 129 条，Playwright 212 条，Case ID 129/129 对应；r17 全量回归使用真实 PostgreSQL、Wallet、Backend 受控栈，最终结果写入任务验收报告。
 
 ## 版本原则
 

@@ -1,0 +1,37 @@
+{
+  "feature": "T7",
+  "status": "in-progress",
+  "prototype": "v1.0.0-r17 / 4eb07d85df2596ebacbeeda689048d1eede90217",
+  "frontendCommit": "50f4947",
+  "backendCommit": "b336fa5",
+  "e2eCommit": null,
+  "checks": {
+    "frontendTest": "500 total, 482 pass, 0 fail, 18 skip",
+    "frontendTypecheck": "pass",
+    "frontendLint": "pass: 0 errors, 2 existing warnings",
+    "frontendBuild": "pass",
+    "frontendTailwindVerify": "pass",
+    "backendTest": "591 tests, 0 fail, 0 error, 1 skip",
+    "backendChangedFileCheckstyle": "0 violations",
+    "e2eTypecheck": "pass",
+    "e2eProtocolTest": "4 tests, 4 pass, 0 fail, 0 skip",
+    "authoritativeBddCases": 129,
+    "authoritativeBddGrowth": "original 126 plus 3 media archive scenarios",
+    "e2eCaseIdCoverage": "129/129",
+    "playwrightTests": 212,
+    "e2eFull": "running",
+    "visualReview1440": "0 horizontal overflow, 0 broken images, axe 0 violations / 0 incomplete",
+    "visualReview390": "0 horizontal overflow, 0 broken images, axe 0 violations / 0 incomplete"
+  },
+  "screenshots": {
+    "visualReview1440": "visual-review-1440.png",
+    "visualReview390": "visual-review-390.png"
+  },
+  "notes": [
+    "全量 E2E 使用真实 PostgreSQL、Wallet、Backend 容器栈。",
+    "最终 E2E 源码新增 content.feature:L187、L194、L383 三条媒体归档验收场景。",
+    "首轮全量因 20 分钟上限停止；修复 Bitails 选择器后，4 个失败场景聚焦复跑 4/4 pass。",
+    "最终全量回归发现 Identity 可用性测试遗留禁用状态；已增加 afterAll 清理，待全量结束后补跑 Identity 验收。",
+    "用户验收前保持 needs-review。"
+  ]
+}

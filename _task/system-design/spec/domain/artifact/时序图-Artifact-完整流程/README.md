@@ -82,7 +82,7 @@
 - CREATE 经 `@1sat/actions` 的 `inscribe.execute` 创建带 SIGMA 的铭文；后端验证信封与 SIGMA 后写 `artifact_projection` 与 `idempotency_record`，不写 `artifact_binding` 或 `artifact_transfer`，创建者 BAP 自动成为初始 `ownerBapId`。
 - CREATE 的 `signWithBAP` 路径依赖钱包 `bap` basket 的 `type:id`/`seq:` 输出；E2E 用 `@1sat/actions` 预置身份，OwnWord 自身的 Identity 发布不写 basket/tags，真实链路可能无法解析当前签名密钥。
 - BIND/REMOVE/TRANSFER 在浏览器内组装协议载荷，钱包完成 BAP 与 owner 双签后提交同步接口；BIND 写 `artifact_binding` 与 `artifact_transfer`，REMOVE 在存在当前关联时结束 `artifact_binding` 并写 `artifact_transfer`，TRANSFER 写 `artifact_transfer` 并结束旧 Current，三者都写 `idempotency_record`。BIND 与 REMOVE 不改变 `ownerBapId`；TRANSFER 更新 `ownerBapId`。
-- Transfer 的目标编码 `OWB2|` 在代码中已实现，`BsvArtifactTransferVerifier` 与 `lib/wallet/adapters/transfer.ts` 都按 v2 canonical JSON 处理；模块 README、Contracts v0.3.0 头部与 v1.0.0 后端实现设计仍写着 `OWBAP1` 待迁移，属于文档口径落后于代码，已在观察文档列出。
+- Transfer 的目标编码 `OWB2|` 已在前后端实现，`BsvArtifactTransferVerifier` 与 `lib/wallet/adapters/transfer.ts` 都按 v2 canonical JSON 处理；核心认知、Contracts、ADR 与实现设计已统一为当前口径。
 - 写侧前端目前有两类广播表现：CREATE 由 `@1sat/actions` 经钱包 `signAction` 广播；BIND/REMOVE/TRANSFER 在 simulated 模式广播到测试钱包的 MockServices，在 live 模式以 `noSend=true` 只签名并上报，前端没有后续 `broadcastTransaction` 调用。
 - 编号与 ownership 观测接口已打通，但默认生产 profile 没有编号源（`PendingInscriptionNumberQuery` 恒空），也没有 Ordinal 源（`PendingOrdinalQuery` 恒空）；E2E 的 `mock` profile 通过本机 mock 编号接口与 `MockOrdinalQuery` 覆盖成功分支，不能作为生产链上事实。
 - 账户切换与刷新按 epoch/bapId 丢弃迟到响应；提交锁只防双击。结果页优先使用内存回执，刷新或直接打开链接时按 txid 读取 `idempotency_record`。

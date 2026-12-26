@@ -51,5 +51,5 @@ action,fromBapId,origin,outpoint,signer,toBapId,version,sig
 
 - 后端 `BsvArtifactTransferVerifier` 从 `OWBAP1` 管道格式改为 `OWB2` canonical JSON，并增加 BAP ID record 链解析。
 - 前端钱包适配器按同一 canonical 规则构造载荷；交易构造仍归 Yours Wallet。
-- Contracts v0.3.0 冻结为目标编码；现有代码在 I1 完成迁移前不得声称已符合新契约。
+- Contracts v0.3.0 冻结为目标编码；当前前后端已按 `OWB2|` 实现，生产主网与第三方互通仍按外部门槛保留。
 - DDL 不因编码变化新增字段；如需持久化 signer/载荷版本，在 Contracts 明确后单独增列。

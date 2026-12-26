@@ -1,7 +1,7 @@
 # 实现设计：Content v1.0.0 媒体库与 Tags 前端
 
 > 状态：**needs-review（r17 对齐修订）**。本文是 Content 前端实现设计；产品规格见 [Content v1.0.0 PRD](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)，接口以 [Contracts v0.4.0](../../contracts/content/Contracts-Content-v0.4.0-20261226-121341.md) 为准。
-> 基线：前端 `feature/v1.0.0 @ 6554131`；原型 `4eb07d8 / v1.0.0-r17`。
+> 基线：前端 `feature/v1.0.0 @ 50f4947`；原型 `4eb07d8 / v1.0.0-r17`。
 
 ## 1. 路由与页面
 
@@ -9,7 +9,7 @@
 | --- | --- |
 | `/content` | Drafts / Published / Media 三标签 |
 | `/media` | 媒体库独立路由 |
-| `/media/{id}` | 本地媒体详情、发布与公开入口 |
+| `/media/{id}` | 已发布媒体详情、本地资料与公开入口 |
 | `/content/drafts/{id}` | 编辑器新增 Insert media 与 Tags |
 | `/content/drafts/{id}/review` | Review 当前正文、Tags 与媒体引用 |
 | `/content/operations/{txid}` | 发布回执 |
@@ -44,7 +44,7 @@
 - 桌面 3 列、平板 2 列、手机 1 列。
 - 图片真实预览；视频中性封面；音频类型图标与实际时长。
 - 空库、搜索无结果、预览失败分别表达。
-- 删除仅允许未发布、未被引用、无提交中操作；已发布/被引用禁用并说明原因。
+- 已发布媒体不提供删除；被草稿或文章引用时说明保护原因，未发布文件通过取消 Review 从内存队列移除。
 
 ## 4. 上传
 

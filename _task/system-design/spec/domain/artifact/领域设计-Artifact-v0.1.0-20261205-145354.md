@@ -2,10 +2,10 @@
 
 > 状态：needs-review。本文按七维组织目的、结构、功能、关系、属性、状态、边界，并附验收映射、待确认与依据；七维齐全、无占位章节，但仍是待评审草案；文中引用的 `OQ-AR-*` 在「待确认」一节给出拥有方、关闭证据与未关闭影响。
 > 定位：本文是 `SD-03` Artifact 的唯一领域设计；一个领域一个上下文，不按执行端拆模型（[共有核心认知 §5.1.2](../核心认知-共有.md#512-限界上下文)）。术语、实体与属性、关系、业务状态、事件与不变量由[核心认知 · Artifact](核心认知-Artifact.md)与[核心认知 · 共有](../核心认知-共有.md)定义，两文件保留原 `§a.b` 编号；本文只回答为什么这样、谁来编排、失败怎么办、范围到哪，不复制核心定义表。
-> 产品目标：`v1.0.0`（Artifact / Inscription Number / Identity Signature / Binding / BAP Transfer），属于当前 v1.0.0 交付范围；行为依据为 [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)与 r7 原型。
+> 产品目标：`v1.0.0`（Artifact / Inscription Number / Identity Signature / Binding / BAP Transfer），属于当前 v1.0.0 交付范围；行为依据为 [Artifact 历史 PRD（原 v0.3.0 命名）](../../prd/v0.3.0/设计文档v0.3.0-20260918-215142.md)与 r17 原型。
 > 事实来源优先级：核心认知（共有 + Artifact）> [Artifact 原型](../../../../../designs/own-word-prototype-pick/artifact-model.js)（产品事实）> Artifact 历史 PRD（原 v0.3.0）> [Identity 领域设计](../identity/领域设计-Identity-v0.1.0-20261126-150643.md)与 Content 领域设计（结构参照）> [支撑域设计](../supporting/领域设计-支撑域-20261118-141904.md) > 最新分支代码（实现基线）> `reference`（协议事实）。
 > 基线：设计取证时点为 2026-12-05；四仓均在 `dev`：根仓库 `ownword` `5dd7ce60`、原型 `own-word-prototype-pick` `7e093a09`（v0.4.0-r6 载体中的 Artifact 模块）、前端 `ownword-web` `58923283`、后端 `metanet4j-component` `280ecfe5`；取证时最新 dev 仍无 Artifact 业务代码。
-> 实现状态（2026-12-19）：Artifact 创建、读取、幂等、结果页与 BAP 归属/转移主链路已实现并合入 `dev`；协议族 v2、旧 BIND 迁移、库存 held 与轮换验签在 D1 设计后由 I1 修补；编号查询（SUP-10）与 Ordinal 来源仍未闭环。
+> 实现状态（2026-12-26）：Artifact 创建、读取、幂等、结果页、BAP 归属/转移、OWB2、旧 BIND 迁移、库存与轮换验签已实现；r13/r14/r15/r17 开放布局已对齐。编号生产数据源、主网确认与严格签名时点链序仍是外部门槛。
 > 环境与仓库：运行位置、部署与代码仓库安排见[职责结构](../../职责结构.md)；接口形状见 [Contracts](../../contracts/README.md)；代码映射见 Frontend / Backend 实现设计。本文不写 HTTP 路径、类名、表名、DTO 字段与组件。
 > 状态归属：Artifact 操作结果与状态由后端统一维护；前端不保存 Review 快照、创建草稿、操作记录或恢复材料，也不做恢复与未决查询。
 

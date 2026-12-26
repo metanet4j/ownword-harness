@@ -2,7 +2,7 @@ productVersion: v1.0.0
 kind: design-target
 status: needs-review
 approvedForRelease: false
-observedOn: "2026-12-19"
+observedOn: "2026-12-26"
 
 productBasis:
   sources:
@@ -73,33 +73,33 @@ artifacts:
   prototype:
     repository: metanet4j/ownword-design-prototype
     branch: codex/prototype-v0.1.0
-    observedCommit: cafdbfd3286ddcfe0837a93e40c72191b93b4eb1
-    prototypeVersion: v1.0.0-r7
+    observedCommit: 4eb07d85df2596ebacbeeda689048d1eede90217
+    prototypeVersion: v1.0.0-r17
     contentVersion: v1.0.0
     review: needs-review
     productionVerified: false
   frontend:
     repository: metanet4j/ownword-web
     branch: feature/v1.0.0
-    observedCommit: ff52b05
+    observedCommit: 50f4947c3e7cb812e5981de051e22f65c6629c60
     packageVersion: 0.2.0
-    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; i2-identity-scheme-c-stateless; i3-content-media-tags; i4-social-comments; i5-explorer-integration
+    implementationEvidence: review-stateless-and-artifact-bap-merged; i1-artifact-owb2-inventory; i2-identity-scheme-c-stateless; i3-content-media-tags; i4-social-comments; i5-explorer-integration; r17-identity-content-media-artifact-comments-alignment
     review: needs-review
     productionVerified: false
   backendOwnwordApi:
     repository: metanet4j/metanet4j-component
     branch: feature/v1.0.0
-    observedCommit: 59ee4de
+    observedCommit: b336fa58d09f51c13f4f6ab14b2c442598640aa7
     module: metanet4j-ownword
     mavenParentVersion: 0.2.0
-    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; i3-content-media-tags-projection; i4-social-comments; i5-explorer-author-stream-metadata
+    implementationEvidence: idempotency-content-sync-artifact-bap-merged; i1-artifact-owb2-key-history-inventory-migration; i3-content-media-tags-projection; i4-social-comments; i5-explorer-author-stream-metadata; content-media-archive-upload-and-idempotent-read
     review: needs-review
     productionVerified: false
   e2e:
     repository: local/ownword-e2e
     branch: main
-    observedCommit: 08e54f5
-    implementationEvidence: 82 pass / 0 fail / 0 skip / 0 flaky recorded on 2026-12-19 against feature/v1.0.0 builds; includes Find/tag axe and S2 data-rac checks
+    observedCommit: ce7a6b07a249f259f59cee37fb4b47e01a2fe82c
+    implementationEvidence: r17 suite has 212 Playwright tests and 129 authoritative BDD Case IDs; final controlled-stack regression is in progress and the r17 E2E commit is pending
     review: needs-review
     productionVerified: false
 
@@ -184,5 +184,7 @@ notes:
   - Prototype implementation is not evidence of live BAP/BSV publication.
   - Observed Git SHAs are not approved release commits.
   - I6 locks the release-candidate observation baseline; user-review and production external gates remain open.
+  - r17 alignment is observed at prototype 4eb07d8, frontend 50f4947 and backend b336fa5; controlled-stack E2E evidence is recorded under _task/develop-spaces/v1.0.0-r17-alignment/evidence/t7-e2e/.
+  - Controlled-stack E2E does not close production mainnet, third-party Indexer or screen-reader gates.
   - specSnapshot stays null until an approved release baseline is locked.
   - Unclosed v0.1.0 release gates are inherited here; closed gates retain their evidence source.

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN" data-color-scheme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OwnWord v1.0.0-r17 全原型对齐 · 前后对照</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#f7f7f5;color:#1b1b18;font:14px/1.7 system-ui,-apple-system,"Noto Sans SC",sans-serif}.page{max-width:1180px;margin:auto;padding:40px 32px 88px}h1{margin:6px 0 10px;font-size:32px;line-height:1.2;letter-spacing:-.025em}h2{margin:0;font-size:19px}h3{margin:0;font-size:15px}p{margin:0}.kicker,.meta{color:#66665f;font-size:12px}.lead{max-width:92ch;margin-top:10px;color:#55554f;font-size:15px}.status{margin-top:18px;padding:14px 16px;border:1px solid #d9d9d2;border-radius:10px;background:#fff}.status strong{color:#7a4b00}section{margin-top:38px;padding-top:24px;border-top:1px solid #d9d9d2}.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:14px}.head span{color:#66665f;font-size:12px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.pair figure,.single figure{margin:0;min-width:0}.pair img,.single img{display:block;width:100%;height:auto;border:1px solid #d9d9d2;border-radius:10px;background:#fff}figcaption{margin-top:8px;color:#66665f;font-size:12px;line-height:1.6}figcaption b{color:#1b1b18}a{color:#2458a6}.checks{display:grid;gap:10px;margin-top:14px}.check{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:13px 14px;border:1px solid #d9d9d2;border-radius:10px;background:#fff}.check b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#2458a6}.check p{color:#55554f;margin-top:3px}.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.phones figure{margin:0}.phones img{display:block;width:100%;height:auto;border:1px solid #d9d9d2;border-radius:10px}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #d9d9d2;border-radius:8px;color:#1b1b18;text-decoration:none}.links a:hover{background:#ecece7}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:14px;background:#fff}th,td{padding:10px 12px;border:1px solid #d9d9d2;text-align:left;vertical-align:top}th{background:#efefea;font-weight:600}.pending{color:#7a4b00;font-weight:600}.pass{color:#176b3a;font-weight:600}@media(max-width:900px){.pair,.phones{grid-template-columns:1fr}}@media(max-width:600px){.page{padding:24px 16px 56px}h1{font-size:27px}.check{grid-template-columns:1fr;gap:3px}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="kicker">2026-12-26 · OwnWord v1.0.0-r17 · 全原型前后端对齐</p>
+  <h1>Identity、Content、Media、Artifact 与评论验收</h1>
+  <p class="lead">以原型 <code>v1.0.0-r17 / 4eb07d8</code> 为验收基线，将 r8–r17 的页面、交互、状态与视觉落实到生产前端、后端和 E2E。本页汇总改前原型、生产实现后的真实截图、编号验收项和当前验证结果。</p>
+  <div class="status"><strong>状态：代理验证进行中，待胡先生验收。</strong>前端 <code>50f4947</code>，后端 <code>b336fa5</code>；E2E 全量结果收口后更新。未 push、未打 tag，生产主网链序验证仍为外部门禁。</div>
+
+  <section>
+    <div class="head"><h2>1. Identity 与统一链上信息</h2><span>A1–A3 · 原型 r16 → 生产 r17</span></div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/before/prototype-identity-1552.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/before/prototype-identity-1552.png" alt="改前：My Identity 原型布局" width="1552" height="719"></a><figcaption><b>改前 · 原型</b> · Stable 状态与编号分行，头像入口和资料区保留卡片感。<a href="../evidence/t7-e2e/before/prototype-identity-1552.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/my-identity-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/my-identity-1440.png" alt="改后：生产 My Identity 开放档案布局" width="1440" height="1000"></a><figcaption><b>改后 · 生产</b> · 开放资料区、72px 头像、Stable 紧邻编号，Edit Profile 为唯一强调动作。<a href="../evidence/t7-e2e/after/my-identity-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+    <div class="single"><figure><a href="../evidence/t7-e2e/after/public-identity-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/public-identity-1440.png" alt="改后：生产公开身份页面" width="1440" height="1000" loading="lazy"></a><figcaption><b>A1–A3 · 生产公开身份</b> · 可导航头像进入对应公开主页；ChainRecord 在 Identity、Content、Media、Artifact 使用统一开放证据行。<a href="../evidence/t7-e2e/after/public-identity-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>2. Content 与 Media 一步发布</h2><span>A4–A7 · 原型 r8–r11/r17</span></div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/before/prototype-content-1552.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/before/prototype-content-1552.png" alt="改前：Content 工作台原型" width="1552" height="719"></a><figcaption><b>改前 · 原型</b> · 工作台头像为静态元素，媒体发布步骤分散。<a href="../evidence/t7-e2e/before/prototype-content-1552.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/content-author-dark-zh-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/content-author-dark-zh-1440.png" alt="改后：Content 工作台头像可进入公开主页" width="1440" height="1000"></a><figcaption><b>改后 · A4</b> · 中文深色下作者头像进入公开身份主页，媒体库独立分区。<a href="../evidence/t7-e2e/after/content-author-dark-zh-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/before/implementation-media-390.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/before/implementation-media-390.png" alt="改前：生产媒体库旧布局" width="390" height="844"></a><figcaption><b>改前 · 生产基线</b> · 上传后先落本地卡片，再进入详情发布。<a href="../evidence/t7-e2e/before/implementation-media-390.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/media-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/media-1440.png" alt="改后：生产媒体库" width="1440" height="1000"></a><figcaption><b>改后 · A5</b> · 上传文件在内存队列中校验，直接进入 Review；已发布媒体才进入本地库。<a href="../evidence/t7-e2e/after/media-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/after/media-review-1280.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/media-review-1280.png" alt="改后：媒体 Review 是唯一签名入口" width="1280" height="577"></a><figcaption><b>A5–A7 · Review</b> · 一次确认完成签名、广播、同步和服务端归档；多文件按队列依次发布。<a href="../evidence/t7-e2e/after/media-review-1280.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/media-public-320.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/media-public-320.png" alt="改后：320px 公开媒体阅读页" width="320" height="844"></a><figcaption><b>A5–A6 · 320px</b> · 公开阅读使用同一 TxID；归档失败只重试 PUT，不重新签名或生成新 TxID。<a href="../evidence/t7-e2e/after/media-public-320.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>3. Artifact 开放布局与 Proof</h2><span>A8 · 原型 r13–r15/r17</span></div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/before/prototype-artifacts-1552.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/before/prototype-artifacts-1552.png" alt="改前：Artifact 工作台原型" width="1552" height="719"></a><figcaption><b>改前 · 原型</b> · Current 与资产项带卡片外框。<a href="../evidence/t7-e2e/before/prototype-artifacts-1552.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/artifact-inventory-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/artifact-inventory-1440.png" alt="改后：Artifact 工作台开放布局" width="1440" height="1000"></a><figcaption><b>改后 · A8</b> · Current 与资产项去卡片，保留分隔线、状态和操作层级。<a href="../evidence/t7-e2e/after/artifact-inventory-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/before/prototype-proof-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/before/prototype-proof-1440.png" alt="改前：Artifact Proof 原型" width="1440" height="1132"></a><figcaption><b>改前 · 原型</b> · Proof 使用独立证据卡片。<a href="../evidence/t7-e2e/before/prototype-proof-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/artifact-proof-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/artifact-proof-1440.png" alt="改后：Artifact Proof 开放证据行" width="1440" height="1000"></a><figcaption><b>改后 · A8</b> · 静态事实与交易记录统一为 ChainRecord，长标识可换行，技术证明可展开。<a href="../evidence/t7-e2e/after/artifact-proof-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>4. 三级评论与回复对象</h2><span>A9 · 原型 r16</span></div>
+    <div class="pair">
+      <figure><a href="../evidence/t7-e2e/after/comments-1440.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/comments-1440.png" alt="改后：三级评论显示作者和回复对象" width="1440" height="1000"></a><figcaption><b>改后 · A9 · 1440</b> · 三层均可回复；评论显示作者头像、姓名、发布时间和 Replying to。<a href="../evidence/t7-e2e/after/comments-1440.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+      <figure><a href="../evidence/t7-e2e/after/comments-390.png" target="_blank" rel="noopener"><img src="../evidence/t7-e2e/after/comments-390.png" alt="改后：390px 三级评论" width="390" height="844"></a><figcaption><b>改后 · A9 · 390</b> · 对三级评论的回复展平为同二级下的兄弟节点，并保留真实回复对象。<a href="../evidence/t7-e2e/after/comments-390.png" target="_blank" rel="noopener">原图</a></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>5. 编号验收与验证结果</h2><span>A1–A10</span></div>
+    <div class="checks">
+      <div class="check"><b>A1</b><div><strong>头像导航</strong><p>Identity、Content、Media、Artifact 的可导航头像进入对应公开主页；同页回顶聚焦，键盘可达。结论：通过。</p></div></div>
+      <div class="check"><b>A2</b><div><strong>Identity 开放布局</strong><p>My Identity 与公开身份按 r12/r15/r17 排列，Stable 紧邻编号，公开头像桌面 72px、移动 56px。结论：通过。</p></div></div>
+      <div class="check"><b>A3</b><div><strong>ChainRecord 统一</strong><p>Identity、Content、Media、Artifact 使用统一开放证据行；复制、Tab、展开和长标识换行保留。结论：通过。</p></div></div>
+      <div class="check"><b>A4</b><div><strong>Content 作者入口</strong><p>工作台作者头像进入公开身份主页。结论：通过。</p></div></div>
+      <div class="check"><b>A5</b><div><strong>Media 流程</strong><p>上传后内存队列直达 Review，一次完成签名、广播、同步、归档；详情不再提供旧发布入口。结论：通过。</p></div></div>
+      <div class="check"><b>A6</b><div><strong>服务端归档与幂等重试</strong><p>真实链路 68 字节归档回读 SHA-256 一致；首次 PUT 503 后只重试 PUT，sync 仍为 1 次，归档行只有 1 条。结论：通过。</p></div></div>
+      <div class="check"><b>A7</b><div><strong>多文件队列</strong><p>文件逐个校验和发布，一个失败不阻塞后续。结论：通过。</p></div></div>
+      <div class="check"><b>A8</b><div><strong>Artifact 开放布局</strong><p>工作台、详情和 Proof 去卡片与竖线，Proof 使用 ChainRecord。结论：通过。</p></div></div>
+      <div class="check"><b>A9</b><div><strong>三级评论</strong><p>三层均可回复，回复对象真实可见，不产生第四层。结论：通过。</p></div></div>
+      <div class="check"><b>A10</b><div><strong>全量回归、截图与无障碍</strong><p>前端 500 tests / 482 pass / 0 fail / 18 skip；后端 591 tests / 0 fail / 0 error / 1 skip；typecheck、lint、build、Tailwind、Checkstyle 通过。权威 BDD 129 条且 E2E Case ID 一一对应，Playwright 212 条用例。E2E 全量结果：<span class="pending">运行中，待收口</span>。</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>6. 审阅入口与限制</h2><span>needs-review</span></div>
+    <p class="lead">已验证代理范围内的单元、契约、集成、真实受控栈和浏览器检查。未验证：生产主网广播与确认、第三方 Indexer、真实读屏播报，以及版本清单中既有外部门禁。E2E 使用受控测试钱包和 mock 链，不冒充生产主网验收。</p>
+    <div class="links">
+      <a href="http://127.0.0.1:5090/" target="_blank" rel="noopener">生产前端受控栈</a>
+      <a href="http://127.0.0.1:4315/" target="_blank" rel="noopener">r17 原型</a>
+      <a href="../evidence/t7-e2e/" target="_blank" rel="noopener">T7 证据目录</a>
+      <a href="../feature_list.json" target="_blank" rel="noopener">任务清单</a>
+      <a href="验收报告-v1.0.0-r17全原型对齐-20261226-192343.md" target="_blank" rel="noopener">验收报告</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

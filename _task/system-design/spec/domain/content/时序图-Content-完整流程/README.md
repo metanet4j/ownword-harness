@@ -10,12 +10,12 @@
 
 | 项 | 基线 |
 | --- | --- |
-| 前端 | `_task/fronted-worktree/feature/v1.0.0/ownword-web`，分支 `feature/v1.0.0`，HEAD `0783726bc75d0c227daed2e8dca90a63f147e385`（detached HEAD） |
-| 后端 | `_task/backend-worktree/feature/v1.0.0/metanet4j-component`，分支 `feature/v1.0.0`，HEAD `1b06306db8cdb11361a86fab487b17470b31acc8`（detached HEAD） |
-| 行为证据 | `frontend/ownword-e2e`，HEAD `ce7a6b07a249f259f59cee37fb4b47e01a2fe82c`；E2E 后端以 `--spring.profiles.active=mock` 启动 |
+| 前端 | `frontend/ownword-web`，分支 `feature/v1.0.0`，HEAD `50f4947` |
+| 后端 | `backend/metanet4j-component`，分支 `feature/v1.0.0`，HEAD `b336fa5` |
+| 行为证据 | `frontend/ownword-e2e`，r17 本轮改动待提交；真实 PostgreSQL、Wallet、Backend 受控栈 |
 | 核心认知 | [核心认知-Content](../核心认知-Content.md)、[核心认知-共有](../../核心认知-共有.md) |
 | 领域与实现设计 | [Content 领域设计 v1.0.0](../领域设计-Content-v1.0.0-20261219-120000.md)、[Content 读取与投影实现设计](../实现设计-Content-读取与投影-v0.1.0-20261203-1315.md)、[后端 v1.0.0 实现设计](../../../backend/content/实现设计-Content-v1.0.0-20261219-121500.md)、[前端 v1.0.0 实现设计](../../../frontend/content/实现设计-Content-v1.0.0-20261219-121500.md)、[Review 无快照改造说明](../../../frontend/content/改造说明-Review无快照-20261218-170000.md)、[统一幂等改造方案](../../../backend/content/改造方案-Content统一幂等-20261217-132934.md) |
-| 契约 | [Contracts v0.2.0](../../../contracts/content/Contracts-Content-v0.2.0-20261217.md)、[Contracts v0.3.0](../../../contracts/content/Contracts-Content-v0.3.0-20261219-121500.md)、[Content BDD](../../../contracts/acceptance/content.feature)、[Generated OpenAPI v1.0.0](../../../contracts/openapi/ownword-generated-v1.0.0-20261219.yaml) |
+| 契约 | [Contracts v0.4.0](../../../contracts/content/Contracts-Content-v0.4.0-20261226-121341.md)、[Social Contracts v0.1.0](../../../contracts/content/Contracts-Social-v0.1.0-20261219-123000.md)、[Content BDD](../../../contracts/acceptance/content.feature)、[Generated OpenAPI v1.0.0](../../../contracts/openapi/ownword-generated-v1.0.0-20261219.yaml) |
 | 编写规范 | [时序图编写规范](<../../../../../../standard/engineering/sequence-diagram.md>) |
 
 ## 2. 功能点与文档索引
@@ -24,10 +24,10 @@
 | --- | --- | --- |
 | `CT-01` 草稿与内容发布 | [草稿与内容发布](01-草稿与内容发布-20261225-140000.md) | 已实现；草稿只存 IndexedDB，Review 当前值，钱包准备/广播后调用 `POST /api/v1/contents/sync` |
 | `CT-02` 修订与版本线 | [修订与版本线](02-修订与版本线-20261225-140000.md) | 已实现；修订草稿记录 `baseTxid`/`rootTxid`，写侧按关系结论拒绝冲突与未变化，读侧保留并行与不完整提示 |
-| `CT-03` 媒体发布与引用 | [媒体发布与引用](03-媒体发布与引用-20261225-140000.md) | 已实现；媒体字节与本地资料存 IndexedDB，独立 Post 发布，文章只插入已发布媒体 |
+| `CT-03` 媒体发布与引用 | [媒体发布与引用](03-媒体发布与引用-20261225-140000.md) | 已实现；待发布文件在内存队列，一步完成签名、广播、同步、服务端归档与本地保存，文章只插入已发布媒体 |
 | `CT-04` Tags | [Tags](04-Tags-20261225-140000.md) | 已实现；独立 `MAP ADD tags ... \| AIP ...` 输出，`content_tag` 投影，标签查询与 Tags-only 修订 |
 | `CT-05` 社交动作 | [社交动作](05-社交动作-20261225-140000.md) | 已实现；Like/Unlike/Repost 写 `social_action`，Reply 走内容同步并写 `content_reply` |
-| `CT-06` 评论读取 | [评论读取](06-评论读取-20261225-140000.md) | 已实现；最多 3 层，根与二级可回复，三级只读，三级回复展平为兄弟节点 |
+| `CT-06` 评论读取 | [评论读取](06-评论读取-20261225-140000.md) | 已实现；最多 3 层，三层均可回复，三级回复展平为兄弟节点并保留真实回复对象 |
 | `CT-07` 内容同步落库 | [内容同步落库](07-内容同步落库-20261225-140000.md) | 已实现；`POST /api/v1/contents/sync` 统一 200，`CONTENT_SYNC` 幂等，写入门禁、协议、归属、修订与投影 |
 | `CT-08` 读取与投影 | [读取与投影](08-读取与投影-20261225-140000.md) | 已实现；单条、作者列表、版本、媒体字节、标签、社交摘要/评论/Repost/作者流均只读本地投影 |
 | 跨流程观察 | [现状观察与待确认](现状观察与待确认-20261225-140000.md) | 代码核对得到的差距与待裁决项 |
@@ -41,7 +41,7 @@
 | OwnWord Web | 浏览器内的 `ownword-web` 页面与状态容器；内容编排入口 `app/content-state.tsx`、`app/content-app.tsx`、`lib/content/publish.ts`、`lib/content/workspace.ts`、`lib/content/media.ts`、`app/media-state.tsx` |
 | ownword-web 同源代理 | Next.js 路由 `/api/v1/[...path]`、`/api/wallet`、`/api/wallet/rpc`；按 `OWNWORD_API_URL`、`OWNWORD_TEST_WALLET_URL` 转发 |
 | OwnWord API | `metanet4j-ownword`：`ContentController`、`ContentSyncController`、`SocialController`、`SocialSyncController` 及 Content/Social 用例 |
-| PostgreSQL | 逻辑库 `bap_user`；Content 主链路读写 `bsocial_tx_record`、`content_tag`、`content_reply`、`social_action`、`idempotency_record`、`bap_id`、`bap_signer`、`identity_availability_event` |
+| PostgreSQL | 逻辑库 `bap_user`；Content 主链路读写 `bsocial_tx_record`、`content_tag`、`content_reply`、`social_action`、`content_media_archive`、`idempotency_record`、`bap_id`、`bap_signer`、`identity_availability_event` |
 | 浏览器 IndexedDB | `ownword-content-drafts` v1 的 `drafts` store；`ownword-media` v1 的 `blobs` 与 `media` store；按 BAP 隔离 |
 | 浏览器 localStorage | 回复草稿键 `ownword-reply-draft:{bapId}:{targetTxid}` |
 | `@1sat/actions` | 运行在 ownword-web 浏览器上下文的客户端库，不是独立服务；当前用于 `computeBapId`、`executeTrackedAction` 等；Content 发布通过 `WalletProvider#prepareTransaction` 间接调用 |
@@ -71,10 +71,10 @@
 - **草稿**：Content 草稿保存在 IndexedDB `ownword-content-drafts` v1 的 `drafts`，按 `authorBapId` 隔离；字段为 `id`、`authorBapId`、`markdown`、`tags`、`updatedAt`、`baseTxid`、`baseMarkdown`、`rootTxid`。修订草稿以 `revisionKey = authorBapId:baseTxid` 唯一索引约束。Review、发布操作与恢复材料不落盘。
 - **发布成功**：以钱包广播成功且 `POST /api/v1/contents/sync` 返回 `200` 为准；不要求 `MINED`。同步失败直接显示错误并保留草稿，不保存原交易操作记录，不提供同 TxID 重试；重新发布会生成新交易。
 - **修订单线**：同一篇文章只允许一条版本线；新修订必须基于当前唯一最新版。写侧按关系结论判定：关系 `invalid`、没有作者归属、没有唯一最新叶子（含历史并行 `conflict`）时阻止；历史覆盖不完整（`incomplete`）本身不阻止，存在唯一最新叶子时按当前已知最新放行。前端不预检版本线，收到 `422 REVISION_CONFLICT` 后保留草稿并提示最新版。
-- **媒体**：媒体是独立标准 Post，不新增 Media 表或写 API；本地标题、备注、原始文件名只存 IndexedDB，不作为公开元数据。仅已发布媒体可以插入文章；图片使用 Markdown 图片语法，音视频使用普通链接。公开 URL 模板为图片 `https://{publicOrigin}/api/v1/contents/{txid}/media`、音视频 `https://{publicOrigin}/share/{txid}`。
+- **媒体**：媒体是独立标准 Post；待发布文件只在内存队列，服务端归档成功后写入 IndexedDB。`content_media_archive` 与 FileClient 保存原始字节，本地标题、备注、原始文件名不进入公开投影。归档失败只重试 PUT，TxID 不变。仅已发布媒体可以插入文章；图片使用 Markdown 图片语法，音视频使用普通链接。
 - **Tags**：通过额外的 `MAP ADD tags ... | AIP ...` 输出发布，不进入 Markdown 正文；空集合不产生输出；最多 5 个，每个 1～24 个 Unicode 字符，去首尾空白、忽略大小写去重。旧 Revision 标签不被新版本覆盖；标签查询混合文章与媒体。
 - **社交动作**：Like/Unlike/Repost 使用标准 `MAP SET app=ownword type like|unlike|repost tx <txid> | AIP ...`；Reply 是带 `context tx tx <txid>` 的标准 Post。Like/Unlike 保留历史，最新动作决定当前态度；Repost 不提供撤销，同一 BAP 对同一目标只允许一个有效 Repost。
-- **评论树**：最多 3 层，根评论与二级评论可回复，三级评论只读；对第三层的回复保留真实 `replyToTxid`，展示为同一第二层父节点下的第三层兄弟节点，不产生第四层。评论总数包含全部层级。
+- **评论树**：最多 3 层，根、二级、三级均可回复；对第三层的回复保留真实 `targetTxid`，展示为同一第二层父节点下的第三层兄弟节点，不产生第四层。评论总数包含全部层级。
 - **读取**：内容读取只读本地 `bsocial_tx_record` 投影，不实时查链；Proof 与确认字段取自本地快照，缺失时显示 `-` 或省略；链上查询失败不改变业务状态。`coverage` 当前固定为 `incomplete`，只作提示，不作发布门禁。
 - **身份门禁**：前端 `identityProblem` 检查销毁、停用、可用性未知与资料完整性；后端 `IdentityWriteGate` 当前只接入 `transactions/sync` 与 `contents/sync`。`SocialSyncController` 未注入门禁。
 
@@ -82,13 +82,13 @@
 
 - **内容发布**：`/content` 工作台创建/导入草稿，编辑后 800ms 去抖保存到 IndexedDB；Review 只展示当前草稿与当前身份，点击“签名并发布”时读取当前草稿，校验非空、102400 字节上限、账户与身份，构造 `B + MAP(type=post) + AIP` 输出，经 `WalletProvider#prepareTransaction` 准备、`broadcastTransaction` 广播，再调用 `POST /api/v1/contents/sync`；成功后仅当草稿正文与标签未变化时删除草稿，跳转 `/content/operations/{txid}` 只读回执。
 - **修订**：阅读页在作者本人、非媒体、最新版、非并行/未知、作者未销毁时显示“创建修订”；`/content/revisions/{txid}` 读取当前内容并创建修订草稿，写入 `baseTxid`、`baseMarkdown`、`rootTxid` 与当前 Tags；发布时携带 legacy `ownword.revision`、`ownword.rootTxid`、`ownword.previousTxid` 字段，由后端 `ContentRelations` 判定冲突、未变化与非法关系。
-- **媒体**：`/media` 与内容工作台 Media 标签共用媒体库；上传逐文件校验 MIME/大小并写入 `ownword-media` 的 `blobs` 与 `media`；媒体详情保存本地标题/备注/Tags，发布时写 `publishing` 状态，经钱包准备/广播与 `contents/sync` 后写 `published` 与 `txid`；失败回到 `draft`。编辑器“插入媒体”只列出已发布媒体，按类型生成公开 Markdown 链接。
+- **媒体**：`/media` 与内容工作台 Media 标签共用已发布媒体库；上传逐文件校验后进入内存队列并打开 Review，一次完成钱包准备/广播、`contents/sync`、`PUT /contents/{txid}/media` 与 IndexedDB 保存。归档失败只重试上传，本地保存失败只重试保存。编辑器“插入媒体”只列出已发布媒体，按类型生成公开 Markdown 链接。
 - **Tags**：编辑器与媒体详情共用 `TagsField`，规范化后随草稿/媒体保存；发布时若 Tags 非空追加第二个 OP_RETURN `MAP ADD tags ... | AIP ...`；后端 `PostProtocol` 校验 Tags 输出与签名者归属，写入 `content_tag`；`GET /api/v1/contents?tag=` 按 `tag_key` 查询文章与媒体混合分页。
 - **社交动作**：正文页 `SocialActionBar` 读取 `/api/v1/contents/{txid}/social` 摘要；Like/Unlike/Repost 打开当前值 Review，经钱包准备/广播后调用 `POST /api/v1/social-actions/sync`；Reply 复用内容发布链路，带 `replyTo` 调用 `POST /api/v1/contents/sync`，后端同时写 `bsocial_tx_record` 与 `content_reply`。
-- **评论读取**：`CommentList` 分页读取根评论并递归读取子评论，展示最多 3 层；第三层 `canReply=false`；对第三层的回复由后端 `applyReply` 展平为同一第二层父节点下的第三层兄弟节点。
+- **评论读取**：`CommentList` 分页读取根评论并递归读取子评论，展示最多 3 层；所有节点 `canReply=true`；对第三层的回复由后端 `applyReply` 展平为同一第二层父节点下的第三层兄弟节点，并显示真实回复对象。
 - **同步落库**：`ContentSyncController` 先校验键集、`bapId`、写入门禁、`rawTx` 形态与长度，再派生 `txid`、查 `idempotency_record`；未命中时调用 `SyncContentUseCaseImpl` 解析协议、归属、修订校验与投影写入，最后登记 `CONTENT_SYNC` 幂等记录并返回 `200`。
 - **读取投影**：`ContentController` 提供单条、作者/标签列表、版本列表与媒体字节；`ReadContentUseCaseImpl` 以 `bsocial_tx_record` 为唯一内容来源，批量读 `bap_id` 作者资料，`ContentRelations` 计算修订关系；`SocialController` 提供社交摘要、评论、Repost 列表与作者合并流。
-- **E2E 证据**：`content-core`、`content-revisions`、`media-acceptance`、`tags-acceptance`、`social-acceptance`、`social-reads` 覆盖发布、取消、同步失败、幂等、修订冲突/未变化/并行/不完整、媒体发布/插入/删除保护、Tags 输出/查询/修订、Like/Unlike/Reply/Repost、三层评论与作者流；后端以 `mock` profile 运行，钱包为本地官方核心测试钱包。
+- **E2E 证据**：`content-core`、`content-revisions`、`media-acceptance`、`tags-acceptance`、`social-acceptance`、`social-reads` 覆盖发布、取消、同步失败、幂等、修订冲突/未变化/并行/不完整、媒体内存队列/归档/重试、Tags 输出/查询/修订、Like/Unlike/Reply/Repost、三层评论与作者流；使用真实 PostgreSQL、Wallet、Backend 受控栈。
 
 ## 7. 验证范围与未验证项
 

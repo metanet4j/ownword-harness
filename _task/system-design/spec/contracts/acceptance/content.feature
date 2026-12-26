@@ -148,40 +148,40 @@ Feature: Content publication revision and public reading remain verifiable
     And the interface shows "存在多个版本" and does not offer a revision entry
 
   @M01-A @media
-  Scenario: Media library lists local and published media for the current identity
-    Given the current BAP has local and published media
+  Scenario: Media library lists published media for the current identity
+    Given the current BAP has staged and published media
     When the user opens the Media tab
-    Then the library shows preview title MIME size duration status and usage for each item
+    Then the library shows preview title MIME size duration status and usage for each published item
     And media from another BAP is not shown
 
   @M02-A @M02-B @media
   Scenario: Upload validates each file without blocking other files
     Given the user selects a valid PNG and a file exceeding 2 MiB
     When upload completes
-    Then the PNG is stored locally
+    Then the PNG is staged in memory
     And the oversized file shows a validation error
     And the valid file remains available
 
   @M03-A @media
-  Scenario: Local media metadata is isolated and not presented as public
-    Given a local media item has a title and note
-    When the user refreshes or reconnects as the same BAP
-    Then the local metadata is restored
+  Scenario: Staged media is memory-only and not presented as public
+    Given a staged media item is in the current page queue
+    When the user cancels Review or reloads the page
+    Then the item is not written to IndexedDB
     And the public page does not display the local title or note as signed metadata
 
   @M04-A @M04-B @media
-  Scenario: Delete protects published and referenced media
+  Scenario: Delete protects published media and cancels staged items
     Given a media item is published or referenced by a draft
     When the user attempts to delete it
     Then deletion is disabled with an explanation
-    And an unpublished unreferenced item can be deleted
+    And a staged item can be removed by cancelling Review
 
   @M05-A @M05-B @media
   Scenario: Media publishes as an independent signed Content Post
-    Given a valid local media item and current Review value
+    Given a valid staged media item and current Review value
     When the Wallet signs and broadcasts and contents sync returns 200
     Then a new media txid is readable with MIME bytes author and Proof
-    And cancellation or failure keeps the local media without recovery state
+    And cancellation or failure keeps the staged media in memory without recovery state
 
   @M05-C @media
   Scenario: Media bytes are archived after chain sync without changing the txid
@@ -191,20 +191,22 @@ Feature: Content publication revision and public reading remain verifiable
     And reading the media returns the archived bytes
 
   @M05-D @media
-  Scenario: Media archive upload retry is idempotent and rejects conflicting bytes
+  Scenario: Media archive upload retry is idempotent and rejects bytes that differ from the chain record
     Given media "TX1" already has an archive for the original bytes
     When the same author uploads the same bytes again
     Then the upload returns 200 without creating a second archive
-    When the same txid is uploaded with different bytes or metadata
-    Then the upload returns 409 MEDIA_ARCHIVE_CONFLICT
+    When the same txid is uploaded with different bytes
+    Then the upload returns 422 CONTENT_DIGEST_MISMATCH
+    When the same txid is uploaded with a different MIME
+    Then the upload returns 415 CONTENT_UNSUPPORTED
     And the existing archive and chain conclusion remain unchanged
 
   @M06-A @M06-B @M06-C @media
   Scenario: Only published media can be inserted into Markdown
-    Given the media selector contains local and published items
+    Given the media selector contains staged and published items
     When the user inserts a published image or audio video item
     Then the editor receives the public Markdown image or link syntax
-    And local media cannot be inserted
+    And staged media cannot be inserted
 
   @M07-A @M08-A @M08-B @media
   Scenario: Media rendering is consistent and resource failure is isolated
@@ -376,3 +378,11 @@ Feature: Content publication revision and public reading remain verifiable
     Then content and repost cards are merged and ordered by the server
     And each repost target includes the original author when available
     And an unavailable target remains visible with target null
+
+  @M05-E @media
+  Scenario: Media archive retry after a storage failure preserves the synchronized txid
+    Given a signed media transaction has been synchronized and its first archive upload returns 503
+    When the author retries the archive upload
+    Then only the media upload is repeated
+    And the transaction is not signed or synchronized again
+    And the same txid has exactly one archive row with the original bytes

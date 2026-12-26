@@ -1,7 +1,7 @@
 # 实现设计：Social 与评论前端
 
-> 状态：**needs-review**。本文是 D4 前端实现设计；产品规格见 [Content v1.0.0 PRD §6.9](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)，接口以 [Social Contracts v0.1.0](../../contracts/content/Contracts-Social-v0.1.0-20261219-123000.md) 为准。
-> 基线：前端 `dev @ 6702e4f`；原型 `cafdbfd / v1.0.0-r7`。
+> 状态：**needs-review（r16/r17 对齐修订）**。本文是 Social 与评论前端实现设计；产品规格见 [Content v1.0.0 PRD §6.9](../../prd/v1.0.0/content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md)，接口以 [Social Contracts v0.1.0](../../contracts/content/Contracts-Social-v0.1.0-20261219-123000.md) 为准。
+> 基线：前端 `feature/v1.0.0 @ 50f4947`；原型 `4eb07d8 / v1.0.0-r17`。
 
 ## 1. 页面与组件
 
@@ -12,6 +12,7 @@
 | 卡片/详情挂载 | `PublicContentRow` 摘要后挂紧凑操作区；`LoadedReader` 增加 `afterByline/afterArticle` 插槽；不新增路由 |
 | 个人公开主页 | “X reposted”卡片引用原内容预览 |
 | 回复者主页 | Reply 作为普通 Content 展示，并标注 Replying to |
+| 评论作者 | 头像与姓名进入对应公开身份主页，显示发布时间与真实回复对象 |
 | 320px | 操作区换行，评论缩进受限，无横向溢出 |
 
 ## 2. 状态与数据
@@ -35,8 +36,8 @@
 
 - 编辑器顶部显示目标内容与作者；支持 Markdown。
 - 发布走 `/contents/sync`，作为新 Post 出现在目标详情与回复者主页。
-- 评论列表按根评论分页，每个节点内联第一页直接子评论；`childrenNextCursor` 非空时按 `parentTxid` 继续加载。树最多 3 层：根可回复、二级可回复、三级只读。
-- 对三级评论的回复在 UI 不提供；接口收到后由后端展平为同父三级兄弟节点。
+- 评论列表按根评论分页，每个节点内联第一页直接子评论；`childrenNextCursor` 非空时按 `parentTxid` 继续加载。树最多 3 层：根、二级、三级均可回复。
+- 对三级评论的回复展平为同一二级父节点下的三级兄弟节点，保留真实 `replyTxId` 并显示 `Replying to`，不产生第四层。
 - 旧 Reply 缺字段按根评论展示。
 - 评论总数包含全部层级；详情默认加载完整树，卡片展开显示摘要与入口。
 - 详情循环读取根 `nextCursor` 与节点 `childrenNextCursor` 直到为空，按 TxID 去重；中途失败保留已加载节点并提示覆盖不足，不把部分树冒充完整树。
@@ -62,7 +63,7 @@
 
 ## 7. 高保真与截图
 
-- 沿用 r7 卡片操作区、详情按钮、评论缩进、回复编辑器与 Repost 卡片。
+- 沿用 r16/r17 卡片操作区、详情按钮、评论作者行、回复对象、回复编辑器与 Repost 卡片。
 - 1440/390 必截；补 320、中文、深色。
 - 图标按钮 44px、可访问名称、焦点可见、状态不只靠颜色。
 

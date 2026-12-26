@@ -1,11 +1,22 @@
 # 当前进展
 
-当前事项为 `domain-sequence-diagrams-v100`，状态 needs-review：Artifact、Content、Relationship、Explorer、Supporting 模块完整时序图已由并行子代理产出并完成校验。原活动事项 `v1.0.0-i4-social-comments` 暂停为 blocked，等待本任务复核后恢复。
+当前事项为 `v1.0.0-r17-alignment`，状态 in-progress：r17 全原型前后端实现已完成，权威 BDD 129 条与 E2E Case ID 129/129 对应，最终全量 E2E 正在运行。`domain-sequence-diagrams-v100` 与既有 I4 事项保留待复核状态。
 
 ## 待办
 
 - `remove-ownword-web-proxy`（not-started）：胡先生提出去掉 `ownword-web` 的 Next.js 同源 API 代理，认为它与网关类似，计划后续由网关或反向代理承接。已在 `feature_list.json` 登记；涉及 `app/api/[...path]/route.ts`、`app/api/wallet/*` 与 `OWNWORD_API_URL`、`OWNWORD_TEST_WALLET_URL`、`OWNWORD_TEST_WALLET_TOKEN` 配置，待确认移除范围与网关方案后实施。
-- `v1.0.0-i4-social-comments`（blocked）：暂停以优先完成多模块时序梳理；复核后恢复 Social 与评论实现。
+- `v1.0.0-i4-social-comments`：Social 与评论已随 r17 对齐实现，等待胡先生复核。
+
+## v1.0.0-r17 全原型对齐（2026-12-26）
+
+- 胡先生批准完整后端媒体上传、三层评论均可回复、使用现有分支且不 push、不打 tag。
+- 前端基线 `50f4947`，后端基线 `b336fa5`，原型 `v1.0.0-r17 / 4eb07d8`；E2E 本轮改动待提交。
+- Identity、Content、Media、Artifact、Social/Comment 的 r8–r17 页面与交互已实现；媒体采用内存队列、一步发布、服务端归档与同 TxID 幂等重试。
+- Content PRD、Domain、Contracts v0.4.0、前后端实现设计、时序图与 Artifact `OWB2` 口径已统一到当前实现。
+- 前端 500 tests / 482 pass / 0 fail / 18 skip；后端 591 tests / 0 fail / 0 error / 1 skip；PostgreSQL 媒体归档集成 6/6。
+- 权威 BDD 129 条，E2E Case ID 129/129；Playwright 212 条；协议单元测试 4/4 pass。
+- 对照页 1440/390 无横向溢出、图片全部加载，axe 0 violations / 0 incomplete。
+- 最终全量 E2E 运行中；Identity 可用性测试已补文件级清理，待结束后补跑受影响验收并汇总最终结果。
 
 ## 多模块完整时序梳理（2026-12-25）
 

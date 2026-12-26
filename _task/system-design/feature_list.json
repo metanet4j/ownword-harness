@@ -9,7 +9,7 @@
     "done",
     "archived"
   ],
-  "activeItem": "domain-sequence-diagrams-v100",
+  "activeItem": "v1.0.0-r17-alignment",
   "features": [
     {
       "id": "core-cognition-protocol-interop-v040",
@@ -2800,6 +2800,41 @@
         "验证：全部 6 个时序图目录共 62 份文档、170 张 PlantUML（Identity 之外 51 份、140 张）无头渲染通过；时序文档相对链接与锚点 538 条 0 悬空；领域 README 链接 73 条 0 悬空；Markdown 表格列数一致；feature_list.json 可解析且事项 id 唯一；git diff --check 通过。未运行应用、测试、E2E、真实钱包或主网。"
       ],
       "nextStep": "胡先生复核 Artifact、Content、Relationship、Explorer、Supporting 的完整时序图与现状观察；复核后再确定流程优化项并恢复 I4。"
+    },
+    {
+      "id": "v1.0.0-r17-alignment",
+      "name": "v1.0.0-r17 全原型前后端对齐",
+      "status": "in-progress",
+      "prdVersion": "v1.0.0",
+      "prdSource": "_task/system-design/spec/prd/v1.0.0/设计文档-OwnWord-v1.0.0-20261219-105000.md",
+      "goal": "将原型 v1.0.0-r17 的完整页面、交互、状态与视觉落实到生产前端、后端和 E2E，并通过真实受控栈验收。",
+      "scope": "Identity、Content、Media、Artifact、Social/Comment 的 r8–r17 对齐；媒体服务端归档上传；Contracts、OpenAPI、DDL、BDD、实现设计、时序图、视觉证据与版本清单。",
+      "dependencies": [
+        "胡先生批准 D1 媒体上传、D2 三层评论均可回复、D3 使用现有分支且不 push、不打 tag",
+        "原型 codex/prototype-v0.1.0 @ 4eb07d8",
+        "前端 feature/v1.0.0、后端 feature/v1.0.0、E2E main"
+      ],
+      "doneCriteria": [
+        "r17 页面、交互、状态与视觉在前后端实现",
+        "媒体内存队列、一步发布、服务端归档与幂等重试闭环",
+        "三层评论均可回复，三级回复展平并保留真实回复对象",
+        "权威 BDD 与 E2E Case ID 一一对应，全量回归与截图/axe 证据完整",
+        "版本清单、任务状态、对照页与验收报告收口",
+        "人工复核前保持 needs-review"
+      ],
+      "output": "_task/develop-spaces/v1.0.0-r17-alignment/",
+      "implementationStatus": "implemented-verification-in-progress",
+      "reviewStatus": "awaiting-user-review",
+      "evidence": [
+        "原型 v1.0.0-r17 / 4eb07d8；前端 50f4947；后端 b336fa5；E2E 本轮改动待提交。",
+        "前端 500 tests / 482 pass / 0 fail / 18 skip；typecheck、lint、build、verify:tailwind 通过。",
+        "后端 591 tests / 0 fail / 0 error / 1 skip；PostgreSQL 媒体归档集成 6/6；变更文件 Checkstyle 0 violations。",
+        "权威 BDD 129 条，E2E Case ID 129/129；Playwright 212 条；E2E 协议单元测试 4/4 pass。",
+        "Content PRD、Domain、Contracts、前后端实现设计、时序图与 Artifact OWB2 口径已统一到 r17 当前实现；design-check、JSON/YAML、本地链接与 diff 检查通过。",
+        "对照页 1440/390 无横向溢出、图片全部加载，axe 0 violations / 0 incomplete。",
+        "最终全量 E2E 使用真实 PostgreSQL、Wallet、Backend 受控栈；Identity 可用性测试已补文件级清理，待结束后补跑受影响验收。"
+      ],
+      "nextStep": "等待最终全量 E2E 结束，补跑 Identity 验收并汇总 129/129；提交 E2E 与根仓库文档，保持 needs-review。"
     }
   ]
 }

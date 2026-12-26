@@ -5,7 +5,7 @@
 > v1.0-refactor 范围（2026-12-17）：Artifact 写侧 sync 取消 201/202 与 operationId，成功统一 200；本文中写侧 202 条目以 [Contracts v0.2.0](../../contracts/artifact/Contracts-Artifact-v0.2.0-20261217.md) 为准。编号、观测、查找的 202 语义不变。
 
 > 2026-12-17 归属修订：Artifact 归属按 `ownerBapId` 判断；CREATE 的创建者 BAP 为初始 owner，TRANSFER 后为最新 `toBapId`。地址只表达链上控制，不参与归属比较；BAP 地址轮换不改变归属。转移为 BAP → BAP；BIND 只做 Current 选择。接收地址使用 BAP Artifact 地址；所有在 OwnWord 中产生的链上交易必须带 BAP 身份签名。
-> 2026-12-19 协议修订：Transfer 采用同一 OwnWord Artifact 私有协议族的 `OWB2|` canonical JSON，MAP 仅作非权威发现提示；第二个受限临时例外与互通边界见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。当前 `OWBAP1` 实现为待迁移代码，不作为新契约。
+> 2026-12-19 协议修订：Transfer 采用同一 OwnWord Artifact 私有协议族的 `OWB2|` canonical JSON，MAP 仅作非权威发现提示；第二个受限临时例外与互通边界见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。当前前后端已按 `OWB2|` 实现。
 
 ## 6. 功能
 
@@ -435,7 +435,7 @@ isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 
 #### 10.4.5 生产集成与测试事实
 
-- Artifact 创建、读取、幂等、结果页与 BAP 归属/转移主链路已实现；OWB2 协议族、旧 BIND 迁移、库存 held 与轮换验签待 I1。编号查询（SUP-10）、BAP Artifact 地址可花费性与普通转移的 BAP 身份签名封装仍未闭环；OwnWord Binding v1 编码/验证器已冻结，真实交易向量与第三方互通仍待验证（§12 第 4、5、13 条）；创建 SIGMA 已关闭（§12 第 9 条）。原型与 PRD 中的样例编号、演示 TxID 与固定地址只用于表达行为。
+- Artifact 创建、读取、幂等、结果页、BAP 归属/转移、OWB2 协议族、旧 BIND 迁移、库存 held 与轮换验签已实现。生产编号源、BAP Artifact 地址可花费性、严格签名时点链序、真实交易向量与第三方互通仍是外部门槛（§12 第 4、5、13 条）；创建 SIGMA 已关闭（§12 第 9 条）。原型与 PRD 中的样例编号、演示 TxID 与固定地址只用于表达行为。
 - 生产实现必须分别记录钱包授权、身份签名验证、网络接收、确认数、编号回填、ownership 核实与公开回读证据；一项成功不能替代其他项。
 - 读取失败不得解释为不存在：404、超时、空列表或空缓存不能证明编号不存在、资产已删除或关联已失效；覆盖范围受限的索引结果只表达已核实部分。
 - 编号稳定不得借用上游 `IMMUTABLE` 等结论，上游归一化与未知语义见[支撑域 §6.2](../supporting/领域设计-支撑域-20261118-141904.md#62-归一化链状态)。
@@ -494,7 +494,7 @@ isOwnedByCurrentBap = ownerBapId == 当前 BAP ID
 | 10 | **转移重组处理**：本轮按“广播即生效”更新 ownerBapId，重组、未确认和替换交易暂不处理；`REORGED` 只预留状态。待办：重组回退、恢复上一条有效 transfer、重算当前 outpoint/ownerBapId 与 Current。 |
 | 11 | **转移发现范围**：本轮只处理经过 `POST /api/v1/artifact-transfers/sync` 上报的转移；用户在其他钱包直接转走、未发送事件时，OwnWord 不会自动发现。待办：定时任务扫描与外部转移对账。 |
 | 12 | **BAP Artifact 地址解析与可花费性**：不使用 rootAddress（BAP 协议注明为身份控制/销毁地址、不应使用）。Identity 必须提供 BAP 当前可签名的 Artifact 地址：默认 signing address，专用派生地址需证明可花费；轮换后新转移使用当前地址，归属不变。旧输出仍锁在历史地址时，由 Wallet 在签名前证明可花费，后端不根据地址差异推断归属或阻止已授权转移。 |
-| 13 | **Transfer 私有协议族 v2（设计已关闭，实现开放）**：`OWB2|` canonical JSON 与第二个受限临时例外见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。当前 `OWBAP1` 代码须在 I1 迁移；上游注册公开类型、真实向量与独立解析验证完成前不得宣称互通或关闭例外。 |
+| 13 | **Transfer 私有协议族 v2（实现已落地，互通开放）**：`OWB2|` canonical JSON 与第二个受限临时例外见 [ADR-Artifact Transfer 协议族 v2](<../../decisions/ADR-Artifact Transfer协议族v2-20261219-111500.md>)。当前前后端已按 `OWB2|` 实现；上游注册公开类型、真实向量与独立解析验证完成前不得宣称互通或关闭例外。 |
 
 
 ## 依据

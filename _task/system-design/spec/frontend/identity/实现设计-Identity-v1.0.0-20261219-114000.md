@@ -1,14 +1,14 @@
 # 实现设计：Identity v1.0.0 高保真与无快照
 
-> 状态：**needs-review**。本文是 D2 的前端实现设计增量；产品事实见[Identity 核心认知](../../domain/identity/核心认知-Identity.md)，视觉规格见[Identity v1.0.0 设计](../../prd/v1.0.0/identity/设计文档-Identity-v1.0.0-20261219-114000.md)。
-> 基线：前端 `dev @ 6702e4f`；原型 `cafdbfd / v1.0.0-r7`。
+> 状态：**needs-review（r12/r15/r17 对齐修订）**。本文是 Identity 前端实现设计；产品事实见[Identity 核心认知](../../domain/identity/核心认知-Identity.md)，视觉规格见[Identity v1.0.0 设计](../../prd/v1.0.0/identity/设计文档-Identity-v1.0.0-20261219-114000.md)。
+> 基线：前端 `feature/v1.0.0 @ 50f4947`；原型 `4eb07d8 / v1.0.0-r17`。
 
 ## 1. 改造文件
 
 | 文件 | 改造 |
 | --- | --- |
 | `app/identity/_components/MyIdentityScreen.tsx` | 页面 h1、方案 C 姓名/头像、公开入口图标、双列标识 |
-| `app/u/_components/PublicIdentitySummary.tsx` | 48px 头像、20px Sans 姓名、12px 类型、关系与 Details |
+| `app/u/_components/PublicIdentitySummary.tsx` | 桌面 72px/移动 56px 头像、20px Sans 姓名、开放 ChainRecord、Stable 与 Details |
 | `app/u/public-homepage.css` | 公开姓名字号、头像、简介与标识宽度 |
 | `app/identity/_components/IdentityReviewScreen.tsx` | Review 姓名 18px/500 |
 | `app/identity/_components/IdentityResultScreen.tsx` | Ready 姓名 18px/500 |
@@ -22,14 +22,14 @@
 
 - `h1.task-title` 显示 My Identity（桌面 28px/600，≤700px 20px）；姓名改为链接内 `span`，不再使用 h1。
 - 姓名链接保留整体点击公开主页；右侧新增 44×44 `OpenIn` 图标按钮，去掉 `ChevronRight`。
-- 头像 `size=48`；姓名 `font-ownword-sans`、20px/500、行高 1.3、字距 0；≤650px 18px；类型 12px、间距 8px。
+- 头像 `size="xl"`，桌面 72px、≤650px 56px；姓名 `font-ownword-sans`、20px/500、行高 1.3、字距 0；≤650px 18px；类型 12px、间距 8px。
 - 类型 12px；Edit 使用 quiet/soft 按钮，Security 与公开入口图标按钮 44px、圆角 20。
-- BAP ID `compact=false`，与 Artifact 摘要两列顶部对齐、gap 16px；资料区上边距 32px、下 padding 24px；保留完整值复制。
+- BAP ID 与 Current 摘要使用开放 `ChainRecord`；Stable 紧邻 Inscription Number，Edit Profile 为唯一强调动作；保留完整值复制。
 
 ## 3. 公开身份
 
-- 头像 48px，姓名 20px Sans/500，类型 12px，简介 15px/1.5、60ch。
-- BAP ID 420px 基线；数字 ID/Details 右对齐；≤650px 单列。
+- 头像桌面 72px、≤650px 56px，姓名 20px Sans/500，类型 12px，简介 15px/1.5、60ch。
+- BAP ID 与数字 ID 使用开放 `ChainRecord`；Stable 紧邻编号，Details 为次要动作；≤650px 单列。
 - 关系按钮 quiet，人数 14px；Details 弹层保留，页头不直接渲染 Proof/Relationship details 长块。
 
 ## 4. Review / Ready
