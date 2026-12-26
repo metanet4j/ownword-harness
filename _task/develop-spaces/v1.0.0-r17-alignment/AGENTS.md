@@ -13,8 +13,8 @@
 ## 当前基线
 
 - 原型：`codex/prototype-v0.1.0 @ 4eb07d8`，`v1.0.0-r17`。
-- 前端：`frontend/ownword-web / feature/v1.0.0 @ 6554131`。
-- 后端：`backend/metanet4j-component / feature/v1.0.0 @ 687a876`。
+- 前端：`frontend/ownword-web / feature/v1.0.0 @ 94fd207`。
+- 后端：`backend/metanet4j-component / feature/v1.0.0 @ 1212ad0`。
 - E2E：`frontend/ownword-e2e / main @ ce7a6b0`。
 - 批准计划：`doc/实施计划-v1.0.0-r17全原型对齐-20261226-121341.md`。
 

@@ -1,0 +1,39 @@
+{
+  "feature": "T3",
+  "status": "needs-review",
+  "frontendCommit": "94fd207",
+  "backendCommit": "1212ad0",
+  "checks": {
+    "frontendTypecheck": "pass",
+    "frontendLint": "pass: 0 errors, 2 existing warnings",
+    "frontendTest": "495 total, 477 pass, 0 fail, 18 skip",
+    "frontendBuild": "pass",
+    "frontendTailwindVerify": "pass",
+    "backendChangedFileCheckstyle": "0 violations",
+    "realPublicationFlow": "pass: two media transactions synced and archived",
+    "archiveReadback": "pass: 200, 68 bytes, SHA-256 matched"
+  },
+  "screenshots": {
+    "media1440": "after-media-1440.png",
+    "media390": "after-media-390.png",
+    "mediaDarkZh1440": "after-media-dark-zh-1440.png",
+    "mediaReview1440": "after-media-review-1440.png",
+    "mediaPublished1440": "after-media-published-1440.png",
+    "mediaDetail1440": "after-media-detail-1440.png",
+    "mediaPublic1440": "after-media-public-1440.png",
+    "mediaPublic390": "after-media-public-390.png",
+    "mediaPublic320": "after-media-public-320.png",
+    "finalGate1440": "after-media-final-1440.png"
+  },
+  "accessibility": {
+    "media1440": "0 violations, 0 incomplete",
+    "media390": "0 violations, 0 incomplete",
+    "mediaDetail1440": "0 violations, 1 incomplete: color contrast could not be determined because of S2 dialog overlap",
+    "mediaPublic1440": "0 violations, 1 incomplete: social button background overlap",
+    "mediaPublic390": "0 violations, 1 incomplete: social button background overlap"
+  },
+  "notes": [
+    "最终边界修复后未重复执行已通过的真实发布链路；正常态截图来自同一 T3 实现，最终差异仅为失败分支与旧详情发布入口删除。",
+    "最终浏览器会话未恢复原连接状态，after-media-final-1440.png 为未连接门禁复查。"
+  ]
+}
