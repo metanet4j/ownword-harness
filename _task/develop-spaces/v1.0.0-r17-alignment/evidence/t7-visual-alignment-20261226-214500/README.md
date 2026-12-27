@@ -46,5 +46,5 @@
 
 - 前端：562 tests / 544 pass / 0 fail / 18 skip；typecheck、lint、build 通过。
 - 后端：api-common 60/60；ownword 622 执行 / 0 failure / 0 error / 1 skip；package 15/15 SUCCESS。
-- E2E：协议测试 5/5；221 个用例已串行执行并通过。全量运行中出现的失败均修复后逐项复跑通过。
-- 数据：按胡先生 2026-12-27 07:47 的指示，保留当前受控 E2E 数据，不再执行 reset、drop schema 或清空资产/钱包/fixtures；`seed-final-volume` 脚本已准备但未执行。
+- E2E：协议测试 5/5；227 个用例已串行执行并通过。全量运行中出现的失败均修复后逐项复跑通过。
+- 数据：当前受控 E2E 数据保留，未执行 reset、drop schema 或清空资产/钱包/fixtures；已补足至 100 条非回复内容和 100 条长文评论。最终证据见 `../t7-final-volume-20261227/`。

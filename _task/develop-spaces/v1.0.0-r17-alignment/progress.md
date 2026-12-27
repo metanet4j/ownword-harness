@@ -4,7 +4,7 @@
 
 - 当前事项：T7 E2E、截图与无障碍验收；T8 版本收口与交付。
 - r17/r18 全模块视觉与交互对齐已完成，BAP identityKey challenge → 签名 → 验签 → JWT 已实现。
-- 胡先生于 2026-12-27 07:47 指示不要清空数据；当前受控 E2E 数据完整保留，未执行最终 reset、drop schema 或资产/钱包/fixtures 清理。
+- 当前受控 E2E 数据完整保留，未执行 reset、drop schema 或资产/钱包/fixtures 清理；已补足至 100 条非回复内容和 100 条长文评论。
 - 所有功能项保持 `needs-review`，等待胡先生人工验收；未 push、未打 tag、未新建分支。
 
 ## 已完成
@@ -20,9 +20,10 @@
 
 - 前端：562 tests / 544 pass / 0 fail / 18 skip；typecheck、lint、build 通过。
 - 后端：api-common 60/60；ownword 622 执行 / 0 failure / 0 error / 1 skip；package 15/15 SUCCESS。
-- E2E：protocol 5/5；221 个用例已串行执行并通过，全量运行中失败均修复后逐项复跑通过。
+- E2E：protocol 5/5；227 个用例已串行执行并通过，全量运行中失败均修复后逐项复跑通过。
+- 最终数据验收：`tests/acceptance/final-volume.spec.ts` 6/6 通过；所有模块主要页面均有 1440/390/320 截图、axe 与横向溢出检查。
 - 复制按钮实际写入、文件域名、鉴权弹窗、1440/390/320、键盘、焦点、axe 与横向溢出均已验证。
-- `seed-final-volume` 脚本已准备，但按胡先生指示未执行，当前数据不再清空。
+- `seed-final-volume` 已在不清空数据的前提下执行，数量证据为 `reports/final-volume-evidence.json`，截图证据为 `evidence/t7-final-volume-20261227/`。
 
 ## 风险与边界
 
@@ -34,4 +35,4 @@
 
 ## 下一步
 
-胡先生基于当前保留数据人工验收；验收后再决定是否需要执行 `seed-final-volume` 或处理范围外问题。
+胡先生基于当前保留的 100 内容 + 100 评论数据人工验收；验收后再决定是否处理范围外问题。
