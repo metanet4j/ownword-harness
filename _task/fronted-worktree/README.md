@@ -1,6 +1,6 @@
 # 前端任务工作区
 
-OwnWord 根仓库只跟踪本目录第一级文件；任务子目录由根 `.gitignore` 忽略，新建任务目录自动适用。
+OwnWord 根仓库跟踪本目录第一级文件与 `doc/` 长期文档目录；其余任务子目录由根 `.gitignore` 忽略，新建任务目录自动适用。
 
 ## 当前任务
 
@@ -14,7 +14,7 @@ OwnWord 根仓库只跟踪本目录第一级文件；任务子目录由根 `.git
 
 - 前端代码的原型基线为 `designs/own-word-prototype-pick` 的 `v0.4.0-r22`，交付提交 `fbe812f`；原型 `dev` 的合并提交为 `7f6cc1a`，两者树一致。实现截止在该版本。
 - 原型后续 `v1.0.0-r1`～`v1.0.0-r6`（`a5b9e33`、`764eeff`、`8d95976`、`50ea111`、`5985f61`、`10201c5`）只在原型 `codex/prototype-v0.1.0` 分支实现，状态为 `needs-review`，前端尚未实现。
-- 权威记录是前端仓库 `feature_list.json` 的 `prototype` 与功能项 `prototypeRef`。当前 worktree 分支未含 `dev` 上的 `ae42ea5` 登记提交，`roadmap` 中记录的版本与提交相同。
+- 权威任务记录在根任务 harness [feature_list.json](../develop-spaces/v1.0.0/feature_list.json) 的 `prototype` 与功能项 `prototypeRef`；前端长期文档在 `doc/`。
 
 ## 已清理
 
@@ -33,4 +33,4 @@ OwnWord 根仓库只跟踪本目录第一级文件；任务子目录由根 `.git
 
 - 源码在独立前端仓库提交和推送；根仓库管理知识库与工作区说明。
 - 清理 worktree 前确认：分支已合入 `dev`、`git status --porcelain` 为空、任务文档已归档/迁移。
-- 任务目录只放工作副本与临时资料；长期文档迁入知识库。
+- 任务目录只放工作副本与临时资料；长期文档迁入 `doc/`（根仓库跟踪）或知识库。

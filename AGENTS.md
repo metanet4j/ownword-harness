@@ -49,6 +49,10 @@ Prototype / Preview / Verify
 - OwnWord 固定使用 Spectrum S2 作为唯一主设计系统；design skill 不得替换主设计系统或建立第二套设计规则。
 - 具体 skill 的角色、加载条件和冲突处理统一以 `OwnWord设计与设计系统.md` 为准，AGENTS.md 不重复定义。
 
+## 前端样式契约
+
+OwnWord 前端（`frontend/ownword-web`）的界面样式必须遵守 [Tailwind-first 样式契约](standard/STYLING.md)。实现、修改或评审前端页面前先读取并执行该契约。
+
 ## 按场景加载规范
 
 命中下列场景时读取对应规范，已加载无需重读。各规范的来源与适用范围见对应文件，已有明确审批、验证及委派门禁仍适用。
@@ -61,6 +65,7 @@ Prototype / Preview / Verify
 | 任务可拆分、可并行或委派能提升质量时 | [子代理协作](standard/子代理协作-20260917-194638.md) |
 | 选择验证范围、运行检查或判断是否完成 | [测试与验证](standard/测试与验证-20260917-194638.md) |
 | 设计、修改或评审 OwnWord 界面与原型，核对设计系统使用 | [OwnWord 设计与设计系统](standard/OwnWord设计与设计系统.md) |
+| 实现、修改或评审 OwnWord 前端界面与样式 | [Tailwind-first 样式契约](standard/STYLING.md)（必须遵守） |
 | 编写、修改或评审代码，核对接口、日志、测试或时序图规范 | [工程规范](standard/engineering/README.md) |
 
 ## Working Rules

@@ -18,9 +18,10 @@
 /_task/iteration-tests-python/
 /_task/iteration-tests-java/
 
-# ============ 任务工作区（仅跟踪第一级文件，所有子目录保留本地）============
+# ============ 任务工作区（默认只跟踪第一级文件，子目录保留本地；显式例外除外）============
 /_task/backend-worktree/*/
 /_task/fronted-worktree/*/
+!/_task/fronted-worktree/doc/
 /_task/prototype-worktree/*/
 # 任务证据（大体积截图与数据，只保留在本地）
 /_task/evidence/

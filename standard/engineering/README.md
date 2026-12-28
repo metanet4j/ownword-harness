@@ -1,6 +1,6 @@
 # 工程规范
 
-本目录是 OwnWord 的工程规范基线，覆盖编码、评审、测试、接口、日志、时序图和依赖验证。工作区通用规则仍在上一级 `standard/`：沟通与写作、测试与验证、自主执行、子代理协作、指令与技能边界、git-commit、deep-modules、设计与设计系统。
+本目录是 OwnWord 的工程规范基线，覆盖编码、评审、测试、接口、日志、时序图和依赖验证。工作区通用规则仍在上一级 `standard/`：沟通与写作、测试与验证、自主执行、子代理协作、指令与技能边界、前端样式契约（STYLING.md）、git-commit、deep-modules、设计与设计系统。
 
 ## 规范清单
 
@@ -25,6 +25,7 @@
 - 编写或评审时序图时，用 `sequence-diagram.md`。
 - 新增、调整或审查日志时，用 `logging.md`。
 - 暂存、提交、推送前，用上一级 [git-commit.md](../git-commit.md)。
+- 实现、修改或评审前端界面与样式时，用上一级 [Tailwind-first 样式契约](../STYLING.md)。
 - 选择验证范围时先用上一级 [测试与验证](../测试与验证-20260917-194638.md)；设计或编写测试时再补 `testing.md`。
 - 引用依赖 jar 中类的字段或方法时，用 `dependency-verification.md`。
 - 设计或重构模块结构时，用上一级 [deep-modules.md](../deep-modules.md)。
