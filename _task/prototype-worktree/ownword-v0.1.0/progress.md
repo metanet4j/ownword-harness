@@ -1,5 +1,7 @@
 # 当前进展
 
+2026-12-28 完成 R38：胡先生选择方案 B，公开主页转发动态改为轻量开放行。移除卡片背景、边框、圆角与专属内边距，上下文图标改为 16px；保留标题、媒体、Tags 与社交操作，收起原文摘要和评论入口；原文不可用时保留上下文与明确提示。提交 `9c03f90`（`v1.0.0-r19`），`npm run build/check` 通过；1440/390/320 无横向溢出，正常与原文不可用状态均通过浏览器验证。方案页 `design-proposal-repost-row-20261228-1340.html`，对照页 `visual-review-repost-row-20261228-1400.html`（提交 `bfbc9de`），证据 `ownword-prototype/evidence/repost-redesign-20261228-1340/`；前端提交 `3dcfedf`，状态 needs-review。
+
 2026-12-26 完成 R37 今日评论调整：Content 工作台头像接入 IdentityHomeLink；Artifact 工作台 Current 与资产项改为无外框开放布局；My Identity 的 Stable 状态移到 Inscription Number 值后；修正 ChainRecord 定义列表语义。提交 `4eb07d8`（`v1.0.0-r17`），`npm run build/check` 通过。1552/390 改前后截图与 390/320 溢出检查完成；三个受影响页面 390px axe 0 violations，incomplete 项已记录。方案页 `design-proposal-comment-fixes-20261226-112341.html`，对照页 `visual-review-comment-fixes-20261226-112341.html`，证据在 `ownword-prototype/evidence/comment-fixes-20261226/`。三条评论已回复并保持 open，状态 needs-review。
 
 用户 2026-12-09 已确认按 R17 → R18 → R19 → R20 串行执行，并确认 R17 包含 Key Rotation 两页 8 项。四项均已实现、验证并提交，当前统一为 `needs-review`，等待用户视觉验收。

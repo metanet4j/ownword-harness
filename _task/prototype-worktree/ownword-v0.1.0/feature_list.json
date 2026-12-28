@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "activeFeature": "R37",
+  "activeFeature": "R38",
   "environment": {
     "worktree": "ownword-prototype",
     "sourceRepository": "designs/own-word-prototype-pick",
@@ -18,8 +18,8 @@
     "previewPort": 4311,
     "designSystem": "react-spectrum-s2",
     "designSystemNamespace": "ReactSpectrumS2_ad4872",
-    "headCommit": "4eb07d8",
-    "headVersion": "v1.0.0-r17",
+    "headCommit": "9c03f90",
+    "headVersion": "v1.0.0-r19",
     "contentVersion": "v0.1, v0.2.0, v0.3.0, v0.4.0, v1.0.0"
   },
   "features": [
@@ -1135,6 +1135,48 @@
       "implementationStatus": "implemented-and-verified",
       "reviewStatus": "awaiting-user-visual-review",
       "nextStep": "胡先生按 visual-review-comment-fixes-20261226-112341.html 验收 R37。"
+    },
+    {
+      "id": "R38",
+      "name": "公开主页转发动态非卡片重设计",
+      "dependencies": [
+        "胡先生 2026-12-28 反馈转发动态卡太丑，要求先设计再对齐",
+        "基于 v1.0.0-r18 / 4ae7e88；沿用 Spectrum S2 1.6.0 与现有 Token",
+        "方案页 design-proposal-repost-row-20261228-1340.html"
+      ],
+      "status": "needs-review",
+      "scope": {
+        "requirements": [
+          "R1 移除转发动态的灰底、边框、圆角与卡片专属内边距，只保留作品流统一行线",
+          "R2 转发上下文使用 16px 图标、13px/1.5 文字、8px 间距与下边距",
+          "R3 方案 B 保留标题、媒体与社交操作，收起原文摘要和评论入口",
+          "R4 390/320px 无横向溢出，长上下文可换行，触控目标保持 44px",
+          "R5 原文不可用时保留转发上下文与明确提示，不生成空卡片",
+          "R6 标题/预览 focus-visible、键盘顺序与无障碍语义不退化"
+        ]
+      },
+      "doneCriteria": [
+        "R1–R6 在原型实现并通过浏览器验证",
+        "npm run build 与 npm run check 通过",
+        "交付方案页与前后对照页，用户视觉验收前保持 needs-review",
+        "原型提交按 prototype-versioning 递增版本并记录 trailers"
+      ],
+      "confirmation": {
+        "decidedBy": "胡先生 2026-12-28 在方案页选择方案 B",
+        "scope": "轻量开放转发行：无卡片，保留标题/媒体/社交操作，收起摘要与评论入口"
+      },
+      "pendingConfirmations": [],
+      "evidence": [
+        "方案页：ownword-prototype/design-proposal-repost-row-20261228-1340.html",
+        "基准截图：ownword-prototype/evidence/repost-redesign-20261228-1340/",
+        "提交 9c03f90，v1.0.0-r19",
+        "对照页提交 bfbc9de；前端提交 3dcfedf",
+        "npm run build/check 通过；146 模型断言、1043 copy keys",
+        "1440/390/320 无横向溢出；转发行无背景/边框/圆角，摘要与评论入口已收起；原文不可用状态通过"
+      ],
+      "implementationStatus": "implemented-and-verified",
+      "reviewStatus": "awaiting-user-visual-review",
+      "nextStep": "胡先生按 visual-review-repost-row-20261228-1400.html 复核转发动态。"
     }
   ]
 }

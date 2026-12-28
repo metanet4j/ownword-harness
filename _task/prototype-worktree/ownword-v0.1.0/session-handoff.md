@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 原型分支 `codex/prototype-v0.1.0`，HEAD `4eb07d8`（`v1.0.0-r17`，内容版本 `v0.1` / `v0.2.0` / `v0.3.0` / `v0.4.0` / `v1.0.0`）。
+- 原型分支 `codex/prototype-v0.1.0`，HEAD `9c03f90`（`v1.0.0-r19`，内容版本 `v1.0.0`）。
 - R31 为 Identity 详情与媒体库布局重设计，已实现、验证并提交；2026-12-23 复测修复媒体删除重复关闭问题，状态 `needs-review`，等待胡先生视觉验收。
 - R17–R21 均已实现、验证并提交，状态均为 `needs-review`。
 - R22 为 OwnWord 1.0.0 Content 多媒体文件管理方案，已随 R26 实现，状态 `needs-review`。
@@ -30,7 +30,8 @@
 - R36 已确认（2026-12-25）：Q1 全部实例并清理 Artifact 去卡片覆盖；Q2 状态去掉胶囊边框；Q3 主事实值统一完整原值。修改方案页 `change-plan-chain-info-open-rows-20261225-143538.html`。
 - R36 已实施并提交 `62be38f`（`v1.0.0-r15`）：ChainRecord 三变体统一为开放行，状态去胶囊并收敛语义色，主值统一完整原值，删除 `artifact.css` 去卡片覆盖，移除窄屏 BAP ID 缩略；对照页 `visual-review-chain-info-open-rows-20261225-145718.html`，证据在 `ownword-prototype/evidence/chain-info-open-rows-20261225/`，状态 needs-review。
 - R37 今日评论调整已实施并提交 `4eb07d8`（`v1.0.0-r17`）：Content 头像回公开主页、Artifact 工作台去卡片、Identity Stable 状态移到编号后；方案页 `design-proposal-comment-fixes-20261226-112341.html`，对照页 `visual-review-comment-fixes-20261226-112341.html`，证据在 `ownword-prototype/evidence/comment-fixes-20261226/`，状态 needs-review。
+- R38 转发动态非卡片重设计已按胡先生选择的方案 B 实施并提交 `9c03f90`（`v1.0.0-r19`）：移除卡片容器，保留标题/媒体/社交操作，收起摘要与评论入口，补齐原文不可用状态；方案页 `design-proposal-repost-row-20261228-1340.html`，对照页 `visual-review-repost-row-20261228-1400.html`（`bfbc9de`），证据在 `ownword-prototype/evidence/repost-redesign-20261228-1340/`；前端提交 `3dcfedf`，状态 needs-review。
 
 ## 唯一下一步
 
-等待胡先生按 R37 对照页 `visual-review-comment-fixes-20261226-112341.html` 验收；R36、R35 Proof 对照页及 R34、R33、R32、R31、R24–R30 继续等待对应功能验收。
+等待胡先生按 R38 对照页 `visual-review-repost-row-20261228-1400.html` 复核转发动态。R37、R36、R35 Proof 对照页及 R34、R33、R32、R31、R24–R30 继续等待对应功能验收。
