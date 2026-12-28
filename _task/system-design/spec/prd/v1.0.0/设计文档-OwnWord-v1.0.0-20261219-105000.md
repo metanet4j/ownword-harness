@@ -2,7 +2,7 @@
 
 > 状态：**needs-review**。本文是 v1.0.0 的 PRD 入口与范围索引，不替代各模块设计正文。
 > 产品事实以[共有核心认知](../../domain/核心认知-共有.md)与各领域核心认知为准；页面、流程和视觉以绑定 Spectrum S2 的[当前原型](../../../../_task/prototype-worktree/ownword-v0.1.0/ownword-prototype/version.json)和模块设计为准。
-> 原型基线：`4eb07d8 / v1.0.0-r17`；内容版本：`v1.0.0`。
+> 原型基线：`4ae7e88 / v1.0.0-r18`；内容版本：`v1.0.0`。
 
 ## 1. 版本目标
 
@@ -11,7 +11,7 @@ OwnWord v1.0.0 将已有的 Identity、Artifact、Content、Relationship 与公�
 1. Content 媒体库、上传、独立媒体发布、文章媒体插入与统一公开阅读。
 2. 标准 BitcoinSchema Tags 的编辑、签名、展示、筛选与结果页。
 3. Like/Unlike、Reply、Repost 与最多三层评论列表。
-4. Identity 方案 C 与公开页面评论整改的高保真落地。
+4. Identity 视觉与交互按原型高保真落地，以及公开页面评论整改。
 5. Artifact BAP 归属与 BAP→BAP 转移的生产收口。
 6. Review 无快照、后端状态权威与 Content 草稿例外的全模块统一。
 
@@ -19,7 +19,7 @@ OwnWord v1.0.0 将已有的 Identity、Artifact、Content、Relationship 与公�
 
 | 模块 | v1.0.0 范围 | 设计入口 |
 | --- | --- | --- |
-| Identity | 方案 C 字号、My Identity/公开身份/Review/Ready/Security、Review 当前值、密钥轮换与状态门禁 | [Identity v1.0.0 设计](identity/设计文档-Identity-v1.0.0-20261219-114000.md) |
+| Identity | My Identity/公开身份/Review/Ready/Security 视觉与交互按原型、Review 当前值、密钥轮换与状态门禁 | [原型 v1.0.0-r18](../../../../prototype-worktree/ownword-v0.1.0/ownword-prototype/version.json) |
 | Content | Markdown、媒体库、独立媒体 Post、Tags、Revision、Reader/History/Share | [Content v1.0.0 设计](content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md) |
 | Social/Comment | Like/Unlike、Reply、Repost、三层评论、旧 Reply 兼容、公开计数与分页 | [Content v1.0.0 设计](content/设计文档-Content多媒体管理-v1.0.0-20261211-101700.md) |
 | Artifact | CREATE、BIND、REMOVE、BAP 归属、BAP→BAP 转移、双签名、库存与迁移 | [Artifact 核心认知](../../domain/artifact/核心认知-Artifact.md)与[后端 v1.0.0 设计](../../backend/artifact/实现设计-Artifact-v1.0.0-20261219-112000.md) |

@@ -1,6 +1,6 @@
 # Frontend Identity v0.1.0 实现设计（创建 / 编辑 / 查询）
 
-> 状态：needs-review。本文是 v0.1.0 Identity 创建/编辑/查询的历史实现基线；当前 v1.0.0 的 Security/Rotation、方案 C 与 r6 视觉整改由 D2 增量收口。产品事实以核心认知与 Identity 领域设计为准；本文只写前端如何映射、调用和表达，不重定义业务规则。
+> 状态：needs-review。本文是 v0.1.0 Identity 创建/编辑/查询的历史实现基线；当前 v1.0.0 的 Security/Rotation 与视觉交互以原型 v1.0.0-r18 和[v1.0.0 实现设计](实现设计-Identity-v1.0.0-20261219-114000.md)为准。产品事实以核心认知与 Identity 领域设计为准；本文只写前端如何映射、调用和表达，不重定义业务规则。
 >
 > 2026-12-18 决策：Review 只展示当前输入，删除 Review 快照、`OperationJournal`、`OUTCOME_UNKNOWN` 恢复、部分创建恢复与表单持久化。本文相应章节已改为无快照口径，结论以[Review 无快照改造说明](改造说明-Review无快照-20261218-170000.md)为准。
 >

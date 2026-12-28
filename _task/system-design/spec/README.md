@@ -14,7 +14,7 @@
 
 ## 当前实现状态
 
-- Identity：创建、编辑、公开读取与 Security/Rotation 已实现；方案 C、r12/r15/r17 开放布局、72/56px 头像与 profile/轮换去快照已对齐。
+- Identity：创建、编辑、公开读取与 Security/Rotation 已实现；视觉与交互按原型 v1.0.0-r18 对齐（开放档案、72/56px 头像、开放式 ChainRecord），profile/轮换去快照已对齐。
 - Content：Markdown 发布、Revision、Reader/History/Share、统一 `/contents/sync`、媒体内存队列、一步发布、服务端归档、Tags、Social/Comment 与 Review 无快照已实现。
 - Artifact：CREATE/BIND/REMOVE、BAP 归属、BAP→BAP 转移、双签名、`OWB2|`、旧 BIND 迁移、库存 held、轮换验签与 r17 开放布局已实现。
 - Relationship：Follow/Unfollow、Friend 申请/接受、公开名单与 Review 无快照已实现。

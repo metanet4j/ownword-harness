@@ -10,7 +10,7 @@
 | `/u/[bapId]` | 消费作者合并流，展示 Content/Repost、媒体、Tags、社交操作与评论入口 |
 | `/read/[txid]` | 公开详情增加 Tags、SocialActions、CommentList 与媒体播放 |
 | `/share/[txid]` | 与公开详情一致，不要求连接钱包 |
-| `/artifacts/find` | 1440 为 960px 内容轴，390/320 满宽；结果身份区对齐身份详情方案 C |
+| `/artifacts/find` | 1440 为 960px 内容轴，390/320 满宽；结果身份区对齐原型 v1.0.0-r18 身份开放档案 |
 | `/tag/[tag]` | 新增公开标签结果路由，消费 Content `tag` 查询，复用作者流卡片与社交操作 |
 | `/u/[bapId]/[direction]` | Following/Followers 关系页由现有 Relationship 设计承接，Explorer 只补返回作者主页链路 |
 
