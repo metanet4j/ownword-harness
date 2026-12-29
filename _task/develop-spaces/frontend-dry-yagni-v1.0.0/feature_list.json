@@ -17,13 +17,14 @@
         "branch": "feature/frontend-dry-yagni-v1.0.0",
         "baseBranch": "dev",
         "baseCommit": "22687ee8d684d047dbfbf7b6445a87454b0ac160",
-        "commit": "22687ee8d684d047dbfbf7b6445a87454b0ac160"
+        "commit": "1282bec78d31a61d0d18b4e87d4bc4ce6163c151"
       }
     ]
   },
   "decisions": {
-    "skipLinkText": "pending: 跳至内容 还是 跳至正文",
-    "bapIdLength": "pending: 按 Contracts/后端契约确认唯一长度口径"
+    "skipLinkText": "跳至正文：原型、公开页 copy 与 Identity 既有口径一致",
+    "bapIdLength": "20–28：BAP 协议为 20 字节 Base58，后端按解码后恰为 20 字节校验",
+    "outpointFormat": "严格十进制 vout：拒绝前导零，与后端 InscriptionId/Origin 可执行校验一致"
   },
   "features": [
     {
@@ -44,8 +45,8 @@
         "受影响测试已同步更新并覆盖收敛后的行为",
         "前端改动在 feature/frontend-dry-yagni-v1.0.0 独立提交，未 push、未打 tag"
       ],
-      "status": "not-started",
-      "evidence": "任务 harness 已建立；审查基线 dev 22687ee；整改清单 52 项待实施；init.sh baseline 与 design-check 通过。"
+      "status": "needs-review",
+      "evidence": "52 项整改全部完成，前端提交 1282bec78d31a61d0d18b4e87d4bc4ce6163c151，未 push、未打 tag。最终 init.sh frontend 通过：typecheck、lint、verify:tailwind、test（622 项，604 通过、0 失败、18 真实后端用例跳过）、build 均 exit 0；Lint 仅保留基线 2 个 warning。等待胡先生人工复核。"
     }
   ]
 }
