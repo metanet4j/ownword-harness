@@ -34,7 +34,8 @@
       "dependencies": [],
       "requiredDocuments": [
         "AGENTS.md",
-        "doc/前端DRY与YAGNI整改清单-20261229-122506.md"
+        "doc/前端DRY与YAGNI整改清单-20261229-122506.md",
+        "doc/前端DRY与YAGNI复核清单-20261229-155728.md"
       ],
       "doneCriteria": [
         "整改清单 A/B/C/D 全部条目已处理并登记结果",
@@ -45,8 +46,8 @@
         "受影响测试已同步更新并覆盖收敛后的行为",
         "前端改动在 feature/frontend-dry-yagni-v1.0.0 独立提交，未 push、未打 tag"
       ],
-      "status": "needs-review",
-      "evidence": "52 项整改全部完成，前端提交 1282bec78d31a61d0d18b4e87d4bc4ce6163c151，未 push、未打 tag。最终 init.sh frontend 通过：typecheck、lint、verify:tailwind、test（622 项，604 通过、0 失败、18 真实后端用例跳过）、build 均 exit 0；Lint 仅保留基线 2 个 warning。等待胡先生人工复核。"
+      "status": "in-progress",
+      "evidence": "2026-12-29 复核不通过：原整改清单 B02、B03、B20、C07 未闭环，新增 4 项 P1 与一批 P2 残留，详见 doc/前端DRY与YAGNI复核清单-20261229-155728.md。前端提交仍为 1282bec78d31a61d0d18b4e87d4bc4ce6163c151，未 push、未打 tag；本次只更新任务文档，未改业务代码。前次 ./init.sh frontend 通过结果（622 项，604 通过、0 失败、18 跳过）仅代表 1282bec 基线，不代表复核通过。等待按复核清单继续整改。"
     }
   ]
 }

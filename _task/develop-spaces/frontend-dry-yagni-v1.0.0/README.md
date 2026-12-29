@@ -18,6 +18,7 @@ frontend-dry-yagni-v1.0.0/
 | 前端 | `../../fronted-worktree/frontend-dry-yagni-v1.0.0/ownword-web` | `feature/frontend-dry-yagni-v1.0.0`（自 `dev @ 22687ee`） |
 
 整改清单：[前端DRY与YAGNI整改清单-20261229-122506.md](doc/前端DRY与YAGNI整改清单-20261229-122506.md)。
+复核清单：[前端DRY与YAGNI复核清单-20261229-155728.md](doc/前端DRY与YAGNI复核清单-20261229-155728.md)。
 
 说明：
 

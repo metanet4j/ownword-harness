@@ -2,9 +2,10 @@
 
 ## 当前状态
 
-- 任务 `frontend-dry-yagni-v1.0.0` 的 52 项整改全部完成，状态为 `needs-review`。
-- 前端提交：`1282bec78d31a61d0d18b4e87d4bc4ce6163c151`，分支 `feature/frontend-dry-yagni-v1.0.0`，未 push、未打 tag。
-- 整改清单已逐项勾选并记录处理与验证证据。
+- 任务 `frontend-dry-yagni-v1.0.0` 复核不通过，状态为 `in-progress`。
+- 复核清单：[前端DRY与YAGNI复核清单-20261229-155728.md](doc/前端DRY与YAGNI复核清单-20261229-155728.md)。
+- 原整改清单中 B02、B03、B20、C07 未闭环，另有 4 项 P1 与一批 P2 残留；全部条目都要处理。
+- 前端提交保持 `1282bec78d31a61d0d18b4e87d4bc4ce6163c151`，未 push、未打 tag；本次只更新任务文档，未修改前端代码。
 
 ## 关键决策
 
@@ -14,14 +15,8 @@
 
 ## 验证证据
 
-- `./init.sh baseline`：通过，前端分支/提交与登记一致。
-- `./init.sh design-check`：通过。
-- `./init.sh frontend`：exit 0。
-  - typecheck：通过。
-  - lint：0 error，保留基线 2 个 warning。
-  - verify:tailwind：0 warning，CSS 门禁全部通过。
-  - test：622 项，604 通过、0 失败、18 项真实后端用例跳过。
-  - build：生产构建通过。
+- 前次提交 `1282bec`：`./init.sh frontend` exit 0；typecheck、lint（0 error，2 基线 warning）、verify:tailwind（0 warning）、test（622 项：604 pass、0 fail、18 skip）、build 通过。该结果不代表复核通过。
+- 本次复核：5 个子代理分域只读审查 `app/**`、`lib/**` 生产代码，主代理复核关键证据；未改业务代码。
 
 ## 保留数据与未执行项
 
@@ -31,4 +26,4 @@
 
 ## 唯一下一步
 
-- 请胡先生人工复核前端提交 `1282bec`；复核通过后再决定是否合并或推送。
+- 按复核清单逐项整改并更新原清单勾选、测试与验证证据；完成后重跑 `./init.sh frontend`，再交人工复核。
