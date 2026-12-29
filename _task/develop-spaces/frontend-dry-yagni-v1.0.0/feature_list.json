@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "allowedStatuses": ["not-started", "in-progress", "needs-review", "blocked", "done"],
+  "activeFeature": "frontend-dry-yagni-remediation",
+  "environment": {
+    "worktree": ".",
+    "repositories": [
+      {
+        "path": "../../..",
+        "role": "root",
+        "branch": "dev",
+        "commit": "daa9d1fd36ffba20ce7829e75e27cf137894cc48"
+      },
+      {
+        "path": "../../fronted-worktree/frontend-dry-yagni-v1.0.0/ownword-web",
+        "role": "frontend",
+        "branch": "feature/frontend-dry-yagni-v1.0.0",
+        "baseBranch": "dev",
+        "baseCommit": "22687ee8d684d047dbfbf7b6445a87454b0ac160",
+        "commit": "22687ee8d684d047dbfbf7b6445a87454b0ac160"
+      }
+    ]
+  },
+  "decisions": {
+    "skipLinkText": "pending: 跳至内容 还是 跳至正文",
+    "bapIdLength": "pending: 按 Contracts/后端契约确认唯一长度口径"
+  },
+  "features": [
+    {
+      "id": "frontend-dry-yagni-remediation",
+      "name": "前端 DRY、YAGNI 与重复组件整改",
+      "description": "基于 dev 22687ee 的前端代码审查，按整改清单处理全部重复组件、知识重复/冲突、过度设计与过度防御条目。",
+      "dependencies": [],
+      "requiredDocuments": [
+        "AGENTS.md",
+        "doc/前端DRY与YAGNI整改清单-20261229-122506.md"
+      ],
+      "doneCriteria": [
+        "整改清单 A/B/C/D 全部条目已处理并登记结果",
+        "D1 Skip link 文案与 D2 BAP ID 长度口径已裁决或明确记录阻塞",
+        "重复组件与重复知识收敛为单一实现/单一权威来源，重复定义已删除",
+        "死导出、未读取 prop、过度设计抽象与不可达防御分支已清理",
+        "npm run typecheck、lint、verify:tailwind、test、build 全部实际执行并通过",
+        "受影响测试已同步更新并覆盖收敛后的行为",
+        "前端改动在 feature/frontend-dry-yagni-v1.0.0 独立提交，未 push、未打 tag"
+      ],
+      "status": "not-started",
+      "evidence": "任务 harness 已建立；审查基线 dev 22687ee；整改清单 52 项待实施；init.sh baseline 与 design-check 通过。"
+    }
+  ]
+}
