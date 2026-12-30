@@ -4,14 +4,15 @@
 
 - 前端 worktree：`_task/fronted-worktree/prototype-parity-v1.0.0/ownword-web`，分支 `feature/prototype-parity-v1.0.0`。
 - 基线：`feature/frontend-dry-yagni-v1.0.0 @ 1282bec`；保留既有优化提交 `22687ee`、`8fdcc10`、`1282bec` 与首轮对齐提交 `2a467b1`。
-- 最新原型参照：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype`（`fix/prototype-review-fixes @ 6b42985`，`v1.0.0-r19`，首轮 `c0afec9` + 第二轮 `6b42985`）。
-- 提交：前端 `4896399`（64 files changed）；原型 `6b42985`（33 files，第二轮）/ `c0afec9`（37 files，首轮）；均未 push/打 tag。
-- 两轮原型前后对照页：`evidence/grammy-review-round2/two-round-comparison.html`（38 组、76 张成对截图；已启动本地预览 `http://127.0.0.1:4322/two-round-comparison.html`）。
-- 第二轮评审页：`evidence/grammy-review-round2/report.html`（7 版块、54 条发现、整体 7.1 Nominee）。
+- 最新原型参照：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype`（`fix/prototype-review-fixes @ a37fed3`，`v1.0.0-r19`；代码整改 `6b42985`，评审档案归档 `a37fed3`）。
+- 提交：前端 `4896399`（64 files changed）；原型 `6b42985`（33 files，第二轮）/ `c0afec9`（37 files，首轮）/ `a37fed3`（`review/` 归档 211 files）；均未 push/打 tag。
+- 评审与对照统一入口：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype/review/README.md`（评分标准、第二轮评审页、结论/修后记录、两轮 38 组前后对照；本地预览 `http://127.0.0.1:4322/`）。
+- 两轮原型前后对照页：`review/two-round-comparison.html`（38 组、76 张成对截图；预览 `http://127.0.0.1:4322/two-round-comparison.html`）。
+- 第二轮评审页：`review/round2/report.html`（7 版块、54 条发现、整体 7.1 Nominee）。
 
 ## 第二轮原型评审与整改
 
-- 评审：延续格莱美最高奖项级六维尺子，7 个版块子代理独立重审当前 `c0afec9`，共 54 条（Identity 6 / Content 8 / Artifact 8 / Reading 8 / Explorer 8 / Relationship 8 / System 8），平均 7.1 Nominee；原始结论与截图在 `evidence/grammy-review-round2/sections/` 与 `fix-reports/`。
+- 评审：延续格莱美最高奖项级六维尺子，7 个版块子代理独立重审当前 `c0afec9`，共 54 条（Identity 6 / Content 8 / Artifact 8 / Reading 8 / Explorer 8 / Relationship 8 / System 8），平均 7.1 Nominee；原始结论/截图/修后记录归档在原型 `review/round2/{sections,shots,fix-reports}/`，评分标准在 `review/rubric-20261229-172111.md`。
 - 原型整改（`6b42985`）：Identity/System（复制失败跨列、rotation processing/320 底栏、Edit/Ready、错误 Toast 持久化、偏好焦点列宽、boot 语言与品牌、Find/Button matrix 当前态、标题品牌后缀）；Content/Media（媒体 Review 滚动与字段、Detail Proof、公开标题诚实占位与单数类型、本地标题文案、底部安全区）；Reading（公开/媒体阅读 H1 前置、首屏焦点、canonical Share、MediaStage 单一错误、空版本栏、Proof TxID 8 位分组、按正文脚本统计、Tag 重试）；Artifact/Find（List 列轨、Transfer 单列/回执、筛选 URL 空态、320 工具栏、记录面板节距、pending Ordinal、空库存单 CTA、未核实结果、样例身份索引、Find 返回入口）；Relationship/Explorer（回复树与计数同源、回复上下文、错误态/composer、焦点归还、self 行、转发状态与原作者 44px、公开页签右对齐、顶栏 Share 44px/间距）。
 - 原型验证：`npm run build`、`npm run check` exit 0（1077 copy keys、146 model assertions、全套模型/文本/媒体/Artifact/Homepage/Social/Component 检查）；1440/390/320、en/zh、light/dark、失败/空态实测；两轮独立冒烟确认公开路由无溢出、在隐藏状态旧发现的回归已修复。
 
@@ -35,7 +36,7 @@
   - `/read/<txid>?x=sharecmp`、`/share/<txid>`：标题 bottom 188/172 在作者 top 204/188 前，首次直开 outline none；两个 Share 均 44×44；无溢出。
   - `/button-matrix`、`/tag/writing`：无溢出；偏好弹层打开焦点在 `role=dialog`、四按钮 120/120/120/120、首次 Escape 关闭并归还外观按钮。
   - 路由烟测 TSV：`evidence/grammy-review-round2/frontend-production-smoke.tsv`。
-- 证据：`evidence/grammy-review-round2/`（`report.html`、`two-round-comparison.html`、`sections/`、`fix-reports/`、`fix-verify/`、`frontend-fix-reports/`、`frontend-fix-verify/` 81 张、`frontend-production-smoke.tsv`、`final-frontend-init.log`、`frontend-*.log`、`proto-final-build-check.log`）；首轮 36 张截图仍在 `evidence/01..36-*.png`。
+- 证据：评审与对照统一在原型 worktree `review/`（`README.md` 索引、`rubric-20261229-172111.md`、`brief-20261230.md`、`round2/report.html` + 115 图 + sections + fix-reports、`two-round-comparison.html` + 76 图）；任务验收证据在 `evidence/grammy-review-round2/`（`fix-verify/` 原型修后截图、`frontend-fix-reports/`、`frontend-fix-verify/` 81 张、`frontend-production-smoke.tsv`、`final-frontend-init.log`、`frontend-*.log`、`proto-final-build-check.log`）；首轮 36 张截图仍在 `evidence/01..36-*.png`。
 
 ## 已知边界 / 限制
 
