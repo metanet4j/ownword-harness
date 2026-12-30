@@ -32,9 +32,9 @@
     "branch": "fix/prototype-review-fixes",
     "version": "v1.0.0-r19",
     "versionFile": "version.json",
-    "commit": "a37fed3ef6c85e4677a27fcb56853f6a4cd34e25",
+    "commit": "f12fc34887012e637a9cc7c91b280233e1d46f3d",
     "workingTreeChanges": 0,
-    "note": "最新原型 = 该 worktree 已提交文件（v1.0.0-r19；首轮 c0afec9 54 条 + 第二轮 6b42985 54 条整改，评审标准/记录/对照统一归档于 review/，提交 a37fed3）。",
+    "note": "最新原型 = 该 worktree 已提交文件（v1.0.0-r19；首轮 c0afec9 54 条 + 第二轮 6b42985 54 条整改，评审标准/首轮+二轮报告/两轮对照统一归档于 review/，提交 a37fed3 + f12fc34）。",
     "recordedAt": "2026-12-30"
   },
   "features": [
@@ -59,10 +59,10 @@
         "既有优化提交 22687ee、8fdcc10、1282bec 及首轮对齐 2a467b1 保留在分支历史",
         "npm run typecheck、lint、verify:tailwind、build、NODE_ENV=test npm test 全部实际执行通过",
         "./init.sh baseline 与 ./init.sh frontend 退出码 0，浏览器 1440/390/320 证据记录在 progress.md/evidence",
-        "前端改动已提交到 feature/prototype-parity-v1.0.0（4896399），原型整改已提交到 fix/prototype-review-fixes（6b42985），评审标准/记录/两轮对照已统一归档到原型 worktree review/（a37fed3），未 push/打 tag，待复核"
+        "前端改动已提交到 feature/prototype-parity-v1.0.0（4896399），原型整改已提交到 fix/prototype-review-fixes（6b42985），评审标准/首轮+二轮评审报告/两轮对照已统一归档到原型 worktree review/（a37fed3 + f12fc34），未 push/打 tag，待复核"
       ],
       "status": "needs-review",
-      "evidence": "第二轮 54 条发现闭环：40 fixed / 9 already-fixed / 5 not-applicable（IDN-02、SYS-01、SYS-02、SYS-08、EXP-07 均有原型专属或前端无数据依据与实测）。前端已提交 4896399b049e0ddaccd3506cb6d717cbb9a85003（64 files）；原型已提交 6b42985ff6529e865e68039905fa6b74e33f3408（33 files，第二轮 54 条）/ c0afec9（首轮 54 条）；评审档案归档提交 a37fed3ef6c85e4677a27fcb56853f6a4cd34e25（review/：评分标准、第二轮报告/115 图/7 结论/修后记录、38 组两轮对照）。门禁：./init.sh frontend exit 0；typecheck 0；lint 0 error / 2 既有 warning；verify:tailwind strict 0 warning；Next production build 0；NODE_ENV=test npm test 692 tests / 674 pass / 0 fail / 18 skipped。生产构建 5111 + mock API 18181 + simulated wallet 5050 独立实测 1440/390/320 关键路由无横向溢出，阅读 H1 顺序/首屏无蓝框/双 Share 44×44、Find Back to profile 返回与 evil from 拒绝、偏好焦点/Escape/等宽、复制失败跨列等通过；原型 review/ 为评审与对照唯一入口，任务 evidence/grammy-review-round2/ 保留修后记录、fix-verify、前端 81 张修后截图、logs 与 production-smoke.tsv。未 push/tag。"
+      "evidence": "第二轮 54 条发现闭环：40 fixed / 9 already-fixed / 5 not-applicable（IDN-02、SYS-01、SYS-02、SYS-08、EXP-07 均有原型专属或前端无数据依据与实测）。前端已提交 4896399b049e0ddaccd3506cb6d717cbb9a85003（64 files）；原型已提交 6b42985ff6529e865e68039905fa6b74e33f3408（33 files，第二轮 54 条）/ c0afec9（首轮 54 条）；评审档案归档提交 a37fed3ef6c85e4677a27fcb56853f6a4cd34e25 + f12fc34887012e637a9cc7c91b280233e1d46f3d（review/：评分标准、首轮 round1/report.html、第二轮报告/115 图/7 结论/修后记录、38 组两轮对照）。门禁：./init.sh frontend exit 0；typecheck 0；lint 0 error / 2 既有 warning；verify:tailwind strict 0 warning；Next production build 0；NODE_ENV=test npm test 692 tests / 674 pass / 0 fail / 18 skipped。生产构建 5111 + mock API 18181 + simulated wallet 5050 独立实测 1440/390/320 关键路由无横向溢出，阅读 H1 顺序/首屏无蓝框/双 Share 44×44、Find Back to profile 返回与 evil from 拒绝、偏好焦点/Escape/等宽、复制失败跨列等通过；原型 review/ 为评审与对照唯一入口，任务 evidence/grammy-review-round2/ 保留修后记录、fix-verify、前端 81 张修后截图、logs 与 production-smoke.tsv。未 push/tag。"
     }
   ]
 }

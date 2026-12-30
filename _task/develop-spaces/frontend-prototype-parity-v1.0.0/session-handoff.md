@@ -5,15 +5,15 @@
 - 将前端 `feature/prototype-parity-v1.0.0` 对齐最新原型 `v1.0.0-r19 @ 6b42985`（含首轮 c0afec9 54 条与第二轮 6b42985 54 条整改）。
 - 状态：`needs-review`；两轮原型整改已提交，前端第二轮 54 条中 40 fixed / 9 already-fixed / 5 not-applicable，全部有证据；等待胡先生复核。
 - 前端 worktree：`../../fronted-worktree/prototype-parity-v1.0.0/ownword-web`（`4896399`，保留 `22687ee`/`8fdcc10`/`1282bec`/`2a467b1`）。
-- 最新原型参照：`../../prototype-worktree/prototype-review-fixes-20261229/ownword-prototype`（`a37fed3`：代码整改 `6b42985` + `review/` 归档；首轮 c0afec9）。
+- 最新原型参照：`../../prototype-worktree/prototype-review-fixes-20261229/ownword-prototype`（`f12fc34`：代码整改 `6b42985` + `review/` 归档 `a37fed3`/`f12fc34`；首轮 c0afec9）。
 - 评审档案统一入口：`../../prototype-worktree/prototype-review-fixes-20261229/ownword-prototype/review/README.md`。
-- 两轮原型前后对照预览已启动：`http://127.0.0.1:4322/two-round-comparison.html`（38 组 / 76 张修前修后截图）；第二轮评审页 `http://127.0.0.1:4322/round2/report.html`。
+- 预览：`http://127.0.0.1:4322/two-round-comparison.html`（两轮 38 组 / 76 图）、`http://127.0.0.1:4322/round1/report.html`（首轮报告）、`http://127.0.0.1:4322/round2/report.html`（第二轮报告）。
 
 ## 验证证据
 
 | Check | Command | Result | Notes |
 | --- | --- | --- | --- |
-| Harness baseline | `./init.sh baseline` | exit 0 | 根 `a5ac978`、前端 `4896399`、原型 `a37fed3`（均干净/祖先满足） |
+| Harness baseline | `./init.sh baseline` | exit 0 | 根 `a5ac978`、前端 `4896399`、原型 `f12fc34`（均干净/祖先满足） |
 | Harness structure | `./init.sh design-check` | exit 0 | JSON/fences/local links OK |
 | Typecheck | `./init.sh frontend` | exit 0 | tsc --noEmit 0 |
 | Lint / format | `./init.sh frontend` | exit 0 | prettier 全过；eslint 0 error / 2 既有 warning |
@@ -27,7 +27,7 @@
 ## 改动范围
 
 - 前端 `4896399`：64 files changed（62 tracked modified + `tests/content-grammy-r2.test.mts` 新增 + 测试调整），覆盖 Identity/System/Content/Media/Reading/Artifact/Find/Public/Relationship。
-- 原型 `6b42985`：33 files changed，第二轮 54 条整改；`a37fed3`：review/ 归档 211 files；首轮 `c0afec9` 37 files。
+- 原型 `6b42985`：33 files changed，第二轮 54 条整改；`a37fed3` + `f12fc34`：review/ 归档（评分标准、首轮报告、第二轮报告、两轮对照）；首轮 `c0afec9` 37 files。
 - 任务文档与前端验收证据归档在 `evidence/grammy-review-round2/`；评分标准、评审报告、结论/修后记录与两轮对照已统一至原型 worktree `review/`。根仓库既有无关修改（`_task/develop-spaces/v1.0.0/evidence/` 3 张 PNG 与 `evidence/`）未纳入。
 
 ## 保留数据 / 未执行项
@@ -40,4 +40,4 @@
 
 ## 唯一下一步
 
-- 胡先生复核原型 `a37fed3`（代码 6b42985）与前端 `4896399`（评审标准/评审页/两轮对照见原型 `review/README.md`，预览 `http://127.0.0.1:4322/`）并按需 push。
+- 胡先生复核原型 `f12fc34`（代码 6b42985）与前端 `4896399`（评审标准/首轮+二轮报告/两轮对照见原型 `review/README.md`，预览 `http://127.0.0.1:4322/`）并按需 push。

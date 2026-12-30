@@ -4,9 +4,10 @@
 
 - 前端 worktree：`_task/fronted-worktree/prototype-parity-v1.0.0/ownword-web`，分支 `feature/prototype-parity-v1.0.0`。
 - 基线：`feature/frontend-dry-yagni-v1.0.0 @ 1282bec`；保留既有优化提交 `22687ee`、`8fdcc10`、`1282bec` 与首轮对齐提交 `2a467b1`。
-- 最新原型参照：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype`（`fix/prototype-review-fixes @ a37fed3`，`v1.0.0-r19`；代码整改 `6b42985`，评审档案归档 `a37fed3`）。
-- 提交：前端 `4896399`（64 files changed）；原型 `6b42985`（33 files，第二轮）/ `c0afec9`（37 files，首轮）/ `a37fed3`（`review/` 归档 211 files）；均未 push/打 tag。
-- 评审与对照统一入口：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype/review/README.md`（评分标准、第二轮评审页、结论/修后记录、两轮 38 组前后对照；本地预览 `http://127.0.0.1:4322/`）。
+- 最新原型参照：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype`（`fix/prototype-review-fixes @ f12fc34`，`v1.0.0-r19`；代码整改 `6b42985`，评审档案归档 `a37fed3` + `f12fc34`）。
+- 提交：前端 `4896399`（64 files changed）；原型 `6b42985`（33 files，第二轮）/ `c0afec9`（37 files，首轮）/ `a37fed3` + `f12fc34`（`review/` 归档：评分标准、首轮报告、第二轮报告、两轮对照）；均未 push/打 tag。
+- 评审与对照统一入口：`_task/prototype-worktree/prototype-review-fixes-20261229/ownword-prototype/review/README.md`（评分标准、首轮/第二轮评审页、结论/修后记录、两轮 38 组前后对照；本地预览 `http://127.0.0.1:4322/`）。
+- 第一轮评审页：`review/round1/report.html`（7 版块、54 条发现、整体 6.6 Studio；原 design-review-grammy-20261229-172111.html）。
 - 两轮原型前后对照页：`review/two-round-comparison.html`（38 组、76 张成对截图；预览 `http://127.0.0.1:4322/two-round-comparison.html`）。
 - 第二轮评审页：`review/round2/report.html`（7 版块、54 条发现、整体 7.1 Nominee）。
 
