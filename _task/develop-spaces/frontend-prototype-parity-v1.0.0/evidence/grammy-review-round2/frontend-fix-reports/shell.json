@@ -1,0 +1,142 @@
+{
+  "owner": "shell",
+  "findings": [
+    {
+      "id": "R2-IDN-01",
+      "status": "fixed",
+      "summary": "ChainRecord 复制失败反馈跨整行显示，identityRecordLayoutClass 失败态跨列；复制按钮保持 44px；My Identity 行高仅小幅增长，文本不再逐词断行。",
+      "files": ["app/chain-record.tsx", "app/identity-layout.ts"],
+      "verification": "组件/源码与浏览器截图 shell/r2-idn01-myidentity-copyfailed-1440.png、-390.png、-320.png；行高 118→122 / 145.5→149.5 / 145.5→176.5，反馈宽度不再 44px；生产 1440/390/320 无溢出。"
+    },
+    {
+      "id": "R2-IDN-02",
+      "status": "not-applicable",
+      "summary": "原型专属 Confirm update/create/rotation S2 Dialog 在 Next 前端不存在；对应的内联 Review/Rotation 屏幕已用 wrap + shortOnNarrow 显示 8…7 短标识，无 320/390 弹窗内滚裁切。",
+      "files": ["app/identity/_components/IdentityReviewScreen.tsx", "app/identity/_components/IdentitySecurityScreen.tsx", "app/dialog.tsx"],
+      "verification": "内联 Review/Rotation 390/320 实测无 dialog 与横向溢出；截图 shell/r2-idn02-review-inline-320.png、r2-idn02-rotation-review-390.png。"
+    },
+    {
+      "id": "R2-IDN-03",
+      "status": "fixed",
+      "summary": "rotation-review processing 状态保持双列 current/next，processing 状态块进入 footer 槽位，1440×900 页面保持 900px 且 Rotating… 首屏可见。",
+      "files": ["app/identity/_components/IdentitySecurityScreen.tsx"],
+      "verification": "1440×900 实测双列 420/420、scrollHeight=900、Rotating y≈682 可见；截图 shell/r2-idn03-rotation-processing-1440.png。"
+    },
+    {
+      "id": "R2-IDN-04",
+      "status": "fixed",
+      "summary": "identity-ui formFooterClass 在 short+narrow 降为 px-4 并允许按钮伸缩/换行；320 rotation-review 底栏不再裁切 Authorize 按钮。",
+      "files": ["app/identity-ui.tsx", "app/identity-app.tsx"],
+      "verification": "320×568 底栏 x0–320，Cancel x16–118、Authorize x122–304，scrollWidth=320；截图 shell/r2-idn04-rotation-review-320.png。"
+    },
+    {
+      "id": "R2-IDN-05",
+      "status": "fixed",
+      "summary": "Edit profile footer 重排为 BackButton 第一、save-state 与提交按钮右组，与 Setup/Review 左缘一致。",
+      "files": ["app/identity/_components/IdentityFormScreen.tsx", "app/identity/_components/IdentityReviewScreen.tsx", "app/identity-ui.tsx"],
+      "verification": "1440/390/320 实测 Back 左缘与 footer/Setup 对齐（x617/33/16），保存状态紧邻主按钮；截图 shell/r2-idn05-edit-footer-1440.png、-390.png、-320.png。"
+    },
+    {
+      "id": "R2-IDN-06",
+      "status": "fixed",
+      "summary": "Ready 状态改为 flex/text-left 块级容器，阻断 centerStateClass 的 text-center 继承，320 圆点与两行文本左缘贴齐。",
+      "files": ["app/identity/_components/IdentityResultScreen.tsx"],
+      "verification": "组件测试 identity-forms-r22 覆盖；真实 S2 StatusLight/CSS 探针 1440/390/320 截图 shell/r2-idn06-ready-probe-1440.png、-390.png、-320.png（mock 已发布身份无法直达 Ready 路由）。"
+    },
+    {
+      "id": "R2-EXP-01",
+      "status": "fixed",
+      "summary": "公开主页/Find/Current 复用同一 ChainRecordCopy 跨列修复，公开身份行高不再被 44px 列撑至 298/324px。",
+      "files": ["app/chain-record.tsx", "app/identity-layout.ts"],
+      "verification": "公开主页与 Find 1440/390/320 浏览器截图 shell/r2-exp01-public-copyfailed-1440.png、-390.png、-320.png；行高与反馈宽度稳定、无横向溢出。"
+    },
+    {
+      "id": "R2-SYS-01",
+      "status": "not-applicable",
+      "summary": "前端无原型 s2-adapter.css、scenario panel 与原生 select；公开页 Share 已为 44×44（ShareTrigger size-11）并验证。",
+      "files": ["app/share-ui.tsx", "app/u/_components/PublicShareButton.tsx"],
+      "verification": "生产实测 1440/390/320 公开页 Share 44×44、无横向溢出；无 scenario/select 可测。"
+    },
+    {
+      "id": "R2-SYS-02",
+      "status": "not-applicable",
+      "summary": "与 R2-IDN-02 同源：前端无对应 S2 确认弹窗，内联 Review/Rotation 布局已验证。",
+      "files": ["app/identity/_components/IdentityReviewScreen.tsx", "app/identity/_components/IdentitySecurityScreen.tsx"],
+      "verification": "见 R2-IDN-02 证据；320/390 无裁切与横向溢出。"
+    },
+    {
+      "id": "R2-SYS-03",
+      "status": "fixed",
+      "summary": "Toast 仅非错误且无 onRetry 自动消失；错误/带 Retry 持久化，原因与 Try again 可读可键盘达。",
+      "files": ["app/toast-ui.tsx", "app/identity-app.tsx"],
+      "verification": "连接失败 8 秒后 role=alert 与 Retry 仍在，1440/390/320 截图 shell/r2-sys03-toast-after8s-1440.png、-390.png、-320.png；组件测试覆盖。"
+    },
+    {
+      "id": "R2-SYS-04",
+      "status": "already-fixed",
+      "summary": "Preferences 使用 S2 Popover 原生 RAC 焦点/Escape 管理；打开即聚焦 role=dialog，首次 Escape 关闭并归还焦点。",
+      "files": ["app/providers.tsx"],
+      "verification": "生产实测 1440：activeElement=role=dialog；未 Tab 直接 Escape 关闭，焦点回 Appearance & language；390/320 由组件测试与截图覆盖。"
+    },
+    {
+      "id": "R2-SYS-05",
+      "status": "fixed",
+      "summary": "偏好四个 ToggleButton 在 grid 1fr 轨道内 w-full，English/中文与 Light/Dark 两行等宽右缘一致。",
+      "files": ["app/providers.tsx"],
+      "verification": "生产实测 1440 四按钮均 120px；截图 shell/r2-sys05-prefs-1440.png、-390.png、-320.png；组件测试通过。"
+    },
+    {
+      "id": "R2-SYS-06",
+      "status": "fixed",
+      "summary": "SiteHeader 增加 find/buttonMatrix 当前态：Button matrix 顶栏显示按钮矩阵且不标旧工作区，Find 菜单 Current+Checkmark；button-matrix 中文内部标签本地化并统一 routeTitle。",
+      "files": ["app/site-header.tsx", "app/button-matrix/button-matrix-screen.tsx", "app/artifacts-app.tsx"],
+      "verification": "截图 shell/r2-sys06-button-matrix-zh-dark-320.png；身份/壳层测试与生产 1440/390/320 无溢出。"
+    },
+    {
+      "id": "R2-SYS-07",
+      "status": "fixed",
+      "summary": "我的身份 document.title 追加 · OwnWord（en/zh 均补品牌后缀）。",
+      "files": ["app/identity-app.tsx"],
+      "verification": "生产实测 /identity title=`E2E Wallet · My Identity · OwnWord`；zh 由组件测试覆盖。"
+    },
+    {
+      "id": "R2-SYS-08",
+      "status": "not-applicable",
+      "summary": "Next 前端无 index.html boot/8 秒失败页；layout metadata 已正确写 OwnWord，not-found 已 en/zh 本地化且品牌正确。",
+      "files": ["app/layout.tsx", "app/not-found.tsx"],
+      "verification": "源码核对与既有 not-found 测试；无 'Loading Ownword' 或硬编码中文失败页。"
+    },
+    {
+      "id": "R2-EXP-03",
+      "status": "fixed",
+      "summary": "ChainRecord 支持 primaryLabel 无 primary 行；PublicIdentitySummary 传入 Inscription Number，无编号时显示字段名+状态+Details，无空 44px 复制列。",
+      "files": ["app/chain-record.tsx", "app/identity-layout.ts", "app/u/_components/PublicIdentitySummary.tsx"],
+      "verification": "公开样例 4444/5555 无绑定态 1440/390/320 截图 shell/r2-exp03-public-nobinding-1440.png、-390.png、-320.png；字段名、状态、Details 右缘与无溢出通过。"
+    },
+    {
+      "id": "R2-EXP-05",
+      "status": "fixed",
+      "summary": "公开顶栏窄屏 gap 改 8px，Find 按钮缩窄内边距抵消宽度；Share 44×44 已满足。",
+      "files": ["app/site-header.tsx", "app/share-ui.tsx"],
+      "verification": "生产实测 1440/390/320 Share 44×44、无横向溢出；截图 shell/r2-exp05-public-header-1440.png、-390.png、-320.png；public-homepage 测试更新通过。"
+    },
+    {
+      "id": "R2-EXP-08",
+      "status": "fixed",
+      "summary": "SiteHeader 在 Find 路由隐藏未连接同名 Find 按钮/分隔线，并接入 onFindReset；公开 Find 有来源时显示 Back to profile，直接进入顶栏不留无反应同名控件。",
+      "files": ["app/site-header.tsx", "app/artifacts-app.tsx"],
+      "verification": "生产实测 /artifacts/find：findTop=0，Back to profile 存在；外部 from 无 Back；截图 shell/r2-exp08-find-topbar-1440.png、-390.png、-320.png。"
+    }
+  ],
+  "checks": {
+    "typecheck": "npx tsc --noEmit exit 0",
+    "lint": "npm run lint exit 0（2 既有 warning）",
+    "tailwind": "npm run verify:tailwind exit 0（strict 0 warning）",
+    "targetedTests": "identity/chain-record 定向测试通过；全量 NODE_ENV=test npm test 692/674 pass/0 fail/18 skip",
+    "build": "./init.sh frontend exit 0（Next production build 成功）"
+  },
+  "openIssues": [
+    "R2-EXP-03 公开侧无绑定时字段名与布局由 shell 的 ChainRecord/identity-layout 与 public 的 PublicIdentitySummary 协同实现，已联合验证。",
+    "Ready 路由在已发布 mock 钱包下不可直达，IDN-06 用组件渲染测试与 S2/CSS 探针截图验证。"
+  ]
+}

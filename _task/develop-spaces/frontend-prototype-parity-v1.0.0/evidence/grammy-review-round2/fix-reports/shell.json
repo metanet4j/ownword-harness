@@ -1,0 +1,149 @@
+{
+  "owner": "shell",
+  "findings": [
+    {
+      "id": "R2-SYS-01",
+      "status": "fixed",
+      "summary": "将 s2-adapter.css 加入 build-prototype.mjs CSS 源列表并重建 vendor/styles.css；Scenario panel label/select 补 min-width:0、width/max-width:100%；原生 select 现在 44px 高、宽度随面板、focus-visible 走 --s2-focus-indicator-thickness / --s2d-focus；ShareButton 44×44。",
+      "files": ["build-prototype.mjs", "app.css", "components.jsx"],
+      "verification": "4321 预览：adapter CSS rule 已进入 runtime stylesheet（document.styleSheets 检出 .app select + --s2-focus-indicator-thickness）；scenario-panel clientWidth=scrollWidth=363@1440/356@390/286@320，select 315/324/254×44，右缘 1416/374/304 < viewport，无横向裁切；原生 select 键盘 Tab 聚焦 outline=solid 2px rgb(75,117,255) 且 minHeight=44px；public-share 44×44@1440/390/320（docScroll 1440/390/320）。截图：fix-verify/shell/r2-sys01-scenario-1440.png、r2-sys01-scenario-390.png、r2-sys01-scenario-320.png、r2-sys01-share-1440.png、r2-sys01-share-390.png、r2-sys01-share-320.png。"
+    },
+    {
+      "id": "R2-SYS-02",
+      "status": "fixed",
+      "summary": "将旧 .modal 的标识换行规则迁移到真实 S2 内容容器 .ownword-dialog-content：code 统一 white-space:normal/overflow-wrap:anywhere/overflow:visible/text-overflow:clip/font-size code token；≤650 调整 padding；≤360 压缩弹窗间距、person-row、identifier padding 并隐藏重复 hint / 隐藏小屏头像，使 BAP ID 与按钮组同屏不滚动。",
+      "files": ["app.css", "components.jsx"],
+      "verification": "320×568 实测 save/create/rotate 弹窗 content clientHeight=scrollHeight 298/275/298（滚动容器 298/275/298，内滚 0，原 437/330）；BAP ID code 168×42 两行完整显示，visibleInScroll=true，copy 按钮 44×44 与 Approve 均在滚动容器/弹窗可见区内（save approve y453–497，dialog bottom 527）；390 code 231×42 无 ellipsis，textOverflow=clip，content h=scrollHeight 375/407；1440 save code 286×21 单行。截图：r2-sys02-save-dialog-320.png、r2-idn02-save-dialog-390.png、r2-idn02-save-dialog-1440.png、r2-idn02-create-dialog-320.png、r2-idn02-create-dialog-390.png、r2-idn02-rotate-dialog-320.png、r2-idn02-rotate-dialog-390.png。"
+    },
+    {
+      "id": "R2-SYS-03",
+      "status": "fixed",
+      "summary": "Toast 错误/带 Retry 的可操作状态取消 6 秒自动消失（persistent=error||onRetry），仅非错误 notice 保留 6 秒自动消失；错误原因、正文与 Retry 留在 role=alert 直至重试成功或显式关闭。",
+      "files": ["components.jsx"],
+      "verification": "连接失败 1440×900：7.2 秒后 .toast[role=alert] 仍存在，data-error=connectFailed，文本含 Connection failed / Your identity is unchanged... / Try again；键盘从 body 按两次 Tab 可聚焦 toast 内 Try again（110×44）；320/390 弹窗宽 288/358、h172，Try again 110×44、Close 44×44，docScroll 320/390。非错误 connectCancelled notice 实测 6.3 秒后消失。截图：r2-sys03-toast-initial-1440.png、r2-sys03-toast-after7s-1440.png、r2-sys03-toast-390.png、r2-sys03-toast-320.png。"
+    },
+    {
+      "id": "R2-SYS-04",
+      "status": "fixed",
+      "summary": "偏好弹层打开后 rAF 聚焦 section（role=dialog, tabIndex=-1, aria-labelledby 指向 h2）；prefs 打开时 document capture Escape 首次即关闭并把焦点归还外观触发按钮；关闭按钮同样归还焦点。",
+      "files": ["app.jsx"],
+      "verification": "1440/390 en-light 与 320 zh-dark：打开后 document.activeElement=SECTION.ownword-preferences，aria-labelledby=ownword-preferences-heading；未 Tab 直接 Escape 即关闭，activeElement 回到 header-icon-button（aria-label Appearance & language / 外观与语言），320 同样。截图：r2-sys05-prefs-1440.png、r2-sys05-prefs-390.png、r2-sys05-prefs-320-zh-dark.png。"
+    },
+    {
+      "id": "R2-SYS-05",
+      "status": "fixed",
+      "summary": ".ownword-preferences .choice-row 改为两列等宽 grid（minmax(0,1fr) ×2），适配层 .ow-control 宽 100% !important 并居中；移除 app.css 中失效的 .preferences 遗留规则。",
+      "files": ["official-layout.css", "app.css"],
+      "verification": "1440：两行各 120/120px、右缘同 1200；390：120/120px、右缘同 342；320 zh-dark：116/116px、右缘同 284，对话 288px x20–308 无横向溢出（docScroll=320）。截图：r2-sys05-prefs-1440.png、r2-sys05-prefs-390.png、r2-sys05-prefs-320-zh-dark.png。"
+    },
+    {
+      "id": "R2-SYS-06",
+      "status": "fixed",
+      "summary": "buttonMatrix 时顶栏 workspaceName 显示 pageTitleButtonMatrix、activeMenuItem=null；Find 菜单项按当前路由渲染 sr-only · Current 与右对齐 Checkmark；按钮矩阵 zh 内部英文标签本地化（弱化操作、按钮契约 · 开发页、内联样式转发 48px、内部样式转发 52px 等）。",
+      "files": ["app.jsx", "button-matrix.jsx"],
+      "verification": "从已连接身份进入 #/find：菜单项文本 Find identity · Current，含 .sr-only 与 .menu-current 勾选；从 Find 进入 #/button-matrix：顶栏触发器 Button matrix（aria-label Switch workspace）、document.title=Button matrix · OwnWord、菜单 0 个 current/勾选；zh-dark 320：eyebrow 按钮契约 · 开发页、分组 主操作/次操作/弱化操作/图标与文字/纯图标/状态、按钮含 内联样式转发 48px/内部样式转发 52px，无 Quiet/R14/UNSAFE_style 英文内部标签，docScroll=320。截图：r2-sys06-find-menu-1440.png、r2-sys06-matrix-from-find-1440.png、r2-sys06-button-matrix-zh-dark-320.png。"
+    },
+    {
+      "id": "R2-SYS-07",
+      "status": "fixed",
+      "summary": "identity 路由 document.title 改为 [姓名, myIdentity, brand] 拼接，统一追加 · OwnWord。",
+      "files": ["app.jsx"],
+      "verification": "实测 en 标题 Maya Chen · My Identity · OwnWord，zh 标题 Maya Chen · 我的身份 · OwnWord（切换 locale 前后一致）。"
+    },
+    {
+      "id": "R2-SYS-08",
+      "status": "fixed",
+      "summary": "index.template.html boot loading 改 OwnWord 并按 localStorage locale 切换中英文；8 秒失败兜底按 locale 输出 en/zh 文案；重载链接改为 .boot-reload 按钮式 44px 目标，使用 --s2d-focus token 焦点环；noscript 改为 en/zh 双语言带 lang 属性文本；app.css 增加 boot 样式。",
+      "files": ["index.template.html", "app.css"],
+      "verification": "新浏览器缓存下阻断 vendor/runtime.js：en 1440/390 加载文案 Loading OwnWord…、失败 This page could not load its resources or is out of date. / Reload page；zh-dark 320 加载文案 正在加载 OwnWord…、失败 页面资源加载失败或版本已更新。/ 重新加载页面；.boot-reload 44px 高（1440 132×44、390 132×44、320 zh 146×44），Keyboard Tab 聚焦 outline=solid 2px rgb(75,117,255)，docScroll 1440/390/320 无溢出；noscript 保留 en/zh 两个 lang span（JS 禁用时无法读 localStorage）。截图：r2-sys08-boot-loading-en-1440.png、r2-sys08-boot-failed-en-1440.png、r2-sys08-boot-loading-en-390.png、r2-sys08-boot-failed-en-390.png、r2-sys08-boot-loading-zh-320.png、r2-sys08-boot-failed-zh-320.png。"
+    },
+    {
+      "id": "R2-IDN-01",
+      "status": "fixed",
+      "summary": "复制失败反馈移出 44px 动作列：:has([data-state=copyFailed]) 下 dd.chain-record-row-action 与 .chain-record-copy 变 display:contents，复制按钮保持原列，反馈占满行下整宽 width:auto/max-width:62ch(≤650 100%)/text-align:left/line-height:1.5；默认反馈 width:44px 仅作用于非 copyFailed；同时服务 My Identity、公开主页与 Find 结果。",
+      "files": ["app.css", "chain-record.css"],
+      "verification": "My Identity@1440/390/320：正常行高 118/144/144 → copyFailed 行高 125/158/180（原 298/324），反馈盒 490×23/358×23/288×45（原 44×200），文本不再逐词断行；docScroll 1440/390/320 无溢出；公开主页 118/144/144 → 125/158/180，反馈 490/358/288 宽；Find 结果 390 行高 158、反馈 358×23。截图：r2-idn01-myidentity-copyfailed-1440.png、r2-idn01-myidentity-copyfailed-390.png、r2-idn01-myidentity-copyfailed-320.png、r2-exp01-public-copyfailed-1440.png、r2-exp01-public-copyfailed-390.png、r2-exp01-public-copyfailed-320.png、r2-exp01-find-copyfailed-390.png。"
+    },
+    {
+      "id": "R2-IDN-02",
+      "status": "fixed",
+      "summary": "同 R2-SYS-02：.ownword-dialog-content 标识换行与 ≤360 紧凑弹窗同时覆盖 create/save/rotate 确认弹窗，390 不再省略、320 值/复制/按钮均落在滚动视口内且无内部滚动。",
+      "files": ["app.css"],
+      "verification": "save@320 code 168×42 y370–412（可见底421），copy y369–413，Approve y453–497，content scrollHeight=clientHeight=298；create@320 content 275/275；rotate@320 content 298/298；390 save/create code 231×42 两行完整（white-space normal/text-overflow clip），content h=scrollHeight 375/375 与 407/407；1440 save 单行 286×21。截图：r2-sys02-save-dialog-320.png、r2-idn02-save-dialog-390.png、r2-idn02-save-dialog-1440.png、r2-idn02-create-dialog-320.png、r2-idn02-create-dialog-390.png、r2-idn02-rotate-dialog-320.png、r2-idn02-rotate-dialog-390.png。"
+    },
+    {
+      "id": "R2-IDN-03",
+      "status": "fixed",
+      "summary": "rotation-review 双列规则扩展到 data-rotation-phase=processing；processing 块改为单行紧凑布局（40px loading mark + Rotating… + 说明）替换原 form-footer 位置，保持本页 900px 首屏预算。",
+      "files": ["app.css"],
+      "verification": "1440×900 en：processing 时 .security-keys gridTemplateColumns=420px 420px（当前 x288 w420、新 x732 w420 并排）；processing 块 y690 h40 bottom730（review footer 原 y690–747）；document.scrollHeight=900=innerHeight，Rotating… y698–721 完整在首屏，scrollWidth=1440；zh 文本 正在轮换… 同样正常；随后进入 rotation-complete。截图：r2-idn03-rotation-processing-1440.png。"
+    },
+    {
+      "id": "R2-IDN-04",
+      "status": "fixed",
+      "summary": "320×568 的 rotation-review 固定底栏降低 padding-inline 到 16px、按钮 flex:1 1 auto/min-width:0/padding-inline:8px !important 并允许换行，两按钮在 320 内单行放下。",
+      "files": ["app.css"],
+      "verification": "320×568：footer x0 w320 right320 scrollWidth=clientWidth=320；Cancel x16–102 w86×44，Authorize key rotation x110–304 w194×44，右缘 304 < 320（原右缘 332.3 被裁 12.3px），同 y512；docScroll=320；footer y499 h69。截图：r2-idn04-rotation-review-320.png。"
+    },
+    {
+      "id": "R2-IDN-05",
+      "status": "fixed",
+      "summary": "Edit profile 表单页脚改为 grid auto minmax(0,1fr) auto；JSX 顺序改为 BackButton、save-state、主按钮，返回按钮固定第一列，save-state 右贴主按钮，主按钮第三列；非编辑页脚仍为原 flex 布局。",
+      "files": ["app.jsx", "app.css"],
+      "verification": "Edit 1440：back x617=footer x617（原 x855.3），save-state right1004 紧邻主按钮 x1012，主按钮 right1135；Edit 390：back x33=footer x33（原 x181.9）；Edit 320：back x32，save-state x84–157，主按钮 x165–288，footer scrollW=clientW=320；Setup 对照 back 同 x617@1440 / x33@390（diff=0），证明与 Setup/Review 左缘一致。截图：r2-idn05-edit-footer-1440.png、r2-idn05-edit-footer-390.png、r2-idn05-edit-footer-320.png。"
+    },
+    {
+      "id": "R2-IDN-06",
+      "status": "fixed",
+      "summary": "Ready 状态行改为 flex 居中组：StatusLight root width:auto/max-width:100%/justify-content:center，文本 span text-align:start/flex:0 1 auto；≤360 将 dot-gap 降为 4px 使 320 文案保持单行且圆点贴住文字块。",
+      "files": ["app.css"],
+      "verification": "320×568：ready-confirmation wrap x18 w284（居中），dot x18–30、text x34 w268 gap4，整句单行（range lines 1 行），docScroll=320；390：dot x51–63、text x71 w268 gap8 单行，居中；不再出现圆点 x16 与文字居中 x≈107 分离。截图：r2-idn06-ready-320.png、r2-idn06-ready-390.png。"
+    },
+    {
+      "id": "R2-EXP-01",
+      "status": "fixed",
+      "summary": "同 R2-IDN-01：公开主页身份摘要行与 Find 结果复用同一 .identity-summary copyFailed 布局修复，失败提示跨列整行显示，行高不再撑到 298/324px。",
+      "files": ["app.css"],
+      "verification": "公开主页 1440/390/320：正常行高 118/144/144 → copyFailed 125/158/180；反馈 490×23@1440、358×23@390、288×45@320，text-align left，max-width 490/100%；Find 结果 390 copyFailed 行高 158、反馈 358×23；均无横向溢出。截图：r2-exp01-public-copyfailed-1440.png、r2-exp01-public-copyfailed-390.png、r2-exp01-public-copyfailed-320.png、r2-exp01-find-copyfailed-390.png。"
+    },
+    {
+      "id": "R2-EXP-03",
+      "status": "fixed",
+      "summary": "IdentityArtifactRecord 无 binding 时仍构造 primary={label: inscriptionNumber, status}，ChainRecordPrimary 仅在 copyable 时渲染 action dd；identity-summary 无 action 列时 grid 收为 150px 1fr auto（≤650 单列），Details 贴右缘，去掉空 44px 复制列。",
+      "files": ["components.jsx", "chain-record.jsx", "app.css"],
+      "verification": "样例 4444/5555 @1440：dt Inscription Number x288 w150；dd/status Not linked x450（值列左对齐）；Details right=1152 贴内容右缘；gridTemplateColumns=150px 611.7px 78.3px，无 copy 列；@390/320：dt/dd/status 均 x16 左对齐，actions 左对齐，grid cols 单列 minmax(0,1fr)，sec h148，无 44px 空列、docScroll 390/320。截图：r2-exp03-sample-4444-1440.png、r2-exp03-sample-4444-390.png、r2-exp03-sample-4444-320.png、r2-exp03-sample-5555-1440.png。"
+    },
+    {
+      "id": "R2-EXP-05",
+      "status": "fixed",
+      "summary": "Shell 负责的 ShareButton 部分：为 S2.ActionButton 增加 header-icon-button 类与 44×44 内联 min 尺寸，公开顶栏 Share 从 40×40 提升到 44×44；≤650 .public-route .header-tools 8px 间距归 public owner。",
+      "files": ["components.jsx"],
+      "verification": "公开主页 topbar [data-action=public-share] 实测 44×44 @1440/390/320；docScroll 1440/390/320 无横向溢出；390 tools right374 <390，320 tools right? page share rect x260..304。截图：r2-sys01-share-1440.png、r2-sys01-share-390.png、r2-sys01-share-320.png。"
+    },
+    {
+      "id": "R2-EXP-08",
+      "status": "fixed",
+      "summary": "Shell 负责的顶栏部分：#/find 且未连接时隐藏顶栏同名 Find identity 按钮及其前分隔线（改用 findRoute），避免无操作的同名控件；从公开主页进入后的可见返回入口由 artifact owner 在 artifact-find.jsx 补。",
+      "files": ["app.jsx"],
+      "verification": "未连接直开 #/find：1440/390/320 header.topbar 只剩 brand 与 Appearance & language 两个 button，[data-action=welcome-find] 0 个、.header-divider 0 个，header-tools w44 x1188/330/260，docScroll 1440/390/320；welcome/public 等其他页顶栏 Find identity 仍保留。截图：r2-exp08-find-topbar-1440.png、r2-exp08-find-topbar-390.png、r2-exp08-find-topbar-320.png。"
+    },
+    {
+      "id": "R2-RD-03",
+      "status": "fixed",
+      "summary": "Shell 负责的顶栏分享链接部分：公开顶栏 Share 改用 canonicalShareUrl：content/share 路由统一为 origin+pathname+#/share/<txid> 并忽略查询串，其他公开路由去查询串；与正文 toolbar shareUrl 一致。",
+      "files": ["app.jsx"],
+      "verification": "带 ?x=sharecmp&demo=1 打开 #/content/c3…：顶栏 Share 复制 http://127.0.0.1:4321/#/share/c3c3…c3（去 query，data-public-share-status=copied），正文工具栏 Share 复制同一字符串，二者逐字符一致；390 重复顶栏 Share 仍为该 canonical URL；?x=abc&demo=1 打开 #/identity/… 顶栏 Share 复制无 query 的 #/identity/<bap>。截图：r2-rd03-content-share-1440.png。"
+    }
+  ],
+  "checks": {
+    "build": "flock /tmp/ownword-prototype-build.lock -c 'npm run build' 通过（官方组件改造版构建完成；s2-adapter.css 已进 CSS 列表并写入 vendor/styles.css）。",
+    "check": "flock /tmp/ownword-prototype-build.lock -c 'npm run build && npm run check' 退出码 1：build --check、check-model(146)、check-content、check-media、check-copy(1062 keys)、check-markdown 均通过；阻塞在 check-artifact.cjs:82:195 'artifact-components.jsx missing EN artifactFilterEmpty'（artifact owner 新增源码引用，copy.js 待主代理合并，非 shell 文件）。单独运行 check-homepage / check-social 通过；check-component-boundary 仅报 homepage.css:190 '.homepage-tag-results .content-tag-results-error .ow-control { margin-top }'（public owner 文件，非 shell）。shell 负责文件自身无回归。",
+    "notes": "4321 预览实测 1440/390/320、en/zh、light/dark、失败/空态；截图存 fix-verify/shell/ 共 53 张；首轮基线复测 welcome 1440/768/390/320 scrollHeight=innerHeight（900/1024/844/568）无横向溢出，My Identity/公开主页正常行高仍为 118/144/144，rotation-review 1440 仍为 900px。未修改 copy.js；copy-requests/shell.json 为空（无需新 copy.js 键：boot 文案按简报允许方案内联在 index.template.html，矩阵 zh 标签沿用原内联写法；未引入新 t() 键）。"
+  },
+  "openIssues": [
+    "R2-EXP-05 的 ≤650 .public-route .header-tools 8px 间距由 public owner 负责；shell 仅完成 ShareButton 44×44，当前 320/390 无溢出。",
+    "R2-EXP-08 的 Find 页面可见返回入口由 artifact owner 在 artifact-find.jsx 补；shell 已完成顶栏同名按钮/分隔线隐藏。",
+    "全量 npm run check 仍会因其他 owner 的待合并文案键（artifactFilterEmpty 等）与 homepage.css 组件边界规则失败，待主代理统一合并后复跑。",
+    "Boot noscript 在禁用 JS 时无法读取 localStorage，因此同时呈现 en/zh 两个带 lang 属性的段落；loading/failed 文案按当前 locale 单语输出。"
+  ]
+}

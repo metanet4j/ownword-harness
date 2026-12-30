@@ -1,0 +1,217 @@
+{
+  "section": "content",
+  "name": "内容工作台与创作",
+  "prototypeCommit": "c0afec9",
+  "reviewedAt": "2026-12-30",
+  "pages_reviewed": [
+    "My content — Drafts（1440 / 390 / 320；1 条草稿与空态）",
+    "My content — Published（1440 / 390 / 320；中文深色 1440；标签筛选选中 #notes；Content list failure 场景）",
+    "My content — Media（空态 1440；已有 1 条已发布媒体 1440 / 390；中文深色 1440；Media failure / list failure）",
+    "Editor — Write（Visual 1440 / 390 / 320；新建空草稿 390；Tags 与建议）",
+    "Review publication（1440 / 390 / 320 / 768；中文深色 1440；滚到底部）",
+    "Publish — 授权钱包弹窗、Signing、发布结果、Publication record 展开（1440）",
+    "Media upload — 上传弹窗（1440；390 staged；0 B 无效文件错误）",
+    "Media publication — Review（1440 / 390 / 中文深色 1440）、Wallet、Uploading、Published（1440）",
+    "Media detail — 已发布媒体（1440 / 390 / 中文深色 1440）",
+    "Content reader（1440 / 390）、Version history（1440）、Tag results（1440）",
+    "发布结果状态：Pending confirmation 与展开后的 Publication record（1440）"
+  ],
+  "unverified": [
+    "768 视口下只实测了 Review 无横向溢出，未逐页复测内容工作台、编辑器、媒体库、媒体详情与版本历史",
+    "深色主题只抽查 1440 下的 My content / Published、Review、Media Review 与 Media detail；深色下编辑器、发布结果、上传弹窗、版本历史以及 390/320 未复测",
+    "中文只抽查 1440 深色下的 My content、Review、Media Review 与 Media detail；中文 390/320 布局未复测",
+    "键盘完整 Tab 顺序、focus-visible、axe 与 prefers-reduced-motion 未在本轮实跑",
+    "发布失败 / 结果待核实 / 取消 / 查询、媒体 server-failed / upload-failed 重试、存储失败恢复与身份切换等错误态未在本轮复测",
+    "编辑器 Source / Split / Preview 切换、Markdown 导入导出、标签上限/重复/过长错误与 Create revision 多版本未走完",
+    "Media library 的 draft / failed 未发布态（含删除确认）、视频与音频文件、MediaPicker 未实测",
+    "Published 标签筛选只验证了 #notes 返回 2 行，其余标签未逐项点选"
+  ],
+  "scores": {
+    "authorship": 6.5,
+    "composition": 6.8,
+    "typography": 6.7,
+    "surface": 7.2,
+    "craft": 6.2,
+    "truth": 6.7
+  },
+  "overall": 6.7,
+  "verdict": "Studio",
+  "headline": "页签、筛选与公开字段的结构已经收紧，但媒体发布的 Review 与详情在 1440×900 仍裁掉关键信息、公开标题在 Review 显示 TxID 占位，加上 Review 页残留的 Identity signature 标签，使内容版块仍停在专业制作而不是年度提名。",
+  "award_moments": [
+    {
+      "title": "Published 筛选并入页签行，Media 页签只留一个上传入口与统一计数",
+      "detail": "c0afec9 后 1440 实测：Published 页签的 Filter by tag 与 All tags 与页签同一行（y=343），列表首行 y=405；Media 页签去掉重复副标题，author 只留姓名与 BAP，空态只剩说明与页头唯一的 Upload media；Drafts / Published / Media 计数在 1440、390 一致（如 Drafts 0 / Published 3 / Media 1）。上轮的两层页头、两个主操作和断掉的计数体系被收成一套，值得保留。",
+      "evidence": "shots/content/02-published-1440.png"
+    },
+    {
+      "title": "媒体发布 Review 把本地字段与将公开字段拆开",
+      "detail": "Review 用 Local label · Local only 摘要加 What will be public 表逐项列出 Public title、Author BAP、Type、MIME type、Size、Tags；Media detail 里已发布 Tags 被禁用并写明 Public tags are fixed at publication.。本地 Library title / note 与公开协议字段第一次被分清，方向可以沿用到其他发布（Public title 的占位问题见 R2-CNT-03）。",
+      "evidence": "shots/content/11-media-review-1440.png"
+    },
+    {
+      "title": "发布结果收敛成单一状态与一个独立解释",
+      "detail": "结果页 H1 写 Your words are published，Publication record 摘要只出现 Published · Awaiting block confirmation；说明句改为紧邻的独立段落，展开后 Content signature 行只留状态、不再重复同一个值，accepted 状态色从橙色改为正向色。与上轮三种竞争说法相比，这一步让发布成功可核对。",
+      "evidence": "shots/content/08-publish-result-1440.png"
+    },
+    {
+      "title": "Review 的固定操作栏把 Sign & publish 留在首屏",
+      "detail": "≥701px 与 ≤700px 都为 .review-footer 提供底部固定条：1440×900 实测 Sign & publish 在 y=844（首屏内），390 在 y=788，正文滚动时主按钮与当前上下文始终可见，为短正文 Review 补上了缺失的收尾（底栏残留问题见 R2-CNT-05）。",
+      "evidence": "shots/content/05-review-1440.png"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-CNT-01",
+      "priority": "P1",
+      "title": "媒体发布 Review 的“将公开字段”表把 1440×900 弹窗撑出裁切，底部说明被截断",
+      "location": "Media publication Review（#/media → Upload media → Review）/ media-library.jsx:652-660；media-library.jsx:117-119（max-height 与滚动条规则只写给 media-detail）；copy.js:162-163",
+      "observed": "1440×900 实测 Review 弹窗 y=45–855，滚动区 clientHeight=622、scrollHeight=682（溢出 60px）；截图 11 底部只显示到 “Review the public media details before authorizing publication. The file cannot”，后半句与 “Prototype simulation…” 完全不可见，没有可见滚动条或渐隐。390×844 更严重：clientHeight=540、scrollHeight=833，What will be public 表在 MIME type 行被从中间裁掉（截图 37）。中文深色 1440 同样是 clientHeight=614 / scrollHeight=664，最后一行被切（截图 32）。新增 6 行公开字段表后，publication modal 没有获得与 media-detail 相同的 max-height、滚动条或底部安全区。",
+      "why": "Review 是用户确认“什么会被公开”的唯一决策点；新增的公开字段表本应让真相更清楚，却在最常见的 1440×900 与 390 上把表的行与两行诚实声明裁在页脚之后，且没有可发现的滚动提示，直接伤 truth 与 craft，也让上一轮 CNT-03 的修复在默认视图里无法读完整。",
+      "direction": "给 [data-modal-title^=\"media-publication-\"] 复用 media-detail 的 max-height:calc(100dvh - 32px) 与滚动条/底部渐隐；把 Review 摘要压成单行（当前 64px 缩略图 + 三行说明），合并 “Review the public media details…” 与 “Prototype simulation…” 为一条脚注或放到表格上方；在 390 下让公开字段表可完整滚动并在底部露出至少一行提示。",
+      "evidence": [
+        "shots/content/11-media-review-1440.png",
+        "shots/content/32-media-review-zh-dark-1440.png",
+        "shots/content/37-media-review-390.png"
+      ],
+      "comment": "媒体发布的 Review 新增了“将公开字段”表后，1440×900 下最后的公开影响说明被弹窗滚动区裁掉，390 下连 MIME 行都只露出一半，而且没有任何可见的滚动提示。"
+    },
+    {
+      "id": "R2-CNT-02",
+      "priority": "P1",
+      "title": "媒体详情弹窗的 Signature & chain record 仍被底部裁掉半行（旧 CNT-05 在 1440×900 回归）",
+      "location": "Media detail（#/media → media card）/ media-library.jsx:466（Proof 移入左列）、media-library.jsx:117-119、media-library.jsx:49-60；实测",
+      "observed": "1440×900 实测 dialog y=45–855，滚动区 y=125–791（clientHeight=666、scrollHeight=709）；.chain-record 位于 y=753–822，其中 disclosure summary 为 y=766–822（56px），视口在 y=791 截断，只露出约 25px 上半行；截图 15 里 “Signature & chain record” 的字形被切半，Close 页脚从 y=801 开始覆盖。中文深色 1440 下该摘要完全不可见（截图 33）。旧 CNT-05 把 Proof 从右列下方搬到左列预览下方，但 420px 预览 + 232px facts 仍把它推出首屏。",
+      "why": "媒体详情默认画面是该条已发布媒体最重要的公开证据入口；上轮修复后仍在默认视图被拦腰截断，比完全在折叠区更糟，因为只露出半行字，直接伤 truth、craft 与“每一处都经作者之手”的可信感。",
+      "direction": "把 Proof 摘要移到右列状态行下方（或左列 preview 之前），并在 1440 下把 .media-preview.detail 高度压到 ≤300px、facts 行距收紧，使 Proof 整行位于滚动视口 y≤720 内；给滚动容器可见滚动条或底部渐隐；页脚收为单行 64px；390 单列时同样保证 Proof 完整出现在本地表单之前。",
+      "evidence": [
+        "shots/content/15-media-detail-1440.png",
+        "shots/content/33-media-detail-zh-dark-1440.png"
+      ],
+      "comment": "媒体详情的“Signature & chain record”在 1440×900 依然被弹窗底部截成半行，中文深色下完全看不到；上轮 CNT-05 只解决了位置，没有解决 666px 视口放不下左列的问题。"
+    },
+    {
+      "id": "R2-CNT-03",
+      "priority": "P1",
+      "title": "媒体发布 Review 的公开标题显示为 Image · TxID 占位，钱包与公开记录却变成 Image · eda715fb…",
+      "location": "Media publication Review / Wallet / Published record；media-library.jsx:654-660（publicTitlePreview 回退到 t('publishSampleTx')）；media-model.js:218-227（recordFor）；copy.js:162-163",
+      "observed": "1440 Review 截图 11 与无障碍树：Public title 值为 code “Image · TxID”；点击 Sign & publish 后 Wallet 截图 12 同一行变成 “Image · eda715fb…37ce364”，发布后 media-model.js:221-222 生成的记录 title 也是 “Image · eda715fb…37ce364”。Review 下方写 “Generated from the media type and TxID.”，但此时 beginStagedOperation 尚未执行（media-library.jsx:610 在点击媒体发布按钮后才创建 operation 的 txid），所以用 publishSampleTx 的文案 “TxID” 当占位。同一表 Type 行英文为 “Images”（复数）、Public title 前缀为 “Image”（单数），中文界面 Public title 仍保留英文 “Image · TxID”。",
+      "why": "用户被要求在 Review 核对“将公开的内容”后签名，但核心的 Public title 在 Review、Wallet 与最终公开记录之间发生变化，且变化方向是把字段名 TxID 当成值；这破坏了“签名固定下来的就是所见内容”的承诺，属于 truth 的关键缺口。",
+      "direction": "让 Review 的公开标题与签名后的值一致：在进入 Review 时用与 beginStagedOperation 相同的确定性派生先算出 txid 并显示相同的 Image · 短 TxID（或把该行文案改为“签名并发布后生成”，不渲染带 TxID 的伪值）；同时把 Type 行在英文用单数 Image/Video/Audio，中文 Public title 前缀与界面语言一致。",
+      "evidence": [
+        "shots/content/11-media-review-1440.png",
+        "shots/content/12-media-wallet-1440.png"
+      ],
+      "comment": "Review 里“公开标题”写的是 Image · TxID，点签名之后钱包页立刻变成 Image · eda715fb…37ce364；用户看到的待公开字段不是签名固定的那个值。"
+    },
+    {
+      "id": "R2-CNT-04",
+      "priority": "P2",
+      "title": "Review 页仍挂着孤立的 Identity signature / 身份签名，与已改名的 Content signature 步骤互相矛盾（旧 CNT-06 收尾遗留）",
+      "location": "Review publication（#/review/<id>）/ content.jsx:215（t('artifactIdentitySignature')）；copy.js:342,410；copy.js:162-163；media-library.jsx:656",
+      "observed": "1440 Review 截图 05 在正文与 “A public, lasting record” 卡之间只有一行 “Identity signature”，没有值、状态或说明；中文深色截图 31 对应为 “身份签名”。同一发布流程的步骤与记录行已统一改成 “Content signature” / “内容签名”，proofSignature 也是 “Content signature” / “内容签名”。另外媒体钱包弹窗的 eyebrow 是硬编码 “WALLET · PROTOTYPE”（截图 12，中文也不变），内容钱包同位置是 “Yours Wallet” / “模拟钱包”；copy.js:143-144 的 mediaWallet 文案未被使用。",
+      "why": "发布授权区刚刚把“身份签名”改成“内容签名”以准确表达签名对象，Review 页却仍留下一个身份签名孤标签，媒体钱包又保留未本地化的英文原型标签，用户会在一次发布的几屏之间看到三套不同的署名/授权说法， Typography 与 truth 均受损。",
+      "direction": "删除该孤立 hint 或替换为 publishSignatureStep 并附上真正的身份签名状态；把 artifactIdentitySignature 从该流程移除；媒体钱包 context 改用 label('mediaWallet') 并让 en/zh 与内容钱包的 provider 称谓一致。",
+      "evidence": [
+        "shots/content/05-review-1440.png",
+        "shots/content/31-review-zh-dark-1440.png",
+        "shots/content/12-media-wallet-1440.png"
+      ],
+      "comment": "Review 正文下面还孤零零地写着“Identity signature”，同一流程的发布步骤已经叫“Content signature”；媒体钱包的 eyebrow 也还是硬编码的 WALLET · PROTOTYPE。"
+    },
+    {
+      "id": "R2-CNT-05",
+      "priority": "P2",
+      "title": "Review 桌面固定底栏露出了本应隐藏的返回箭头，并整条盖住全站页脚与 Interactive prototype",
+      "location": "Review publication / content.css:166-170；content.jsx:215；实测",
+      "observed": "content.css:169 写了 .content-review .review-footer [data-action=\"review-edit\"] {display:none;}，但 1440 实测该 button 的 computed display=grid、44×44（x=881–925、y=844–888），aria-label=\"Back to editing\"，与页顶返回按钮重复（截图 05/38）；390 下底部也同样多出一个返回箭头（截图 24）。固定底栏 z-index:5、y=831–900 覆盖全站 footer（y=812–900），其中 Interactive prototype 按钮 y=834–878 完全落在底栏之后（截图 38），Review 页看不到 Connected 状态，也无法打开原型场景面板。",
+      "why": "固定底栏为短正文补上主操作是正确的，但遗漏隐藏的返回按钮让底栏出现一个没有文字的第二个返回入口；整条底栏又压住全站 footer，破坏全局壳层一致性并让 prototype 场景控制在 Review 页不可达，属于 craft 与 composition 的明显缺口。",
+      "direction": "让隐藏规则真正生效（提高优先级或放进不受 @layer 覆盖的样式，或直接从 review-footer 的 JSX 移除 BackButton），桌面底栏只保留唯一的 Sign & publish；为全站 footer 预留固定条高度（例如给 .app footer 增加 padding-bottom 或把固定条限制在内容列宽度内），保证 Connected 与 Interactive prototype 仍可见可点。",
+      "evidence": [
+        "shots/content/38-review-bottom-1440.png",
+        "shots/content/24-review-390.png"
+      ],
+      "comment": "Review 的固定底栏虽然把 Sign & publish 留在了首屏，但桌面上本应隐藏的返回箭头仍露在按钮左侧，整条底栏还盖住了全站的 Connected/Interactive prototype 页脚。"
+    },
+    {
+      "id": "R2-CNT-06",
+      "priority": "P2",
+      "title": "内容列表加载失败时 Media 页签显示 Media —，媒体库却仍正常显示 1 张卡片",
+      "location": "My content → Media（settings.list=failure）/ content.jsx:221,225；media-library.jsx:285；实测",
+      "observed": "在 Interactive prototype 把 Content list 设为 Load failure 后，1440 截图 36 实测页签为 “Drafts — / Published — / Media —”，选中 Media 时页面仍渲染完整工具栏与 1 张 Published 卡片（document.querySelectorAll('.media-card').length=1，无 data-media-error=load）。content.jsx:221 把 mediaLoadFailed 设为 loadFailed || media.data.readFailure || settings.media==='failure'，而 media-library.jsx:285 的 failed 只检查 media 自己的 readFailure 与 settings.media；两者对同一失败条件的承诺不一致。",
+      "why": "页签计数与内容区是同一事实的两种呈现；Media — 表示无法读取数量，下面却列出可读卡片和可用上传，用户无法判断哪个状态是真的，削弱上一轮 CNT-08 建立的计数可信度与 truth。",
+      "direction": "让页签与媒体库同源：Media 页签只跟 media 自己的 readFailure / settings.media==='failure' 显示 —，不要把 content list 的 loadFailed 乘进 media；若确实要联动失败，则让 MediaLibrary 也渲染失败态。",
+      "evidence": [
+        "shots/content/36-content-failure-1440.png"
+      ],
+      "comment": "Content list 设为加载失败后，Media 页签写 Media —，下面媒体库却照常显示 1 张 Published 卡片和上传按钮；计数和内容在说两件不同的事。"
+    },
+    {
+      "id": "R2-CNT-07",
+      "priority": "P2",
+      "title": "中文把 Local label 译成“本地标签”，与同一表单里的 Tags“标签”撞名",
+      "location": "Media detail 中文表单 / copy.js:163（mediaLocalTitle、mediaNote、mediaLocalNote）；media-library.jsx:478-481；content-tags.jsx:71-75",
+      "observed": "中文媒体 Review 摘要写 “本地标签 · 仅本地”（截图 32），详情表单依次是 “本地标签” 输入框、“本地备注”、“本地标签与备注仅保存在当前浏览器；公开标签在发布时固定。”，紧接 “标签 / 公开” 的 Tags 区（截图 33）——同屏两个都叫“标签”，一个本地、一个公开。英文对应处是 Local label / Local note 与 Tags，语义清楚。",
+      "why": "媒体详情把“公开标签（Tags）”与“本地显示名（Local label）”放在同一个表单，中文却把两者都译成标签，用户无法判断“本地标签”会不会进入公开记录，直接伤表达准确与 truth，也让 R2 已修好的 Local/Public 分层在中文下失效。",
+      "direction": "将 mediaLocalTitle 中文改为“本地标题”或“本地名称”，同步修改 mediaLocalNote / mediaLocalAndTagsLockedNote 中的“本地标签与备注”为“本地标题与备注”；Tags 区保留“标签”。英文 Local label 可保持不变。",
+      "evidence": [
+        "shots/content/32-media-review-zh-dark-1440.png",
+        "shots/content/33-media-detail-zh-dark-1440.png"
+      ],
+      "comment": "中文媒体详情把 Local label 译成“本地标签”，紧接着下方又是 Tags 的“标签”，一屏里两个“标签”一个本地一个公开，读者无法判断哪个会被发布。"
+    },
+    {
+      "id": "R2-CNT-08",
+      "priority": "P2",
+      "title": "媒体详情把多行 Local note 强压成 44px 单行，并把禁用删除按钮排在资料字段之前",
+      "location": "Media detail / media-library.jsx:56-60（.media-detail-form textarea height:44px!important）、media-library.jsx:470-483（danger 在 form 之前）、479（multiline maxLength=1000）",
+      "observed": "1440×900 已发布媒体详情实测：textarea “Local note” 高 44px（computed height 44px、maxLength=1000），视觉上与单行输入框相同；右列 y=199–345 先是 View public page / Copy link 与禁用的 Delete local media + “Published media cannot be deleted.”，再经分隔线进入 y=357–724 的 Local label / Local note / Tags 表单。右列结束于 724，而滚动视口底在 791，仍有 67px 空白，44px 并非空间必需。",
+      "why": "为了把详情塞进 1440×900，一个最多 1000 字的多行备注被压成看不出可换行的 44px 单行框，而一个禁用且不可操作的删除动作反而占据表单上方最显眼的位置——主次颠倒、控件语义退化，属于 composition 与 craft 的打磨缺口。",
+      "direction": "把 .media-detail-danger 移到表单之后、与 Save details 同一末尾区域；让 Local note 保持 multiline 可见性（min-height 72–96px，移除 height:44px!important），若产品上真的只要单行，则改用单行 Field 并写明限制。",
+      "evidence": [
+        "shots/content/15-media-detail-1440.png",
+        "shots/content/33-media-detail-zh-dark-1440.png"
+      ],
+      "comment": "媒体详情把最多 1000 字的多行 Local note 硬压成 44px 单行框，禁用的 Delete local media 却排在 Local label 字段之前；右列底部还有 67px 空白，压缩没有省到关键的地方。"
+    }
+  ],
+  "summary": "c0afec9 把上轮最刺眼的结构问题大体收干净：Media 页签只剩一套标题与一个上传入口，三页签统一计数，Published 筛选并入页签行，Review 的 Sign & publish 在 1440/390 首屏可见，发布结果也收敛为单一状态并解释链上确认。问题集中在媒体发布与详情两个弹窗：新增的 What will be public 表把 1440×900 Review 撑出裁切，详情里的 Proof 仍被页脚切掉半行，公开标题在 Review 仍是 Image · TxID 占位而钱包变成真实短 ID。再加上 Review 页残留孤立的 Identity signature / 身份签名、桌面固定底栏盖住全站页脚与未隐藏的返回箭头、列表失败时 Media — 与可见卡片矛盾，以及中文“本地标签”与“标签”撞名，这些诚实与工艺缺口让第一眼仍停在 Studio。",
+  "evidence_files": [
+    "shots/content/01-drafts-1440.png",
+    "shots/content/02-published-1440.png",
+    "shots/content/03-media-empty-1440.png",
+    "shots/content/04-editor-visual-1440.png",
+    "shots/content/05-review-1440.png",
+    "shots/content/06-authorize-1440.png",
+    "shots/content/07-publish-signing-1440.png",
+    "shots/content/08-publish-result-1440.png",
+    "shots/content/09-publish-record-open-1440.png",
+    "shots/content/10-upload-dialog-1440.png",
+    "shots/content/11-media-review-1440.png",
+    "shots/content/12-media-wallet-1440.png",
+    "shots/content/13-media-uploading-1440.png",
+    "shots/content/14-media-published-1440.png",
+    "shots/content/15-media-detail-1440.png",
+    "shots/content/16-reader-1440.png",
+    "shots/content/17-history-1440.png",
+    "shots/content/20-content-390.png",
+    "shots/content/21-published-390.png",
+    "shots/content/22-published-320.png",
+    "shots/content/23-editor-empty-390.png",
+    "shots/content/24-review-390.png",
+    "shots/content/25-review-320.png",
+    "shots/content/26-tag-results-1440.png",
+    "shots/content/30-content-zh-dark-1440.png",
+    "shots/content/31-review-zh-dark-1440.png",
+    "shots/content/32-media-review-zh-dark-1440.png",
+    "shots/content/33-media-detail-zh-dark-1440.png",
+    "shots/content/34-media-detail-390.png",
+    "shots/content/35-editor-320.png",
+    "shots/content/36-content-failure-1440.png",
+    "shots/content/37-media-review-390.png",
+    "shots/content/38-review-bottom-1440.png",
+    "shots/content/40-reader-390.png",
+    "shots/content/41-media-1440.png",
+    "shots/content/42-published-filtered-1440.png",
+    "shots/content/43-review-768.png"
+  ]
+}

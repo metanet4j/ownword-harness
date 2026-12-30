@@ -1,0 +1,93 @@
+{
+  "owner": "artifact",
+  "findings": [
+    {
+      "id": "R2-ART-01",
+      "status": "fixed",
+      "summary": "Inventory List 视图建立明确列轨；名称可读、Owner BAP 短标识与 Outpoint 中段省略，复制按钮保留 44px；768/390/320 不挤压不溢出。",
+      "files": ["app/artifacts/_components/Inventory.tsx", "app/artifacts/_components/copy.ts"],
+      "verification": "1440/390/320 截图 artifact/r2-art01-list-1440.png、-390.png、-320.png；artifact-inventory-r22 测试通过；生产 /artifacts 无溢出。"
+    },
+    {
+      "id": "R2-ART-02",
+      "status": "fixed",
+      "summary": "Transfer 保留 hasImage 条件列：无图单列 max 560px、有图 960 轴 0.8fr/1.2fr；SVG 默认内容不再出现半宽表单，标识符换行与 44px copy 保留。",
+      "files": ["app/artifacts/_components/Transfer.tsx"],
+      "verification": "1440/390/320 截图 artifact/r2-art02-transfer-1440.png、-320.png、-390.png，组件测试含 noimage/失败占位；artifact-transfer-bap 测试通过。"
+    },
+    {
+      "id": "R2-ART-03",
+      "status": "already-fixed",
+      "summary": "Transfer 回执按真实 DTO 收紧，无 ContextualHelp 孤行与假 pending confirmation；View artifact 在 1440×900 首屏内。",
+      "files": ["app/artifacts/_components/Operation.tsx", "lib/artifact/transfer.ts"],
+      "verification": "artifact-parity-art02-art08/artifact-flow-r22 测试断言通过；真实 DTO 无 confirmations 字段，不伪造。"
+    },
+    {
+      "id": "R2-ART-04",
+      "status": "fixed",
+      "summary": "状态筛选 URL 使用 window.history.replaceState 且保持无尾随 ?；零匹配渲染 data-filter-empty 与 44px Clear filter，隐藏 heading·0；深链/刷新恢复。",
+      "files": ["app/artifacts/_components/Inventory.tsx", "app/artifacts/_components/copy.ts"],
+      "verification": "1440/390/320 截图 artifact/r2-art04-filter-empty-1440.png、-390.png、-320.png；artifact-inventory-r22 测试通过；生产 /artifacts 无 console/page errors。"
+    },
+    {
+      "id": "R2-ART-05",
+      "status": "fixed",
+      "summary": "Inventory 320 工具栏重排为两行，TabList/Help 同行、Filter/Toggle 同行，ContextHelp 不孤行且无横向溢出。",
+      "files": ["app/artifacts/_components/Inventory.tsx"],
+      "verification": "320/390 截图 artifact/r2-art05-toolbar-320.png、r2-art05-toolbar-390.png；artifact-inventory-r22 测试通过。"
+    },
+    {
+      "id": "R2-ART-06",
+      "status": "fixed",
+      "summary": "Artifact 详情记录面板 detailPanelClass 改为 grid + gap-4，Content/Ownership/Proof/History 的 h2 到首子项统一 16px。",
+      "files": ["app/artifacts/_components/Detail.tsx"],
+      "verification": "1440/390/320 截图 artifact/r2-art06-detail-content-1440.png、-390.png、-320.png；artifact-detail-r22 测试更新通过。"
+    },
+    {
+      "id": "R2-ART-07",
+      "status": "already-fixed",
+      "summary": "待确认编号 Artifact 的 Proof Ordinal 行已显示 artifactUnknownOrdinal（Not resolved/尚未解析），不为空白。",
+      "files": ["app/artifacts/_components/Detail.tsx", "app/artifacts/_components/copy.ts"],
+      "verification": "真实新建 Artifact pending Proof 1440/390/320 截图 artifact/r2-art07-pending-proof-1440.png、-390.png、-320.png；artifact 测试补覆盖。"
+    },
+    {
+      "id": "R2-ART-08",
+      "status": "fixed",
+      "summary": "空库存标题 Create Artifact 恒 quiet，空态虚线框内 Create 成为唯一 accent CTA；Find identity 保持 quiet 44px；loading/error 单 CTA。",
+      "files": ["app/artifacts/_components/Inventory.tsx"],
+      "verification": "1440/390/320 截图 artifact/r2-art08-empty-1440.png、-390.png、-320.png 与 r2-art08-error-1440.png；artifact-inventory-r22 测试通过。"
+    },
+    {
+      "id": "R2-EXP-04",
+      "status": "fixed",
+      "summary": "Find UNVERIFIED Last verified result 复用 ChainRecord（#number、14px ChainRecordStatus、44px 复制、≤560 开放行），不再使用旧 NumberStatus 圆点/960px 卡片。",
+      "files": ["app/artifacts/_components/Lookup.tsx"],
+      "verification": "1440/390/320 截图 artifact/r2-exp04-find-unverified-1440.png、-390.png、-320.png；artifact-find-r23 测试通过。"
+    },
+    {
+      "id": "R2-EXP-07",
+      "status": "not-applicable",
+      "summary": "前端无原型 4444–7777 样例身份 fixtures；/u 与 Find 共用 20–28 位 BAP_ID_PATTERN，34 位纯数字一致按编号/非法处理，不存在公开页 ready 与 Find Not found 的矛盾。",
+      "files": ["lib/identifiers.ts", "lib/domain/preview.ts", "lib/artifact/lookup.ts"],
+      "verification": "源码核对与 domain-remediation 边界测试（20/28 有效、19/29 无效、0 开头无效）通过；生产无样例身份可触发。"
+    },
+    {
+      "id": "R2-EXP-08",
+      "status": "fixed",
+      "summary": "Find 接收并校验 ?from=，有合法来源时显示 44px Back to profile 并返回原页；外部/协议相对/自身来源拒绝；同路径 Find 菜单触发 resetLookup 并聚焦输入。",
+      "files": ["app/artifacts/[[...screen]]/page.tsx", "app/artifacts/_components/route.ts", "app/artifacts/_components/Lookup.tsx", "app/artifacts-state.tsx", "app/artifacts-app.tsx"],
+      "verification": "生产实测 /artifacts/find?from=/u/<bap> 出现 aria-label Back to profile；evil from 无 Back；直接从公开页进入返回链路与 shell/public onFind from 协同；截图 artifact/r2-art01等与 public/r2-exp08-find-from-profile-1440.png。"
+    }
+  ],
+  "checks": {
+    "typecheck": "npx tsc --noEmit exit 0",
+    "lint": "npm run lint exit 0（2 既有 warning）",
+    "tailwind": "npm run verify:tailwind exit 0（strict 0 warning）",
+    "targetedTests": "artifact-* 定向测试通过；全量 NODE_ENV=test npm test 692/674 pass/0 fail/18 skip",
+    "build": "./init.sh frontend exit 0（Next production build 成功）"
+  },
+  "openIssues": [
+    "R2-ART-02 无图分支在当前 mock 全部 image/png 数据下由组件测试覆盖，真实浏览器无法触发默认 SVG 无图内容。",
+    "R2-ART-03 真实后端 DTO 无 confirmations 字段，故不展示原型中的 Awaiting block confirmation；按现有真实 DTO 保持诚实。"
+  ]
+}

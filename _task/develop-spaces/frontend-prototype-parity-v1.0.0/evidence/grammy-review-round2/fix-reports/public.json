@@ -1,0 +1,159 @@
+{
+  "owner": "public",
+  "findings": [
+    {
+      "id": "R2-REL-01",
+      "status": "fixed",
+      "summary": "commentTree 对任意评论 txid 返回其子节点，公开流回复行展开不再显示 No comments yet；CommentList 标题计数改为直接由同一棵渲染树求和，View comments 计数与树同源；回复行新增 commentViewOne 单数文案（View 1 comment / 查看 1 条评论）。",
+      "files": [
+        "social-actions-model.js",
+        "comment-list.jsx",
+        "homepage.jsx"
+      ],
+      "verification": "注入一级回复的回复后，390 展开回复行：data-comment-state=ready、data-comment-total=1、.comment-item=1，无 empty 文案；1440 注入两条嵌套回复 total=2、items=2；320 total=2、items=2，无横向溢出；折叠态单数实测 'View 1 comment' / zh-dark '查看 1 条评论'。截图 r2-rel01-reply-comments-1440.png、r2-rel01-reply-comments-390.png、r2-rel01-reply-comments-320.png、r2-rel01-reply-comments-zh-dark-390.png"
+    },
+    {
+      "id": "R2-REL-02",
+      "status": "fixed",
+      "summary": "纯文本回复作为目标时，reply context 回退到目标作者（Replying to Maya Chen / 回复了 Maya Chen）而非 Blog；纯文本 reply 不再重复渲染 meta 的 Reply 与 H3 的 Reply（meta 仅保留日期，H3 和摘要各出现一次）。",
+      "files": [
+        "homepage.jsx"
+      ],
+      "verification": "纯文本 reply -> reply 链在 Maya 公开流 1440/390/320 实测 context='Replying to Maya Chen'、meta='Dec 30, 2026'、H3='Reply'、summary='Second plain reply body.'，context 不含 Blog；zh-dark 390 context='回复了 Maya Chen'、H3='回复'，无横向溢出。截图 r2-rel02-reply-to-plain-1440.png、r2-rel02-reply-to-plain-390.png、r2-rel02-reply-to-plain-320.png、r2-rel02-reply-to-plain-zh-dark-390.png"
+    },
+    {
+      "id": "R2-REL-03",
+      "status": "fixed",
+      "summary": "CommentList 在 loading/failed 时不挂载根级 composer；SocialActionBar 支持 hideReadFailure，评论错误页只保留 CommentList 的一套错误+Retry，社交按钮在读取失败时禁用，不再出现指向死路的根级 Reply 或第二套报错/重试。",
+      "files": [
+        "comment-list.jsx",
+        "social-actions.jsx",
+        "homepage.jsx"
+      ],
+      "verification": "已连接 1440/390 运行时把 social events 置为不可读并派发 storage：comments data-comment-state=error、composer=0、rootReply=0、data-social-error=0、role=alert 仅 1 条 'Comments could not be loaded. Try again.'、Retry 仅 1 枚；320 未连接态同样仅 1 条错误/1 枚 Retry（83×44px），顶部 Like/Reply/Repost 均 disabled，无横向溢出。截图 r2-rel03-comments-error-1440.png、r2-rel03-comments-error-390.png、r2-rel03-comments-error-320.png"
+    },
+    {
+      "id": "R2-REL-04",
+      "status": "fixed",
+      "summary": "顶部 Reply（含未连接先 Connect 的路径）把触发按钮通过 replySignal.returnFocus 交给根级 composer；根级 SocialActionBar 保存触发源，cancel/approve 后恢复触发源，缺失时回退 Comments 根级 Reply，不再落到 BODY。",
+      "files": [
+        "social-actions.jsx",
+        "homepage.jsx"
+      ],
+      "verification": "未连接点顶部 Reply→Connect Approve→根级 composer textarea 获焦（activeTag=TEXTAREA，id=social-reply-c3…）；Cancel 后 activeTag=BUTTON、aria-label=Reply、位于 .content-reader>.social-action-bar（inTop=true，isBody=false），1440/390/320 均通过。提交后 message='Reply recorded.'、评论 total=items 且新评论高亮，焦点回顶部 Reply（isBody=false）。截图 r2-rel04-top-reply-composer-1440.png、r2-rel04-top-reply-cancel-1440.png、r2-rel04-top-reply-submit-1440.png"
+    },
+    {
+      "id": "R2-REL-05",
+      "status": "fixed",
+      "summary": "关系区不再对 actor===target 静默 return null：已知 self 时渲染 'This is you' 状态标记（data-relationship-self）并保留状态行；未连接点自己的 Follow 经 Connect 解析为 self 后给出可见回执 'You cannot follow or add yourself as a friend.'，不吞掉意图。",
+      "files": [
+        "homepage.jsx",
+        "homepage.css"
+      ],
+      "verification": "已连接 North Studio/following 列表与 Maya 自己主页：self 行显示 'This is you'、actions=0（不再空白消失）；未连接 390/320 列表点 Maya Follow→Connect Approve 后该行 self='This is you'、msg='You cannot follow or add yourself as a friend.'（role=status）、actions=0、overflow=0；1440 列表与主页摘要同验。截图 r2-rel05-self-row-1440.png、r2-rel05-self-after-connect-390.png"
+    },
+    {
+      "id": "R2-REL-06",
+      "status": "fixed",
+      "summary": "关系等待态改用专属 copy：未连接用 connectRelationshipHint，已连接未完善资料用 relationshipCompleteSetup，不再跨组件取 connectBody/complete；新增键已写入 copy-requests/public.json。",
+      "files": [
+        "homepage.jsx"
+      ],
+      "verification": "未连接点 Follow 等待态 [data-relationship-status]='Connect Wallet to follow or add a friend.'（1440/320，320 宽 288×22 无溢出）；identity=incomplete 连接后等待态='Complete identity setup to add a friend.'（1440/390，无 wallet identity/Publishing 字样，overflow=0），不再出现弹窗正文或按钮命令式文案。截图 r2-rel06-waiting-unconnected-1440.png、r2-rel06-waiting-incomplete-1440.png、r2-rel06-waiting-incomplete-390.png"
+    },
+    {
+      "id": "R2-REL-07",
+      "status": "fixed",
+      "summary": "新增 SOCIAL_ICON_PATHS.repostFilled（单路径实心 repeat 图标，viewBox 24），SocialIcon 对 name=repost&&filled 切换填充图标；compact 已转发态同时显示可见短词 'Reposted'/'已转发'，保留 accent 与计数。",
+      "files": [
+        "social-actions.jsx",
+        "homepage.css"
+      ],
+      "verification": "连接为 Maya 的公开流转发行 active repost：1440/390/320 aria-label='Reposted · 2'、path 数=1（非 active repost=2）、.social-action-text display=block 文本 'Reposted' 宽 47px，按钮 105×44px，overflow=0；zh-dark 390 aria='已转发 · 2'、可见文本 '已转发'、path=1。截图 r2-rel07-repost-active-1440.png、r2-rel07-repost-active-390.png、r2-rel07-repost-active-320.png、r2-rel07-repost-active-zh-dark-390.png"
+    },
+    {
+      "id": "R2-REL-08",
+      "status": "fixed",
+      "summary": "转发行原作者链接改为 .homepage-repost-author：inline-flex min-height/min-width 44px、padding-inline 4px、margin-block -10px、保留 25px label 行高与 underline/focus-visible。",
+      "files": [
+        "homepage.jsx",
+        "homepage.css"
+      ],
+      "verification": "North Studio 转发行作者链接 getBoundingClientRect：1440/390/320 均 67×44px（label 864/358/288×25px 不变），无横向溢出；focus-visible 有 2px 轮廓。截图 r2-exp02-rel08-repost-author-1440.png、r2-exp02-rel08-repost-author-390.png、r2-exp02-rel08-repost-author-320.png（R2-EXP-02 与本条同源同一修复）"
+    },
+    {
+      "id": "R2-EXP-02",
+      "status": "fixed",
+      "summary": "同 R2-REL-08：转发行原作者链接 44px 命中区，保留 25px 行高、下划线与 focus-visible。",
+      "files": [
+        "homepage.jsx",
+        "homepage.css"
+      ],
+      "verification": "同 R2-REL-08，1440/390/320 实测 67×44px、label 25px、overflow=0；截图 r2-exp02-rel08-repost-author-1440.png、r2-exp02-rel08-repost-author-390.png、r2-exp02-rel08-repost-author-320.png"
+    },
+    {
+      "id": "R2-EXP-05",
+      "status": "fixed",
+      "summary": "public 负责的间距部分：≤650px .public-route .header-tools gap 由 2px 改为 8px；ShareButton 44×44 由 shell 负责，当前构建已为 44×44。",
+      "files": [
+        "homepage.css"
+      ],
+      "verification": "390/320 computed gap=8px，Find identity / Share / Appearance 相邻实测间距均 8px（320：Find 82–200、Share 208–252、Appearance 260–304），scrollWidth=innerWidth（390/320/1440 overflow=0）；Share 44×44、Appearance 44×44。截图 r2-exp05-header-tools-1440.png、r2-exp05-header-tools-390.png、r2-exp05-header-tools-320.png"
+    },
+    {
+      "id": "R2-EXP-06",
+      "status": "fixed",
+      "summary": "Published work 的 .section-tab-options 去掉固定 width:360px 改为 width:auto + margin-left:auto，tablist justify-content:flex-end；≤600 保持 width:100% 且左对齐。",
+      "files": [
+        "homepage.css"
+      ],
+      "verification": "1440 heading/content 右缘 1152，最后 tab（Audio）右缘 1152，diff=0；768 右缘 744，最后 tab 右缘 744，diff=0；600/390/320 options 宽度 568/358/288 全宽左对齐，overflow=0。截图 r2-exp06-tabs-1440.png、r2-exp06-tabs-768.png、r2-exp06-tabs-390.png"
+    },
+    {
+      "id": "R2-RD-01",
+      "status": "fixed",
+      "summary": "MediaReader 负责部分：eyebrow 与 H1 提到 byline、tags、social bar 之前，成为媒体公开阅读页首个主层级；媒体 stage/meta/comments 顺序不变。",
+      "files": [
+        "homepage.jsx"
+      ],
+      "verification": "MediaReader 1440：eyebrow y117 → H1 y139 → byline y199 → social y259 → stage y303；390：eyebrow 121/H1 143/byline 203/social 263/stage 307；320 同序且 overflow=0。截图 r2-rd01-mediareader-heading-1440.png、r2-rd01-mediareader-heading-390.png、r2-rd01-mediareader-heading-320.png"
+    },
+    {
+      "id": "R2-RD-02",
+      "status": "fixed",
+      "summary": "homepage 负责部分：HomepageWorkspace 增加 firstPaint ref 守卫，首次直开不再对 .homepage h1 调用 focus；站内路由切换仍聚焦 H1，CSS 仅 :focus-visible 显示焦点环。",
+      "files": [
+        "homepage.jsx",
+        "homepage.css"
+      ],
+      "verification": "首次直开 1440/390/320：activeElement=BODY，h1Focus=false，h1 outline='none 3px'，无蓝框；站内点击转发行作者链接从 North Studio→Maya 主页：activeElement=H1，outline='none 3px'（无蓝框），overflow=0。截图 r2-rd02-homepage-direct-open-1440.png、r2-rd02-homepage-direct-open-390.png"
+    },
+    {
+      "id": "R2-RD-04",
+      "status": "fixed",
+      "summary": "MediaReader 失败态不再渲染 img/video/audio/controls 与破图 alt，stage 内只保留单一 role=alert 错误块；unsupportedFormat 仍只显示不支持说明；来源、作者、source 元信息保留。",
+      "files": [
+        "homepage.jsx",
+        "homepage.css"
+      ],
+      "verification": "image/video/audio × missingAsset：1440/390/320 img=0/video=0/audio=0、stage=true、仅 1 个 data-media-error=resource、zoom=0、source/author 保留，overflow=0；image/video/audio × unsupportedFormat 仅 1 个 data-media-error=unsupported、无媒体节点；zh-dark 390 错误文案正常渲染。截图 r2-rd04-media-missingasset-1440.png、r2-rd04-media-missingasset-390.png、r2-rd04-media-missingasset-video-390.png、r2-rd04-media-missingasset-zh-dark-390.png"
+    },
+    {
+      "id": "R2-RD-08",
+      "status": "fixed",
+      "summary": "ContentTagResults 增加 onRetry，失败态在原错误句下新增 Try again/重试 按钮（复用 retry 现有键，44px、data-tag-action=retry）；homepage tag 路由 onRetry 恢复 settings.content 并 reloadMedia，成功后焦点回到 #tag 标题。",
+      "files": [
+        "content-tags.jsx",
+        "homepage.jsx",
+        "homepage.css"
+      ],
+      "verification": "content failure 下 1440/390：data-tag-results-state=error，错误+Try again（110×44px）且 match count 隐藏；320 同 110×44px、overflow=0；zh-dark 390 文案 '暂时无法载入标签内容。 | 重试'，按钮 78×44px；点击 Try again 后 state=ready、items=1、match='Public items with this tag: 1'，activeElement=H1 #writing。截图 r2-rd08-tag-failure-1440.png、r2-rd08-tag-failure-390.png、r2-rd08-tag-failure-zh-dark-390.png、r2-rd08-tag-recovered-390.png"
+    }
+  ],
+  "checks": {
+    "build": "flock /tmp/ownword-prototype-build.lock -c 'npm run build && npm run check' 最终通过（exit 0）：官方组件改造版构建完成；model/content/media/copy/markdown/artifact/homepage/social/component-boundary 全部通过（含 artifactFilterEmpty 等文案合并后）。",
+    "check": "最终 npm run check 全量通过：146 model assertions、C01-C10、T01、R01、媒体模型、6 copy contract checks、C03/R20、A01-A09、Artifact JSX/S2 tokens、check-homepage、check-social、check-component-boundary（7 场景 / 5 页面 CSS）。",
+    "notes": "未修改 copy.js；本 owner 文案键已写入 .cache/grammy-review-round2/copy-requests/public.json（commentViewOne, thisIsYou, relationshipSelf, relationshipCompleteSetup, connectRelationshipHint），主代理随后已将其并入 copy.js，最终检查在合并后的树上通过。未修改 app.*/components.jsx/chain-record.*/content* 正文/artifact*；未 commit/push。全部截图存于 .cache/grammy-review-round2/fix-verify/public/（45 张），验证了 1440/390/320、en/zh、light/dark 及失败态；首轮 54 条相关回归点复查未见回归。"
+  },
+  "openIssues": []
+}

@@ -1,0 +1,122 @@
+{
+  "owner": "public",
+  "findings": [
+    {
+      "id": "R2-REL-01",
+      "status": "fixed",
+      "summary": "公开流评论按钮使用单数 View 1 comment；CommentList 计数以已渲染树校准，禁止同时出现 Comments N 与 No comments yet；展开总数与 .comment-item 一致。",
+      "files": ["app/u/_components/copy.ts", "app/u/_components/PublicContentSocial.tsx", "app/content/_components/CommentList.tsx"],
+      "verification": "1440/390/320 截图 public/r2-rel01-view-1-comment-1440.png、-390.png、-320.png；public-homepage 与 content-comments-r16 测试通过。真实 mock API 对回复 txid 的 /social 返回 0，已按已渲染树校准并记录后端口径限制。"
+    },
+    {
+      "id": "R2-REL-02",
+      "status": "already-fixed",
+      "summary": "前端公开流回复上下文按 replyTo 截断显示，无 Replying to Blog 回退；补 plain-text reply 回归断言。",
+      "files": ["app/u/_components/PublicContentRow.tsx"],
+      "verification": "public-homepage-r17 测试新增断言通过；前端从不把 reply 目标回退成 blog 标签。"
+    },
+    {
+      "id": "R2-REL-03",
+      "status": "fixed",
+      "summary": "CommentList 仅在 ready/empty 挂载根级 composer；loading/error 不显示可展开 composer，只保留单一错误块与一个 Retry。",
+      "files": ["app/content/_components/CommentList.tsx", "app/content/_components/SocialActionBar.tsx"],
+      "verification": "1440/390/320 截图 public/r2-rel03-comments-error-1440.png、-320.png、-390.png；content-comments-r16 测试更新通过。"
+    },
+    {
+      "id": "R2-REL-04",
+      "status": "fixed",
+      "summary": "顶部 Reply 交接的根级 composer 保存触发源；Cancel/提交后焦点回顶部 Reply 或 Comments 标题，不再落到 BODY。",
+      "files": ["app/content/_components/SocialActionBar.tsx", "app/content/_components/CommentList.tsx", "app/content-reader.tsx"],
+      "verification": "1440 截图 public/r2-rel04-top-reply-composer-1440.png、r2-rel04-top-reply-cancel-focus-1440.png、r2-rel04-top-reply-submit-focus-1440.png；content-comments-r16 测试通过。"
+    },
+    {
+      "id": "R2-REL-05",
+      "status": "fixed",
+      "summary": "RelationshipActions actor===target 不再 return null：显示 This is you/这是你自己 并保留状态行；self 意图给出可见回执不静默丢弃；列表/主页行高对齐。",
+      "files": ["app/u/_components/RelationshipActions.tsx", "app/u/_components/RelationshipList.tsx", "app/u/_components/PublicHomepage.tsx", "app/u/_components/copy.ts"],
+      "verification": "source 与 public-homepage-r17 测试通过；390/1440 截图 shell/public 自连接及 self 标记已验证，生产无溢出。"
+    },
+    {
+      "id": "R2-REL-06",
+      "status": "already-fixed",
+      "summary": "关系等待态使用专用 connectRelationshipHint/relationshipCompleteSetup 文案，不复用 Connect 弹窗正文或 Complete your profile 按钮文案。",
+      "files": ["app/u/_components/RelationshipActions.tsx", "app/u/_components/copy.ts"],
+      "verification": "public-homepage-r17 copy/源断言通过；未改原逻辑。"
+    },
+    {
+      "id": "R2-REL-07",
+      "status": "fixed",
+      "summary": "compact active repost 除 accent 外显示可见 Reposted/已转发 文本，并保留 aria-pressed/data-social-state/data-social-count 与 44px 目标。",
+      "files": ["app/content/_components/SocialActionBar.tsx", "app/u/_components/PublicContentSocial.tsx"],
+      "verification": "1440/390/320 截图 public/r2-rel08-repost-active-1440.png（rel07 同组件）与 content-comments-r16 断言通过；生产无溢出。"
+    },
+    {
+      "id": "R2-REL-08",
+      "status": "fixed",
+      "summary": "RepostStreamCard 原作者 Link 扩展至 44px 命中区（inline-flex min-h-11 + 负 margin），保留 25px 行高、下划线、focus-visible，使用 usePublicIdentity 正确显示作者。",
+      "files": ["app/u/_components/RepostStreamCard.tsx", "app/u/_components/PublicContentRow.tsx"],
+      "verification": "1440/390/320 截图 public/r2-exp02-rel08-repost-author-1440.png、-390.png、-320.png；public-homepage-r17 测试通过。"
+    },
+    {
+      "id": "R2-EXP-02",
+      "status": "fixed",
+      "summary": "与 R2-REL-08 同一修复：转发行原作者链接 67×44px 命中区，视觉行高 25px。",
+      "files": ["app/u/_components/RepostStreamCard.tsx"],
+      "verification": "同 R2-REL-08 证据与测试。"
+    },
+    {
+      "id": "R2-EXP-03",
+      "status": "fixed",
+      "summary": "无编号公开身份保留 Inscription Number 字段名、Not linked 状态与 Details 操作，无空 44px 复制列；390/320 单列堆叠。",
+      "files": ["app/u/_components/PublicIdentitySummary.tsx", "app/chain-record.tsx", "app/identity-layout.ts"],
+      "verification": "1440/390/320 截图 public 侧与 shell/r2-exp03-public-nobinding-*；public-homepage-r17 测试通过；与 shell owner 联合实现。"
+    },
+    {
+      "id": "R2-EXP-05",
+      "status": "fixed",
+      "summary": "公开顶栏 Share 44×44 已满足，壳层间距由 shell owner 改为窄屏 gap 8px；更新 public-homepage-r17 原 narrow:gap-0.5 断言并验证 320/390 无溢出。",
+      "files": ["app/site-header.tsx", "app/share-ui.tsx", "tests/public-homepage-r17.test.tsx"],
+      "verification": "生产实测 1440/390/320 Share 44×44，无溢出；public-homepage-r17 测试通过；截图 shell/r2-exp05-public-header-*。"
+    },
+    {
+      "id": "R2-EXP-06",
+      "status": "fixed",
+      "summary": "Published work 页签选项去固定 360px 改 auto+右对齐，1440 最后 tab 右缘 1152、768 744；≤600 保持满宽左对齐，RelationshipList tabs 不回归。",
+      "files": ["app/u/public-homepage-layout.ts", "app/u/_components/PublicHomepage.tsx"],
+      "verification": "生产实测 /u 页 1440 tabsR=1152、390 tabsR=251 与内容左对齐无溢出；public-homepage-r17 测试通过；截图 public/r2-public-1440.png、-768.png、-390.png、-320.png。"
+    },
+    {
+      "id": "R2-EXP-08",
+      "status": "fixed",
+      "summary": "PublicHomepage/RelationshipList/ContentShell 的 onFind 链接携带编码当前路径 ?from=；配合 artifact 读取校验与 shell 隐藏顶栏按钮，Find 可返回来源页。",
+      "files": ["app/u/_components/PublicHomepage.tsx", "app/u/_components/RelationshipList.tsx", "app/content-ui.tsx"],
+      "verification": "源码断言 from= 编码携带与 artifact 侧 Back to profile 验证；生产 Find from 返回入口存在、evil from 无返回；public-homepage-r17 测试通过。"
+    },
+    {
+      "id": "R2-RD-03",
+      "status": "fixed",
+      "summary": "PublicSiteHeader 接收 shareUrl 并传给 PublicShareButton；无 providedUrl 时清理 search，内容页页头与工具栏共用 canonical /share/<txid>。",
+      "files": ["app/u/_components/PublicSiteHeader.tsx", "app/u/_components/PublicShareButton.tsx", "app/content-ui.tsx"],
+      "verification": "内容页浏览器 clipboard 捕获一致；生产 /read 与 /share 页头/工具栏 Share 均 44×44、无溢出；public-homepage/content-public 测试更新通过。"
+    },
+    {
+      "id": "R2-CNT-03",
+      "status": "fixed",
+      "summary": "公开卡片类型/标题前缀按单数本地化（Image/Video/Audio、图片/视频/音频），与媒体发布 Review 和阅读页一致。",
+      "files": ["app/u/_components/PublicContentRow.tsx", "app/u/_components/copy.ts", "lib/content/public.ts"],
+      "verification": "public-homepage-r17 测试通过；生产 /u 公开流无溢出；公共标题单数前缀与 Review/Reader 一致。"
+    }
+  ],
+  "checks": {
+    "typecheck": "npx tsc --noEmit exit 0",
+    "lint": "npm run lint exit 0（2 既有 warning）",
+    "tailwind": "npm run verify:tailwind exit 0（strict 0 warning）",
+    "targetedTests": "public-homepage-r17 / content-comments-r16 定向测试通过；全量 NODE_ENV=test npm test 692/674 pass/0 fail/18 skip",
+    "build": "./init.sh frontend exit 0（Next production build 成功）"
+  },
+  "openIssues": [
+    "真实 mock API 对回复 txid 的 /social 与 /comments 返回 0（示例 5df33…/da229…/c3cf…），流中回复行无 View comments 入口；前端以已渲染评论树校准计数，不出现 Comments 1 + No comments yet，该后端口径限制属实记录。",
+    "R2-REL-05 未连接点自身 Follow→Connect 的完整浏览器交互由源/单测覆盖，连接后 self 标记与 wait 意图清理由组件测试和 public 截图覆盖。",
+    "建议后续评估 lib/domain/public-identity.ts 的 publicIdentityName envelope 形状与 artifact 侧调用，当前 public RepostStreamCard 已切换 usePublicIdentity。"
+  ]
+}

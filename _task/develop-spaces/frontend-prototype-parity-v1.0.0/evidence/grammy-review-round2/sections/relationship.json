@@ -1,0 +1,198 @@
+{
+  "section": "relationship",
+  "name": "关系与社交互动",
+  "prototypeCommit": "c0afec9",
+  "reviewedAt": "2026-12-30",
+  "pages_reviewed": [
+    "Public content reader #/content/c3c3…（未连接/已连接、顶部 Reply→Comments 根级 composer、评论回复提交、三层回复与展平、Like/Unlike、Repost、评论读取失败态）",
+    "Public profile #/identity/2FfJ…（Maya Chen）、#/identity/3GkA…（North Studio）：Follow/Add friend、公开流转发行与回复行、评论展开/隐藏",
+    "Following / Followers 名单 #/identity/3GkA…/following | followers（未连接/已连接、空 Following/Followers、加载更多、320/390、zh/dark）",
+    "Relationship Review / Wallet 弹窗（Follow 1440、Follow 320、Unfollow/Accept 源码）、Add friend 请求/接受完整流程（切换账户到 North Studio）、friend-details 弹窗",
+    "Social Review / Wallet 弹窗（Reply、Unlike、Repost）、Reply 预览与三态按钮",
+    "zh + dark：内容页与评论（1440、390）、Following 名单（390）；en light：1440/390/320",
+    "状态：unconnected/connected/success/comment empty/comment error/empty lists/320 dialog/390 compact comments"
+  ],
+  "unverified": [
+    "关系与社交演练的 rejected/unknown/indexing/not-received/storage failure/identity-switch/query 场景未逐一现场触发（只读源码与旧证据）",
+    "CommentList 的 loading 状态（social.data.loading 在当前链路未见置 true）未取得真实加载画面",
+    "MediaReader（image/video/audio）内的顶部 Reply 落点与根级 composer 未现场实测",
+    "320 宽度 zh/dark 的关系 Review/Wallet 与 friend-details 弹窗未逐一截图（320 en light Follow Review、390 zh dark 名单/评论已测）",
+    "prefers-reduced-motion 未实际模拟；完整键盘 Tab 顺序与 Escape 未全量走查（顶部 Reply→根 composer 取消后的焦点回退已实测）",
+    "repostUnavailable / originalAuthorUnavailable 行未现场触发，只核对源码",
+    "zh 的 Unfollow/Wallet/失败态未逐条截图（新文案键从源码确认存在）"
+  ],
+  "scores": {
+    "authorship": 6.9,
+    "composition": 7.0,
+    "typography": 6.9,
+    "surface": 7.2,
+    "craft": 6.8,
+    "truth": 7.1
+  },
+  "overall": 7.0,
+  "verdict": "Nominee",
+  "headline": "确认流程与回复落点已修到提名级；但公开流回复行的评论树自相矛盾、Replying to Blog 与错误态双重复，把这一版停在 7.0 的提名线而不是奖项级。",
+  "award_moments": [
+    {
+      "title": "Review 把动作名、完整双 BAP ID 与动作专属影响放在同一张确认里",
+      "detail": "c0afec9 修掉 socialAction-reply 键名后，Follow/Add friend/Accept request 的 Review 实测为 'Action: Follow / Add friend / Accept request' 加对应 impact 句；Unfollow 的 Review 源码用 relationshipImpactUnfollow 明确写出原内容不再出现在 Following，Wallet 阶段模拟声明只出现一次。身份、动作与公开后果在同一屏可核对，符合核心认知 10.7。",
+      "evidence": "shots/relationship/11-relationship-follow-review-1440.png"
+    },
+    {
+      "title": "未连接先授权，连接后把评论意图落回 Comments 根级 composer",
+      "detail": "未连接时点顶部 Reply 先弹 Connect Yours Wallet；批准后自动滚到 #comments、打开根级 composer，textarea#social-reply-c3… 获得焦点（scrollY 1225，composer top 306，Comments top 183），并保留 'Replying to Maya Chen'。输入目标、上下文与滚动位置都没有丢，这是本轮修复里最完整的交互收口。",
+      "evidence": "shots/relationship/02-top-reply-resumed-root-composer-1440.png"
+    },
+    {
+      "title": "三层评论展平保留回复目标，不制造伪第四层",
+      "detail": "对第三层回复再回复时，新回复作为第三层 sibling 挂在二级父节点下，data-comment-parent 指向被回复的第三层，DOM 显示 'Replying to Maya Chen'，缩进仍只有三层；根评论的回复上下文按 replyTarget 显示，不把深层回复推到不可控的第四级。",
+      "evidence": "shots/relationship/08-depth3-flatten-1440.png"
+    },
+    {
+      "title": "转发开放行把原作者写进关系上下文",
+      "detail": "North Studio 公开流的转发行现在读作 'North Studio reposted Maya Chen'，原作者姓名成为指向公开主页的链接；不可用时保留上下文行并写 'Original author unavailable'，不伪造空卡。320 宽 288px 行宽下仍单行无横向溢出。",
+      "evidence": "shots/relationship/24-repost-row-1440.png"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-REL-01",
+      "priority": "P1",
+      "title": "公开流回复行的 View comments 打不开自己的回复：标题计数 1 却显示 No comments yet",
+      "location": "公开流 #/identity/3GkA…（回复行 c4c4…）；homepage.jsx:165（CommentList record={record} compact）、comment-list.jsx:8-9（commentTree 与 counts 不同源）、comment-list.jsx:170-176；social-actions-model.js:147-154",
+      "observed": "390 宽默认种子 + 1 条回复：North Studio 公开流中 'A small reply'（txid c4c4…）行按钮为 'View 1 comments'（homepage-comments-toggle），展开后 CommentList 实测 data-comment-state='empty'、data-comment-total='1'，DOM 文本为 'Comments 1 / No comments yet.'，.comment-item 数量 0；同一行回复按钮 aria-label='Reply · 1'。原因：count 取 M.counts(events,c4c4).replyCount（commentCount 用 byTxid 命中该评论的 commentCount=1），tree 取 M.commentTree(events,c4c4)（roots 只按 event.target 内容 c3 建索引，返回 []）。",
+      "why": "违反表达准确与关系可感知：用户展开一个明确告知有 1 条回复的行，却得到 No comments yet；这是该回复在流里唯一的展开入口，导致回复的回复无法在流中阅读，也让同一屏幕上的 'Reply · 1'、'View 1 comments'、'Comments 1'、'No comments yet.' 四处互相矛盾。",
+      "direction": "让 commentTree 接受任意评论 txid：先查 M.replyContext(events,target)（byTxid），有则返回该节点的 children（或按 record.replyTo 取 roots 根再在 nodeById 中找子节点）；count 与 tree 必须同一数据源。若确实没有可渲染子节点，隐藏 View comments 而不是显示 1/0；在 check-social 增加断言：展开后 .comment-item.length === Number(data-comment-total)。同时修正 commentView 的单复数（View 1 comment）。",
+      "evidence": [
+        "shots/relationship/26-compact-comments-390.png"
+      ],
+      "comment": "在 North Studio 公开流的 'A small reply' 行上点 View 1 comments，展开后的标题写 Comments 1，下面却是 No comments yet.；回复在内容页看得到，流里的 View comments 却把它藏没了。"
+    },
+    {
+      "id": "R2-REL-02",
+      "priority": "P2",
+      "title": "给纯文本回复再回复时，公开流把它标成 Replying to Blog",
+      "location": "homepage.jsx:164（record.__replyTarget.title||OwnwordContentModel.title(...)||h('blog')）",
+      "observed": "在 #/content/c3c3… 对纯文本二级回复 'Highlight visual check.'（无 Markdown 标题）再回复，批准后打开 Maya Chen 公开主页（en light 1440）：新行上下文为 'Replying to Blog'、meta 'Reply  Dec 30, 2026'、H3 'Reply'、摘要 'Nested plain reply target.'；同级另有 'Replying to Your words deserve a home'。来源记录 replyTo=caeec8fb，本身是一条 reply 而非 Blog。",
+      "why": "违反表达准确与关系可感知：fallback 用 h('blog')（内容类型标签），把回复对象错写成 Blog。通过 composer 提交的回复默认是纯文本 Markdown，因此平凡的 reply-to-reply 都会出现错误的关系目标；这处是 r19 REL-08 修复后暴露的 reply 语义缺口。",
+      "direction": "把 fallback 改成 reply 感知：const target=record.__replyTarget; target.title || OwnwordContentModel.title(target.content) || (target.replyTo ? h('reply') : h(M.kind(target)))，或直接用 target.author?.name + ' 的回复 / Untitled reply'；不要回退到 Blog。check-homepage 增加对纯文本 reply 目标的断言（上下文不得为 Blog）。",
+      "evidence": [
+        "shots/relationship/33-replying-to-blog-1440.png"
+      ],
+      "comment": "回复一条纯文本回复后，它出现在 Maya 的公开流里时写着 'Replying to Blog'——目标明明是一条 Reply；同一行 meta 的 Reply 和 H3 的 Reply 还叠了两次。"
+    },
+    {
+      "id": "R2-REL-03",
+      "priority": "P2",
+      "title": "评论读取失败时，新根级 Reply 仍可展开并和原错误组成两套报错/重试",
+      "location": "comment-list.jsx:166-169（root SocialActionBar 在状态分支前无条件渲染）、comment-list.jsx:170-174（failed 块）、social-actions.jsx:696（SocialActionBar 自己的 readFailure alert）",
+      "observed": "已连接、内容 c3、en light 1440；把 social events 置为不可读后：Comments 状态 data-comment-state='error'，DOM 依次为 'Comments — / Reply（按钮） / Social records could not be loaded. Try reading them again. / Try again / Comments could not be loaded. Try again. / Retry'；点 Reply 仍打开 composer（data-social-composer=c3c3…），随后过不了 Review。两套不同文案加两个重试按钮，且主 CTA 指向死路。",
+      "why": "违反秩序清晰与表达准确：错误态本应只有一个权威恢复入口；c0afec9 新增的根级 composer 在失败态注入第二个 SocialActionBar，暴露了它与 CommentList 各自的错误文案与重试，并允许展开一个无法完成的表单，让失败状态比成功状态更嘈杂。",
+      "direction": "根级 composer 只在 state==='ready'||state==='empty' 时挂载（failed/loading 隐藏，或禁用并给原因）；失败时只保留 CommentList 的错误块加 Retry（SocialActionBar 不再重复 readFailure alert）；补断言：data-comment-state=error 时不出现 composer、不出现第二个重试文案。",
+      "evidence": [
+        "shots/relationship/35-comments-error-with-root-reply-1440.png"
+      ],
+      "comment": "评论读不出来时，Comments 标题下同时出现两套报错文案（Social records… / Comments…）和两个重试按钮，中间还夹着一个能点开、却永远提交不了的 Reply composer。"
+    },
+    {
+      "id": "R2-REL-04",
+      "priority": "P2",
+      "title": "顶部 Reply 交接打开的根级 composer，取消后焦点掉回 BODY",
+      "location": "homepage.jsx:217（SocialActionBar replyLanding onReplyRequest）、social-actions.jsx:481-486/488-499（openReply/effect 聚焦 textarea）、social-actions.jsx:634-650（cancel 恢复本组件 focusReturn）、social-actions.jsx:679（只有本组件 actionButton 才写 focusReturn）、comment-list.jsx:166-167",
+      "observed": "已连接、en light 1440：点顶部 Reply → 根级 composer 出现在 Comments 下，activeElement 是 textarea#social-reply-c3c3…；点 composer 的 Cancel 后 composer 关闭，document.activeElement 变成 BODY（tag BODY，class s2），没有回到顶部 Reply 或评论区域。根级 SocialActionBar 的 focusReturn.current 始终为 null（它从未收到触发点击）。提交成功后 approve 的 finally 同样聚焦这个 null。",
+      "why": "违反 craft 的焦点回退：键盘与读屏用户在一次从顶部 Reply 发起的对话被取消后丢失位置；这是把 composer 从顶部迁到 CommentList 后新产生的焦点回归（同组件内点评论 Reply 打开时能回按钮）。",
+      "direction": "把触发源传给落点：onReplyRequest 接受 returnFocus，或在 HomepageContentDetail 保存顶部 Reply ref；根级 SocialActionBar 增加 returnFocus prop，cancel/approve 后优先回它，否则回 #comments 标题或根级 Reply；批准成功后聚焦新评论或滚动结果，而不是 BODY。补断言：取消/提交后 activeElement.tagName !== 'BODY'。",
+      "evidence": [
+        "shots/relationship/02-top-reply-resumed-root-composer-1440.png"
+      ],
+      "comment": "从顶部 Reply 打开的根级 composer，点 Cancel 后焦点直接落到 BODY；同一交互在评论里点 Reply 打开时能回到按钮，因为新的 reply landing 没有把触发元素交回来。"
+    },
+    {
+      "id": "R2-REL-05",
+      "priority": "P2",
+      "title": "未连接时名单把自己的身份也给出 Follow，连接后 Follow 意图静默消失（REL-05 regression）",
+      "location": "homepage.jsx:119（if identity?.bapId===target.bapId return null）、homepage.jsx:193-196（!failed 即渲染 RelationshipActions，不区分 identity）、homepage.jsx:87-99（waiting/start）、homepage.jsx:122-123（message 渲染在 return 之后）、homepage-model.js:95",
+      "observed": "默认关系种子、1440 unconnected：#/identity/3GkA…/following 第 1 行是 Maya Chen，带 Follow / Add friend；点 Follow 打开 Connect Yours Wallet，Approve 后解析为 Maya Chen（account 0），等待 1.6s 无 dialog、无 [data-relationship-message]，该行 [data-relationship-action] 数量 0（行高 161 vs 下一行 133），第 2 行仍是 Unfollow / Add friend。Maya 自己主页 unconnected 同样显示 Follow / Add friend，连接后按钮消失无解释。源码 actionError 对 actor===target 返回 identityChanged，catch setMessage('identityChanged') 被 return null 吞掉。",
+      "why": "违反表达准确与秩序清晰：REL-05 把 RelationshipActions 扩展到未连接名单，使自己的行也先给出可点击的 Follow；连接后因为 self guard 直接 return null，用户的点击与 pending 意图无任何回执，列表行右侧也空出一块、与其他行操作不对齐。",
+      "direction": "在 identity 已知且 actor===target 时不要 return null，而是渲染明确的自身标记/禁用态（如 'This is you'）并保留状态行；或在确认连接后检测 intent.target===identity.bapId 时把说明交给父级 list 显示，不能静默丢弃；未连接时对最终会解析为自己的行也保留解释。补测试：Connect→self 路径必须有可见反馈、不得留下待处理意图。",
+      "evidence": [
+        "shots/relationship/17-following-list-unconnected-1440.png",
+        "shots/relationship/34-list-self-row-no-actions-1440.png"
+      ],
+      "comment": "在 North Studio 的 Following 名单里，Maya Chen 那一行未连接时也有 Follow；点它并连接成 Maya 后，Follow/Add friend 整组消失、没有任何提示，这一行的右半边空着，像连接把操作吞了。"
+    },
+    {
+      "id": "R2-REL-06",
+      "priority": "P2",
+      "title": "关系等待状态复用了 Connect 弹窗正文 / Complete your profile 按钮文案",
+      "location": "homepage.jsx:122（{t(connected?'complete':'connectBody')}）、copy.js:21/60（connectBody）、copy.js:25/64（complete）",
+      "observed": "unconnected 1440 在 #/identity/3GkA…/following 点 Follow：Connect Yours Wallet 弹窗打开的同时，行内 .homepage-actions [role=status] 文本实测为 'Let this app see your wallet identity. Publishing needs a separate confirmation.'（与弹窗正文逐字相同）；connected-but-incomplete 分支取 t('complete')='Complete your profile'，是按钮标签而不是状态句。",
+      "why": "违反表达准确与克制：同一屏出现两遍钱包授权说明，且它描述的是连接钱包而非 Follow 的当前状态；connected 分支又变成命令式按钮字。关系操作的等待态被写成了错误的授权叙事。",
+      "direction": "为关系等待态写专属 copy：未连接用现有 connectRelationshipHint 'Connect Wallet to follow or add a friend.'（或句首修正后的同句），已连接未完善资料用类似 'Complete identity setup to add a friend.'；不要跨组件调用 connectBody/complete；在 check-homepage 断言关系 role=status 不含 'wallet identity'、'Publishing' 等钱包措辞。",
+      "evidence": [
+        "shots/relationship/17-following-list-unconnected-1440.png"
+      ],
+      "comment": "未连接时点 Follow，按钮下方 role=status 重复了整段 Connect Wallet 弹窗正文“Let this app see your wallet identity. Publishing needs a separate confirmation.”；等待态说的不是关系操作本身。"
+    },
+    {
+      "id": "R2-REL-07",
+      "priority": "P2",
+      "title": "compact 流转发的已转发态仍只靠 accent 蓝色：repost 图标没有非颜色状态（REL-06 regression）",
+      "location": "social-actions.jsx:258-261（SocialIcon 只把 like 映射 likeFilled）、social-actions.jsx:684（filled={!!pressed} 对 repost 无效）、social-actions.jsx:685（compact 时 social-action-text 为 sr-only）、homepage.css:135-141（active 视觉只改 color/weight）",
+      "observed": "Maya 公开流（1440 en light）的转发行：data-social-action='repost'、data-social-state='active'、aria-pressed='true'、aria-label='Reposted · 2'；.social-action-text computed display:none，图标 d 长度 674（两条 outline 路径，与不活跃 repost 相同），只有 .social-action-icon 与 .social-action-count 颜色 rgb(59,99,251)（accent）；同一屏未激活的 like 计数为 rgb(41,41,41)。",
+      "why": "违反 surface 与 craft 的 S05 状态规则：r19 REL-06 只修了 like 的填充心，repost 在 compact 行仍无形状或文字差异；流是转发语义的主要落地，active 与 inactive 在缩略行只能靠蓝色区分，颜色不可用时读不出状态。",
+      "direction": "为 repost 定义可读 active 形态：扩展 SOCIAL_ICON_PATHS.repostFilled 并在 SocialIcon 支持 name==='repost'&&filled，或 compact active 时显示 'Reposted' 短词（而非 sr-only）/加状态符号；保留 count 与 accent。加断言：compact active repost 的 path 数或可见文本与非 active 不同。",
+      "evidence": [
+        "shots/relationship/27-maya-stream-with-replies-repost-1440.png"
+      ],
+      "comment": "同一行 Like 未赞是深灰，Repost 已转发只剩蓝色图标和蓝色 2；compact 流里文字被 sr-only 掉，repost 又没有填充形，状态除了颜色外没有第二种线索。"
+    },
+    {
+      "id": "R2-REL-08",
+      "priority": "P2",
+      "title": "转发开放行新增的原作者链接只有 59×14px，低于 44px 触控",
+      "location": "homepage.jsx:158-160（repostAuthor 内联 a）、homepage.css:161-162（.homepage-repost-label 13px/1.5 flex align-items:center）",
+      "observed": "North Studio 公开流转发行 'North Studio reposted Maya Chen'：1440 label 864×25，链接 a 'Maya Chen' 59×14（x441 y1011）；390 为 59×14；320 为 59×14（label 288×25，无横向溢出）。链接只有 underline 与 13px 文本，没有 padding/min-height；390/320 触控目标远小于 44px 高。",
+      "why": "违反 craft 的 44px 触点：c0afec9 新加的原作者归属链接是关系命名进入公开流的关键入口，但在触屏上只有 14px 高，容易点空或误点，且它是该行唯一可点元素。",
+      "direction": "把链接做成至少 44×44 的命中区但保持 25px 视觉行高：inline-flex;align-items:center;min-height:44px;padding-inline:4px;margin-block:-10px（或用伪元素扩展命中区，避免压到相邻操作）；保留 underline 与 focus-visible。加 320/390 的 getBoundingClientRect().height>=44 断言。",
+      "evidence": [
+        "shots/relationship/24-repost-row-1440.png",
+        "shots/relationship/25-repost-row-390.png",
+        "shots/relationship/25-repost-row-320.png"
+      ],
+      "comment": "转发标签里的 'Maya Chen' 链接在 1440/390/320 都是 59×14px，是这轮新增的可点元素却远低于 44px 触点；手机上点不中这条归属关系。"
+    }
+  ],
+  "summary": "c0afec9 把关系版块上一轮最重的确认与落点缺口基本补齐：Review/Wallet 不再泄漏键名，Follow/Unfollow/Add friend/Accept 都有动作名与专属影响，未连接名单重新给出 Follow 与连接提示，顶部 Reply 现在把用户送到 Comments 根级 composer 并聚焦，320/390 的评论 byline 也回到单行。剩余的阻断项集中在三层评论与回复语义：公开流回复行的 View comments 计数与树不同源，展开后 Heading 1 却显示 No comments yet；纯文本回复再被回复时上下文写成 Replying to Blog；评论失败态又同时出现两套错误与一个可展开的根级 Reply。更细的提名级缺口还有顶部 Reply 取消后的焦点落到 BODY、未连接名单把自己也当可 Follow 并在连接后静默吞掉、等待态复用 Connect 弹窗正文、compact 已转发态仍只靠蓝色、以及新原作者链接低于 44px 触点。综合整体从 Studio 档升到提名线 7.0，但还不足以进 Award。",
+  "evidence_files": [
+    "shots/relationship/02-top-reply-resumed-root-composer-1440.png",
+    "shots/relationship/05-reply-published-highlight-1440.png",
+    "shots/relationship/08-depth3-flatten-1440.png",
+    "shots/relationship/09-comments-390.png",
+    "shots/relationship/10-comments-320.png",
+    "shots/relationship/11-relationship-follow-review-1440.png",
+    "shots/relationship/12-relationship-follow-wallet-1440.png",
+    "shots/relationship/13-relationship-follow-success-1440.png",
+    "shots/relationship/14-friend-request-review-1440.png",
+    "shots/relationship/15-accept-request-review-1440.png",
+    "shots/relationship/16-profile-unconnected-1440.png",
+    "shots/relationship/17-following-list-unconnected-1440.png",
+    "shots/relationship/18-followers-empty-1440.png",
+    "shots/relationship/19-following-list-390.png",
+    "shots/relationship/20-following-list-320.png",
+    "shots/relationship/21-content-zh-dark-1440.png",
+    "shots/relationship/24-repost-row-1440.png",
+    "shots/relationship/25-repost-row-390.png",
+    "shots/relationship/25-repost-row-320.png",
+    "shots/relationship/26-compact-comments-390.png",
+    "shots/relationship/27-maya-stream-with-replies-repost-1440.png",
+    "shots/relationship/28-follow-review-320.png",
+    "shots/relationship/29-comment-highlight-padding-1440.png",
+    "shots/relationship/30-root-composer-320.png",
+    "shots/relationship/31-comments-zh-dark-390.png",
+    "shots/relationship/32-following-list-zh-dark-390.png",
+    "shots/relationship/33-replying-to-blog-1440.png",
+    "shots/relationship/34-list-self-row-no-actions-1440.png",
+    "shots/relationship/35-comments-error-with-root-reply-1440.png"
+  ]
+}

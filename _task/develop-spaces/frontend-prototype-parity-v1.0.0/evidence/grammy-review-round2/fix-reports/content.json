@@ -1,0 +1,102 @@
+{
+  "owner": "content",
+  "findings": [
+    {
+      "id": "R2-CNT-01",
+      "status": "fixed",
+      "summary": "媒体发布 Review 弹窗补齐 max-height 与细滚动条/底部留白；顶部摘要压缩为 44px 缩略图 + 单行标题；impact 与 simulation 合并为表格上方一条脚注；公开字段行距收紧；320 操作栏不再换行。",
+      "files": ["media-library.jsx"],
+      "verification": "1440 en：弹窗 y=86.2–813.8（高 727.7），滚动区 clientHeight=584=scrollHeight=584，字段表 bottom=696.3 < 滚动区 bottom 749.8，脚注完整可见，页脚高 64；390：弹窗 y=42.2–801.8，滚动区 clientHeight=584/scrollHeight=746（可完整滚动），脚注在表上方首屏可见，页脚 64 单行、横向 overflow=0；320：弹窗 y=36–684，滚动区 486/510，脚注与字段表可滚动到达，页脚 64 单行、横向 overflow=0；中文深色 1440：弹窗 y=79.8–820.2，滚动区 588=588，无裁切。截图 r2-cnt01-cnt03-cnt04-review-1440.png、r2-cnt01-review-390.png、r2-cnt01-review-320.png、r2-cnt01-cnt03-cnt04-cnt07-zh-dark-review-1440.png。"
+    },
+    {
+      "id": "R2-CNT-02",
+      "status": "fixed",
+      "summary": "媒体详情将 Signature & chain record 移到右列状态行下方（390/320 单列顺序仍在本表单之前）；1440 预览高度压到 300px，≤650px 图片/容器 220px，≤380px 160/180px；移动端 facts 改回两列压缩高度；弹窗滚动条改细、页脚保持单行 64px。",
+      "files": ["media-library.jsx"],
+      "verification": "1440 en：预览 300px 高，Proof summary y=198.9–251.9 完整位于滚动视口 y=125–791 内（滚动区 666/716），右列顺序 status→proof→form→danger；中文深色 1440：Proof y=207.4–260.4 完整可见（视口 658 高）；390：预览 240（图 220px 完整不裁切），Proof y=597.5–655.3 完整可见，滚动区 bottom=737.8，表单起始 y=667.3；320：预览 162（图 160px），Proof y=531.9–589.7 完整可见，滚动区 bottom=620。截图 r2-cnt02-cnt08-detail-1440.png、r2-cnt02-cnt08-detail-390.png、r2-cnt02-cnt08-detail-320.png、r2-cnt02-cnt07-cnt08-zh-dark-detail-1440.png。"
+    },
+    {
+      "id": "R2-CNT-03",
+      "status": "fixed",
+      "summary": "媒体 TxID 改为由 actor+媒体元数据确定性派生（media-model.js previewTxid），Review 预显示与 beginOperation/beginStagedOperation 使用同一值，最终记录 txid 与短 ID 完全一致；Type 行改单数本地化标签，Public title 前缀随界面语言本地化；保留 mediaPublicTitleNote 说明。",
+      "files": ["media-model.js", "media-library.jsx"],
+      "verification": "en：Review Public title = “Image · 3ef37de0…5f388e5”，Wallet = 同一值，最终发布 txid=3ef37de03ff37f7340f3810641f3829942f3842c43f385bf44f3875245f388e5、shortIdentifier 完全一致；Type 行“Image”。zh 深色：Review “图片 · 445f8d2a…f5f854b”，Wallet 同一值，Type “图片”，摘要/summary 无 TxID 伪值。截图 r2-cnt01-cnt03-cnt04-review-1440.png、r2-cnt03-cnt04-wallet-1440.png、r2-cnt01-cnt03-cnt04-cnt07-zh-dark-review-1440.png、r2-cnt03-cnt04-zh-dark-wallet-1440.png。"
+    },
+    {
+      "id": "R2-CNT-04",
+      "status": "fixed",
+      "summary": "移除 Review 正文后的孤立 artifactIdentitySignature hint；媒体钱包弹窗 context 改回 label('mediaWallet')（不再硬编码 WALLET · PROTOTYPE），文案请求已合并为 Yours Wallet / 模拟钱包，与内容钱包称谓一致。",
+      "files": ["content.jsx", "media-library.jsx"],
+      "verification": "Review 页文本检索 Identity signature / 身份签名 = false（hasIdentitySig:false）；en Wallet context=“Yours Wallet”，zh 深色 Wallet context=“模拟钱包”，与内容钱包 publishSampleWallet 相同；截图 r2-cnt05-cnt04-review-1440.png、r2-cnt03-cnt04-wallet-1440.png、r2-cnt03-cnt04-zh-dark-wallet-1440.png。"
+    },
+    {
+      "id": "R2-CNT-05",
+      "status": "fixed",
+      "summary": "从 Review 底栏 JSX 直接移除 BackButton（唯一保留 Sign & publish）；底栏布局在 390/320 右对齐不换行；为全站 footer 增加底部安全区 padding-bottom 80px+safe-area，固定栏不再遮挡 Connected / Interactive prototype。",
+      "files": ["content.jsx", "content.css"],
+      "verification": "1440：底栏仅 1 个按钮 content-publish（x=937–1080,y=844–888），无 review-edit；滚到页底 scrollY=168 时 footer y=760–900，Connected 与 Interactive prototype 按钮 y=776–820 位于固定栏 top=831 之上且可点；390：底栏仅 1 按钮 x=231–374 y=788–832，滚底 scrollY=312 时 prototype y=720–764 在固定栏 top=775 之上，横向 overflow=0；320：底栏仅 1 按钮 x=161–304，横向 overflow=0。截图 r2-cnt05-cnt04-review-1440.png、r2-cnt05-review-bottom-1440.png、r2-cnt05-review-390.png、r2-cnt05-review-bottom-390.png、r2-cnt05-review-320.png。"
+    },
+    {
+      "id": "R2-CNT-06",
+      "status": "fixed",
+      "summary": "Media 页签计数改为只跟 media.data.readFailure / settings.media==='failure'（与 MediaLibrary 的 failed 条件同源），不再把 content list 的 loadFailed 乘进 Media。",
+      "files": ["content.jsx"],
+      "verification": "Content list 设为 failure：en 页签 “Drafts — / Published — / Media 4”，选中 Media 显示 4 张 Published 卡片且无 data-media-error；zh 页签 “草稿 — / 已发布 — / 媒体 3”，Media 显示 3 张卡片，数值与内容一致。截图 r2-cnt06-content-list-failure-media-1440-en.png、r2-cnt06-content-list-failure-media-1440.png。"
+    },
+    {
+      "id": "R2-CNT-07",
+      "status": "fixed",
+      "summary": "copy-requests/content.json 将中文 mediaLocalTitle 改为“本地标题”，mediaLocalNote / mediaLocalAndTagsLockedNote 同步为“本地标题与备注…”；Tags 区保留“标签”。主代理已合并至 copy.js。",
+      "files": ["content.css", "../.cache/grammy-review-round2/copy-requests/content.json"],
+      "verification": "zh 深色 Review 摘要 “本地标题 · 仅本地”；详情表单标签 “本地标题 / 本地备注”，hint “本地标题与备注仅保存在当前浏览器；公开标签在发布时固定。”，无“本地标签”撞名（copy.js 已合并，check-copy 1077 keys 通过）。截图 r2-cnt01-cnt03-cnt04-cnt07-zh-dark-review-1440.png、r2-cnt02-cnt07-cnt08-zh-dark-detail-1440.png。"
+    },
+    {
+      "id": "R2-CNT-08",
+      "status": "fixed",
+      "summary": "移除媒体详情 textarea 的 44px !important 压扁规则，Local note 保持多行 min-height 88px（maxLength 1000 不变）；将 .media-detail-danger（公开操作与禁用 Delete）移到表单与 Save details 之后。",
+      "files": ["media-library.jsx"],
+      "verification": "1440：textarea computed height=88px；右列 DOM 顺序 status→proof→form→danger，Save details y=630，danger y=686（表单之后）；zh 深色同样 88px/顺序一致；390/320 实测 textarea 均 88px，横向 overflow=0。截图 r2-cnt02-cnt08-detail-1440.png、r2-cnt02-cnt08-detail-390.png、r2-cnt02-cnt08-detail-320.png、r2-cnt02-cnt07-cnt08-zh-dark-detail-1440.png。"
+    },
+    {
+      "id": "R2-RD-01",
+      "status": "fixed",
+      "summary": "正文阅读器将首个 Markdown H1 提为页面级 .reader-title h1，放在署名/标签/移动目录/互动条/版本栏之前，MarkdownBody 通过 dropTitle 去掉原 H1；目录采集仍从正文 H2 起算（实测目录仅 H2 条目）。MediaReader 部分按简报归 public owner。",
+      "files": ["content-reader.jsx", "content-editor.jsx", "content.css"],
+      "verification": "1440 #/content/c3…：H1 y=149 → byline y=196.2 → tags y=252 → social y=302 → version-bar y=362 → layout y=424；.reader-paper 内 markdown H1 数=0；390：H1 y=137 → byline 184 → TOC 342 → social 398；320：H1 y=137（byline 184 / social 420），无横向溢出；#/share 390：H1 y=85 → byline 132 → social 294；#/share 320 H1 y=85 → social 322；#/read 390 H1 y=141 → byline 188；目录内容为 [Start with the author, A note from the workbench]（仅 H2+）。截图 r2-rd01-content-1440.png、r2-rd01-content-390.png、r2-rd01-content-320.png、r2-rd01-share-390.png、r2-rd01-share-320.png、r2-rd01-read-390.png、r2-rd01-read-320.png。"
+    },
+    {
+      "id": "R2-RD-02",
+      "status": "fixed",
+      "summary": "content.css 对页面级 .reader-title:focus 统一 outline:none（仍保留 tabIndex=-1 供读屏定位）；content.jsx 增加 contentFirstPaint 守卫，首次加载不主动对 [data-content-screen] h1 调用 focus()，站内路由切换仍可聚焦。",
+      "files": ["content.css", "content.jsx"],
+      "verification": "首次直开 1440 #/content/c3…：activeElement=BODY，H1 computed outline=none（focusVisible=false）；390 #/content 与 #/read/first-words 均 BODY / outline none；1440 #/read/first-words 首次打开 BODY / outline none；390 #/share 直开即使 activeElement=H1（focusVisible=true）computed outline 仍为 none，无 2px 蓝框。截图 r2-rd01-content-1440.png、r2-rd02-read-direct-1440.png、r2-rd01-content-390.png。"
+    },
+    {
+      "id": "R2-RD-05",
+      "status": "fixed",
+      "summary": "ContentReader 仅在版本栏确有内容（宽屏/无目录时显示版本历史、历史版本、作者修订）时渲染 .reader-version-bar；601–1199 无内容版本栏不再输出空横线。",
+      "files": ["content-reader.jsx"],
+      "verification": "768 #/content/c3…：无 .reader-version-bar（social bottom=layout top=402），仅保留 H2 目录；768 #/read/first-words 无版本栏；1199 与 600 同样 vbar=false；1200 恢复 vbar=true（Version history · 2）。截图 r2-rd05-content-768.png、r2-rd05-read-768.png。"
+    },
+    {
+      "id": "R2-RD-06",
+      "status": "fixed",
+      "summary": "抽出共享 formatTxId（每 8 位插空格），VersionRecord 与 ContentProof 的 primary.displayValue 共用；primary.value 仍保留完整 64 位 TxID 供复制与 copyFailed 展示，MediaReader 复用 ContentProof 自动同步。",
+      "files": ["content-reader.jsx"],
+      "verification": "展开 Proof：TxID 文本为 8 组 8 位（groups=[8,8,8,8,8,8,8,8]），不再是 64 位裸串 32+32 折行；复制 target=content-proof，value 仍为完整 txid。截图 r2-rd06-proof-open-1440.png。"
+    },
+    {
+      "id": "R2-RD-07",
+      "status": "fixed",
+      "summary": "版本改动统计改为按正文脚本判断（CJK 字符占比，不再按 UI locale）：contentStats 同时计算 words/chars，CJK 文本计字符并配字/character(s)，拉丁文本计词并配 word(s)/versionWordLatin(s)（文案请求已合并）。",
+      "files": ["content-reader.jsx", "../.cache/grammy-review-round2/copy-requests/content.json"],
+      "verification": "同一 #/content/a1…/history 记录：en 行 “+27 words · +1 image”，zh 行 “+27 words · +1 图片”（lang=zh-CN，不再出现 +118 字）；First publication / 首次发布。截图 r2-rd07-history-en-1440.png、r2-rd07-history-zh-1440.png。"
+    }
+  ],
+  "checks": {
+    "build": "flock /tmp/ownword-prototype-build.lock -c 'npm run build && npm run check' 通过：官方组件改造版构建完成；build-prototype --check 通过；146 model assertions、C01/C04/C05/C06/C07/C09/C10/T01/R01 通过；媒体模型检查通过；copy contract 6 checks passed（1077 keys，主代理已合并 content copy-requests）；Markdown R20、A01–A09、Homepage 全部契约、Social 与组件边界检查均通过。",
+    "check": "全部 check 通过（exit 0）。验证使用独立 agent-browser session r2-cfix（预览 http://127.0.0.1:4321/），已在结束时 close 释放。",
+    "notes": "只改动 owner content 文件：content.jsx、content.css、content-reader.jsx、content-editor.jsx（仅 MarkdownBody dropTitle）、media-library.jsx、media-model.js；未改 copy.js/homepage.*/app.*/components.jsx/artifact*。R2-CNT-07 与 R2-CNT-03/RD-07 的新文案键已写入 copy-requests/content.json，主代理已合并（copy.js 中 mediaLocalTitle=本地标题、mediaWallet=模拟钱包/Yours Wallet、mediaPublicType* 与 versionWordLatin/versionCharacter 等均存在）；最终截图使用合并后的实际构建。"
+  },
+  "openIssues": []
+}

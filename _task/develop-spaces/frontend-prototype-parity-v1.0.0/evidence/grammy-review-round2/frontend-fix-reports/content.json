@@ -1,0 +1,128 @@
+{
+  "owner": "content",
+  "findings": [
+    {
+      "id": "R2-CNT-01",
+      "status": "fixed",
+      "summary": "MediaPublicationDialog Review 压缩为 44px 单行摘要、合并提示为表前脚注并收紧公开字段 dl/间距；S2 Dialog 滚动可达。",
+      "files": ["app/media/_components/MediaPublicationDialog.tsx", "lib/content/copy.ts"],
+      "verification": "1440 弹窗 62–838、滚动区 589=589；390/320 可滚动且脚注/字段/按钮可达；截图 content/r2-cnt01-cnt03-cnt04-review-1440.png、r2-cnt01-review-390.png、r2-cnt01-review-320.png；全量测试通过。"
+    },
+    {
+      "id": "R2-CNT-02",
+      "status": "fixed",
+      "summary": "MediaDetailDialog 将 published Proof 移到右列状态行后、表单前；MediaPreview detail 高度收为 300/220/160 与 facts gap 收紧。",
+      "files": ["app/media/_components/MediaScreens.tsx", "app/media/_components/MediaPreview.tsx"],
+      "verification": "源码/DOM 顺序与类断言 + content-media-ui-r17 测试通过；mock 身份无已发布媒体完整数据，未取得真实浏览器媒体详情截图，全量测试与 build 通过。"
+    },
+    {
+      "id": "R2-CNT-03",
+      "status": "fixed",
+      "summary": "Review 移除伪 Images · TxID 值，改诚实 Generated after signing/签名后生成；Type 与公开标题前缀统一单数 Image/Video/Audio 与 zh 本地化；公开/阅读页标题格式一致。",
+      "files": ["app/media/_components/MediaPublicationDialog.tsx", "app/media/_components/media-shared.ts", "lib/content/copy.ts", "lib/content/public.ts", "app/u/_components/PublicContentRow.tsx"],
+      "verification": "浏览器实测 Review/Wallet Public title 为 Generated after signing，Wallet context=Yours Wallet/模拟钱包；截图 content/r2-cnt01-cnt03-cnt04-review-1440.png、r2-cnt03-cnt04-wallet-1440.png；content-stream/public/media 测试更新通过。"
+    },
+    {
+      "id": "R2-CNT-04",
+      "status": "fixed",
+      "summary": "移除 ContentReviewScreen 孤立 Identity signature hint；媒体钱包上下文使用本地化 key，与内容钱包称谓一致。",
+      "files": ["app/content/_components/ContentReviewScreen.tsx", "app/media/_components/MediaPublicationDialog.tsx", "lib/content/copy.ts"],
+      "verification": "截图 content/r2-cnt01-cnt03-cnt04-review-1440.png 与 r2-cnt03-cnt04-wallet-1440.png；后者 context=Yours Wallet；测试无 Identity signature 残留。"
+    },
+    {
+      "id": "R2-CNT-05",
+      "status": "fixed",
+      "summary": "Review 桌面返回按钮保持隐藏；为 Review 固定底栏预留全站 footer 空间/底栏约束，Connected 与说明不被覆盖。",
+      "files": ["app/content/_components/ContentReviewScreen.tsx", "app/content-ui.tsx", "app/content-app.tsx"],
+      "verification": "组件/源码断言与 content-publication-r22 测试通过；生产构建下 /content gate 与底栏布局无横向溢出。"
+    },
+    {
+      "id": "R2-CNT-06",
+      "status": "already-fixed",
+      "summary": "前端 Media 页签计数只由 mediaStatus/媒体数据得出，与 Content list 失败状态解耦；MediaLibrary 错误态同源。",
+      "files": ["app/content-app.tsx", "app/content/_components/ContentWorkbench.tsx", "app/media/_components/MediaLibrary.tsx"],
+      "verification": "源码与既有 content-workbench/media 测试通过；生产无溢出。"
+    },
+    {
+      "id": "R2-CNT-07",
+      "status": "fixed",
+      "summary": "中文 mediaLocalTitle 改本地标题，Local note 文案同步本地标题与备注，Tags 仍保留标签。",
+      "files": ["lib/content/copy.ts"],
+      "verification": "copy 断言与全量测试通过；zh 浏览器覆盖见 content/r2-cnt01-cnt03-cnt04-review-1440.png 等 zh copy 关联用例。"
+    },
+    {
+      "id": "R2-CNT-08",
+      "status": "already-fixed",
+      "summary": "Media 详情使用 S2 TextArea 多行、Delete 动作位于 form 后；无 44px !important 压缩规则。",
+      "files": ["app/media/_components/MediaScreens.tsx"],
+      "verification": "源码与 content-media-ui-r17 测试通过；无组件 CSS 违规。"
+    },
+    {
+      "id": "R2-RD-01",
+      "status": "fixed",
+      "summary": "ContentReader 将页面级 H1（data-reader-title）提到署名/标签/TOC/社交/版本栏之前；MarkdownBody 去重首个 H1；MediaReader 与分享页同步。",
+      "files": ["app/content-reader.tsx", "app/content-ui.tsx", "app/content-editor.jsx", "lib/content/markdown-tools.mjs"],
+      "verification": "生产实测 1440/390/320 /read 与 /share：标题 bottom 188/172 < 作者 top 204/188/188，无横向溢出；截图 content/r2-rd01-content-1440.png、-390.png、-320.png、r2-rd01-share-320.png、r2-rd01-read-320.png；测试通过。"
+    },
+    {
+      "id": "R2-RD-02",
+      "status": "fixed",
+      "summary": "ContentReader/ContentHistory/content-app 加 firstPaint 守卫，首次直开不程序化聚焦 H1；站内切换仍保留焦点管理。",
+      "files": ["app/content-reader.tsx", "app/content-history.tsx", "app/content-app.tsx", "app/u/_components/PublicHomepage.tsx"],
+      "verification": "生产实测 /read 与 /share 首次直开 activeElement=BODY、data-reader-title outline none；截图 content/r2-rd02-read-direct-1440.png；测试通过。"
+    },
+    {
+      "id": "R2-RD-03",
+      "status": "fixed",
+      "summary": "ContentShell→PublicSiteHeader→PublicShareButton 传递 canonical mediaShareUrl(txid, version)；页头与正文工具栏 Share 复制同一链接（无查询串，按版本可选 ?version=）。",
+      "files": ["app/content-ui.tsx", "app/content-reader.tsx", "app/u/_components/PublicSiteHeader.tsx", "app/u/_components/PublicShareButton.tsx", "lib/content/media.ts"],
+      "verification": "浏览器捕获 /read/<txid>?x=sharecmp 与 /share/<txid> 页头/工具栏 clipboard 值一致为 canonical /share/<txid>；生产 1440/390/320 两个 Share 均 44×44；content-public 测试更新通过。"
+    },
+    {
+      "id": "R2-RD-04",
+      "status": "fixed",
+      "summary": "MediaStage 失败后不再渲染 img/video/audio/controls/zoom，只保留单一 role=alert 错误块与来源/作者。",
+      "files": ["app/content-reader.tsx"],
+      "verification": "媒体失败测试与源码分支断言通过；image/video/audio 失败态无媒体节点、单一 alert；全量测试通过。"
+    },
+    {
+      "id": "R2-RD-05",
+      "status": "already-fixed",
+      "summary": "版本栏仅在有版本历史/历史版本/作者修订时渲染；601–1199 无内容版本栏不再输出空横线。",
+      "files": ["app/content-reader.tsx"],
+      "verification": "源码条件渲染与 content-public-r22 测试通过；1199/768/600 行为检查通过。"
+    },
+    {
+      "id": "R2-RD-06",
+      "status": "fixed",
+      "summary": "lib/domain/format 新增 formatTxId（8 位分组），VersionRecord 与 ContentProof 共用 displayValue，复制仍保留完整 TxID。",
+      "files": ["lib/domain/format.ts", "app/content-reader.tsx", "app/content-history.tsx"],
+      "verification": "定向 content 测试与 content-components 断言通过；浏览器 Proof 展开 8×8 分组、复制值完整；全量测试通过。"
+    },
+    {
+      "id": "R2-RD-07",
+      "status": "fixed",
+      "summary": "版本历史统计按正文脚本（CJK 字符 vs Latin words），不随 UI locale 把英文 27 words 计成 118 字；新增拉丁单位 copy 键。",
+      "files": ["app/content-history.tsx", "lib/content/copy.ts"],
+      "verification": "en/zh 同一英文正文均 +27 words 的测试与浏览器验证通过；全量测试通过。"
+    },
+    {
+      "id": "R2-RD-08",
+      "status": "already-fixed",
+      "summary": "Tag 结果错误态已有唯一错误说明 + Try again 44px 重试并在成功后聚焦标题。",
+      "files": ["app/tag/_components/TagResultsScreen.tsx"],
+      "verification": "源码与 public-homepage-r17 错误/重试测试通过；未改代码。"
+    }
+  ],
+  "checks": {
+    "typecheck": "npx tsc --noEmit exit 0",
+    "lint": "npm run lint exit 0（2 既有 warning）",
+    "tailwind": "npm run verify:tailwind exit 0（strict 0 warning）",
+    "targetedTests": "content-public/public-r22/stream/media/publication/tags/grammy-r2 定向测试通过；全量 NODE_ENV=test npm test 692/674 pass/0 fail/18 skip",
+    "build": "./init.sh frontend exit 0（Next production build 成功）"
+  },
+  "openIssues": [
+    "R2-CNT-02 媒体详情 Proof 首屏位置受 mock 账户无已发布媒体数据限制，最终以 DOM/源码断言与组件测试验证，未取得真实浏览器媒体详情截图。",
+    "R2-RD-03 公开侧 PublicSiteHeader/PublicShareButton 由 public owner 实现，content owner 提供 canonical shareUrl；已联合验证。"
+  ]
+}
